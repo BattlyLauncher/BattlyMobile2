@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">Change cover</string>
+    <string name="instance_cover_reset">Reset cover</string>
+    <string name="instance_cover_error">Could not save the cover. Please try again.</string>
+</resources>

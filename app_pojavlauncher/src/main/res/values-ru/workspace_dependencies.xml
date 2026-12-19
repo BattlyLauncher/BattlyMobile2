@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Требуется</string>
+    <string name="workspace_dep_optional">Необязательно</string>
+    <string name="workspace_dep_missing">Нет совместимой версии</string>
+    <string name="workspace_dep_warning">Некоторые зависимости отсутствуют. Мод может не работать.</string>
+</resources>

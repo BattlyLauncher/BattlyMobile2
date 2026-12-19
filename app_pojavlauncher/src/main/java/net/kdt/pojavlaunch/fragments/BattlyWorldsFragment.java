@@ -10,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -28,6 +29,7 @@ import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsInvites;
+import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsInviteLink;
 import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsDiscovery;
 import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsAvatarLoader;
 
@@ -59,6 +61,8 @@ public final class BattlyWorldsFragment extends Fragment {
         }
         BattlyWorldsDiscovery.markCurrentCampaignSeen(requireContext());
         BattlyWorldsInvites.trackUsage(requireContext(), "worlds_opened", "public_rooms");
+        com.bumptech.glide.Glide.with(this).load(R.drawable.bg_battly_custom_04)
+                .into((android.widget.ImageView) view.findViewById(R.id.bui_worlds_cover));
         status = view.findViewById(R.id.battlyworlds_public_status);
         plusUpsell = view.findViewById(R.id.battlyworlds_public_plus_upsell);
         Drawable plusLogo = AppCompatResources.getDrawable(requireContext(), R.drawable.logo);
@@ -70,7 +74,7 @@ public final class BattlyWorldsFragment extends Fragment {
         plusUpsell.setCompoundDrawablesRelative(plusLogo, null, plusChevron, null);
         plusUpsell.setOnClickListener(v -> openPlusSubscription());
         RecyclerView list = view.findViewById(R.id.battlyworlds_public_list);
-        list.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        list.setLayoutManager(new GridLayoutManager(requireContext(), getResources().getConfiguration().screenWidthDp < 680 ? 1 : 2));
         list.setAdapter(adapter);
         view.<ImageButton>findViewById(R.id.battlyworlds_public_refresh)
                 .setOnClickListener(v -> loadRooms());
@@ -120,32 +124,50 @@ public final class BattlyWorldsFragment extends Fragment {
 
     private void openPlusSubscription() {
         BattlyWorldsInvites.trackUsage(requireContext(), "plus_clicked", "public_rooms");
+        if (net.kdt.pojavlaunch.utils.BattlyPlayBilling.supported()) {
+            net.kdt.pojavlaunch.utils.BattlyPlayBilling.open(requireActivity(), () -> {
+                if (getView() != null && isAdded()) loadRooms();
+            });
+            return;
+        }
         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PLUS_URL)));
     }
 
     private void askJoinCode() {
         EditText input = new EditText(requireContext());
         input.setSingleLine(true);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
-        input.setHint(R.string.battlyworlds_join_hint);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setHint(R.string.bw_link_hint);
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         AlertDialog dialog = Tools.createStyledDialogBuilder(requireContext())
                 .setTitle(R.string.battlyworlds_join_code)
-                .setView(input)
+                .setView(LauncherUi.dialogField(input))
                 .setNegativeButton(R.string.global_cancel, null)
                 .setPositiveButton(R.string.battlyworlds_join, null)
                 .create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
-                    String code = input.getText() == null ? "" : input.getText().toString().trim().toUpperCase();
-                    if (!BattlyWorldsInvites.looksLikeShortCode(code)) {
+                    String raw = input.getText().toString().trim();
+                    String linkedCode = BattlyWorldsInviteLink.parse(raw);
+                    if (linkedCode != null) {
+                        dialog.dismiss();
+                        ((LauncherActivity) requireActivity()).confirmWorldsLink(linkedCode);
+                        return;
+                    }
+                    if (!BattlyWorldsInvites.looksLikeShortCode(raw)) {
                         input.setError(getString(R.string.battlyworlds_invalid_code));
                         return;
                     }
+                    String code = raw.toUpperCase(java.util.Locale.ROOT);
                     dialog.dismiss();
                     BattlyWorldsInvites.trackUsage(requireContext(), "join_code_submitted", "manual_code");
                     BattlyWorldsInvites.joinPublicRoom((LauncherActivity) requireActivity(),
                             new BattlyWorldsInvites.PublicRoom(code, "", "", "", false, 3, 1));
                 }));
+        input.setOnEditorActionListener((v, action, event) -> {
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
+            return dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        });
         Tools.styleDialog(dialog);
         dialog.show();
     }

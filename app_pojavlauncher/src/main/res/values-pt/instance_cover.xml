@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">Alterar capa</string>
+    <string name="instance_cover_reset">Restaurar capa padrão</string>
+    <string name="instance_cover_error">Não foi possível salvar a capa. Tente novamente.</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">abunəçilər</string>
+    <string name="creator_approx">%1$s-də təxmini say</string>
+    <string name="creator_youtube_update">YouTube · Təxmini say · %1$s</string>
+    <string name="creator_unavailable">Bu cihazda YouTube-ni açmaq mümkün olmadı.</string>
+</resources>

@@ -15,6 +15,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import net.kdt.pojavlaunch.GrabListener;
+import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.customcontrols.SmartInputProfiles;
 import net.kdt.pojavlaunch.customcontrols.PeripheralInputSettings;
 import net.kdt.pojavlaunch.MinecraftGLSurface;
 import net.kdt.pojavlaunch.Tools;
@@ -34,6 +36,24 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
 
     private int mInputDeviceIdentifier = Integer.MIN_VALUE;
     private boolean mDeviceSupportsRelativeAxis;
+    private boolean mMouseSeen;
+    private boolean mOwnsMenuCursor;
+    private boolean mLauncherMenuOpen;
+
+    public void setLauncherMenuOpen(boolean open) {
+        if (mLauncherMenuOpen == open) return;
+        mLauncherMenuOpen = open;
+        handleAutomaticCapture();
+    }
+
+    static int menuSpeed() {
+        return Math.max(0, Math.min(250, DEFAULT_PREF.getInt("physicalMouseMenuSpeed", 0)));
+    }
+
+    public void onPhysicalMouseMotion() {
+        mMouseSeen = true;
+        if (menuSpeed() > 0) handleAutomaticCapture();
+    }
 
     public AndroidPointerCapture(AbstractTouchpad touchpad, View hostView) {
         this.mTouchpad = touchpad;
@@ -67,9 +87,25 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
     }
 
     public void handleAutomaticCapture() {
+        if (mLauncherMenuOpen) {
+            if (mOwnsMenuCursor) {
+                mTouchpad.disable();
+                mOwnsMenuCursor = false;
+            }
+            if (mHostView.hasPointerCapture()) mHostView.releasePointerCapture();
+            return;
+        }
+        boolean grabbing = CallbackBridge.isGrabbing();
+        boolean menuCapture = !grabbing && mMouseSeen && menuSpeed() > 0
+                && !org.libsdl.app.SDLActivity.isSDLEditKeyboardActive()
+                && (net.kdt.pojavlaunch.MainActivity.touchCharInput == null
+                || !net.kdt.pojavlaunch.MainActivity.touchCharInput.hasFocus());
+        if (!menuCapture && mOwnsMenuCursor) {
+            mTouchpad.disable();
+            mOwnsMenuCursor = false;
+        }
         // isGrabbing checks for whether we are in menu
-        if (!CallbackBridge.isGrabbing()
-        && !PREF_MOUSE_GRAB_FORCE) {
+        if (!grabbing && !PREF_MOUSE_GRAB_FORCE && !menuCapture) {
             mHostView.releasePointerCapture();
             return;
         }
@@ -85,6 +121,10 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
 
     @Override
     public boolean onCapturedPointer(View view, MotionEvent event) {
+        if (mLauncherMenuOpen) return true;
+        if (mHostView.getParent() instanceof ControlLayout) {
+            ((ControlLayout) mHostView.getParent()).observeInput(event);
+        }
         checkSameDevice(event.getDevice());
         int action = event.getActionMasked();
         boolean motion = action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_HOVER_MOVE;
@@ -124,16 +164,25 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
             mVector[0] *= mMousePrescale;
             mVector[1] *= mMousePrescale;
             if(event.getPointerCount() < 2) {
-                mTouchpad.applyMotionVector(mVector);
+                int speed = PhysicalMouseInput.isMouseEvent(event) ? menuSpeed() : 0;
+                if (speed > 0 && mTouchpad instanceof Touchpad) {
+                    if (!mTouchpad.getDisplayState()) {
+                        mTouchpad.enable(true);
+                        mOwnsMenuCursor = true;
+                    }
+                    ((Touchpad) mTouchpad).applyMotion(mVector[0], mVector[1], speed / 100f);
+                } else {
+                    mTouchpad.applyMotionVector(mVector);
+                }
                 mScroller.resetScrollOvershoot();
             } else {
                 mScroller.performScroll(mVector);
             }
         } else if (motion) {
             CallbackBridge.sendCursorDelta(
-                    PeripheralMotion.mouseAxis(mVector[0], PeripheralInputSettings.mouseX,
+                    PeripheralMotion.mouseAxis(mVector[0], SmartInputProfiles.mouse(PeripheralInputSettings.mouseX),
                             PeripheralInputSettings.invertX, PeripheralInputSettings.pcMouse, LauncherPreferences.PREF_SCALE_FACTOR),
-                    PeripheralMotion.mouseAxis(mVector[1], PeripheralInputSettings.mouseY,
+                    PeripheralMotion.mouseAxis(mVector[1], SmartInputProfiles.mouse(PeripheralInputSettings.mouseY),
                             PeripheralInputSettings.invertY, PeripheralInputSettings.pcMouse, LauncherPreferences.PREF_SCALE_FACTOR));
         }
 

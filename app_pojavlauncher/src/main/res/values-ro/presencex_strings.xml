@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX nu a putut accepta activitatea. Verifică legătura în PresenceX.</string>
+    <string name="presencex_link">Conectează PresenceX</string>
+    <string name="presencex_enabled">Partajează activitatea Battly</string>
+    <string name="presencex_world">Partajează numele lumilor</string>
+    <string name="presencex_server">Partajează adresele serverelor</string>
+    <string name="presencex_open">Deschide PresenceX</string>
+    <string name="presencex_unlink">Deconectează PresenceX</string>
+    <string name="presencex_linked">Conectat</string>
+    <string name="presencex_not_linked">Neconectat</string>
+    <string name="presencex_unavailable">PresenceX lipsește, nu este disponibil sau nu este compatibil</string>
+    <string name="presencex_intro_title">Adu jocul tău pe Discord</string>
+    <string name="presencex_intro_body">Lasă-ți prietenii să vadă că joci Minecraft, chiar și de pe telefon. Conectează Battly cu PresenceX, iar profilul tău de Discord îți va afișa jocul în timp ce joci.\n\nAmbele aplicații sunt create de TECNO BROS Studios și acum funcționează împreună. Tu alegi dacă partajezi și numele lumii sau serverul.</string>
+    <string name="presencex_install">Instalează PresenceX</string>
+    <string name="presencex_later">Nu acum</string>
+    <string name="presencex_description">Instalează PresenceX, conectează-te la Discord în aplicație, apoi revino aici pentru a conecta Battly. Datele tale de conectare la Discord rămân în PresenceX.</string>
+    <string name="presencex_enabled_summary">Îți actualizează activitatea pe Discord în timp ce joci și restabilește prezența anterioară când ieși din Minecraft.</string>
+    <string name="presencex_world_summary">Dezactivat implicit. Permite afișarea numelor lumilor pe Discord.</string>
+    <string name="presencex_server_summary">Dezactivat implicit. Permite afișarea adreselor serverelor pe Discord.</string>
+    <string name="presencex_unlink_confirm">Deconectezi Battly de la PresenceX? Battly nu îți va mai actualiza activitatea pe Discord. Le poți conecta din nou oricând.</string>
+</resources>

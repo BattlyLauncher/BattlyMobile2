@@ -110,6 +110,37 @@ public class AdaptiveGraphicsPolicyTest {
     }
 
     @Test
+    public void threeGbArm32ReducesStartupPressureEvenIfLtwIsUnavailable() {
+        for (boolean blocked : new boolean[]{true, false}) {
+            AdaptiveGraphicsPolicy.Decision decision = new AdaptiveGraphicsPolicy.Input(
+                    "auto", "PowerVR Rogue GE8320", false, true, false, true,
+                    2816, 80, true, MOBILE_GLUES, Arrays.asList(MOBILE_GLUES, LTW),
+                    blocked ? Collections.singletonList(LTW) : Collections.emptyList()).decide();
+            assertEquals(blocked ? MOBILE_GLUES : LTW, decision.rendererId);
+            assertEquals(60, decision.resolutionPercent);
+        }
+    }
+
+    @Test
+    public void threeGbLimitsRespectUserChoicesAndOtherDevices() {
+        for (String mode : new String[]{"custom", "quality", "auto"}) {
+            boolean automatic = "auto".equals(mode);
+            AdaptiveGraphicsPolicy.Decision decision = new AdaptiveGraphicsPolicy.Input(
+                    mode, "PowerVR Rogue GE8320", false, true, false, !automatic,
+                    3072, 80, false, MOBILE_GLUES, Arrays.asList(MOBILE_GLUES, LTW),
+                    Collections.emptyList()).decide();
+            assertEquals(MOBILE_GLUES, decision.rendererId);
+            assertEquals(80, decision.resolutionPercent);
+        }
+        AdaptiveGraphicsPolicy.Decision desktop = new AdaptiveGraphicsPolicy.Input(
+                "auto", "PowerVR Rogue GE8320", false, true, true, true,
+                3072, 45, false, MOBILE_GLUES, Arrays.asList(MOBILE_GLUES, LTW),
+                Collections.emptyList()).decide();
+        assertEquals(MOBILE_GLUES, desktop.rendererId);
+        assertEquals(45, desktop.resolutionPercent);
+    }
+
+    @Test
     public void lowMemory32BitDesktopGlVersionKeepsCompatibilityRenderer() {
         AdaptiveGraphicsPolicy.Decision decision = new AdaptiveGraphicsPolicy.Input(
                 "auto", "PowerVR Rogue GE8300", false, true, true, true,

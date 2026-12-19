@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference
+        android:key="maintenance_graphics"
+        android:icon="@drawable/bui_monitor"
+        android:title="@string/maintenance_graphics_title"
+        android:summary="@string/maintenance_graphics_summary" />
+    <Preference
+        android:key="maintenance_repair"
+        android:icon="@drawable/bui_wrench"
+        android:title="@string/maintenance_repair_title"
+        android:summary="@string/maintenance_repair_summary" />
+    <Preference
+        android:key="maintenance_touch"
+        android:icon="@drawable/bui_scan"
+        android:title="@string/maintenance_touch_title"
+        android:summary="@string/maintenance_touch_summary" />
+    <Preference
+        android:key="maintenance_components"
+        android:icon="@drawable/bui_cloud_download"
+        android:title="@string/maintenance_components_title"
+        android:summary="@string/maintenance_components_summary" />
+</PreferenceScreen>

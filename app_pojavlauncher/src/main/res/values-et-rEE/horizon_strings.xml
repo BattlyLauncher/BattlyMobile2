@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Algmootor · Eksperimentaalne</string>
+    <string name="horizon_compatibility">Eksperimentaalne Android mootor. Modifikatsioone Fabric ja Forge ei toetata. Mängupuldi tugi on puudulik.</string>
+    <string name="horizon_unavailable">See konstruktsioon või Android seade ei saa käivitada Horizon.</string>
+</resources>

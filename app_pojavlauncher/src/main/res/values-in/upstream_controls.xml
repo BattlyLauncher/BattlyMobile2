@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Berlari di tepi joystick</string>
+    <string name="joystick_sprint_threshold">Ambang batas sprint: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Ambang batas lari</string>
+</resources>

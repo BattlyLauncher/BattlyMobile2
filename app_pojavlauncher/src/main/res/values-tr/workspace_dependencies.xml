@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Gerekli</string>
+    <string name="workspace_dep_optional">İsteğe bağlı</string>
+    <string name="workspace_dep_missing">Uyumlu sürüm yok</string>
+    <string name="workspace_dep_warning">Bazı bağımlılıklar eksik. Mod çalışmayabilir.</string>
+</resources>

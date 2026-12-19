@@ -1,13 +1,19 @@
 package net.kdt.pojavlaunch.utils;
 
+import android.util.AtomicFile;
+
 import androidx.annotation.NonNull;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Detects shader loaders and an actively selected shader pack without loading mod classes. */
 public final class ShaderRuntimeDetector {
@@ -20,32 +26,58 @@ public final class ShaderRuntimeDetector {
     public static Result detect(File gameDir) {
         if (gameDir == null || !gameDir.isDirectory()) return Result.NONE;
 
-        boolean pipelineInstalled = hasShaderPipeline(new File(gameDir, "mods"));
-        File irisConfig = new File(gameDir, "config/iris.properties");
-        Selection selection = irisConfig.isFile()
-                ? readSelection(irisConfig)
-                : readSelection(new File(gameDir, "optionsshaders.txt"));
-        // OptiFine can also be installed as the selected version instead of a mod JAR.
-        if (!pipelineInstalled && new File(gameDir, "optionsshaders.txt").isFile()) {
-            pipelineInstalled = true;
-        }
-        return new Result(pipelineInstalled, pipelineInstalled && selection.enabled,
-                selection.packName);
+        File config = activeConfig(gameDir);
+        if (config == null) return Result.NONE;
+        Selection selection = readSelection(config);
+        return new Result(true, selection.enabled, selection.packName);
     }
 
-    private static boolean hasShaderPipeline(File modsDir) {
-        File[] files = modsDir.listFiles();
-        if (files == null) return false;
-        for (File file : files) {
-            if (!file.isFile()) continue;
+    private static File activeConfig(File gameDir) {
+        File optifine = new File(gameDir, "optionsshaders.txt");
+        File iris = new File(gameDir, "config/iris.properties");
+        File oculus = new File(gameDir, "config/oculus.properties");
+        boolean hasIris = false, hasOculus = false, hasOther = false;
+        File[] files = new File(gameDir, "mods").listFiles();
+        if (files != null) for (File file : files) {
             String name = file.getName().toLowerCase(Locale.ROOT);
-            if (!name.endsWith(".jar") || name.endsWith(".jar.disabled")) continue;
-            if (name.contains("iris") || name.contains("oculus")
-                    || name.contains("optifine") || name.contains("canvas")) {
-                return true;
-            }
+            if (!name.endsWith(".jar") || !file.isFile()) continue;
+            hasIris |= name.contains("iris");
+            hasOculus |= name.contains("oculus");
+            hasOther |= name.contains("optifine") || name.contains("canvas");
         }
-        return false;
+        // Oculus builds may use Iris's file. Never fall through to stale OptiFine
+        // settings when a shader loader is present but has no active pack.
+        if (hasOculus && oculus.isFile()) return oculus;
+        if (hasIris || hasOculus) return iris;
+        return hasOther || optifine.isFile() ? optifine : null;
+    }
+
+    static boolean disableSelectedPack(File gameDir) throws IOException {
+        File file = activeConfig(gameDir);
+        if (file == null || !readSelection(file).enabled
+                || !file.getCanonicalPath().startsWith(gameDir.getCanonicalPath() + File.separator)) return false;
+        AtomicFile config = new AtomicFile(file);
+        String old = new String(config.readFully(), StandardCharsets.UTF_8);
+        String updated = disabledConfig(old, file.getName().endsWith(".properties"));
+        if (updated.equals(old)) return false;
+        FileOutputStream out = config.startWrite();
+        try {
+            out.write(updated.getBytes(StandardCharsets.UTF_8));
+            config.finishWrite(out);
+        } catch (IOException failure) {
+            config.failWrite(out);
+            throw failure;
+        }
+        return updated.equals(new String(config.readFully(), StandardCharsets.UTF_8));
+    }
+
+    static String disabledConfig(String text, boolean properties) {
+        String key = properties ? "enableShaders" : "shaderPack";
+        Matcher setting = Pattern.compile("(?im)^([ \\t]*" + key + "[ \\t]*[=:][ \\t]*)[^\\r\\n]*").matcher(text);
+        if (setting.find()) return setting.replaceAll(properties ? "$1false" : "$1OFF");
+        if (!properties) return text;
+        String newline = text.contains("\r\n") ? "\r\n" : "\n";
+        return text + (text.endsWith("\n") ? "" : newline) + "enableShaders=false" + newline;
     }
 
     @NonNull

@@ -1,0 +1,31 @@
+<resources>
+    <string name="battly_play_open">Google Play 上的 Battly+</string>
+    <string name="battly_play_subscribe">选择方案</string>
+    <string name="battly_play_manage">在 Google Play 中管理</string>
+    <string name="battly_play_restore">恢复购买</string>
+    <string name="battly_play_loading">正在检查你的 Google Play 订阅…</string>
+    <string name="battly_play_unavailable">Google Play 订阅服务暂时不可用。</string>
+    <string name="battly_play_pending">付款尚未完成。Google Play 确认付款后，Battly+ 将自动生效。</string>
+    <string name="battly_play_verify_error">无法验证此 Battly 账号的购买记录。请核对账号，然后尝试点按“恢复购买”。</string>
+    <string name="battly_play_already_plus">此 Battly 账号已可使用 Battly+。</string>
+    <string name="battly_play_no_purchase">在此 Google Play 账号下未找到 Battly+ 的购买记录。</string>
+    <string name="battly_play_restored">已恢复 Battly+ 订阅。</string>
+    <string name="battly_play_shared_access">在移动设备和电脑上登录同一个 Battly 账号，即可在两端使用 Battly+。你可以在 Battly Mobile 中管理 Google Play 订阅。</string>
+    <string name="battly_play_monthly">每月 %1$s</string>
+    <string name="battly_play_yearly">每年 %1$s</string>
+    <string name="battly_play_tagline">和朋友一起玩。</string>
+    <string name="battly_play_pick">选择你的订阅方案</string>
+    <string name="battly_play_membership">你的订阅</string>
+    <string name="battly_play_month">月度方案</string>
+    <string name="battly_play_year">年度方案</string>
+    <string name="battly_play_month_note">按月扣费</string>
+    <string name="battly_play_year_note">按年扣费</string>
+    <string name="battly_play_current_plan">当前方案</string>
+    <string name="battly_play_continue_month">选择月度方案并继续</string>
+    <string name="battly_play_continue_year">选择年度方案并继续</string>
+    <string name="battly_play_invites">每个房间最多可发出 50 份邀请</string>
+    <string name="battly_play_rooms">房间最长可开放 12 小时</string>
+    <string name="battly_play_capes">自定义披风</string>
+    <string name="battly_play_crossplatform">移动设备和电脑共用一个订阅方案。</string>
+    <string name="battly_play_terms">订阅会自动续费，可在 Google Play 中取消。</string>
+</resources>

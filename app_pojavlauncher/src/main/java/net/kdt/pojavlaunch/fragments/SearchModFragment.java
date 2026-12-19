@@ -4,43 +4,34 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageButton;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import android.widget.ProgressBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import androidx.core.math.MathUtils;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.kdt.SimpleArrayAdapter;
-
-import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.modloaders.modpacks.ModItemAdapter;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.CommonApi;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.ModpackApi;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.Constants;
-import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchCategory;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
-import net.kdt.pojavlaunch.profiles.VersionSelectorDialog;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 
 public class SearchModFragment extends Fragment implements ModItemAdapter.SearchResultCallback {
 
     public static final String TAG = "SearchModFragment";
     public static final String ARG_CONTENT_TYPE = "content_type";
-    private View mOverlay;
+    static final String PROFILE = "workspace_instance";
+    private WorkspaceFiltersDialog filtersDialog;
     private EditText mSearchEditText;
     private RecyclerView mRecyclerview;
     private ModItemAdapter mModItemAdapter;
@@ -78,10 +69,21 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             mSearchFilters.contentType = arguments.getInt(ARG_CONTENT_TYPE, SearchFilters.TYPE_MODPACK);
         }
 
-        // You can only access resources after attaching to current context
+        boolean embedded = arguments != null && arguments.containsKey(PROFILE);
+        if (embedded) {
+            mSearchFilters.targetProfile = arguments.getString(PROFILE);
+            mSearchFilters.source = mSearchFilters.isWorld() ? Constants.SOURCE_CURSEFORGE : Constants.SOURCE_MODRINTH;
+            mSearchFilters.order = SearchFilters.DOWNLOADS;
+            if (!mSearchFilters.isModpack() && Tools.isValidString(mSearchFilters.targetProfile)) {
+                LauncherProfiles.load();
+                net.kdt.pojavlaunch.utils.InstanceSummary info = new net.kdt.pojavlaunch.utils.InstanceSummary(
+                        LauncherProfiles.mainProfileJson.profiles.get(mSearchFilters.targetProfile));
+                mSearchFilters.mcVersion = info.version;
+                if (mSearchFilters.isMod()) mSearchFilters.loader = info.loader.toLowerCase(java.util.Locale.ROOT);
+            }
+        }
         mModItemAdapter = new ModItemAdapter(getResources(), modpackApi, this);
         ProgressKeeper.addTaskCountListener(mModItemAdapter);
-        mOverlay = view.findViewById(R.id.search_mod_overlay);
         mSearchEditText = view.findViewById(R.id.search_mod_edittext);
         mSearchProgressBar = view.findViewById(R.id.search_mod_progressbar);
         mRecyclerview = view.findViewById(R.id.search_mod_list);
@@ -90,13 +92,17 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
         mDefaultTextColor = mStatusTextView.getTextColors();
         if (mSubtitleTextView != null) mSubtitleTextView.setText(getSubtitleRes());
-        mSearchEditText.setHint(getHintRes());
+        mSearchEditText.setHint(R.string.workspace_search_id_hint);
+        if (embedded) {
+            mSubtitleTextView.setVisibility(View.GONE);
+        }
 
-        GridLayoutManager layoutManager = new GridLayoutManager(getContext(), 2);
+        int spans = getResources().getConfiguration().screenWidthDp < (embedded ? 685 : 540) ? 1 : 2;
+        GridLayoutManager layoutManager = new GridLayoutManager(getContext(), spans);
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int position) {
-                return mModItemAdapter.isFullSpanPosition(position) ? 2 : 1;
+                return mModItemAdapter.isFullSpanPosition(position) ? spans : 1;
             }
         });
         mRecyclerview.setLayoutManager(layoutManager);
@@ -108,21 +114,51 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             return true;
         });
 
-        setupFilters(view);
-
-        ImageButton filterButton = view.findViewById(R.id.search_mod_filter_button);
-        androidx.drawerlayout.widget.DrawerLayout drawer = view.findViewById(R.id.search_mod_drawer);
-        if (filterButton != null && drawer != null) {
-            filterButton.setOnClickListener(v -> drawer.openDrawer(androidx.core.view.GravityCompat.END));
+        Runnable search = () -> searchMods(mSearchEditText.getText().toString());
+        TextView filterButton = view.findViewById(R.id.search_mod_filter_button);
+        filterButton.setOnClickListener(v -> {
+            Tools.hideKeyboard(mSearchEditText);
+            if (filtersDialog != null) return;
+            filtersDialog = new WorkspaceFiltersDialog(requireContext(), modpackApi, mSearchFilters, search);
+            filtersDialog.setOnDismissListener(dialog -> filtersDialog = null);
+            filtersDialog.show();
+        });
+        if (!mSearchFilters.isWorld()) {
+            view.findViewById(R.id.bui_source).setOnClickListener(v -> {
+                Tools.hideKeyboard(mSearchEditText);
+                WorkspaceFiltersDialog.chooseSource(v, mSearchFilters, search);
+            });
         }
-
+        TextView order = view.findViewById(R.id.bui_sort);
+        String[] labels = {getString(R.string.bui_search), getString(R.string.bui_popular), getString(R.string.bui_recent)};
+        order.setText(labels[mSearchFilters.order]);
+        order.setOnClickListener(v -> {
+            Tools.hideKeyboard(mSearchEditText);
+            WorkspaceFiltersDialog.choose(v, labels, mSearchFilters.order, which -> {
+                mSearchFilters.order = which;
+                order.setText(labels[which]);
+                search.run();
+            });
+        });
+        if (getResources().getConfiguration().screenWidthDp < 715) {
+            filterButton.setContentDescription(filterButton.getText());
+            filterButton.setText(null);
+            filterButton.setCompoundDrawablePadding(0);
+        }
         searchMods(null);
     }
 
     @Override
     public void onDestroyView() {
         ProgressKeeper.removeTaskCountListener(mModItemAdapter);
+        if (filtersDialog != null) {
+            filtersDialog.setOnDismissListener(null);
+            filtersDialog.dismiss();
+            filtersDialog = null;
+        }
         mModItemAdapter.release();
+        mRecyclerview.setAdapter(null);
+        mRecyclerview = null;
         super.onDestroyView();
     }
 
@@ -148,144 +184,45 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         }
     }
 
+    @Override public boolean isInstalled(String title) {
+        return getParentFragment() instanceof LibraryCenterFragment
+                && ((LibraryCenterFragment) getParentFragment()).isInstalled(title);
+    }
+
+    void refreshInstalled() {
+        if (mRecyclerview == null) return;
+        for (int i = 0; i < mRecyclerview.getChildCount(); i++) {
+            RecyclerView.ViewHolder holder = mRecyclerview.getChildViewHolder(mRecyclerview.getChildAt(i));
+            if (holder instanceof ModItemAdapter.ViewHolder) ((ModItemAdapter.ViewHolder) holder).updateInstalled();
+        }
+    }
+
     private void searchMods(String name) {
+        TextView source = requireView().findViewById(R.id.bui_source);
+        source.setText(WorkspaceFiltersDialog.sourceName(mSearchFilters.source));
+        int art = WorkspaceFiltersDialog.sourceIcon(mSearchFilters.source);
+        source.setCompoundDrawablesRelative(LauncherUi.icon(requireContext(), art, 16, 0), null, null, null);
+        TextView filters = requireView().findViewById(R.id.search_mod_filter_button);
+        boolean active = mSearchFilters.category != null || Tools.isValidString(mSearchFilters.mcVersion)
+                || Tools.isValidString(mSearchFilters.loader);
+        filters.setSelected(active);
+        filters.setBackgroundResource(active ? R.drawable.bui_selected : R.drawable.bui_surface);
+        filters.setTextColor(active ? LauncherUi.MINT : Color.WHITE);
+        filters.setCompoundDrawablesRelative(LauncherUi.icon(requireContext(), R.drawable.bui_sliders_horizontal,
+                18, active ? LauncherUi.MINT : Color.WHITE), null, null, null);
+        if (mSubtitleTextView.getVisibility() == View.GONE) {
+            StringBuilder hint = new StringBuilder(getString(R.string.bui_search));
+            if (Tools.isValidString(mSearchFilters.loader)) hint.append(" · ").append(toLoaderLabel(mSearchFilters.loader));
+            if (Tools.isValidString(mSearchFilters.mcVersion)) hint.append(" · ").append(mSearchFilters.mcVersion);
+            if (mSearchFilters.category != null) hint.append(" · ").append(mSearchFilters.category.name);
+            mSearchEditText.setHint(hint.toString());
+        }
+        mStatusTextView.setVisibility(View.GONE);
         mSearchProgressBar.setVisibility(View.VISIBLE);
         mSearchFilters.name = name == null ? "" : name;
         mModItemAdapter.performSearchQuery(mSearchFilters);
         mModItemAdapter.loadNativeAds(requireActivity(),
                 getString(R.string.battly_workspace_native_ad_unit_id));
-    }
-
-    private void setupFilters(View view) {
-        Spinner mSourceSpinner = view.findViewById(R.id.search_mod_source_spinner);
-        Spinner mLoaderSpinner = view.findViewById(R.id.search_mod_loader_spinner);
-        Spinner mCategorySpinner = view.findViewById(R.id.search_mod_category_spinner);
-        TextView mSelectedVersion = view.findViewById(R.id.search_mod_selected_mc_version_textview);
-        Button mSelectVersionButton = view.findViewById(R.id.search_mod_mc_version_button);
-        Button mApplyButton = view.findViewById(R.id.search_mod_apply_filters);
-        Button mResetButton = view.findViewById(R.id.search_mod_reset_filters);
-
-        if (mSourceSpinner == null)
-            return; // safeguard
-
-        SimpleArrayAdapter<FilterOption<Integer>> sourceAdapter = new SimpleArrayAdapter<>(
-                java.util.Arrays.asList(getSourceOptions()));
-        SimpleArrayAdapter<FilterOption<String>> loaderAdapter = new SimpleArrayAdapter<>(
-                java.util.Arrays.asList(getLoaderOptions()));
-        SimpleArrayAdapter<SearchCategory> categoryAdapter = new SimpleArrayAdapter<>(new java.util.ArrayList<>());
-
-        mSourceSpinner.setAdapter(sourceAdapter);
-        mLoaderSpinner.setAdapter(loaderAdapter);
-        mCategorySpinner.setAdapter(categoryAdapter);
-
-        mSelectVersionButton.setOnClickListener(
-                v -> VersionSelectorDialog.open(v.getContext(), true, (id, snapshot) -> mSelectedVersion.setText(id)));
-
-        mSelectedVersion.setText(mSearchFilters.mcVersion);
-        setSpinnerSelection(mSourceSpinner, sourceAdapter,
-                option -> option.value != null && option.value.equals(mSearchFilters.source));
-        setSpinnerSelection(mLoaderSpinner, loaderAdapter, option -> option.value
-                .equals(mSearchFilters.loader == null ? SearchFilters.LOADER_ANY : mSearchFilters.loader));
-        bindCategories(categoryAdapter, mSourceSpinner, mCategorySpinner, mSearchFilters.category);
-        mSourceSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
-                bindCategories(categoryAdapter, mSourceSpinner, mCategorySpinner, mSearchFilters.category);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-
-        mApplyButton.setOnClickListener(v -> {
-            FilterOption<Integer> sourceOption = getSelectedOption(mSourceSpinner);
-            FilterOption<String> loaderOption = getSelectedOption(mLoaderSpinner);
-            SearchCategory selectedCategory = getSelectedCategory(mCategorySpinner);
-
-            mSearchFilters.mcVersion = mSelectedVersion.getText().toString();
-            mSearchFilters.source = sourceOption == null ? SearchFilters.SOURCE_ANY : sourceOption.value;
-            mSearchFilters.loader = loaderOption == null ? SearchFilters.LOADER_ANY : loaderOption.value;
-            mSearchFilters.category = selectedCategory;
-            searchMods(mSearchEditText.getText().toString());
-        });
-
-        mResetButton.setOnClickListener(v -> {
-            mSearchFilters.mcVersion = null;
-            mSearchFilters.source = SearchFilters.SOURCE_ANY;
-            mSearchFilters.loader = SearchFilters.LOADER_ANY;
-            mSearchFilters.category = null;
-            mSelectedVersion.setText(null);
-            mSourceSpinner.setSelection(0);
-            mLoaderSpinner.setSelection(0);
-            bindCategories(categoryAdapter, mSourceSpinner, mCategorySpinner, null);
-            searchMods(mSearchEditText.getText().toString());
-        });
-    }
-
-    private void bindCategories(SimpleArrayAdapter<SearchCategory> categoryAdapter, Spinner sourceSpinner,
-            Spinner categorySpinner, @Nullable SearchCategory currentCategory) {
-        FilterOption<Integer> selectedSource = getSelectedOption(sourceSpinner);
-        if (selectedSource == null || selectedSource.value == SearchFilters.SOURCE_ANY) {
-            categoryAdapter.setObjects(java.util.Collections.singletonList(new SearchCategory(SearchFilters.SOURCE_ANY,
-                    "", getString(R.string.search_filter_all_categories))));
-            categorySpinner.setEnabled(false);
-            categorySpinner.setSelection(0);
-            return;
-        }
-
-        categorySpinner.setEnabled(false);
-        categoryAdapter.setObjects(java.util.Collections.singletonList(
-                new SearchCategory(selectedSource.value, "", getString(R.string.search_filter_loading_categories))));
-        PojavApplication.sExecutorService.execute(() -> {
-            SearchFilters categoryFilters = new SearchFilters();
-            categoryFilters.contentType = mSearchFilters.contentType;
-            categoryFilters.source = selectedSource.value;
-            SearchCategory[] fetchedCategories = modpackApi.getCategories(categoryFilters);
-            Tools.runOnUiThread(() -> {
-                java.util.ArrayList<SearchCategory> categories = new java.util.ArrayList<>();
-                categories.add(
-                        new SearchCategory(selectedSource.value, "", getString(R.string.search_filter_all_categories)));
-                categories.addAll(java.util.Arrays.asList(fetchedCategories));
-                categoryAdapter.setObjects(categories);
-                categorySpinner.setEnabled(true);
-                if (currentCategory != null && currentCategory.source == selectedSource.value) {
-                    setSpinnerSelection(categorySpinner, categoryAdapter,
-                            option -> option.id.equals(currentCategory.id));
-                } else {
-                    categorySpinner.setSelection(0);
-                }
-            });
-        });
-    }
-
-    private FilterOption<Integer>[] getSourceOptions() {
-        if (mSearchFilters.isWorld()) {
-            return new FilterOption[] {
-                    new FilterOption<>(getString(R.string.search_filter_source_curseforge),
-                            Constants.SOURCE_CURSEFORGE)
-            };
-        }
-        return new FilterOption[] {
-                new FilterOption<>(getString(R.string.search_filter_source_any), SearchFilters.SOURCE_ANY),
-                new FilterOption<>(getString(R.string.search_filter_source_modrinth), Constants.SOURCE_MODRINTH),
-                new FilterOption<>(getString(R.string.search_filter_source_curseforge), Constants.SOURCE_CURSEFORGE)
-        };
-    }
-
-    private FilterOption<String>[] getLoaderOptions() {
-        if (mSearchFilters.isResourcepack() || mSearchFilters.isShader()
-                || mSearchFilters.isDatapack() || mSearchFilters.isWorld()) {
-            return new FilterOption[] {
-                    new FilterOption<>(getString(R.string.search_filter_loader_any), SearchFilters.LOADER_ANY) };
-        }
-        return new FilterOption[] {
-                new FilterOption<>(getString(R.string.search_filter_loader_any), SearchFilters.LOADER_ANY),
-                new FilterOption<>("Forge", "forge"),
-                new FilterOption<>("Fabric", "fabric"),
-                new FilterOption<>("Quilt", "quilt"),
-                new FilterOption<>("NeoForge", "neoforge")
-        };
     }
 
     private String toLoaderLabel(String loader) {
@@ -298,48 +235,6 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         if ("neoforge".equalsIgnoreCase(loader))
             return "NeoForge";
         return loader;
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T> T getSelectedOption(Spinner spinner) {
-        return (T) spinner.getSelectedItem();
-    }
-
-    private SearchCategory getSelectedCategory(Spinner spinner) {
-        SearchCategory category = (SearchCategory) spinner.getSelectedItem();
-        if (category == null || !Tools.isValidString(category.id)) {
-            return null;
-        }
-        return category;
-    }
-
-    private <T> void setSpinnerSelection(Spinner spinner, SimpleArrayAdapter<T> adapter,
-            SelectorPredicate<T> predicate) {
-        for (int i = 0; i < adapter.getCount(); i++) {
-            T item = adapter.getItem(i);
-            if (item != null && predicate.matches(item)) {
-                spinner.setSelection(i);
-                return;
-            }
-        }
-    }
-
-    private int getTitleRes() {
-        switch (mSearchFilters.contentType) {
-            case SearchFilters.TYPE_MOD:
-                return R.string.search_mod_title;
-            case SearchFilters.TYPE_RESOURCEPACK:
-                return R.string.search_resourcepack_title;
-            case SearchFilters.TYPE_SHADER:
-                return R.string.search_shader_title;
-            case SearchFilters.TYPE_DATAPACK:
-                return R.string.search_datapack_title;
-            case SearchFilters.TYPE_WORLD:
-                return R.string.search_world_title;
-            case SearchFilters.TYPE_MODPACK:
-            default:
-                return R.string.search_modpack_title;
-        }
     }
 
     private int getSubtitleRes() {
@@ -357,24 +252,6 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             case SearchFilters.TYPE_MODPACK:
             default:
                 return R.string.search_modpack_subtitle;
-        }
-    }
-
-    private int getHintRes() {
-        switch (mSearchFilters.contentType) {
-            case SearchFilters.TYPE_MOD:
-                return R.string.hint_search_mod;
-            case SearchFilters.TYPE_RESOURCEPACK:
-                return R.string.hint_search_resourcepack;
-            case SearchFilters.TYPE_SHADER:
-                return R.string.hint_search_shader;
-            case SearchFilters.TYPE_DATAPACK:
-                return R.string.hint_search_datapack;
-            case SearchFilters.TYPE_WORLD:
-                return R.string.hint_search_world;
-            case SearchFilters.TYPE_MODPACK:
-            default:
-                return R.string.hint_search_modpack;
         }
     }
 
@@ -411,26 +288,6 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             case SearchFilters.TYPE_MODPACK:
             default:
                 return R.string.search_modpack_error;
-        }
-    }
-
-    private interface SelectorPredicate<T> {
-        boolean matches(T item);
-    }
-
-    private static final class FilterOption<T> {
-        private final String label;
-        private final T value;
-
-        private FilterOption(String label, T value) {
-            this.label = label;
-            this.value = value;
-        }
-
-        @NonNull
-        @Override
-        public String toString() {
-            return label;
         }
     }
 }

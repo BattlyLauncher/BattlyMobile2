@@ -1,0 +1,5 @@
+<resources>
+    <string name="workspace_world_target_title">¿Dónde quieres importar los datapacks?</string>
+    <string name="workspace_world_target_general">Carpeta general de la instancia</string>
+    <string name="workspace_world_target_unavailable">El mundo seleccionado ya no está disponible en esta instancia. Vuelve a elegir el destino.</string>
+</resources>

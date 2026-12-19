@@ -1,0 +1,72 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:baselineAligned="false" android:background="@drawable/bg_battly_popup"
+    android:padding="1dp">
+
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="0.88" android:background="@drawable/bui_surface" android:clipToOutline="true">
+        <ImageView android:id="@+id/pose_scene" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha=".64"
+            android:importantForAccessibility="no"/>
+        <View android:layout_width="match_parent" android:layout_height="128dp"
+            android:layout_gravity="bottom" android:background="@drawable/bui_fade"/>
+        <net.kdt.pojavlaunch.views.SkinPortrait android:id="@+id/pose_preview"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_margin="8dp" android:importantForAccessibility="no"/>
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/pose_studio"
+            android:layout_width="wrap_content" android:layout_height="42dp"
+            android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="12dp"
+            android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp"
+            android:background="@drawable/bg_battly_popup" android:text="@string/studio_title"
+            android:textSize="13sp" android:fontFamily="@font/poppins_bold" android:textColor="#FFFFFF"
+            app:drawableStartCompat="@drawable/bui_sparkles" app:drawableTint="#FFE05B"
+            android:drawablePadding="8dp" android:maxLines="1"/>
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="4dp"
+        android:paddingBottom="15dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
+            <net.kdt.pojavlaunch.utils.NewFeatureLabel android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:gravity="center_vertical"
+                android:text="@string/home_pose_title" android:fontFamily="@font/poppins_bold"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="18sp"
+                android:maxLines="1" android:textColor="#FFFFFF"/>
+            <ImageButton android:id="@+id/pose_reset" android:layout_width="44dp" android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless" app:srcCompat="@drawable/bui_rotate_ccw"
+                android:contentDescription="@string/maintenance_reset" app:tint="#C4CFD5"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
+            android:background="@drawable/bui_surface" android:gravity="center_vertical">
+            <ImageButton android:id="@+id/pose_previous" android:layout_width="46dp" android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground" app:srcCompat="@drawable/bui_chevron_right"
+                android:rotation="180" android:contentDescription="@string/home_pose_prev" app:tint="#92EFD2"/>
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/pose_name" android:layout_width="0dp"
+                android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+                android:textStyle="bold" android:textColor="#92EFD2" android:accessibilityLiveRegion="polite"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="15sp"
+                android:maxLines="1"/>
+            <ImageButton android:id="@+id/pose_next" android:layout_width="46dp" android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground" app:srcCompat="@drawable/bui_chevron_right"
+                android:contentDescription="@string/home_pose_next" app:tint="#92EFD2"/>
+        </LinearLayout>
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:scrollbars="none" android:fillViewport="true">
+            <LinearLayout android:id="@+id/pose_sliders" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="vertical"/>
+        </ScrollView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="42dp">
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/pose_cancel" android:layout_width="0dp"
+                android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="8dp"
+                android:gravity="center" android:text="@string/global_cancel" android:background="@drawable/bui_surface"
+                android:textColor="#FFFFFF" android:textStyle="bold" android:maxLines="1"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp"/>
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/pose_save" android:layout_width="0dp"
+                android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+                android:background="@drawable/bui_play" android:text="@string/global_save"
+                android:textColor="#082429" android:textStyle="bold" android:maxLines="1"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

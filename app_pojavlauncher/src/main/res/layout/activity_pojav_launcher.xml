@@ -63,6 +63,9 @@
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/launcher_panel_navigation"
+                    android:background="#F70B141B"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="8dp"
@@ -73,7 +76,7 @@
                     app:layout_constraintTop_toTopOf="parent">
 
                     <ImageButton
-                        android:id="@+id/launcher_back_button"
+                        android:id="@+id/launcher_back_button" android:stateListAnimator="@animator/bui_press"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
                         android:background="@android:color/transparent"
@@ -92,7 +95,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="8dp"
                         android:ellipsize="end"
-                        android:fontFamily="@font/noto_sans_bold"
+                        android:fontFamily="@font/poppins_bold"
                         android:maxLines="1"
                         android:textColor="#F7F8FB"
                         android:textSize="18sp"
@@ -103,164 +106,21 @@
                         tools:text="Panel" />
 
                     <ImageButton
-                        android:id="@+id/launcher_home_button"
+                        android:id="@+id/launcher_home_button" android:stateListAnimator="@animator/bui_press"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
                         android:background="@android:color/transparent"
                         android:contentDescription="@string/launcher_nav_home"
                         android:padding="10dp"
                         android:scaleType="centerInside"
-                        android:src="@drawable/ic_menu_home"
+                        android:src="@drawable/bui_house"
                         app:tint="#FFFFFFFF"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <LinearLayout
-                    android:id="@+id/brand_block"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    app:layout_constraintBottom_toBottomOf="@+id/top_actions"
-                    app:layout_constraintEnd_toStartOf="@+id/top_actions"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="@+id/top_actions">
-
-                    <ImageView
-                        android:layout_width="25dp"
-                        android:layout_height="25dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/logo" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:fontFamily="@font/noto_sans_bold"
-                        android:text="@string/app_name"
-                        android:textColor="#F7F8FB"
-                        android:textSize="20sp" />
-
-                    <TextView
-                        android:id="@+id/launcher_build_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:fontFamily="@font/noto_sans_bold"
-                        android:text="@string/launcher_mobile_badge"
-                        android:textAllCaps="true"
-                        android:textColor="#8b9aa7d5"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/top_actions"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <ImageButton
-                        android:id="@+id/library_button"
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="@drawable/bg_battly_launcher_chip"
-                        android:contentDescription="@string/library_button_desc"
-                        android:elevation="6dp"
-                        android:padding="13dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/minecraft_bookshelf" />
-
-                    <ImageButton
-                        android:id="@+id/news_button"
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="@drawable/bg_battly_launcher_chip"
-                        android:contentDescription="@string/control_hub_title"
-                        android:elevation="6dp"
-                        android:padding="13dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_battly_gamepad_line" />
-
-                    <ImageButton
-                        android:id="@+id/social_button"
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="@drawable/bg_battly_launcher_chip"
-                        android:contentDescription="@string/battly_social_title"
-                        android:elevation="6dp"
-                        android:padding="15dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_battly_social" />
-
-                    <FrameLayout
-                        android:id="@+id/battly_hub_button_container"
-                        android:layout_width="64dp"
-                        android:layout_height="62dp"
-                        android:layout_marginEnd="4dp"
-                        android:visibility="gone">
-
-                        <ImageButton
-                            android:id="@+id/skin_button"
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:layout_gravity="start|bottom"
-                            android:background="@drawable/bg_battly_launcher_chip"
-                            android:contentDescription="@string/battly_hub_title"
-                            android:elevation="6dp"
-                            android:padding="14dp"
-                            android:scaleType="centerInside"
-                            android:src="@drawable/logo" />
-
-                        <TextView
-                            android:id="@+id/battly_worlds_new_badge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="20dp"
-                            android:layout_gravity="top|end"
-                            android:background="@drawable/bg_battly_new_badge"
-                            android:elevation="12dp"
-                            android:fontFamily="@font/noto_sans_bold"
-                            android:gravity="center"
-                            android:minWidth="36dp"
-                            android:paddingStart="7dp"
-                            android:paddingEnd="7dp"
-                            android:text="@string/battly_new_badge"
-                            android:textColor="#FF10221E"
-                            android:textSize="9sp" />
-                    </FrameLayout>
-
-                    <com.kdt.mcgui.mcAccountSpinner
-                        android:id="@+id/account_spinner"
-                        android:layout_width="192dp"
-                        android:layout_height="54dp"
-                        android:layout_marginEnd="14dp"
-                        android:background="@drawable/bg_battly_launcher_account"
-                        android:dropDownVerticalOffset="56dp"
-                        android:dropDownWidth="232dp"
-                        android:dropDownHeight="260dp"
-                        android:elevation="6dp"
-                        android:popupBackground="@drawable/bg_battly_form_panel"
-                        android:spinnerMode="dropdown" />
-
-                    <ImageButton
-                        android:id="@+id/setting_button"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@android:color/transparent"
-                        android:contentDescription="@string/mcl_options"
-                        android:padding="6dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_sharp_settings_24"
-                        app:tint="#FFFFFFFF" />
-                </LinearLayout>
+                <include layout="@layout/launcher_top_bar"/>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.fragment.app.FragmentContainerView

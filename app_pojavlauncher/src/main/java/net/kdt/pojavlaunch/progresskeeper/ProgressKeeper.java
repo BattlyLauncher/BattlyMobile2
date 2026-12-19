@@ -2,43 +2,87 @@ package net.kdt.pojavlaunch.progresskeeper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 public class ProgressKeeper {
     private static final HashMap<String, List<ProgressListener>> sProgressListeners = new HashMap<>();
-    private static final HashMap<String, ProgressState> sProgressStates = new HashMap<>();
+    private static final LinkedHashMap<String, ProgressState> sProgressStates = new LinkedHashMap<>();
+    // Concurrent downloads share one installation record for the foreground service.
+    private static final LinkedHashMap<DownloaderProgressWrapper, ProgressState> sBatches = new LinkedHashMap<>();
     private static final List<TaskCountListener> sTaskCountListeners = new ArrayList<>();
 
-    public static synchronized void submitProgress(String progressRecord, int progress, int resid, Object... va) {
-        ProgressState progressState = sProgressStates.get(progressRecord);
-        boolean shouldCallStarted = progressState == null;
-        boolean shouldCallEnded = resid == -1 && progress == -1;
-        if(shouldCallEnded) {
-            shouldCallStarted = false;
-            sProgressStates.remove(progressRecord);
-            updateTaskCount();
-        }else if(shouldCallStarted){
-            sProgressStates.put(progressRecord, (progressState = new ProgressState()));
-            updateTaskCount();
-        }
-        if(progressState != null) {
-            progressState.progress = progress;
-            progressState.resid = resid;
-            progressState.varArg = va;
-        }
+    public static void submitProgress(String key, int progress, int resid, Object... args) {
+        publish(key, progress, resid, args, null);
+    }
 
-        List<ProgressListener> progressListeners = sProgressListeners.get(progressRecord);
-        if(progressListeners != null)
-            for(ProgressListener listener : progressListeners) {
-                    if(shouldCallStarted) listener.onProgressStarted();
-                    else if(shouldCallEnded) listener.onProgressEnded();
-                    else listener.onProgressUpdated(progress, resid, va);
+    public static void submitTransfer(String key, TransferProgress sample, int resid, Object... args) {
+        if (sample == null) return;
+        publish(key, sample.percent(), resid, args, sample);
+    }
+
+    static synchronized void reportBatch(DownloaderProgressWrapper source, ProgressState state) {
+        sBatches.put(source, state);
+        publish(state.key, state.progress, state.resid, state.varArg, state.transfer);
+    }
+
+    static synchronized void endBatch(DownloaderProgressWrapper source) {
+        ProgressState finished = sBatches.remove(source);
+        if (finished != null) refreshVisibility(finished.key);
+    }
+
+    public static synchronized void publish(String key, int progress, int resid, Object[] args, TransferProgress sample) {
+        boolean ended = resid == -1 && progress == -1;
+        boolean started = !sProgressStates.containsKey(key);
+        if (ended) {
+            for (ProgressState batch : sBatches.values()) {
+                if (key.equals(batch.key)) {
+                    publish(key, batch.progress, batch.resid, batch.varArg, batch.transfer);
+                    return;
+                }
             }
+            if (sProgressStates.remove(key) == null) return;
+        } else {
+            sProgressStates.put(key, new ProgressState(key, progress, resid, args, sample));
+        }
+        if (started || ended) updateTaskCount();
+        List<ProgressListener> listeners = sProgressListeners.get(key);
+        if (listeners == null) return;
+        for (ProgressListener listener : new ArrayList<>(listeners)) {
+            if (ended) listener.onProgressEnded();
+            else {
+                if (started) listener.onProgressStarted();
+                listener.onProgressUpdated(progress, resid, args);
+            }
+        }
+    }
+
+    public static synchronized ProgressState current(String key) {
+        return sProgressStates.get(key);
+    }
+
+    public static synchronized void refreshVisibility(String key) {
+        List<ProgressListener> listeners = sProgressListeners.get(key);
+        if (listeners != null) {
+            for (ProgressListener listener : new ArrayList<>(listeners)) listener.onVisibilityChanged();
+        }
+    }
+
+    public static synchronized List<ProgressState> snapshot() {
+        List<ProgressState> rows = new ArrayList<>();
+        for (ProgressState state : sProgressStates.values()) {
+            int before = rows.size();
+            for (ProgressState batch : sBatches.values()) {
+                if (state.key.equals(batch.key)) rows.add(batch);
+            }
+            if (rows.size() == before) rows.add(state);
+        }
+        return rows;
     }
 
     private static synchronized void updateTaskCount() {
         int count = sProgressStates.size();
-        for(TaskCountListener listener : sTaskCountListeners) {
+        for(TaskCountListener listener : new ArrayList<>(sTaskCountListeners)) {
             listener.onUpdateTaskCount(count);
         }
     }

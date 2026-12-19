@@ -28,10 +28,23 @@ public class PojavApplication extends Application {
 	public static final String CRASH_REPORT_TAG = "PojavCrashReport";
 	public static final ExecutorService sExecutorService = new ThreadPoolExecutor(4, 4, 500, TimeUnit.MILLISECONDS,  new LinkedBlockingQueue<>());
 	private static PojavApplication sInstance;
+	private volatile Resources localizedResources;
 	private boolean webViewDirectoryConfigured;
 
 	public static Context getAppContext() {
 		return sInstance;
+	}
+
+	void refreshLocale() {
+		// Read this only on entry: "Later" must keep the entire session in one language.
+		LauncherPreferences.PREF_FORCE_ENGLISH = androidx.preference.PreferenceManager
+				.getDefaultSharedPreferences(this).getBoolean("force_english", false);
+		localizedResources = LocaleUtils.applicationResources(getBaseContext());
+	}
+
+	@Override public Resources getResources() {
+		Resources resources = localizedResources;
+		return resources == null ? super.getResources() : resources;
 	}
 	
 	@Override
@@ -39,6 +52,7 @@ public class PojavApplication extends Application {
 		super.onCreate();
 		if (!webViewDirectoryConfigured) configureWebViewDataDirectory(this);
 		sInstance = this;
+		refreshLocale();
 		ContextExecutor.setApplication(this);
 		if (FirebaseProcessGuard.isLauncherProcess(this)) {
 			Telemetry.initialize(this);
@@ -160,6 +174,6 @@ public class PojavApplication extends Application {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        LocaleUtils.setLocale(this);
+        localizedResources = LocaleUtils.applicationResources(getBaseContext());
     }
 }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX белсенділікті қабылдай алмады. PresenceX ішіндегі байланысты тексеріңіз.</string>
+    <string name="presencex_link">PresenceX байланыстыру</string>
+    <string name="presencex_enabled">Battly белсенділігін бөлісу</string>
+    <string name="presencex_world">Әлем атауларын бөлісу</string>
+    <string name="presencex_server">Сервер мекенжайларын бөлісу</string>
+    <string name="presencex_open">PresenceX ашу</string>
+    <string name="presencex_unlink">PresenceX байланысын үзу</string>
+    <string name="presencex_linked">Байланыстырылған</string>
+    <string name="presencex_not_linked">Байланыстырылмаған</string>
+    <string name="presencex_unavailable">PresenceX орнатылмаған, қолжетімсіз немесе үйлесімсіз</string>
+    <string name="presencex_intro_title">Ойыныңды Discord-қа әкел</string>
+    <string name="presencex_intro_body">Достарың Minecraft ойнап жатқаныңды көрсін, тіпті телефоннан ойнасаң да. Battly мен PresenceX-ті байланыстыр, сонда ойнап жатқанда Discord профиліңде ойының көрсетіледі.\n\nЕкі қолданбаны да TECNO BROS Studios жасаған, енді олар бірге жұмыс істейді. Әлем атауын немесе серверді де бөлісуді өзің таңдайсың.</string>
+    <string name="presencex_install">PresenceX орнату</string>
+    <string name="presencex_later">Қазір емес</string>
+    <string name="presencex_description">PresenceX орнатып, оның ішінде Discord-қа кіріңіз, содан кейін Battly байланыстыру үшін осында оралыңыз. Discord тіркелгісіне кіру деректеріңіз PresenceX ішінде қалады.</string>
+    <string name="presencex_enabled_summary">Ойын кезінде Discord белсенділігіңізді жаңартады және Minecraft-тан шыққанда алдыңғы күйіңізді қалпына келтіреді.</string>
+    <string name="presencex_world_summary">Әдепкіде өшірулі. Discord-та әлем атауларын көрсетуге рұқсат беріңіз.</string>
+    <string name="presencex_server_summary">Әдепкіде өшірулі. Discord-та сервер мекенжайларын көрсетуге рұқсат беріңіз.</string>
+    <string name="presencex_unlink_confirm">Battly мен PresenceX байланысын үзу керек пе? Battly Discord белсенділігіңізді жаңартуды тоқтатады. Оларды кез келген уақытта қайта байланыстыра аласыз.</string>
+</resources>

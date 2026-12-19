@@ -36,8 +36,8 @@ import java.util.zip.ZipInputStream;
  */
 public class CommonApi implements ModpackApi {
 
-    private final ModpackApi mCurseforgeApi;
-    private final ModpackApi mModrinthApi;
+    private final CurseforgeApi mCurseforgeApi;
+    private final ModrinthApi mModrinthApi;
     private final ModpackApi[] mModpackApis;
 
     public CommonApi(String curseforgeApiKey) {
@@ -48,6 +48,27 @@ public class CommonApi implements ModpackApi {
 
     @Override
     public SearchResult searchMod(SearchFilters searchFilters, SearchResult previousPageResult) {
+        if (previousPageResult == null) {
+            WorkspaceProjectQuery project = WorkspaceProjectQuery.parse(
+                    searchFilters.name, searchFilters.source, searchFilters.contentType);
+            if (project != null) {
+                ModItem item;
+                if (project.source == Constants.SOURCE_CURSEFORGE) {
+                    item = project.slug ? mCurseforgeApi.getModBySlug(project.type, project.id)
+                            : mCurseforgeApi.getWorkspaceModById(project.type, project.id);
+                } else {
+                    item = mModrinthApi.getWorkspaceModById(project.type, project.id);
+                }
+                if (item != null || project.slug || searchFilters.name.trim().startsWith("https://")
+                        || searchFilters.name.trim().startsWith("#")) {
+                    CommonApiSearchResult exact = new CommonApiSearchResult();
+                    exact.searchResults = new SearchResult[mModpackApis.length];
+                    exact.results = item == null ? new ModItem[0] : new ModItem[]{item};
+                    exact.totalResultCount = exact.results.length;
+                    return exact;
+                }
+            }
+        }
         CommonApiSearchResult commonApiSearchResult = (CommonApiSearchResult) previousPageResult;
         // If there are no previous page results, create a new array. Otherwise, use the one from the previous page
         SearchResult[] results = commonApiSearchResult == null ?
@@ -165,7 +186,7 @@ public class CommonApi implements ModpackApi {
         return getModpackApi(activity, zipUri).importModpack(activity, zipUri);
     }
 
-    private @NonNull ModpackApi getModpackApi(int apiSource) {
+    public @NonNull ModpackApi getModpackApi(int apiSource) {
         switch (apiSource) {
             case Constants.SOURCE_MODRINTH:
                 return mModrinthApi;

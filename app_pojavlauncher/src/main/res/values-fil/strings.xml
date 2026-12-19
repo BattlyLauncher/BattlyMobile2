@@ -193,12 +193,18 @@
     <string name="battly_plus_api_error">Hindi makakonekta ang Battly+ sa API. HTTP %1$d.</string>
     <string name="battly_plus_app_icon_applied">Na-update ang icon ng Battly.</string>
     <string name="battly_plus_app_icon_choose">Gamitin ang icon</string>
-    <string name="battly_plus_app_icon_custom_1">Battly icon 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly icon 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly icon 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly icon 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly icon 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly icon 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koral</string>
+    <string name="battly_plus_app_icon_custom_2">Mint</string>
+    <string name="battly_plus_app_icon_custom_3">Mangga</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Perlas</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalto</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diyamante</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Amatista</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">I-restart ang Battly para mailapat ang pagbabago ng wika.</string>
     <string name="battly_plus_app_icon_default">Klasikong Battly</string>
     <string name="battly_plus_app_icon_desc">Hinahayaan ka ng Battly+ na piliin ang icon na ipinapakita sa Android launcher. Ang pagbabago ay inilapat kaagad.</string>
     <string name="battly_plus_app_icon_selected">Napili</string>
@@ -338,7 +344,7 @@
     <string name="battlyworlds_friend_request_message">Magpadala ng friend request kay %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Ipinadala ang Friend request kay %1$s.</string>
     <string name="battlyworlds_friend_request_title">Magpadala ng friend request</string>
-    <string name="battlyworlds_guest_connected_simple">Buksan ang Multiplayer at sumali sa BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Buksan ang Multiplayer at sumali sa BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Kung hindi lalabas ang server, maghintay ng ilang segundo at i-refresh ang Multiplayer.</string>
     <string name="battlyworlds_guest_url">Backup na address: %1$s</string>
     <string name="battlyworlds_host">Host</string>
@@ -364,7 +370,7 @@
     <string name="battlyworlds_join">Sumali</string>
     <string name="battlyworlds_join_hint">Code ng imbitasyon</string>
     <string name="battlyworlds_join_status_preparing">Inihahanda ang pribadong LAN na koneksyon...</string>
-    <string name="battlyworlds_join_status_ready">Nakakonekta. Sa Multiplayer, sumali sa BattlyWorlds Lobby LAN server.</string>
+    <string name="battlyworlds_join_status_ready">Nakakonekta. Sa Multiplayer, sumali sa BattlyWorlds LAN server.</string>
     <string name="battlyworlds_join_status_title">Sumasali sa BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Mag-imbita</string>
     <string name="battlyworlds_lan_prompt_message">Gamitin ang BattlyWorlds upang mag-imbita ng mga kaibigan nang hindi ibinabahagi ang iyong network.</string>
@@ -374,8 +380,8 @@
     <string name="battlyworlds_logs_live">Mga live na log</string>
     <string name="battlyworlds_logs_saved">Na-save bilang %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Maghanap ng mga log</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Hindi available ang metadata ng Terracotta</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Hindi available ang metadata ng LAN</string>
     <string name="battlyworlds_mode_guest">panauhin</string>
     <string name="battlyworlds_mode_host">Host</string>
     <string name="battlyworlds_nothing_to_copy">Wala pang invite code o address na kokopyahin.</string>
@@ -395,7 +401,7 @@
     <string name="battlyworlds_short_code_failed">Hindi magawa ang maikling code ng imbitasyon.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds uri ng error %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Kumokonekta para mag-imbita...</string>
-    <string name="battlyworlds_state_guest_ok">Nakakonekta. Gumamit ng Multiplayer at sumali sa Terracotta Lobby. Backup: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Nakakonekta. Gumamit ng Multiplayer at sumali sa BattlyWorlds. Backup: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Sinisimulan ang virtual na LAN…</string>
     <string name="battlyworlds_state_host_ok">handa na. Code ng imbitasyon: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Hinahanap ang mundo ng LAN. Buksan ang iyong mundo sa LAN sa Minecraft.</string>
@@ -408,7 +414,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">Ang BattlyWorlds ay mananatiling hindi pinagana hanggang ang Google ay nagbibigay ng VPNService ng access. Ang code ay kasama pa rin, ngunit ang tampok ay hindi maaaring magsimula sa ngayon.</string>
     <string name="battlyworlds_temporarily_disabled_short">Ang BattlyWorlds ay pansamantalang hindi pinagana.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds pansamantalang hindi pinagana</string>
-    <string name="battlyworlds_tip">Mag-host muna, pagkatapos ay buksan ang mundo sa LAN. Dapat sumali ang mga bisita sa Terracotta Lobby server sa Multiplayer.</string>
+    <string name="battlyworlds_tip">Mag-host muna, pagkatapos ay buksan ang mundo sa LAN. Dapat sumali ang mga bisita sa BattlyWorlds server sa Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Mag-host ng kwarto o sumali gamit ang isang code. Pinangangasiwaan ng Battly ang virtual na LAN sa background.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">Ang BattlyWorlds ay nangangailangan ng pahintulot ng VPN upang gawin ang virtual na LAN.</string>
@@ -466,7 +472,7 @@
     <string name="credits_primary_development">Pangunahing pag-unlad</string>
     <string name="credits_section_title">Mga kredito</string>
     <string name="credits_unaffiliated">Ang app na ito ay hindi kaakibat sa Minecraft, Mojang o Microsoft.</string>
-    <string name="credits_version">Bersyon 2.2.9</string>
+    <string name="credits_version">Bersyon 2.4.0</string>
     <string name="ctrl_applied_success">Matagumpay na nailapat ang kontrol na "%1$s".</string>
     <string name="ctrl_apply_btn">Ilapat ang kontrol</string>
     <string name="ctrl_apply_msg">I-download at ilapat ang "%1$s" bilang iyong control layout?</string>
@@ -661,7 +667,7 @@
     <string name="java_runtime_download_progress">Dina-download ang Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Ini-install ang Java 8</string>
     <string name="java_runtime_download_waiting">Inihahanda ang pag-download ng Java 8...</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launcher batay sa PojavLauncher at Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Mga Kredito&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -672,11 +678,11 @@
         • GNU GPLv3 at mga bahagi ng third-party na kasama sa proyekto.&lt;br/&gt;
         • OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j at higit pa sa ilalim ng kanilang mga orihinal na lisensya.&lt;br/&gt;&lt;br/&gt;
         Ang app na ito ay hindi kaakibat sa Minecraft, Mojang o Microsoft.</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">I-download</string>
     <string name="launcher_download_modpack">Mag-import ng modpack</string>
     <string name="launcher_execute">Maglaro</string>
-    <string name="launcher_mobile_badge">Mobile 2.2.9</string>
+    <string name="launcher_mobile_badge">Mobile 2.4.0</string>
     <string name="launcher_nav_back">Bumalik ka</string>
     <string name="launcher_nav_home">Bumalik sa bahay</string>
     <string name="launcher_nav_workspace">Battly Workspace</string>
@@ -1107,11 +1113,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Magmungkahi ng pagho-host gamit ang Battly Worlds pagkatapos magbukas ng mundo sa LAN</string>
     <string name="battlyworlds_auto_lan_title">Awtomatikong matukoy ang LAN mundo</string>
-    <string name="battlyworlds_close_on_exit_summary">Idiskonekta ang Terracotta at mag-expire ang aktibong kwarto kapag nagsara ang laro</string>
+    <string name="battlyworlds_close_on_exit_summary">Idiskonekta ang Battly Worlds at mag-expire ang aktibong kwarto kapag nagsara ang laro</string>
     <string name="battlyworlds_close_on_exit_title">Isara ang silid kapag umaalis sa Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Ipakita ang mga abiso kapag nagbago ang virtual LAN na koneksyon</string>
     <string name="battlyworlds_connection_alerts_title">Mga alerto sa koneksyon</string>
-    <string name="battlyworlds_connection_status_summary">Node: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Node: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Katayuan ng koneksyon</string>
     <string name="battlyworlds_connection_test_failed">Hindi maabot ang %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Node: %1$s\nLatency: %2$d ms\n%3$s</string>
@@ -1121,7 +1127,7 @@
     <string name="battlyworlds_default_visibility_summary">Piliin kung pribado o pampubliko ang mga bagong kwarto</string>
     <string name="battlyworlds_default_visibility_title">Default na kwarto</string>
     <string name="battlyworlds_diagnostics_empty">Wala pang magagamit na mga log ng Battly Worlds.</string>
-    <string name="battlyworlds_diagnostics_summary">Buksan, hanapin at ibahagi ang mga log ng Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Buksan, hanapin at ibahagi ang mga log ng Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">Mga diagnostic ng Battly Worlds</string>
     <string name="battlyworlds_duration_hours">%1$d na oras</string>
     <string name="battlyworlds_duration_summary">%1$d oras na napili · limitasyon ng account: %2$d oras</string>
@@ -1186,7 +1192,7 @@
     <string name="customctrl_voice_microphone_off">NAKA-OFF ang MIC</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">NAKA-OFF ang AUDIO</string>
-    <string name="battlyworlds_member_joined">Sumali sa Battly Worlds room</string>
+    <string name="battlyworlds_member_joined">Sumali sa kuwarto</string>
     <string name="battlyworlds_voice_title">Voice chat</string>
     <string name="battlyworlds_voice_description">Makipag-usap sa mga tao sa Battly Worlds room na ito. Direktang ipinapadala ang audio sa pagitan ng mga kalahok.</string>
     <string name="battlyworlds_voice_join">Samahan ang boses</string>
@@ -1264,7 +1270,7 @@
     <string name="world_install_button">I-install ang mundo</string>
     <string name="world_install_success">%1$s na naka-install sa pagkakataong ito</string>
 
-    <string name="battly_whats_new_transition_desc">Ang iyong mga pagkakataon ay nananatili sa lugar. Pahintulutan ang mga pinagkakatiwalaang panlabas na plugin sa Mga Setting bago gamitin ang mga ito.</string>
+    <string name="battly_whats_new_transition_desc">Nananatili sa lugar ang iyong mga instance at setting.</string>
     <string name="download_action_import_mods_title">Mag-import ng mga panlabas na mod</string>
     <string name="download_action_import_mods_subtitle">Pumili ng isa o higit pang `.jar` file at idagdag ang mga ito sa napiling instance.</string>
     <string name="library_installed_show_more">Ipakita ang %1$d pa</string>
@@ -1274,20 +1280,20 @@
     <string name="library_import_mods_success">Nag-import ng %1$d mods sa %2$s.</string>
     <string name="library_import_mods_partial">Mga na-import na %1$d mod sa %2$s · Hindi ma-import ang mga %3$d na file.</string>
     <string name="library_import_mods_error">Hindi ma-import ang mga napiling mod.</string>
-    <string name="battly_whats_new_action_start">I-explore ang 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Ang mga tugon sa pag-login ay dapat tumugma sa isang nakabinbing kahilingan, mag-expire pagkalipas ng maikling panahon at maaari lamang tanggapin nang isang beses.</string>
-    <string name="battly_whats_new_compatibility_title">Mas ligtas na Discord na pag-sign in</string>
-    <string name="battly_whats_new_controllers_desc">Ang pagbabahagi ng isang folder ay hindi na nagbibigay-daan sa pag-access sa iba pang mga folder sa labas ng pahintulot na iyong ibinigay.</string>
-    <string name="battly_whats_new_controllers_title">Protektadong pagbabahagi ng file</string>
-    <string name="battly_whats_new_desc">Mas ligtas na pag-install ng modpack, pagbabahagi ng file at awtorisasyon ng panlabas na plugin.</string>
-    <string name="battly_whats_new_instances_desc">Ang mga nilalaman ng archive at mga na-download na file ay mananatili sa loob ng kanilang itinalagang instance, nang hindi binabago ang iba pang mga instance.</string>
-    <string name="battly_whats_new_instances_title">Protektadong pag-install ng modpack</string>
-    <string name="battly_whats_new_recovery_desc">I-activate ang analytics ng paggamit kapag nagsimula ang Battly, maliban sa offline mode. Ang mga tala sa paglabas at mga mensahe ng plugin ay naisalin na.</string>
-    <string name="battly_whats_new_recovery_title">Mga istatistika at pagsasalin</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Handa na ang Battly 2.2.9</string>
-    <string name="battly_whats_new_worlds_desc">Ang mga panlabas na plugin ay nangangailangan ng pahintulot bago gamitin. Ang mga dating naka-install na plugin ay dapat pahintulutan muli nang isang beses.</string>
-    <string name="battly_whats_new_worlds_title">Ang iyong mga pahintulot sa plugin</string>
+    <string name="battly_whats_new_action_start">I-explore ang update</string>
+    <string name="battly_whats_new_workspace_desc">Mag-filter ayon sa bersyon at mod loader o mag-import ng mga mod, mundo, shader, texture at data pack. Sa Battly+ puwede mong ipila ang mga pag-install.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Silipin ang mga layout sa Marketplace at magpalit ng PvP profile habang naglalaro. Pinahusay namin ang keyboard, mouse, controller at touch controls sa Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Mga kontrol sa bawat laro</string>
+    <string name="battly_whats_new_desc">Tingnan ang bagong home screen at mga menu. Pumili ng skin sa Marketplace, ayusin ang 3D pose at maghanap ng setting ayon sa pangalan.</string>
+    <string name="battly_whats_new_replay_desc">I-save ang huling ilang segundo ng laro bilang clip mula sa side menu. Sa Studio, mag-pose at magpakuha ng litrato kasama ang kaibigan mo.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Sa Studio, mag-pose at magpakuha ng litrato kasama ang kaibigan mo.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Handa na ang Battly 2.4.0</string>
+    <string name="battly_whats_new_worlds_desc">Ibahagi ang mga mod at texture ng mundo mo nang hindi binabago ang mga instance ng mga kaibigan mo. Microsoft ang gamit mo? I-link ang Battly account mo.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly na mga balat at kapa</string>
     <string name="battly_appearance_subtitle">I-preview at pamahalaan ang iyong kumpletong Minecraft na hitsura mula sa Mobile.</string>
     <string name="battly_capes_title">Battly kapa</string>
@@ -1313,8 +1319,8 @@
     <string name="native_plugins_bundled_category">Android dependency na kasama sa Battly</string>
     <string name="native_plugins_bundled_ready">Bersyon %1$s · Handa na</string>
 
-    <string name="battly_whats_new_native_title">Nananatiling available ang mga native na dependency</string>
-    <string name="battly_whats_new_native_desc">Awtomatikong gumagana ang mga built-in na aklatan. Ang mga pahintulot para sa mga panlabas na plugin ay naka-link sa pagkakakilanlan sa pag-sign ng APK.</string>
+    <string name="battly_whats_new_native_title">Mas marami nang modpack ang gumagana</string>
+    <string name="battly_whats_new_native_desc">Inayos namin ang mga error sa pag-install ng Pixelmon, pag-load ng Better MC at pagpasok sa mga mundo ng Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Pang-araw-araw na aktibidad · Mobile</string>

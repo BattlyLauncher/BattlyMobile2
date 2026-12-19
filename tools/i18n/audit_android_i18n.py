@@ -62,6 +62,16 @@ LOCALES = (
     "zh-rCN",
     "zh-rTW",
 )
+FEATURE_FILES = (
+    "battly_replay.xml", "battly_dynamic_home.xml", "battly_memories_strings.xml",
+    "battly_performance_center.xml", "battly_quick_play.xml", "battly_restore_points.xml",
+    "battly_worlds_invite_links.xml", "crash_mod_recovery.xml", "strings_smart_input_profiles.xml",
+    "studio_plus.xml", "workspace_mod_updates.xml",
+    "skin_market.xml", "launcher_activity_labels.xml", "workspace_import.xml", "workspace_world_target.xml",
+    "battly_crash_report.xml", "battly_play_billing.xml", "community_suggestions.xml",
+    "download_queue.xml", "home_skin.xml", "studio.xml", "instance_cover.xml", "launcher_ui.xml",
+    "touch_profiles.xml", "upstream_controls.xml", "workspace_install.xml",
+)
 FORMAT_PATTERN = re.compile(
     r"%(?:\d+\$)?[-#+ 0,(<]*\d*(?:\.\d+)?[a-zA-Z%]"
 )
@@ -112,11 +122,12 @@ NON_LANGUAGE_JAVA = {
 }
 
 
-def parse_strings(path: Path) -> dict[str, str]:
+def parse_strings(path: Path, *, translatable_only: bool = False) -> dict[str, str]:
     root = ET.parse(path).getroot()
     return {
         element.attrib["name"]: "".join(element.itertext()).strip()
         for element in root.findall("string")
+        if not translatable_only or element.get("translatable") != "false"
     }
 
 
@@ -124,7 +135,7 @@ def placeholders(value: str) -> list[str]:
     return sorted(FORMAT_PATTERN.findall(value))
 
 
-def audit_coverage(errors: list[str]) -> None:
+def audit_coverage(errors: list[str]) -> int:
     keys = [
         line.strip()
         for line in KEY_FILE.read_text(encoding="utf-8").splitlines()
@@ -137,11 +148,18 @@ def audit_coverage(errors: list[str]) -> None:
     for key in keys:
         if key not in base:
             errors.append(f"Unknown Battly string key: {key}")
+    for filename in FEATURE_FILES:
+        feature = parse_strings(RES_DIR / "values" / filename, translatable_only=True)
+        base.update(feature)
+        keys.extend(feature)
     for locale in LOCALES:
-        path = RES_DIR / f"values-{locale}" / "strings.xml"
-        localized = parse_strings(path)
+        localized = {}
+        # Android resolves by resource name, not filename. Regional strings override the parent locale.
+        for qualifier in dict.fromkeys((locale.split("-r")[0], locale)):
+            for path in sorted((RES_DIR / f"values-{qualifier}").glob("*.xml")):
+                localized.update(parse_strings(path))
         for key in keys:
-            if key not in localized:
+            if not localized.get(key):
                 errors.append(f"{locale}: missing {key}")
                 continue
             if key in base and placeholders(localized[key]) != placeholders(base[key]):
@@ -157,6 +175,7 @@ def audit_coverage(errors: list[str]) -> None:
                 errors.append(f"{locale}: Battly brand was translated in {key}")
             if "ZXQPH" in localized[key] or "<span" in localized[key]:
                 errors.append(f"{locale}: translation token leaked into {key}")
+    return len(set(keys))
 
 
 def audit_layouts(errors: list[str]) -> None:
@@ -194,7 +213,7 @@ def audit_java(errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    audit_coverage(errors)
+    key_count = audit_coverage(errors)
     audit_layouts(errors)
     audit_java(errors)
     if errors:
@@ -202,11 +221,6 @@ def main() -> int:
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
-    key_count = sum(
-        1
-        for line in KEY_FILE.read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.startswith("#")
-    )
     print(
         f"Battly i18n audit passed: {key_count} strings x {len(LOCALES)} locales; "
         "no translatable UI literals detected."

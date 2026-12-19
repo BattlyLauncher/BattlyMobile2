@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Reikalingas</string>
+    <string name="workspace_dep_optional">Neprivaloma</string>
+    <string name="workspace_dep_missing">Nėra suderinamos versijos</string>
+    <string name="workspace_dep_warning">Trūksta kai kurių priklausomybių. Modifikacija gali neveikti.</string>
+</resources>

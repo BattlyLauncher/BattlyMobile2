@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">প্রয়োজন</string>
+    <string name="workspace_dep_optional">ঐচ্ছিক</string>
+    <string name="workspace_dep_missing">কোন সামঞ্জস্যপূর্ণ সংস্করণ</string>
+    <string name="workspace_dep_warning">কিছু নির্ভরতা অনুপস্থিত। মোড কাজ নাও হতে পারে।</string>
+</resources>

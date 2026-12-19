@@ -1,80 +1,75 @@
 package com.kdt.mcgui;
 
-import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static net.kdt.pojavlaunch.fragments.ProfileEditorFragment.DELETED_PROFILE;
+import static net.kdt.pojavlaunch.utils.LauncherUi.dp;
 
-import android.annotation.SuppressLint;
+import android.app.Dialog;
 import android.content.Context;
-import android.os.Build;
-import android.transition.Slide;
-import android.transition.Transition;
+import android.content.ContextWrapper;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
+import android.view.Window;
 import android.widget.GridView;
-import android.widget.PopupWindow;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.res.ResourcesCompat;
+import androidx.appcompat.app.AppCompatDialog;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.fragment.app.FragmentActivity;
 
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.analytics.Telemetry;
+import net.kdt.pojavlaunch.customcontrols.gamepad.GamepadMapStore;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.fragments.ProfileEditorFragment;
 import net.kdt.pojavlaunch.fragments.ProfileTypeSelectFragment;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.profiles.ProfileAdapter;
-import net.kdt.pojavlaunch.profiles.ProfileAdapterExtra;
 import net.kdt.pojavlaunch.profiles.ProfileIconCache;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 
 import fr.spse.extended_view.ExtendedTextView;
 
-/**
- * A class implementing custom spinner like behavior, notably:
- * dropdown popup view with a custom direction.
- */
+/** Home delegates instance selection and the long-press editor shortcut to this view. */
 public class mcVersionSpinner extends ExtendedTextView {
-    private static final int VERSION_SPINNER_PROFILE_CREATE = 0;
+    private final ProfileAdapter mProfileAdapter;
+    private int mSelectedIndex;
+    private Dialog mPicker;
+    private Dialog mDeleteConfirmation;
+
     public mcVersionSpinner(@NonNull Context context) {
-        super(context);
-        init();
+        this(context, null);
     }
+
     public mcVersionSpinner(@NonNull Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
-        init();
+        this(context, attrs, android.R.attr.textViewStyle);
     }
+
     public mcVersionSpinner(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        init();
+        mProfileAdapter = new ProfileAdapter(v -> {
+            FragmentActivity activity = hostActivity();
+            dismissPicker();
+            if (activity != null) openProfileEditor(activity);
+        }, this::confirmDeleteProfile);
+
+        String requested = (String) ExtraCore.consumeValue(ExtraConstants.REFRESH_VERSION_SPINNER);
+        int index = DELETED_PROFILE.equals(requested) ? 0
+                : mProfileAdapter.resolveProfileIndex(requested == null ? getSavedProfileKey() : requested);
+        if (index >= 0) setProfileSelection(index);
+        else setSelection(0);
+
+        setOnClickListener(v -> showPicker());
     }
 
-    /* The class is in charge of displaying its own list with adapter content being known in advance */
-    private GridView mListView = null;
-    private PopupWindow mPopupWindow = null;
-    private Object mPopupAnimation;
-    private int mSelectedIndex;
-
-    private ProfileAdapter mProfileAdapter;
-
-
-    /** Set the selection AND saves it as a shared preference */
-    public void setProfileSelection(int position){
-        Object selectedItem = mProfileAdapter.getItem(position);
-        if (!(selectedItem instanceof String)) return;
-        setProfileSelection((String) selectedItem);
-    }
-
-    private void setProfileSelection(String profileKey) {
-        int position = mProfileAdapter.resolveProfileIndex(profileKey);
-        if (position < 0) return;
+    public void setProfileSelection(int position) {
+        String profileKey = mProfileAdapter.getItem(position);
+        if (profileKey == null) return;
         setSelection(position);
         if (LauncherPreferences.DEFAULT_PREF != null) {
             LauncherPreferences.DEFAULT_PREF.edit()
@@ -82,124 +77,115 @@ public class mcVersionSpinner extends ExtendedTextView {
                     .apply();
         }
         Telemetry.logProfileSelected(profileKey);
-        if (getContext() instanceof LauncherActivity) {
-            ((LauncherActivity) getContext()).refreshHomeProfileUi();
+        FragmentActivity activity = hostActivity();
+        if (activity instanceof LauncherActivity) {
+            ((LauncherActivity) activity).refreshHomeProfileUi();
         }
     }
 
-    public void setSelection(int position){
-        Object selectedItem = mProfileAdapter.getItem(position);
-        if (selectedItem == null) return;
-        if(mListView != null) mListView.setSelection(position);
-        mProfileAdapter.setView(this, selectedItem, false);
+    public void setSelection(int position) {
+        String key = mProfileAdapter.getItem(position);
+        if (key == null) return;
         mSelectedIndex = position;
+        mProfileAdapter.setSelectedKey(key);
     }
 
-    public void openProfileEditor(FragmentActivity fragmentActivity) {
-        Object currentSelection = mProfileAdapter.getItem(mSelectedIndex);
-        if(currentSelection instanceof ProfileAdapterExtra) {
-            performExtraAction((ProfileAdapterExtra) currentSelection);
-        }else{
-            Tools.swapFragment(fragmentActivity, ProfileEditorFragment.class, ProfileEditorFragment.TAG, null);
+    public void openProfileEditor(FragmentActivity activity) {
+        if (mProfileAdapter.getCount() == 0) {
+            createProfile(activity);
+        } else {
+            Tools.swapFragment(activity, ProfileEditorFragment.class, ProfileEditorFragment.TAG, null);
         }
     }
 
-    /** Reload profiles from the file, forcing the spinner to consider the new data */
-    public void reloadProfiles(){
+    private void createProfile(FragmentActivity activity) {
+        Tools.swapFragment(activity, ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null);
+    }
+
+    public void reloadProfiles() {
         mProfileAdapter.reloadProfiles();
-        int selectedIndex = mProfileAdapter.resolveProfileIndex(getSavedProfileKey());
-        if (selectedIndex < 0 && mProfileAdapter.getCount() > 0) {
-            selectedIndex = 0;
-        }
-        setSelection(selectedIndex);
+        setSelection(Math.max(0, mProfileAdapter.resolveProfileIndex(getSavedProfileKey())));
     }
 
-    /** Initialize various behaviors */
-    private void init(){
-        mProfileAdapter = new ProfileAdapter(new ProfileAdapterExtra[]{
-                new ProfileAdapterExtra(VERSION_SPINNER_PROFILE_CREATE,
-                        R.string.create_profile,
-                        ResourcesCompat.getDrawable(getResources(), R.drawable.ic_add, getContext().getTheme())),
-        });
-        // Setup various attributes
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimensionPixelSize(R.dimen._12ssp));
-        setGravity(Gravity.CENTER_VERTICAL);
-        int startPadding = getContext().getResources().getDimensionPixelOffset(R.dimen._17sdp);
-        int endPadding = getContext().getResources().getDimensionPixelOffset(R.dimen._5sdp);
-        setPaddingRelative(startPadding, 0, endPadding, 0);
-        setCompoundDrawablePadding(startPadding);
-        mProfileAdapter.setOnProfileDeleteListener(this::confirmDeleteProfile);
-        mProfileAdapter.setOnProfileClickListener(this::handleProfileItemClick);
-
-        int profileIndex;
-        String extra_value = (String) ExtraCore.consumeValue(ExtraConstants.REFRESH_VERSION_SPINNER);
-        if(extra_value != null){
-            profileIndex = extra_value.equals(DELETED_PROFILE) ? 0
-                    : getProfileAdapter().resolveProfileIndex(extra_value);
-        }else
-            profileIndex = mProfileAdapter.resolveProfileIndex(getSavedProfileKey());
-
-        if (profileIndex >= 0) {
-            setProfileSelection(profileIndex);
-        } else if (mProfileAdapter.getCount() > 0) {
-            setSelection(0);
+    @Nullable
+    private FragmentActivity hostActivity() {
+        Context context = getContext();
+        while (context instanceof ContextWrapper && !(context instanceof FragmentActivity)) {
+            context = ((ContextWrapper) context).getBaseContext();
         }
+        return context instanceof FragmentActivity ? (FragmentActivity) context : null;
+    }
 
-        // Popup window behavior
-        setOnClickListener(new OnClickListener() {
-            final int offset = -getContext().getResources().getDimensionPixelOffset(R.dimen._4sdp);
-            @Override
-            public void onClick(View v) {
-                if(mPopupWindow == null) getPopupWindow();
+    private void showPicker() {
+        if (!isAttachedToWindow() || mPicker != null) return;
+        FragmentActivity activity = hostActivity();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
 
-                if(mPopupWindow.isShowing()){
-                    mPopupWindow.dismiss();
-                    return;
-                }
-                mPopupWindow.showAsDropDown(mcVersionSpinner.this, 0, offset);
-                // Post() is required for the layout inflation phase
-                post(() -> mListView.setSelection(mSelectedIndex));
+        AppCompatDialog dialog = new AppCompatDialog(activity);
+        dialog.supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setTitle(R.string.launcher_select_instance);
+        dialog.setCanceledOnTouchOutside(true);
+        View panel = inflate(dialog.getContext(), R.layout.spinner_mc_version, null);
+        dialog.setContentView(panel);
+        Window window = dialog.getWindow();
+        window.setGravity(Gravity.CENTER);
+        window.setDimAmount(0.58f);
+        window.setBackgroundDrawable(LauncherUi.shape(activity, 0xff101a21, 0xff34434b, 8));
+
+        GridView grid = panel.findViewById(R.id.profile_picker_grid);
+        grid.setAdapter(mProfileAdapter);
+        grid.setOnItemClickListener((parent, row, position, id) -> {
+            dialog.dismiss();
+            GamepadMapStore.invalidate();
+            setProfileSelection(position);
+        });
+        panel.findViewById(R.id.profile_picker_close).setOnClickListener(v -> dialog.dismiss());
+        panel.findViewById(R.id.profile_picker_create).setOnClickListener(v -> {
+            dialog.dismiss();
+            createProfile(activity);
+        });
+
+        // The spinner itself is an invisible 1dp view. Size against the host, including on resize.
+        View host = getRootView();
+        OnLayoutChangeListener resize = (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (r - l != oldR - oldL || b - t != oldB - oldT) {
+                sizePicker(window, panel, grid, host);
+            }
+        };
+        dialog.setOnDismissListener(d -> {
+            host.removeOnLayoutChangeListener(resize);
+            grid.setAdapter(null);
+            if (mPicker == dialog) mPicker = null;
+        });
+        mPicker = dialog;
+        host.addOnLayoutChangeListener(resize);
+        sizePicker(window, panel, grid, host);
+        dialog.show();
+        OneShotPreDrawListener.add(grid, () -> {
+            if (!dialog.isShowing() || grid.getChildCount() == 0) return;
+            View active = grid.getChildAt(mSelectedIndex - grid.getFirstVisiblePosition());
+            if (active == null || active.getBottom() > grid.getHeight() - grid.getPaddingBottom()) {
+                int rowHeight = grid.getChildAt(0).getHeight();
+                grid.smoothScrollToPositionFromTop(mSelectedIndex,
+                        Math.max(0, (grid.getHeight() - rowHeight) / 2), 160);
             }
         });
     }
 
-    private void performExtraAction(ProfileAdapterExtra extra) {
-        //Replace with switch-case if you want to add more extra actions
-        if (extra.id == VERSION_SPINNER_PROFILE_CREATE) {
-            Tools.swapFragment((FragmentActivity) getContext(), ProfileTypeSelectFragment.class,
-                    ProfileTypeSelectFragment.TAG, null);
-        }
-    }
-
-
-    /** Create the listView and popup window for the interface, and set up the click behavior */
-    @SuppressLint("ClickableViewAccessibility")
-    private void getPopupWindow(){
-        mListView = (GridView) inflate(getContext(), R.layout.spinner_mc_version, null);
-        mListView.setAdapter(mProfileAdapter);
-        mPopupWindow = new PopupWindow(mListView, MATCH_PARENT,
-                getContext().getResources().getDimensionPixelOffset(R.dimen._260sdp));
-        mPopupWindow.setElevation(5);
-        mPopupWindow.setClippingEnabled(false);
-
-        // Block clicking outside of the popup window
-        mPopupWindow.setOutsideTouchable(true);
-        mPopupWindow.setFocusable(true);
-        mPopupWindow.setTouchInterceptor((v, event) -> {
-            if(event.getAction() == MotionEvent.ACTION_OUTSIDE){
-                mPopupWindow.dismiss();
-                return true;
-            }
-            return false;
-        });
-
-
-        // Custom animation, nice slide in
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M){
-            mPopupAnimation = new Slide(Gravity.BOTTOM);
-            mPopupWindow.setEnterTransition((Transition) mPopupAnimation);
-            mPopupWindow.setExitTransition((Transition) mPopupAnimation);
-        }
+    private void sizePicker(Window window, View panel, GridView grid, View host) {
+        Context context = getContext();
+        int available = host.getWidth() - dp(context, 32);
+        float fontScale = getResources().getConfiguration().fontScale;
+        int width = Math.min(available, dp(context, 704));
+        boolean wide = mProfileAdapter.getCount() > 1
+                && width >= dp(context, 632) * Math.max(1f, fontScale);
+        grid.setNumColumns(wide ? 2 : 1);
+        if (!wide) width = Math.min(width, dp(context, 448));
+        int maxHeight = Math.min(host.getHeight() - dp(context, 40), dp(context, 416));
+        if (width <= 0 || maxHeight <= 0) return;
+        panel.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST));
+        window.setLayout(width, panel.getMeasuredHeight());
     }
 
     private String getSavedProfileKey() {
@@ -208,49 +194,40 @@ public class mcVersionSpinner extends ExtendedTextView {
                         LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
     }
 
-    private void handleProfileItemClick(int position, Object item) {
-        if(item instanceof String) {
-            setProfileSelection((String) item);
-            hidePopup(true);
-        }else if(item instanceof ProfileAdapterExtra) {
-            hidePopup(false);
-            performExtraAction((ProfileAdapterExtra) item);
-        }
-    }
-
-    private void confirmDeleteProfile(String profileKey) {
-        Tools.showStyledDialog(Tools.createStyledDialogBuilder(getContext())
+    private void confirmDeleteProfile(String profileKey, CharSequence label) {
+        if (mDeleteConfirmation != null && mDeleteConfirmation.isShowing()) return;
+        mDeleteConfirmation = Tools.showStyledDialog(Tools.createStyledDialogBuilder(getContext())
                 .setTitle(R.string.global_delete)
-                .setMessage(R.string.profile_delete_confirm)
+                .setMessage(getContext().getString(R.string.profile_delete_confirm) + "\n\n" + label)
                 .setPositiveButton(R.string.global_yes, (dialog, which) -> {
                     if (LauncherProfiles.mainProfileJson.profiles.size() <= 1) return;
                     ProfileIconCache.dropIcon(profileKey);
                     LauncherProfiles.mainProfileJson.profiles.remove(profileKey);
                     LauncherProfiles.write();
-                    ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, DELETED_PROFILE);
-                    mProfileAdapter.reloadProfiles();
-                    String selectedProfile = getSavedProfileKey();
-                    if (profileKey.equals(selectedProfile) && mProfileAdapter.getCount() > 0) {
+                    // This picker refreshes immediately; a queued deletion would reset the next home visit.
+                    if (profileKey.equals(getSavedProfileKey())) {
+                        mProfileAdapter.reloadProfiles();
                         setProfileSelection(0);
                     } else {
                         reloadProfiles();
                     }
-                    hidePopup(false);
+                    dismissPicker();
                 })
                 .setNegativeButton(R.string.global_no, null));
+        mDeleteConfirmation.setOnDismissListener(d -> {
+            if (mDeleteConfirmation == d) mDeleteConfirmation = null;
+        });
     }
 
-    private void hidePopup(boolean animate) {
-        if(mPopupWindow == null) return;
-        if(!animate && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            mPopupWindow.setEnterTransition(null);
-            mPopupWindow.setExitTransition(null);
-            mPopupWindow.dismiss();
-            mPopupWindow.setEnterTransition((Transition) mPopupAnimation);
-            mPopupWindow.setExitTransition((Transition) mPopupAnimation);
-        }else {
-            mPopupWindow.dismiss();
-        }
+    private void dismissPicker() {
+        if (mPicker != null) mPicker.dismiss();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (mDeleteConfirmation != null) mDeleteConfirmation.dismiss();
+        dismissPicker();
+        super.onDetachedFromWindow();
     }
 
     public ProfileAdapter getProfileAdapter() {

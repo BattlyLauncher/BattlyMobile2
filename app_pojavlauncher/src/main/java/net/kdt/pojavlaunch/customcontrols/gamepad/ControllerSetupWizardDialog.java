@@ -139,22 +139,22 @@ public final class ControllerSetupWizardDialog extends Dialog {
         int availableHeight = Math.max(1,
                 windowHeight - root.getPaddingTop() - root.getPaddingBottom());
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                availableWidth,
-                availableHeight,
+                Math.min(availableWidth, dp(880)),
+                Math.min(availableHeight, dp(536)),
                 Gravity.CENTER);
         panel.setLayoutParams(params);
         boolean compact = availableHeight < dp(390);
-        panel.setPadding(dp(compact ? 8 : 12), dp(compact ? 7 : 10),
-                dp(compact ? 8 : 12), dp(compact ? 7 : 10));
+        int side = dp(compact ? 14 : 20);
+        panel.setPadding(side, dp(compact ? 10 : 16), side, dp(compact ? 14 : 18));
         applyCompactTypography(compact);
     }
 
     private void applyCompactTypography(boolean compact) {
-        setTextSize(R.id.controller_setup_title, compact ? 15 : 21);
-        setTextSize(R.id.controller_setup_device, compact ? 9 : 11);
-        setTextSize(R.id.controller_setup_step, compact ? 14 : 18);
-        setTextSize(R.id.controller_setup_instruction, compact ? 9 : 12);
-        setTextSize(R.id.controller_setup_note, compact ? 8 : 10);
+        setTextSize(R.id.controller_setup_title, compact ? 14 : 17);
+        setTextSize(R.id.controller_setup_device, compact ? 11 : 12);
+        setTextSize(R.id.controller_setup_step, compact ? 14 : 17);
+        setTextSize(R.id.controller_setup_instruction, compact ? 11 : 12);
+        setTextSize(R.id.controller_setup_note, compact ? 11 : 12);
     }
 
     private void setTextSize(int viewId, int sp) {

@@ -66,6 +66,57 @@ public final class ModCompatibilityAnalyzer {
     public static Analysis analyze(String source) {
         if (source == null || source.trim().isEmpty()) return Analysis.none();
         String lower = source.toLowerCase(Locale.ROOT);
+        if (lower.contains("incompatibleclasschangeerror")
+                && lower.contains("letmedespawn$equiplootstack")) {
+            return new Analysis(true, "Fabric", "Let Me Despawn calls a Minecraft method with an incompatible signature.",
+                    "Update Let Me Despawn to a build for this exact Minecraft version, or disable it. Changing LWJGL or the renderer will not repair this mod's Java API mismatch.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source));
+        }
+        if (lower.contains("nosuchmethoderror") && lower.contains("class_342.method_1870")
+                && lower.contains("me.shedaniel.clothconfig2")) {
+            return new Analysis(true, "Fabric", "Cloth Config does not match this Minecraft version.",
+                    "Install the Cloth Config build for this exact Minecraft version. Do not remove every mod or change Java to work around a missing Minecraft method.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source));
+        }
+        if (lower.contains("invalidinjectionexception") && lower.contains("sodium.mixins.json")
+                && lower.contains("net.vulkanmod.mixin") && lower.contains("merged by")) {
+            return new Analysis(true, "Fabric", "Sodium and VulkanMod are replacing the same renderer classes.",
+                    "Disable VulkanMod to keep Sodium and its addons, or use a separate instance for VulkanMod. This is not the Vulkan renderer selected in Battly settings. Battly does not delete either mod.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source));
+        }
+        if (lower.contains("invalidmodfileexception") && lower.contains("[accesstransformers]")
+                && lower.contains("multi-object list") && lower.contains("dynamic-fps-")
+                && lower.contains("1.20.0-forge.jar")
+                && (lower.contains("minecraft=26.") || lower.contains("--version, 26."))) {
+            return new Analysis(true, "Forge",
+                    "This Minecraft 26.x instance is loading a Dynamic FPS build for Minecraft 1.20.x.",
+                    "Use the modpack's Minecraft 1.20.1 instance or install mods explicitly made for the selected Minecraft 26.x version. Do not edit accessTransformers or delete worlds to bypass this version mismatch.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source.substring(Math.max(0, source.indexOf("InvalidModFileException")))));
+        }
+        if (lower.contains("resolutionexception") && lower.contains("modules org.lwjglx and org.lwjgl export package org.lwjgl")) {
+            return new Analysis(true, "Forge",
+                    "Two LWJGL modules export the same Java package.",
+                    "Repair the bundled LWJGL component and update Battly. An old LWJGL 2 bridge must not be mixed into a modern Forge runtime; changing the renderer or removing unrelated mods will not repair the module path.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source));
+        }
+        if (lower.contains("toni.missingmodschecker.missingmodswindow.open")
+                && lower.contains("java.awt.insets.initids")) {
+            return new Analysis(true, "Fabric",
+                    "Missing Mods Checker tried to open a desktop window to request missing pack files.",
+                    "Check config/missing_mods_checker.json in this instance. Install the listed mods and resource packs in their respective folders, then launch again.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source));
+        }
+        if (lower.contains("failed loading native physx libraries")
+                && lower.contains("unsatisfiedlinkerror")
+                && lower.contains("libphysxjnibindings")
+                && (lower.contains("libstdc++.so.6") || lower.contains("libc.so.6")
+                    || lower.contains("em_x86_64") || lower.contains("em_aarch64"))) {
+            int cause = lower.indexOf("failed loading native physx libraries");
+            return new Analysis(true, lower.contains("net.minecraftforge") ? "Forge" : detectLoader(lower),
+                    "Physics Mod could not load its desktop PhysX native library on Android. Mod resources could not finish loading.",
+                    "Use an Android compatibility addon matching this Physics Mod and PhysX version, or disable Physics Mod. Do not remove Oculus or Embeddium or replace Android system libraries. Missing mod textures and translations are secondary to this loading failure.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source.substring(Math.max(0, source.lastIndexOf('\n', cause)))));
+        }
         if (lower.contains("net.hnt3r.utils.hunterprotection") && lower.contains("kernel32")) {
             return new Analysis(true, "Fabric",
                     "This Hunter client build requires Windows kernel32 and cannot run on Android.",
@@ -105,7 +156,20 @@ public final class ModCompatibilityAnalyzer {
                     "", "", Collections.singletonList(conflict.freeze()),
                     primaryExcerpt(source));
         }
-        if (lower.contains("embeddium.mixins.json") && lower.contains("optifine")) {
+        if (lower.contains("nullpointerexception")
+                && lower.contains("net.minecraftforge.resource.resourcepackloader.modresourcepacks")
+                && lower.contains("org.embeddedt.embeddium.gui.frame.tab.tabheaderwidget")) {
+            int cause = lower.indexOf("net.minecraftforge.resource.resourcepackloader.modresourcepacks");
+            int lineStart = source.lastIndexOf('\n', cause);
+            return new Analysis(true, "Forge",
+                    "Embeddium's video settings queried Forge's uninitialized mod resource-pack table.",
+                    "Update Battly for the optional resource-pack lookup correction. This error does not establish an OptiFine conflict; keep the modpack's mods installed.",
+                    "", "", Collections.emptyList(), primaryExcerpt(source.substring(Math.max(0, lineStart))));
+        }
+        if (lower.contains("embeddium.mixins.json")
+                && lower.contains("optifinetransformationservice.initialize")
+                && (lower.contains("injectionerror") || lower.contains("mixinapplyerror")
+                    || lower.contains("invalidmixinexception") || lower.contains("critical injection failure"))) {
             MutableIssue conflict = new MutableIssue(
                     "embeddium", findModVersion(source, "embeddium"),
                     "optifine", "remove one of these rendering replacements");

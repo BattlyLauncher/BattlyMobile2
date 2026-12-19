@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Джойстик читенә спринт</string>
+    <string name="joystick_sprint_threshold">Спринт бусагасы: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Спринт бусагасы</string>
+</resources>

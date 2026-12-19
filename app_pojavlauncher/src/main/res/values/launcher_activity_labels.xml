@@ -1,0 +1,19 @@
+<resources>
+    <string name="launcher_last_played_now">Just now</string>
+    <string name="launcher_wait_to_install">Wait for Battly to finish before starting another installation.</string>
+
+    <string name="launcher_game_open">Minecraft is open</string>
+    <string name="launcher_game_return">Tap to return to the game.</string>
+    <string name="launcher_game_close">Close Minecraft</string>
+
+    <string name="launcher_progress_java">Setting up Java</string>
+    <string name="launcher_progress_versions">Checking available Minecraft versions</string>
+    <string name="launcher_progress_sign_in">Signing in to Microsoft</string>
+    <string name="launcher_progress_files">Preparing files for Battly</string>
+    <string name="launcher_progress_finished">No tasks left</string>
+    <plurals name="launcher_progress_close_warning">
+        <item quantity="one">Wait for this task to finish before closing Battly.</item>
+        <item quantity="other">Closing Battly will stop all %1$d tasks.</item>
+    </plurals>
+    <string name="launcher_progress_close">Close Battly</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Kötelező</string>
+    <string name="workspace_dep_optional">Választható</string>
+    <string name="workspace_dep_missing">Nincs kompatibilis verzió</string>
+    <string name="workspace_dep_warning">Néhány függőség hiányzik. Lehet, hogy a mod nem működik.</string>
+</resources>

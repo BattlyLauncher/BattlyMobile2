@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">首页</string>
+    <string name="bui_instances">实例</string>
+    <string name="bui_controls">控制</string>
+    <string name="bui_appearance">外观</string>
+    <string name="bui_skins">皮肤与披风</string>
+    <string name="bui_news">新闻</string>
+    <string name="bui_selected">当前实例</string>
+    <string name="bui_installed">已安装</string>
+    <string name="bui_textures">纹理</string>
+    <string name="bui_filters">筛选</string>
+    <string name="bui_popular">热门</string>
+    <string name="bui_recent">最新</string>
+    <string name="bui_search_settings">搜索设置</string>
+    <string name="bui_video">视频</string>
+    <string name="bui_java">Java 与内存</string>
+    <string name="bui_general">通用</string>
+    <string name="bui_settings">设置</string>
+    <string name="bui_reset">重置视频设置？</string>
+    <string name="bui_files">文件</string>
+    <string name="bui_import">导入模组</string>
+    <string name="bui_friends">与好友一起玩</string>
+    <string name="bui_resolution">分辨率比例</string>
+    <string name="bui_sustained">持续性能</string>
+    <string name="bui_advanced">高级设置</string>
+    <string name="bui_empty">未选择实例</string>
+    <string name="bui_renderer">渲染器</string>
+    <string name="bui_search">搜索</string>
+    <string name="bui_downloads">下载</string>
+
+    <string name="bui_maintenance">维护</string>
+    <string name="bui_no_results">未找到设置</string>
+</resources>

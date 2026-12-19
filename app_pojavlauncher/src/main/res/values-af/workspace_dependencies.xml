@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Vereis</string>
+    <string name="workspace_dep_optional">Opsioneel</string>
+    <string name="workspace_dep_missing">Geen versoenbare weergawe nie</string>
+    <string name="workspace_dep_warning">Sommige afhanklikhede ontbreek. Die mod werk dalk nie.</string>
+</resources>

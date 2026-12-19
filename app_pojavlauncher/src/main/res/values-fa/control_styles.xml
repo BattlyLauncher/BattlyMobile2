@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">سبک</string>
+    <string name="control_style_all">اعمال برای همه</string>
+    <string name="control_style_accent">رنگ تأکیدی</string>
+</resources>

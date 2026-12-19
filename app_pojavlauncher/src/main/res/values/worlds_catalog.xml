@@ -1,0 +1,10 @@
+<resources>
+    <string name="worlds_mod_details">Mod details</string>
+    <string name="worlds_pack_details">Resource pack details</string>
+    <string name="worlds_catalog_file">File</string>
+    <string name="worlds_catalog_sha" translatable="false">SHA-256</string>
+    <string name="worlds_kind_mod">Mod</string>
+    <string name="worlds_kind_pack">Resource pack</string>
+    <string name="worlds_kind_pack_active">Active resource pack</string>
+    <string name="worlds_catalog_line">%1$s · %2$s · %3$s</string>
+</resources>

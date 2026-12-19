@@ -1,601 +1,266 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/edit_layout"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/padding_moderate"
-    android:paddingVertical="@dimen/padding_moderate"
-    app:layout_optimizationLevel="standard|dimensions|chains">
+    android:id="@+id/edit_layout" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingBottom="16dp">
 
-
-    <!-- EDIT NAME SECTION -->
-    <TextView
-        android:id="@+id/editName_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingEnd="5dp"
-        android:text="@string/global_name"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <EditText
-        android:id="@+id/editName_editText"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:hint="@string/customctrl_button_name_hint"
-        android:imeOptions="flagNoExtractUi"
-        android:maxLines="1"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editName_textView" />
-
-    <!-- DISPLAY SECTION -->
-    <TextView
-        android:id="@+id/editDisplay_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_display"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editName_editText" />
-
-    <Spinner
-        android:id="@+id/editDisplay_spinner"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_30sdp"
-        android:background="@android:color/transparent"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editDisplay_textView" />
-
-    <EditText
-        android:id="@+id/editDisplayValue_editText"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:hint="@string/customctrl_display_value_hint"
-        android:imeOptions="flagNoExtractUi"
-        android:maxLines="1"
-
-        app:layout_constraintEnd_toStartOf="@id/editIconPicker_button"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editDisplay_spinner" />
-
-    <Button
-        android:id="@+id/editIconPicker_button"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:minWidth="0dp"
-        android:paddingHorizontal="10dp"
-        android:text="@string/customctrl_display_icon"
-
-        app:layout_constraintBottom_toBottomOf="@id/editDisplayValue_editText"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/editDisplayValue_editText" />
-
-    <!--  SIZE SECTION -->
-    <TextView
-        android:id="@+id/editSize_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_size"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editDisplayValue_editText"
-        tools:visibility="visible" />
-
-    <LinearLayout
-        android:id="@+id/editDeviceImageVisualSize_layout"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="vertical"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editSize_textView"
-        tools:visibility="visible">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/customctrl_device_image_visual_size" />
-
-            <TextView
-                android:id="@+id/editDeviceImageVisualSize_value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textStyle="bold"
-                tools:text="35%" />
+    <LinearLayout android:id="@+id/ctrl_style_fields" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <androidx.appcompat.widget.AppCompatTextView android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/control_style_title"
+                android:textColor="#C4CFD5" android:textSize="12sp" android:gravity="center_vertical"
+                android:fontFamily="sans-serif-medium" android:drawablePadding="6dp"
+                app:drawableStartCompat="@drawable/bui_layers" app:drawableTint="#92EFD2" />
+            <TextView android:id="@+id/ctrl_style_all" android:layout_width="0dp" android:layout_weight="1.25"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="end|center_vertical"
+                android:focusable="true" android:background="?attr/selectableItemBackground"
+                android:text="@string/control_style_all" android:textSize="12sp" android:textColor="#92EFD2"
+                android:fontFamily="sans-serif-medium"/>
         </LinearLayout>
-
-        <SeekBar
-            android:id="@+id/editDeviceImageVisualSize_seekbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="80"
-            android:progress="25" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:alpha="0.72"
-            android:text="@string/customctrl_device_image_visual_size_hint"
-            android:textSize="12sp" />
-
-        <CheckBox
-            android:id="@+id/editDeviceImagePixelSize_checkbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="40dp"
-            android:text="@string/customctrl_device_image_pixel_size" />
+        <LinearLayout android:id="@+id/ctrl_style_confirm" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:visibility="gone"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/ctrl_style_cancel" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center"
+                android:focusable="true" android:text="@string/global_cancel" android:textSize="12sp"
+                android:background="@drawable/bui_surface" android:textColor="#FFFFFF" />
+            <TextView android:id="@+id/ctrl_style_apply" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:layout_marginStart="6dp" android:minHeight="40dp"
+                android:focusable="true" android:text="@string/generic_apply" android:textSize="12sp"
+                android:gravity="center" android:textColor="#12281F" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/ctrl_style_options" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal" />
+        <TextView android:id="@+id/ctrl_style_accent" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp" android:minHeight="40dp"
+            android:focusable="true" android:paddingStart="10dp" android:paddingEnd="10dp"
+            android:background="@drawable/bui_surface" android:drawablePadding="9dp" android:gravity="center_vertical"
+            android:text="@string/control_style_accent" android:textColor="#FFFFFF" android:textSize="13sp" />
     </LinearLayout>
 
-    <EditText
-        android:id="@+id/editSize_editTextX"
-        android:layout_width="@dimen/_134sdp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:imeOptions="flagNoExtractUi"
-        android:inputType="numberDecimal"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editDeviceImageVisualSize_layout" />
-
-    <EditText
-        android:id="@+id/editSize_editTextY"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:imeOptions="flagNoExtractUi"
-        android:inputType="numberDecimal"
-
-        app:layout_constraintBottom_toBottomOf="@+id/editSize_editTextX"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/editSize_editTextX"
-        app:layout_constraintTop_toTopOf="@+id/editSize_editTextX" />
-
-    <TextView
-        android:id="@+id/editSize_x_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:text="x"
-
-        app:layout_constraintBottom_toBottomOf="@+id/editSize_editTextX"
-        app:layout_constraintEnd_toStartOf="@id/editSize_editTextY"
-        app:layout_constraintStart_toEndOf="@id/editSize_editTextX"
-        app:layout_constraintTop_toTopOf="@+id/editSize_editTextX" />
-
-    <!-- MAPPING SECTION -->
-    <TextView
-        android:id="@+id/editMapping_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_mapping"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editSize_editTextX" />
-
-    <!--
-        Spinners are hidden to handle to workaround the horizontal offset.
-        The horizontal offset was needed to display the spinner list at the same place.
-        Sadly it is broken since Android Jelly Bean and never scheduled to be fixed
-    -->
-    <Spinner
-        android:id="@+id/editMapping_spinner_1"
-        android:layout_width="0dp"
-        android:layout_height="30dp"
-        android:dropDownWidth="match_parent"
-        android:dropDownVerticalOffset="30dp"
-        android:gravity="center"
-        android:visibility="invisible"
-        android:background="@android:color/transparent"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editMapping_textView" />
-
-
-    <Spinner
-        android:id="@+id/editMapping_spinner_2"
-        android:layout_width="0dp"
-        android:layout_height="30dp"
-        android:dropDownWidth="match_parent"
-        android:dropDownHorizontalOffset="30dp"
-        android:dropDownVerticalOffset="30dp"
-        android:gravity="center"
-        android:visibility="invisible"
-        android:background="@android:color/transparent"
-
-        app:layout_constraintTop_toBottomOf="@+id/editMapping_textView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <Spinner
-        android:id="@+id/editMapping_spinner_3"
-        android:layout_width="0dp"
-        android:layout_height="30dp"
-        android:dropDownWidth="match_parent"
-        android:dropDownVerticalOffset="30dp"
-        android:gravity="center"
-        android:visibility="invisible"
-        android:background="@android:color/transparent"
-
-        app:layout_constraintTop_toTopOf="@+id/mapping_3_textview"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-
-    <Spinner
-        android:id="@+id/editMapping_spinner_4"
-        android:layout_width="0dp"
-        android:layout_height="30dp"
-        android:dropDownWidth="match_parent"
-        android:dropDownVerticalOffset="30dp"
-        android:visibility="invisible"
-        android:background="@android:color/transparent"
-
-        app:layout_constraintTop_toTopOf="@+id/mapping_3_textview"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <!-- Clickable textview linked to the spinners
-        Spinners are hidden at the same place because the dropdown offset doesn't work
-        Do those textview acts as the spinner idle state
-    -->
-
-    <TextView
-        android:id="@+id/mapping_1_textview"
-        style="?android:attr/spinnerItemStyle"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_30sdp"
-        android:ellipsize="marquee"
-        android:gravity="center"
-        android:singleLine="true"
-        android:textAlignment="inherit"
-
-        app:layout_constraintEnd_toStartOf="@id/mapping_2_textview"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editMapping_textView"
-
-        tools:text="HELLO" />
-
-    <TextView
-        android:id="@+id/editMapping_plus_1"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:text="+"
-
-        app:layout_constraintBottom_toBottomOf="@+id/mapping_1_textview"
-        app:layout_constraintEnd_toEndOf="@+id/mapping_1_textview"
-        app:layout_constraintStart_toEndOf="@id/mapping_1_textview"
-        app:layout_constraintTop_toTopOf="@+id/mapping_1_textview" />
-
-    <TextView
-        android:id="@+id/mapping_2_textview"
-        style="?android:attr/spinnerItemStyle"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_30sdp"
-        android:ellipsize="marquee"
-        android:gravity="center"
-        android:singleLine="true"
-        android:textAlignment="inherit"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/mapping_1_textview"
-
-        app:layout_constraintTop_toTopOf="@+id/mapping_1_textview"
-        tools:text="HELLO" />
-
-    <TextView
-        android:id="@+id/mapping_3_textview"
-        style="?android:attr/spinnerItemStyle"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_30sdp"
-        android:ellipsize="marquee"
-        android:gravity="center"
-        android:singleLine="true"
-        android:textAlignment="inherit"
-
-        app:layout_constraintEnd_toStartOf="@id/mapping_4_textview"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/mapping_1_textview"
-
-        tools:text="HELLO" />
-
-    <TextView
-        android:id="@+id/editMapping_plus_3"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:text="+"
-
-
-        app:layout_constraintBottom_toBottomOf="@+id/mapping_3_textview"
-        app:layout_constraintEnd_toEndOf="@+id/mapping_3_textview"
-        app:layout_constraintStart_toEndOf="@id/mapping_3_textview"
-        app:layout_constraintTop_toBottomOf="@+id/mapping_1_textview" />
-
-    <TextView
-        android:id="@+id/mapping_4_textview"
-        style="?android:attr/spinnerItemStyle"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_30sdp"
-        android:ellipsize="marquee"
-        android:gravity="center"
-        android:singleLine="true"
-        android:textAlignment="inherit"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/mapping_3_textview"
-        app:layout_constraintTop_toTopOf="@id/mapping_3_textview"
-
-        tools:text="HELLO" />
-
-
-    <!-- ORIENTATION SECTION -->
-    <TextView
-        android:id="@+id/editOrientation_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_2sdp"
-        android:gravity="center"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_orientation"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/mapping_3_textview" />
-
-    <Spinner
-        android:id="@+id/editOrientation_spinner"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_30sdp"
-        android:background="@android:color/transparent"
-
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editOrientation_textView" />
-
-    <!-- TOGGLE SECTION -->
-    <Switch
-        android:id="@+id/checkboxToggle"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_36sdp"
-        android:text="@string/customctrl_toggle"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editOrientation_spinner"
-        tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-    <!-- MOUSE PASS THROUGH SECTION -->
-    <Switch
-        android:id="@+id/checkboxPassThrough"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_36sdp"
-        android:text="@string/customctrl_passthru"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/checkboxToggle"
-        tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-    <!-- SWIPEABLE BUTTON SECTION -->
-    <Switch
-        android:id="@+id/checkboxSwipeable"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_36sdp"
-        android:text="@string/customctrl_swipeable"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/checkboxPassThrough"
-        tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-    <!-- FORWARD LOCK SECTION -->
-    <Switch
-        android:id="@+id/checkboxForwardLock"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_36sdp"
-        android:text="@string/customctrl_forward_lock"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/checkboxSwipeable"
-        tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-    <Switch
-        android:id="@+id/checkboxAbsoluteFingerTracking"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_36sdp"
-        android:text="@string/customctrl_absolute_tracking"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/checkboxForwardLock"
-        tools:ignore="UseSwitchCompatOrMaterialXml"/>
-
-    <!-- BACKGROUND COLOR SECTION -->
-    <fr.spse.extended_view.ExtendedTextView
-        android:id="@+id/editBackgroundColor_textView"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_35sdp"
-        android:background="?attr/selectableItemBackground"
-        android:drawableEnd="@drawable/spinner_arrow_right"
-        android:gravity="center_vertical"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_background_color"
-        app:drawableEndIntegerScaling="true"
-        app:drawableEndSize="20dp"
-
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/checkboxAbsoluteFingerTracking" />
-
-
-    <!-- STROKE WIDTH -->
-    <TextView
-        android:id="@+id/editStrokeWidth_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_5sdp"
-        android:gravity="center"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_stroke_width"
-
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editStrokeColor_textView" />
-
-    <SeekBar
-        android:id="@+id/editStrokeWidth_seekbar"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_36sdp"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.538"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editStrokeWidth_textView" />
-
-    <TextView
-        android:id="@+id/editStrokeWidth_textView_percent"
-        android:layout_width="50dp"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:text="100%"
-
-        app:layout_constraintBottom_toBottomOf="@id/editStrokeWidth_textView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/editStrokeWidth_textView" />
-
-    <!-- STROKE COLOR VERSION -->
-    <fr.spse.extended_view.ExtendedTextView
-        android:id="@+id/editStrokeColor_textView"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_35sdp"
-        android:background="?attr/selectableItemBackground"
-        android:drawableEnd="@drawable/spinner_arrow_right"
-        android:gravity="center_vertical"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_stroke_color"
-        app:drawableEndIntegerScaling="true"
-        app:drawableEndSize="20dp"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editBackgroundColor_textView" />
-
-
-    <!-- CORNER RADIUS SECTION -->
-    <TextView
-        android:id="@+id/editCornerRadius_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_corner_radius"
-
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editStrokeWidth_seekbar" />
-
-    <SeekBar
-        android:id="@+id/editCornerRadius_seekbar"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_36sdp"
-
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editCornerRadius_textView" />
-
-    <TextView
-        android:id="@+id/editCornerRadius_textView_percent"
-        android:layout_width="50dp"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:text="100%"
-
-        app:layout_constraintBottom_toBottomOf="@id/editCornerRadius_textView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/editCornerRadius_textView" />
-
-    <!-- BUTTON OPACITY SECTION -->
-    <TextView
-        android:id="@+id/editButtonOpacity_textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingEnd="5dp"
-        android:text="@string/customctrl_button_opacity"
-
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editCornerRadius_seekbar" />
-
-    <SeekBar
-        android:id="@+id/editButtonOpacity_seekbar"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_36sdp"
-
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editButtonOpacity_textView" />
-
-    <TextView
-        android:id="@+id/editButtonOpacity_textView_percent"
-        android:layout_width="50dp"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:text="100%"
-
-        app:layout_constraintBottom_toBottomOf="@id/editButtonOpacity_textView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/editButtonOpacity_textView" />
-
-    <!-- Button visibility -->
-    <TextView
-        android:id="@+id/visibility_textview"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/customctrl_visibility_title"
-        app:layout_constraintTop_toBottomOf="@+id/editButtonOpacity_seekbar"
-        tools:layout_editor_absoluteX="6dp" />
-
-    <CheckBox
-        android:id="@+id/visibility_game_checkbox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/customctrl_visibility_ingame"
-        app:layout_constraintTop_toBottomOf="@+id/visibility_textview" />
-
-    <CheckBox
-        android:id="@+id/visibility_menu_checkbox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/customctrl_visibility_in_menus"
-        app:layout_constraintTop_toBottomOf="@+id/visibility_game_checkbox" />
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout android:id="@+id/ctrl_content_fields" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/editName_textView" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="5dp"
+            android:text="@string/global_name" android:textSize="12sp" android:gravity="center_vertical"
+            android:fontFamily="sans-serif-medium" android:textColor="#C4CFD5" />
+        <EditText android:id="@+id/editName_editText" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:singleLine="true"
+            android:background="@drawable/bui_field" android:textColor="#FFFFFF" android:textSize="13sp"
+            android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="7dp" android:paddingBottom="7dp"
+            android:imeOptions="flagNoExtractUi" android:hint="@string/customctrl_button_name_hint" android:textColorHint="#A6B7BF" />
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/editDisplay_textView" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="5dp"
+            android:text="@string/customctrl_display" android:textSize="12sp" android:gravity="center_vertical"
+            android:fontFamily="sans-serif-medium" android:textColor="#C4CFD5" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:baselineAligned="false">
+            <Spinner android:id="@+id/editDisplay_spinner" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:background="@drawable/bui_surface"
+                android:spinnerMode="dropdown" android:popupBackground="@drawable/bg_ingame_drawer"
+                android:dropDownWidth="wrap_content" />
+            <Space android:layout_width="8dp" android:layout_height="1dp" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/editIconPicker_button" style="@style/BuiAction"
+                android:text="@string/customctrl_pick_icon" android:letterSpacing="0"
+                app:drawableStartCompat="@drawable/bui_search" app:drawableTint="#92EFD2" />
+        </LinearLayout>
+        <EditText android:id="@+id/editDisplayValue_editText" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp" android:minHeight="40dp" android:singleLine="true"
+            android:background="@drawable/bui_field" android:textColor="#FFFFFF" android:textSize="13sp"
+            android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="7dp" android:paddingBottom="7dp"
+            android:imeOptions="flagNoExtractUi" android:hint="@string/customctrl_display_value_hint" android:textColorHint="#A6B7BF" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/editSize_textView" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="5dp"
+        android:text="@string/customctrl_size" android:textSize="12sp" android:gravity="center_vertical"
+        android:fontFamily="sans-serif-medium" android:textColor="#C4CFD5"
+        android:drawablePadding="6dp" app:drawableStartCompat="@drawable/bui_scaling" app:drawableTint="#92EFD2" />
+    <LinearLayout android:id="@+id/editDeviceImageVisualSize_layout" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:baselineAligned="false">
+            <TextView android:id="@+id/ctrl_image_size_label" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/customctrl_device_image_visual_size" android:textSize="13sp"
+                android:textColor="#E1EBEF" android:paddingTop="7dp" />
+            <TextView android:id="@+id/editDeviceImageVisualSize_value" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:paddingTop="7dp" android:layout_marginStart="6dp"
+                android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#92EFD2" />
+        </LinearLayout>
+        <SeekBar android:id="@+id/editDeviceImageVisualSize_seekbar" android:layout_width="match_parent"
+            android:layout_height="38dp" android:max="80" android:progressTint="#92EFD2" android:thumbTint="#92EFD2"
+            android:progressBackgroundTint="#45575F" android:paddingStart="10dp" android:paddingEnd="10dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#B6C6CE"
+            android:textSize="12sp" android:text="@string/customctrl_device_image_visual_size_hint" />
+        <CheckBox android:id="@+id/editDeviceImagePixelSize_checkbox" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_device_image_pixel_size" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:buttonTint="#92EFD2" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:baselineAligned="false" android:id="@+id/ctrl_size_fields">
+        <EditText android:id="@+id/editSize_editTextX" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:singleLine="true"
+            android:background="@drawable/bui_field" android:textColor="#FFFFFF" android:textSize="13sp"
+            android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="7dp" android:paddingBottom="7dp"
+            android:imeOptions="flagNoExtractUi" android:gravity="center" android:inputType="numberDecimal" />
+        <ImageView android:layout_width="28dp" android:layout_height="20dp" android:padding="3dp"
+            android:src="@drawable/ic_close_white" android:importantForAccessibility="no" android:alpha="0.7" />
+        <EditText android:id="@+id/editSize_editTextY" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:singleLine="true"
+            android:background="@drawable/bui_field" android:textColor="#FFFFFF" android:textSize="13sp"
+            android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="7dp" android:paddingBottom="7dp"
+            android:imeOptions="flagNoExtractUi" android:gravity="center" android:inputType="numberDecimal" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/ctrl_mapping_fields" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/editMapping_textView" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="5dp"
+            android:text="@string/customctrl_mapping" android:textSize="12sp" android:gravity="center_vertical"
+            android:fontFamily="sans-serif-medium" android:textColor="#C4CFD5"
+            android:drawablePadding="6dp" app:drawableStartCompat="@drawable/bui_layers" app:drawableTint="#92EFD2" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:baselineAligned="false">
+            <Spinner android:id="@+id/editMapping_spinner_1" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:background="@drawable/bui_surface"
+                android:spinnerMode="dropdown" android:popupBackground="@drawable/bg_ingame_drawer"
+                android:dropDownWidth="wrap_content" />
+            <Space android:layout_width="8dp" android:layout_height="1dp" />
+            <Spinner android:id="@+id/editMapping_spinner_2" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:background="@drawable/bui_surface"
+                android:spinnerMode="dropdown" android:popupBackground="@drawable/bg_ingame_drawer"
+                android:dropDownWidth="wrap_content" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:baselineAligned="false" android:layout_marginTop="6dp">
+            <Spinner android:id="@+id/editMapping_spinner_3" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:background="@drawable/bui_surface"
+                android:spinnerMode="dropdown" android:popupBackground="@drawable/bg_ingame_drawer"
+                android:dropDownWidth="wrap_content" />
+            <Space android:layout_width="8dp" android:layout_height="1dp" />
+            <Spinner android:id="@+id/editMapping_spinner_4" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:background="@drawable/bui_surface"
+                android:spinnerMode="dropdown" android:popupBackground="@drawable/bg_ingame_drawer"
+                android:dropDownWidth="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/editOrientation_textView" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="5dp"
+        android:text="@string/customctrl_orientation" android:textSize="12sp" android:gravity="center_vertical"
+        android:fontFamily="sans-serif-medium" android:textColor="#C4CFD5" />
+    <Spinner android:id="@+id/editOrientation_spinner" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="40dp" android:background="@drawable/bui_surface"
+        android:spinnerMode="dropdown" android:popupBackground="@drawable/bg_ingame_drawer"
+        android:dropDownWidth="wrap_content" />
+
+    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/ctrl_style_title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="5dp"
+        android:text="@string/bui_appearance" android:textSize="12sp" android:gravity="center_vertical"
+        android:fontFamily="sans-serif-medium" android:textColor="#C4CFD5"
+        android:drawablePadding="6dp" app:drawableStartCompat="@drawable/bui_palette" app:drawableTint="#92EFD2" />
+    <TextView android:id="@+id/editBackgroundColor_textView" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:minHeight="40dp"
+        android:text="@string/customctrl_background_color" android:textColor="#FFFFFF" android:textSize="13sp"
+        android:gravity="center_vertical" android:drawablePadding="9dp" android:paddingStart="10dp" android:paddingEnd="10dp"
+        android:background="@drawable/bui_surface" android:focusable="true" android:stateListAnimator="@animator/bui_press" />
+    <TextView android:id="@+id/editStrokeColor_textView" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:minHeight="40dp"
+        android:text="@string/customctrl_stroke_color" android:textColor="#FFFFFF" android:textSize="13sp"
+        android:gravity="center_vertical" android:drawablePadding="9dp" android:paddingStart="10dp" android:paddingEnd="10dp"
+        android:background="@drawable/bui_surface" android:focusable="true" android:stateListAnimator="@animator/bui_press" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:baselineAligned="false">
+        <TextView android:id="@+id/editStrokeWidth_textView" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/customctrl_stroke_width" android:textSize="13sp"
+            android:textColor="#E1EBEF" android:paddingTop="7dp" />
+        <TextView android:id="@+id/editStrokeWidth_textView_percent" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:paddingTop="7dp" android:layout_marginStart="6dp"
+            android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#92EFD2" />
+    </LinearLayout>
+    <SeekBar android:id="@+id/editStrokeWidth_seekbar" android:layout_width="match_parent"
+        android:layout_height="38dp" android:max="100" android:progressTint="#92EFD2" android:thumbTint="#92EFD2"
+        android:progressBackgroundTint="#45575F" android:paddingStart="10dp" android:paddingEnd="10dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:baselineAligned="false">
+        <TextView android:id="@+id/editCornerRadius_textView" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/customctrl_corner_radius" android:textSize="13sp"
+            android:textColor="#E1EBEF" android:paddingTop="7dp" />
+        <TextView android:id="@+id/editCornerRadius_textView_percent" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:paddingTop="7dp" android:layout_marginStart="6dp"
+            android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#92EFD2" />
+    </LinearLayout>
+    <SeekBar android:id="@+id/editCornerRadius_seekbar" android:layout_width="match_parent"
+        android:layout_height="38dp" android:max="100" android:progressTint="#92EFD2" android:thumbTint="#92EFD2"
+        android:progressBackgroundTint="#45575F" android:paddingStart="10dp" android:paddingEnd="10dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:baselineAligned="false">
+        <TextView android:id="@+id/editButtonOpacity_textView" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/customctrl_button_opacity" android:textSize="13sp"
+            android:textColor="#E1EBEF" android:paddingTop="7dp" />
+        <TextView android:id="@+id/editButtonOpacity_textView_percent" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:paddingTop="7dp" android:layout_marginStart="6dp"
+            android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#92EFD2" />
+    </LinearLayout>
+    <SeekBar android:id="@+id/editButtonOpacity_seekbar" android:layout_width="match_parent"
+        android:layout_height="38dp" android:max="100" android:progressTint="#92EFD2" android:thumbTint="#92EFD2"
+        android:progressBackgroundTint="#45575F" android:paddingStart="10dp" android:paddingEnd="10dp" />
+
+    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/ctrl_advanced_toggle"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:background="@drawable/bui_surface" android:gravity="center_vertical" android:minHeight="42dp"
+        android:paddingStart="10dp" android:paddingEnd="10dp" android:focusable="true" android:drawablePadding="7dp"
+        android:text="@string/bui_advanced" android:textSize="13sp" android:textColor="#92EFD2"
+        android:fontFamily="sans-serif-medium" android:stateListAnimator="@animator/bui_press"
+        app:drawableStartCompat="@drawable/bui_sliders_horizontal" app:drawableTint="#92EFD2" />
+    <LinearLayout android:id="@+id/ctrl_advanced_fields" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <Switch android:id="@+id/checkboxToggle" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_toggle" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:switchPadding="10dp" />
+        <Switch android:id="@+id/checkboxPassThrough" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_passthru" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:switchPadding="10dp" />
+        <Switch android:id="@+id/checkboxSwipeable" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_swipeable" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:switchPadding="10dp" />
+        <Switch android:id="@+id/checkboxForwardLock" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_forward_lock" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:switchPadding="10dp" />
+        <Switch android:id="@+id/checkboxAbsoluteFingerTracking" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_absolute_tracking" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:switchPadding="10dp" />
+        <LinearLayout android:id="@+id/joystickSprintSettings" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <Switch android:id="@+id/joystickSprintEnabled" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+                android:text="@string/joystick_sprint" android:textColor="#E1EBEF" android:textSize="13sp"
+                android:switchPadding="10dp" />
+            <TextView android:id="@+id/joystickSprintThresholdLabel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="#C4CFD5" android:textSize="12sp" />
+            <SeekBar android:id="@+id/joystickSprintThreshold" android:layout_width="match_parent"
+                android:layout_height="38dp" android:max="60" android:progressTint="#92EFD2" android:thumbTint="#92EFD2"
+                android:progressBackgroundTint="#45575F" android:paddingStart="10dp" android:paddingEnd="10dp" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/visibility_textview" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="5dp"
+            android:text="@string/customctrl_visibility_title" android:textSize="12sp" android:gravity="center_vertical"
+            android:fontFamily="sans-serif-medium" android:textColor="#C4CFD5" />
+        <CheckBox android:id="@+id/visibility_game_checkbox" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_visibility_ingame" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:buttonTint="#92EFD2" />
+        <CheckBox android:id="@+id/visibility_menu_checkbox" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="40dp" android:gravity="center_vertical"
+            android:text="@string/customctrl_visibility_in_menus" android:textColor="#E1EBEF" android:textSize="13sp"
+            android:buttonTint="#92EFD2" />
+    </LinearLayout>
+</LinearLayout>
 

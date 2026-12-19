@@ -9,6 +9,8 @@ public class ControlJoystickData extends ControlData {
      * or relative (joystick stays in the center)
      */
     public boolean absolute = false;
+    public boolean swipeSprint;
+    public int sprintThreshold = JoystickSprint.DEFAULT_THRESHOLD;
 
     public ControlJoystickData(){
         super();
@@ -18,5 +20,7 @@ public class ControlJoystickData extends ControlData {
         super(properties);
         forwardLock = properties.forwardLock;
         absolute = properties.absolute;
+        swipeSprint = properties.swipeSprint;
+        sprintThreshold = properties.sprintThreshold;
     }
 }

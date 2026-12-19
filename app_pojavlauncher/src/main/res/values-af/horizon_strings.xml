@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Inheemse enjin · Eksperimenteel</string>
+    <string name="horizon_compatibility">Eksperimentele Android-enjin. Fabric en Forge mods word nie ondersteun nie. Gamepad-ondersteuning is onvolledig.</string>
+    <string name="horizon_unavailable">Hierdie gebou of Android-toestel kan nie Horizon laat loop nie.</string>
+</resources>

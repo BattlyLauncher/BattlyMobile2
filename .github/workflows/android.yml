@@ -1,12 +1,12 @@
 name: Battly Mobile Android CI
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   pull_request:
     branches-ignore:
-      - 'l10n_v3_openjdk' 
+      - 'l10n_v3_openjdk'
     types: [ opened, reopened, synchronize ]
   push:
     branches-ignore:
@@ -16,26 +16,22 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    env:
-      FIREBASE_DEBUG_GOOGLE_SERVICES_JSON_B64: ${{ secrets.FIREBASE_DEBUG_GOOGLE_SERVICES_JSON_B64 }}
-      FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64: ${{ secrets.FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64 }}
-      GPLAY_KEYSTORE_B64: ${{ secrets.GPLAY_KEYSTORE_B64 }}
-      GPLAY_KEY_ALIAS: ${{ secrets.GPLAY_KEY_ALIAS }}
-      GPLAY_KEY_PASSWORD: ${{ secrets.GPLAY_KEY_PASSWORD }}
-      GPLAY_KEYSTORE_PASSWORD: ${{ secrets.GPLAY_KEYSTORE_PASSWORD }}
-      GPLAY_SERVICE_JSON: ${{ secrets.GPLAY_SERVICE_JSON }}
-      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+    outputs:
+      signed: ${{ steps.signed.outputs.built }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: "recursive"
+          persist-credentials: false
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v3
+      - name: Set up Java 8 for LWJGL and Java 21 for Gradle
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: |
+            8
+            21
 
       - name: Verify Battly translations
         run: python3 tools/i18n/audit_android_i18n.py
@@ -45,94 +41,85 @@ jobs:
           validate-wrappers: false
           gradle-version: "8.11"
 
-      - name: Prepare Firebase configs
-        shell: bash
+      - name: Set up Android and Horizon
         run: |
-          set -euo pipefail
-          mkdir -p app_pojavlauncher/src/debug app_pojavlauncher/src/release app_pojavlauncher/src/gplay app_pojavlauncher/src/proguard app_pojavlauncher/src/proguardNoDebug
+          sdkmanager "platforms;android-36" "ndk;28.2.13676358"
+          rustup toolchain install 1.95 --profile minimal --target aarch64-linux-android,x86_64-linux-android
+          cargo +1.95 install cargo-ndk --version 4.1.2 --locked
 
-          if [ -n "${FIREBASE_DEBUG_GOOGLE_SERVICES_JSON_B64:-}" ]; then
-            echo "$FIREBASE_DEBUG_GOOGLE_SERVICES_JSON_B64" | base64 -d > app_pojavlauncher/src/debug/google-services.json
-          else
-            cp app_pojavlauncher/src/debug/google-services.example.json app_pojavlauncher/src/debug/google-services.json
-          fi
-          cp app_pojavlauncher/src/debug/google-services.json app_pojavlauncher/src/proguard/google-services.json
-          cp app_pojavlauncher/src/debug/google-services.json app_pojavlauncher/src/proguardNoDebug/google-services.json
-
-          if [ -n "${FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64:-}" ]; then
-            echo "$FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64" | base64 -d > app_pojavlauncher/src/release/google-services.json
-            cp app_pojavlauncher/src/release/google-services.json app_pojavlauncher/src/gplay/google-services.json
-          else
-            cp app_pojavlauncher/src/release/google-services.example.json app_pojavlauncher/src/release/google-services.json
-            cp app_pojavlauncher/src/gplay/google-services.example.json app_pojavlauncher/src/gplay/google-services.json
-          fi
-
-      - name: Prepare release signing
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
-        shell: bash
+      - name: Configure the debug app
         run: |
-          set -euo pipefail
-          if [ -z "${GPLAY_KEYSTORE_B64:-}" ]; then
-            echo "No GPLAY_KEYSTORE_B64 secret available. Skipping release signing setup."
-            exit 0
-          fi
-          mkdir -p release-secrets
-          echo "$GPLAY_KEYSTORE_B64" | base64 -d > release-secrets/battly-upload.jks
-          cat > keystore.properties <<EOF
-          storeFile=release-secrets/battly-upload.jks
-          storePassword=${GPLAY_KEYSTORE_PASSWORD}
-          keyAlias=${GPLAY_KEY_ALIAS:-upload}
-          keyPassword=${GPLAY_KEY_PASSWORD:-$GPLAY_KEYSTORE_PASSWORD}
-          EOF
+          cd app_pojavlauncher/src/debug
+          cp google-services.example.json google-services.json
 
       - name: Build JRE JAR files
         run: |
           ./scripts/languagelist_updater.sh
 
           mkdir out
-          # Build JRE JAR files (security manager, etc...)
           ./gradlew :jre_lwjgl3glfw:build --no-daemon
+
+      - name: Build Debug .apk
+        run: |
+          ./gradlew :app_pojavlauncher:assembleDebug --console=plain
+          mv app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/app-debug.apk
 
       - name: Build signed release artifacts
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        id: signed
+        env:
+          FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64: ${{ secrets.FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64 }}
+          GPLAY_KEYSTORE_B64: ${{ secrets.GPLAY_KEYSTORE_B64 }}
+          GPLAY_KEYSTORE_FILE: ${{ runner.temp }}/battly-upload.jks
+          GPLAY_KEY_ALIAS: ${{ secrets.GPLAY_KEY_ALIAS || 'upload' }}
+          GPLAY_KEY_PASSWORD: ${{ secrets.GPLAY_KEY_PASSWORD || secrets.GPLAY_KEYSTORE_PASSWORD }}
+          GPLAY_KEYSTORE_PASSWORD: ${{ secrets.GPLAY_KEYSTORE_PASSWORD }}
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+          PLAY_CONFIGURED: ${{ secrets.GPLAY_SERVICE_JSON != '' }}
         shell: bash
         run: |
-          if [ -z "${GPLAY_KEYSTORE_B64:-}" ] || [ -z "${FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64:-}" ]; then
-            echo "Skipping signed release build: signing or production Firebase secrets are missing."
+          set -euo pipefail
+          if [ -z "$GPLAY_KEYSTORE_B64" ] || [ -z "$FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64" ]; then
+            echo "Skipping signed build: missing signing or Firebase configuration."
             exit 0
           fi
-          ./gradlew :app_pojavlauncher:bundleGplay :app_pojavlauncher:assembleGplay --console=plain
+          umask 077
+          config=app_pojavlauncher/src/gplay/google-services.json
+          trap 'rm -f "$GPLAY_KEYSTORE_FILE" "$config"' EXIT
+          printf '%s' "$FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64" | base64 -d > "$config"
+          printf '%s' "$GPLAY_KEYSTORE_B64" | base64 -d > "$GPLAY_KEYSTORE_FILE"
+          unset FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64 GPLAY_KEYSTORE_B64
+          echo "play_configured=$PLAY_CONFIGURED" >> "$GITHUB_OUTPUT"
+          ./gradlew --no-daemon :app_pojavlauncher:bundleGplay :app_pojavlauncher:assembleGplay -PbattlyPlayChromebook=true -PbattlyPlayDexObfuscation=false --console=plain
+          version=$(jq -er '.elements[0].versionName' app_pojavlauncher/build/outputs/apk/gplay/output-metadata.json)
+          apk="out/Battly-Mobile-$version.apk"
           mv app_pojavlauncher/build/outputs/bundle/gplay/app_pojavlauncher-gplay.aab out/app-gplay.aab
-          mv app_pojavlauncher/build/outputs/apk/gplay/app_pojavlauncher-gplay.apk out/Battly-Mobile-2.2.5.apk
+          mv app_pojavlauncher/build/outputs/apk/gplay/app_pojavlauncher-gplay.apk "$apk"
           sha256sum out/app-gplay.aab > out/app-gplay.aab.sha256
-          sha256sum out/Battly-Mobile-2.2.5.apk > out/Battly-Mobile-2.2.5.apk.sha256
+          sha256sum "$apk" > "$apk.sha256"
+          echo "built=true" >> "$GITHUB_OUTPUT"
 
       - name: Verify native 16 KB page-size compatibility
         if: hashFiles('out/app-gplay.aab') != ''
         shell: pwsh
         run: |
           ./tools/android/verify-native-16kb.ps1 -Path ./out/app-gplay.aab -SkipZipAlign
-          ./tools/android/verify-native-16kb.ps1 -Path ./out/Battly-Mobile-2.2.5.apk
-
-      - name: Build Debug .apk
-        run: |
-          # Build the launcher
-          ./gradlew :app_pojavlauncher:assembleDebug --console=plain
-          mv app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/app-debug.apk
+          $apk = Get-Item ./out/Battly-Mobile-*.apk
+          ./tools/android/verify-native-16kb.ps1 -Path $apk.FullName
 
       - name: Gen md5sums
         run: |
           md5sum out/app-debug.apk > out/app-debug.md5
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: app-debug
           path: out/app-debug.*
 
       - name: Upload AAB
         if: hashFiles('out/app-gplay.aab') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: app-release-aab
           path: |
@@ -140,16 +127,16 @@ jobs:
             out/app-gplay.aab.sha256
 
       - name: Upload signed release APK
-        if: hashFiles('out/Battly-Mobile-2.2.5.apk') != ''
-        uses: actions/upload-artifact@v4
+        if: hashFiles('out/Battly-Mobile-*.apk') != ''
+        uses: actions/upload-artifact@v6
         with:
           name: battly-mobile-release-apk
           path: |
-            out/Battly-Mobile-2.2.5.apk
-            out/Battly-Mobile-2.2.5.apk.sha256
+            out/Battly-Mobile-*.apk
+            out/Battly-Mobile-*.apk.sha256
 
       - name: Upload onto the Google Play testing track
-        if: hashFiles('out/app-gplay.aab') != '' && env.GPLAY_SERVICE_JSON != ''
+        if: hashFiles('out/app-gplay.aab') != '' && steps.signed.outputs.play_configured == 'true'
         uses: r0adkll/upload-google-play@v1.1.2
         with:
           serviceAccountJsonPlainText: ${{ secrets.GPLAY_SERVICE_JSON }}
@@ -158,13 +145,26 @@ jobs:
           track: internal
           inAppUpdatePriority: 5
 
-      - name: Publish GitHub release assets
-        if: startsWith(github.ref, 'refs/tags/') && hashFiles('out/Battly-Mobile-2.2.5.apk') != ''
-        uses: softprops/action-gh-release@v2
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/') && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: battly-mobile-release-apk
+          path: out
+      - uses: actions/download-artifact@v6
+        with:
+          name: app-release-aab
+          path: out
+      - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
-            out/Battly-Mobile-2.2.5.apk
-            out/Battly-Mobile-2.2.5.apk.sha256
+            out/Battly-Mobile-*.apk
+            out/Battly-Mobile-*.apk.sha256
             out/app-gplay.aab
             out/app-gplay.aab.sha256

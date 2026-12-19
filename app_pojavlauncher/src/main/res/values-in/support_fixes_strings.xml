@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Mod rendering tidak kompatibel</string>
+    <string name="render_mod_conflict_message">Sodium dan VulkanMod menggantikan kode rendering Minecraft yang sama dan tidak dapat berjalan bersamaan. Nonaktifkan VulkanMod untuk mempertahankan Sodium dan tambahannya. Filenya akan disimpan sehingga Anda dapat mengaktifkannya kembali nanti. Ini bukan penyaji Vulkan peluncur.</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">สมาชิก</string>
+    <string name="creator_approx">จำนวนโดยประมาณคือ %1$s</string>
+    <string name="creator_youtube_update">YouTube · จำนวนโดยประมาณ · %1$s</string>
+    <string name="creator_unavailable">ไม่สามารถเปิด YouTube บนอุปกรณ์นี้ได้</string>
+</resources>

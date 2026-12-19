@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">Control profiles</string>
+    <string name="touch_profiles_desc">Choose your default layout or save a copy.</string>
+    <string name="touch_profiles_session">Switch layouts for this session.</string>
+    <string name="touch_profile_copy">Save as new profile</string>
+    <string name="touch_profile_unsaved">Save changes before switching profiles?</string>
+    <string name="touch_profile_discard">Discard</string>
+</resources>

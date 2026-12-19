@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Diperlukan</string>
+    <string name="workspace_dep_optional">Pilihan</string>
+    <string name="workspace_dep_missing">Tiada versi yang serasi</string>
+    <string name="workspace_dep_warning">Beberapa kebergantungan tiada. Mod mungkin tidak berfungsi.</string>
+</resources>

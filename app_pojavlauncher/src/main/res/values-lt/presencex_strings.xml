@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX nepavyko priimti veiklos. Patikrink susiejimą programėlėje PresenceX.</string>
+    <string name="presencex_link">Susieti PresenceX</string>
+    <string name="presencex_enabled">Bendrinti Battly veiklą</string>
+    <string name="presencex_world">Bendrinti pasaulių pavadinimus</string>
+    <string name="presencex_server">Bendrinti serverių adresus</string>
+    <string name="presencex_open">Atidaryti PresenceX</string>
+    <string name="presencex_unlink">Atsieti PresenceX</string>
+    <string name="presencex_linked">Susieta</string>
+    <string name="presencex_not_linked">Nesusieta</string>
+    <string name="presencex_unavailable">PresenceX neįdiegta, nepasiekiama arba nesuderinama</string>
+    <string name="presencex_intro_title">Perkelk savo žaidimą į Discord</string>
+    <string name="presencex_intro_body">Leisk draugams matyti, kad žaidi Minecraft, net ir telefonu. Susiek Battly su PresenceX ir tavo Discord profilis rodys tavo žaidimą, kol žaisi.\n\nAbi programėlės sukurtos TECNO BROS Studios ir dabar veikia kartu. Pats pasirenki, ar bendrinti ir pasaulio pavadinimą arba serverį.</string>
+    <string name="presencex_install">Įdiegti PresenceX</string>
+    <string name="presencex_later">Ne dabar</string>
+    <string name="presencex_description">Įdiek PresenceX, joje prisijunk prie Discord ir grįžk čia susieti Battly. Tavo Discord prisijungimo duomenys lieka PresenceX.</string>
+    <string name="presencex_enabled_summary">Atnaujina tavo Discord veiklą žaidžiant ir atkuria ankstesnę būseną išėjus iš Minecraft.</string>
+    <string name="presencex_world_summary">Pagal numatytuosius nustatymus išjungta. Leisk rodyti pasaulių pavadinimus Discord.</string>
+    <string name="presencex_server_summary">Pagal numatytuosius nustatymus išjungta. Leisk rodyti serverių adresus Discord.</string>
+    <string name="presencex_unlink_confirm">Atsieti Battly nuo PresenceX? Battly nebeatnaujins tavo Discord veiklos. Galėsi juos bet kada vėl susieti.</string>
+</resources>

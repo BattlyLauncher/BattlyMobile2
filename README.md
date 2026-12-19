@@ -1,18 +1,18 @@
-# Battly Mobile
+# Battly Mobile 2.4
 
-Battly Mobile is the Android version of Battly Launcher. It runs Minecraft: Java Edition on Android with the Battly account system, Battly skins, mobile controls, modded versions, BattlyWorlds and Battly+ features.
+Battly Mobile is a Minecraft: Java Edition launcher for Android. It builds on PojavLauncher and Boardwalk and adds Battly accounts, skins and touch controls.
 
-This project is based on the Android Java launcher stack from PojavLauncher/Boardwalk and contains Battly-specific product, account, API, cloud and UI integrations.
+See the [changelog](CHANGELOG.md) for release notes. Before a Google Play release, follow the [16 KB page-size checks](docs/android-production-release.md) for each bundled native library.
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes. Google Play publication additionally requires every bundled native library to pass the 16 KB page-size audit described in [docs/android-production-release.md](docs/android-production-release.md).
+## Features
 
-## Main Features
-
-- Minecraft: Java Edition on Android, including legacy and modern versions.
-- Runtime management for Java 8, Java 17, Java 21 and newer runtimes used by recent Minecraft builds.
-- Support for vanilla, Forge, Fabric, Quilt, NeoForge and LegacyFabric installation flows.
-- Battly account login with Battly avatars, skins and authlib injector support.
-- BattlyWorlds private LAN rooms for inviting friends without router port forwarding.
+- Java 8, 17, 21 and 25 runtime management.
+- Installers for vanilla Minecraft, Forge, Fabric, Quilt, NeoForge and LegacyFabric.
+- Microsoft account linking, a skin marketplace and a 3D home screen preview.
+- Battly Replay saves recent gameplay. Battly Studio lets you pose for photos with friends.
+- [Battly Worlds](#battly-worlds) rooms with shared mods and resource packs. Guests download verified files from Modrinth or CurseForge without changing their own instances.
+- Custom touch profiles, controller mapping and an experimental [Horizon](docs/horizon.md) client.
+- [Physics Mod on ARM64](docs/physics-mod.md). Supported versions run without a separate adapter.
 - Battly+ modules: BattlyWorlds Plus, Cloud Sync, Google Drive backups, shared installations, mod updates, Battly Boost, premium download queue, custom backgrounds and app icons.
 - Marketplace and local management for mods, resource packs, shader packs, datapacks and control layouts.
 - Firebase push notifications and in-app messages for Battly updates and friend invites.
@@ -23,7 +23,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes. Google Play publication addi
 - `app_pojavlauncher/`: Android app module.
 - `jre_lwjgl3glfw/`, `lwjgl2_methods_injector/`, `arc_dns_injector/`, `forge_installer/`: launcher support modules.
 - `Terracotta/`: BattlyWorlds/Terracotta integration.
-- `docs/`: production, release and operational notes.
+- `docs/`: build instructions and compatibility notes.
 - `scripts/`: helper scripts used by the Android project.
 
 ## Local Build
@@ -31,13 +31,20 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes. Google Play publication addi
 Requirements:
 
 - Android Studio or Android SDK command-line tools.
-- JDK compatible with Android Gradle Plugin 8.11.x.
+- JDK 21 for Gradle and a JDK 8 toolchain for the LWJGL component.
 - Android SDK 36 and Android NDK `28.2.13676358`.
-- `local.properties` pointing to your Android SDK.
+- Python 3, CMake and Ninja for the native libraries.
+- Rust 1.95 and cargo-ndk 4.1.2 for Horizon. See the [build instructions](docs/horizon.md) or pass `-PhorizonEnabled=false` to skip it.
+- `local.properties` pointing to your Android SDK, or the `ANDROID_HOME` environment variable.
 
-Debug build:
+From the repository root, initialize the native sources and build the debug app. The example Firebase file is enough to compile. It won't connect to production.
 
 ```powershell
+git submodule update --init --recursive
+$debug = 'app_pojavlauncher/src/debug'
+if (!(Test-Path "$debug/google-services.json")) {
+    Copy-Item "$debug/google-services.example.json" "$debug/google-services.json"
+}
 .\gradlew :app_pojavlauncher:assembleDebug --console=plain
 ```
 
@@ -92,10 +99,6 @@ Debug and release must use separate Firebase Android apps:
 
 Keep production and test Firebase configuration separated. Do not commit private Firebase Admin service account files.
 
-### Legacy Git History
-
-Public releases are created from a clean root commit and must never merge the imported launcher history. The old local `v3_openjdk` ancestry contains the legacy `app_pojavlauncher/upload.jks`; treat that historical upload key as compromised and rotate it in Google Play Console. The clean release branch removes that file and its history from the published ref, while preserving the old branch locally for reference.
-
 ## Notifications
 
 Battly Mobile uses Firebase Cloud Messaging for:
@@ -105,11 +108,11 @@ Battly Mobile uses Firebase Cloud Messaging for:
 - Background install/download status.
 - In-app messages shown while the launcher is open.
 
-The notification small icon is generated from the real Battly logo asset and kept as an Android-safe alpha icon for notification rendering.
+The small notification icon uses the alpha channel of the Battly logo.
 
-## BattlyWorlds Status
+## Battly Worlds
 
-BattlyWorlds is disabled by default while Google Play VPNService access is pending. The integration remains in the source tree and is controlled by one build property: `-PbattlyWorldsEnabled=true`. That property enables the runtime feature and adds its VPN service and `FOREGROUND_SERVICE_CONNECTED_DEVICE` permission to the merged manifest.
+Battly Worlds is on by default. The VPN service is off. Only builds with both `battlyWorldsEnabled` and `battlyWorldsVpnEnabled` set to `true` include the VPN service and the `FOREGROUND_SERVICE_CONNECTED_DEVICE` permission.
 
 ## Storage
 
@@ -125,14 +128,14 @@ External imports should use Android document pickers (`ACTION_OPEN_DOCUMENT` or 
    python .\tools\i18n\audit_android_i18n.py
    ```
 
-2. Confirm there are no committed secrets:
+2. Review tracked and untracked files. List potential matches by filename so the terminal does not display credential values:
 
    ```powershell
-   git status --short
-   rg --hidden --glob '!**/.git/**' --glob '!**/build/**' --glob '!MobileGlues/**' --glob '!app_pojavlauncher/src/main/jni/SDL/**' -n "BEGIN PRIVATE KEY|storePassword|keyPassword|client_secret|FIREBASE_SERVICE_ACCOUNT" .
+   git status --short --untracked-files=all
+   git grep -IlE "BEGIN PRIVATE KEY|storePassword|keyPassword|client_secret|FIREBASE_SERVICE_ACCOUNT"
    ```
 
-   This checks the current tree. Also confirm that the release is being pushed from the clean root branch and that the legacy upload key has been rotated.
+   The search covers tracked files only. Review new files and inspect the staged diff before pushing. If a credential was ever committed, rotate it. Ignoring the file won't remove it from earlier commits.
 
 3. Build and test debug:
 
@@ -148,7 +151,7 @@ External imports should use Android document pickers (`ACTION_OPEN_DOCUMENT` or 
    ```
 
 5. Verify native libraries are packaged with 16 KB page-size compatibility.
-6. Verify Battly login, Battly+, Firebase notifications, BattlyWorlds and Minecraft launch on a real device.
+6. Test Battly login, Battly+, Firebase notifications and Minecraft launch on a real device. Test BattlyWorlds separately with the feature enabled.
 
 ## Credits
 

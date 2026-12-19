@@ -1,0 +1,31 @@
+<resources>
+    <string name="battly_play_open">Battly+ di Google Play</string>
+    <string name="battly_play_subscribe">Pilih paket</string>
+    <string name="battly_play_manage">Kelola di Google Play</string>
+    <string name="battly_play_restore">Pulihkan pembelian</string>
+    <string name="battly_play_loading">Memeriksa langganan Google Play kamu…</string>
+    <string name="battly_play_unavailable">Langganan Google Play sedang tidak tersedia.</string>
+    <string name="battly_play_pending">Pembayaran masih tertunda. Battly+ akan aktif setelah Google Play mengonfirmasi pembayaran.</string>
+    <string name="battly_play_verify_error">Pembelian ini tidak dapat diverifikasi untuk akun Battly ini. Periksa akunmu, lalu coba ketuk Pulihkan pembelian.</string>
+    <string name="battly_play_already_plus">Akun Battly ini sudah memiliki akses ke Battly+.</string>
+    <string name="battly_play_no_purchase">Tidak ditemukan pembelian Battly+ di akun Google Play ini.</string>
+    <string name="battly_play_restored">Pembelian Battly+ berhasil dipulihkan.</string>
+    <string name="battly_play_shared_access">Gunakan akun Battly yang sama di ponsel dan PC untuk mengakses Battly+. Kelola langganan Google Play kamu dari Battly Mobile.</string>
+    <string name="battly_play_monthly">%1$s per bulan</string>
+    <string name="battly_play_yearly">%1$s per tahun</string>
+    <string name="battly_play_tagline">Main bareng teman-temanmu.</string>
+    <string name="battly_play_pick">Pilih paketmu</string>
+    <string name="battly_play_membership">Langgananmu</string>
+    <string name="battly_play_month">Bulanan</string>
+    <string name="battly_play_year">Tahunan</string>
+    <string name="battly_play_month_note">Ditagih setiap bulan</string>
+    <string name="battly_play_year_note">Ditagih setiap tahun</string>
+    <string name="battly_play_current_plan">Paket saat ini</string>
+    <string name="battly_play_continue_month">Lanjutkan dengan paket bulanan</string>
+    <string name="battly_play_continue_year">Lanjutkan dengan paket tahunan</string>
+    <string name="battly_play_invites">Hingga 50 undangan per ruang</string>
+    <string name="battly_play_rooms">Ruang tetap terbuka hingga 12 jam</string>
+    <string name="battly_play_capes">Jubah kustom</string>
+    <string name="battly_play_crossplatform">Satu paket untuk ponsel dan PC.</string>
+    <string name="battly_play_terms">Langganan diperpanjang otomatis. Kamu bisa membatalkannya di Google Play.</string>
+</resources>

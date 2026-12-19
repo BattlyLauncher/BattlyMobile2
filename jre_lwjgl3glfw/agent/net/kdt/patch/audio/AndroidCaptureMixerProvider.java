@@ -218,6 +218,8 @@ public final class AndroidCaptureMixerProvider extends MixerProvider {
         private long framesRead;
         private volatile boolean open;
         private volatile boolean started;
+        private byte[] pcm;
+        private int readOffset, buffered, generation;
 
         AndroidTargetDataLine(AndroidCaptureMixer mixer, AudioFormat format, int deviceId) {
             this.mixer = mixer;
@@ -254,8 +256,14 @@ public final class AndroidCaptureMixerProvider extends MixerProvider {
                         "Android could not open microphone device " + deviceId);
                 format = requested;
                 framesRead = 0;
+                pcm = new byte[bufferSize];
+                readOffset = buffered = 0;
                 open = true;
                 mixer.open();
+                final int captureHandle = handle;
+                Thread reader = new Thread(() -> capture(captureHandle), "Battly microphone PCM");
+                reader.setDaemon(true);
+                reader.start();
                 emit(LineEvent.Type.OPEN);
             } catch (LineUnavailableException error) {
                 throw error;
@@ -270,15 +278,20 @@ public final class AndroidCaptureMixerProvider extends MixerProvider {
             if (!open || started) return;
             started = CallbackBridge.nativeStartAndroidAudioInput(handle);
             if (!started) return;
+            generation++;
+            notifyAll();
             emit(LineEvent.Type.START);
         }
         @Override public synchronized void stop() {
             if (!open || !started) return;
             started = false;
+            generation++;
             CallbackBridge.nativeStopAndroidAudioInput(handle);
+            readOffset = buffered = 0;
+            notifyAll();
             emit(LineEvent.Type.STOP);
         }
-        @Override public int read(byte[] data, int offset, int length) {
+        @Override public synchronized int read(byte[] data, int offset, int length) {
             if (data == null) throw new NullPointerException("data");
             if (offset < 0 || length < 0 || offset + length > data.length) throw new ArrayIndexOutOfBoundsException();
             AudioFormat current = format;
@@ -287,27 +300,54 @@ public final class AndroidCaptureMixerProvider extends MixerProvider {
             if (requestedFrames <= 0) return 0;
             int copiedBytes = 0;
             int requestedBytes = requestedFrames * frameSize;
-            while (copiedBytes < requestedBytes && open) {
-                if (!started) {
-                    sleepBriefly();
+            while (copiedBytes < requestedBytes && open && started) {
+                if (buffered == 0) {
+                    try { wait(); }
+                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); break; }
                     continue;
                 }
-                int read = CallbackBridge.nativeReadAndroidAudioInput(handle, data,
-                        offset + copiedBytes, requestedBytes - copiedBytes);
-                if (read <= 0) {
-                    sleepBriefly();
-                    continue;
-                }
-                copiedBytes += read;
-                framesRead += read / frameSize;
+                int count = Math.min(requestedBytes - copiedBytes, Math.min(buffered, pcm.length - readOffset));
+                System.arraycopy(pcm, readOffset, data, offset + copiedBytes, count);
+                readOffset = (readOffset + count) % pcm.length;
+                buffered -= count;
+                copiedBytes += count;
+                framesRead += count / frameSize;
             }
             return copiedBytes;
         }
-        private static void sleepBriefly() {
-            try {
-                Thread.sleep(5L);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
+        private void capture(int captureHandle) {
+            int frameSize = format.getFrameSize();
+            byte[] chunk = new byte[Math.min(bufferSize,
+                    Math.max(frameSize, Math.round(format.getSampleRate() / 50) * frameSize))];
+            while (true) {
+                int epoch;
+                synchronized (this) {
+                    while (open && handle == captureHandle && !started) {
+                        try { wait(); } catch (InterruptedException interrupted) { return; }
+                    }
+                    if (!open || handle != captureHandle) return;
+                    epoch = generation;
+                }
+                int count;
+                try { count = CallbackBridge.nativeReadAndroidAudioInput(captureHandle, chunk, 0, chunk.length); }
+                catch (Throwable error) { count = 0; }
+                synchronized (this) {
+                    if (!open || handle != captureHandle) return;
+                    if (started && epoch == generation && count > 0) {
+                        count -= count % frameSize;
+                        int discard = Math.max(0, buffered + count - pcm.length);
+                        readOffset = (readOffset + discard) % pcm.length;
+                        buffered -= discard;
+                        int writeOffset = (readOffset + buffered) % pcm.length;
+                        int first = Math.min(count, pcm.length - writeOffset);
+                        System.arraycopy(chunk, 0, pcm, writeOffset, first);
+                        System.arraycopy(chunk, first, pcm, 0, count - first);
+                        buffered += count;
+                        notifyAll();
+                    } else {
+                        try { wait(5); } catch (InterruptedException interrupted) { return; }
+                    }
+                }
             }
         }
         @Override public synchronized void close() {
@@ -316,15 +356,17 @@ public final class AndroidCaptureMixerProvider extends MixerProvider {
             CallbackBridge.nativeCloseAndroidAudioInput(handle);
             handle = -1;
             open = false;
+            buffered = 0;
+            notifyAll();
             emit(LineEvent.Type.CLOSE);
         }
-        @Override public int available() {
-            if (!open) return 0;
-            return 0;
+        @Override public synchronized int available() {
+            return open && started ? buffered : 0;
         }
         @Override public void drain() { }
-        @Override public void flush() {
-            // AudioRecord has no queued application-side buffer to discard here.
+        @Override public synchronized void flush() {
+            generation++;
+            readOffset = buffered = 0;
         }
         @Override public AudioFormat getFormat() { return format; }
         @Override public int getBufferSize() { return bufferSize; }

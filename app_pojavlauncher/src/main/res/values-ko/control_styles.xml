@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">스타일</string>
+    <string name="control_style_all">모두 적용</string>
+    <string name="control_style_accent">강조 색상</string>
+</resources>

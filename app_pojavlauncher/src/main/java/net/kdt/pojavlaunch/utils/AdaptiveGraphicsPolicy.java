@@ -76,7 +76,11 @@ public final class AdaptiveGraphicsPolicy {
             boolean adapted = false;
             String reason = shaderEnabled ? "shader workload" : "standard workload";
 
-            if (shouldUseLowMemory32BitRenderer()) {
+            boolean lowMemory32Bit = PROFILE_AUTO.equals(profile) && modernMinecraft
+                    && JvmMemoryPolicy.isLowMemory32Bit(is32BitDevice, memoryMb)
+                    && (!shaderEnabled || memoryMb < 2500);
+            if (lowMemory32Bit && !requiresDesktopGl
+                    && compatibleRenderers.contains(LTW) && !blockedRenderers.contains(LTW)) {
                 renderer = LTW;
                 resolution = Math.min(userResolutionPercent, 60);
                 sustained = true;
@@ -93,26 +97,14 @@ public final class AdaptiveGraphicsPolicy {
                 adapted = !equalsNullable(renderer, baselineRenderer)
                         || resolution != userResolutionPercent
                         || !userSustainedPerformance;
-            } else if (PROFILE_AUTO.equals(profile) && memoryMb > 0 && memoryMb < 2500) {
-                // 32-bit devices with about 2 GB of RAM run out of native address space
-                // while modern Minecraft uploads its initial resource set.
+            } else if (lowMemory32Bit || (PROFILE_AUTO.equals(profile) && memoryMb > 0 && memoryMb < 2500)) {
+                // Reduce the framebuffer even if the device cannot use LTW.
                 resolution = Math.min(userResolutionPercent, 60);
                 sustained = true;
                 adapted = resolution != userResolutionPercent || !userSustainedPerformance;
                 reason = "low-memory workload";
             }
             return new Decision(renderer, resolution, sustained, adapted, reason);
-        }
-
-        private boolean shouldUseLowMemory32BitRenderer() {
-            return PROFILE_AUTO.equals(profile)
-                    && is32BitDevice
-                    && memoryMb > 0
-                    && memoryMb < 2500
-                    && modernMinecraft
-                    && !requiresDesktopGl
-                    && compatibleRenderers.contains(LTW)
-                    && !blockedRenderers.contains(LTW);
         }
 
         private String selectShaderRenderer() {

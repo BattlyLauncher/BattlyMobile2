@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Stiil</string>
+    <string name="control_style_all">Rakenda kõigile</string>
+    <string name="control_style_accent">Rõhuvärv</string>
+</resources>

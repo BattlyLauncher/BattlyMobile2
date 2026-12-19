@@ -23,6 +23,7 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad {
     /* Mouse pointer icon used by the touchpad */
     private Drawable mMousePointerDrawable;
     private float mMouseX, mMouseY;
+    private boolean redrawPending;
     public Touchpad(@NonNull Context context) {
         this(context, null);
     }
@@ -40,6 +41,7 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad {
 
     /** Disable the touchpad and hides the mouse */
     private void _disable(){
+        redrawPending = false;
         setVisibility(GONE);
     }
 
@@ -67,14 +69,15 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad {
 
     private void updateMousePosition() {
         sendMousePosition();
-        // I wanted to implement a dirty rect for this, but it is ignored since API level 21
-        // (which is our min API)
-        // Let's hope the "internally calculated area" is good enough.
-        invalidate();
+        if (getVisibility() == VISIBLE && !redrawPending) {
+            redrawPending = true;
+            postInvalidateOnAnimation();
+        }
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
+        redrawPending = false;
         canvas.translate(mMouseX, mMouseY);
         mMousePointerDrawable.draw(canvas);
     }
@@ -91,7 +94,7 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad {
         }
 
         // When the game is grabbing, we should not display the mouse
-        disable();
+        _disable();
         mDisplayState = false;
     }
 
@@ -115,8 +118,12 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad {
 
     @Override
     public void applyMotionVector(float x, float y) {
-        mMouseX = Math.max(0, Math.min(getWidth(), mMouseX + x * LauncherPreferences.PREF_MOUSESPEED));
-        mMouseY = Math.max(0, Math.min(getHeight(), mMouseY + y * LauncherPreferences.PREF_MOUSESPEED));
+        applyMotion(x, y, LauncherPreferences.PREF_MOUSESPEED);
+    }
+
+    void applyMotion(float x, float y, float speed) {
+        mMouseX = Math.max(0, Math.min(getWidth(), mMouseX + x * speed));
+        mMouseY = Math.max(0, Math.min(getHeight(), mMouseY + y * speed));
         updateMousePosition();
     }
 

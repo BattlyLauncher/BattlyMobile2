@@ -5,68 +5,103 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_battly_progress_task"
-    android:gravity="center_vertical"
-    android:minHeight="64dp"
     android:orientation="horizontal"
     android:paddingStart="12dp"
-    android:paddingTop="9dp"
+    android:paddingTop="10dp"
     android:paddingEnd="12dp"
-    android:paddingBottom="9dp">
+    android:paddingBottom="10dp">
 
-    <FrameLayout
-        android:layout_width="38dp"
-        android:layout_height="38dp"
-        android:background="@drawable/bg_battly_progress_summary">
-
-        <ImageView
-            android:id="@+id/progress_task_icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_menu_install_jar"
-            app:tint="#8DEEDC" />
-    </FrameLayout>
+    <ImageView
+        android:id="@+id/progress_task_icon"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:padding="7dp"
+        android:background="@drawable/bg_battly_progress_summary"
+        android:contentDescription="@null"
+        android:src="@drawable/bui_cloud_download"
+        app:tint="#92EFD2" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="11dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/progress_task_title"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            tools:text="Descargando Minecraft 1.21.8" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/progress_task_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:includeFontPadding="false"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:fontFamily="@font/poppins_bold"
+                tools:text="Minecraft 1.21.8" />
+
+            <TextView
+                android:id="@+id/progress_task_percent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="52dp"
+                android:layout_marginStart="10dp"
+                android:gravity="end"
+                android:includeFontPadding="false"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:textColor="#92EFD2"
+                android:textSize="18sp"
+                tools:text="58%" />
+        </LinearLayout>
 
         <ProgressBar
             android:id="@+id/progress_task_bar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="5dp"
-            android:layout_marginTop="7dp"
-            android:indeterminateTint="#8DEEDC"
+            android:layout_height="6dp"
+            android:layout_marginTop="6dp"
+            android:importantForAccessibility="no"
+            android:indeterminate="false"
             android:max="100"
             android:progressDrawable="@drawable/bg_battly_progress_track"
             tools:progress="58" />
-    </LinearLayout>
 
-    <TextView
-        android:id="@+id/progress_task_percent"
-        android:layout_width="48dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:gravity="end|center_vertical"
-        android:textColor="#FF8DEEDC"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        tools:text="58%" />
+        <TextView
+            android:id="@+id/progress_task_details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:textColor="#E1E9EB"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:text="142 MB / 245 MB &#183; 4,2 MB/s &#183; 00:25"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/progress_task_pending"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:textColor="#C4CFD5"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/bui_history"
+            app:drawableTint="#92EFD2"
+            tools:text="En cola: 3 &#183; Siguiente: client.jar"
+            tools:visibility="visible" />
+    </LinearLayout>
 </LinearLayout>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX kunne ikke motta aktiviteten. Sjekk koblingen i PresenceX.</string>
+    <string name="presencex_link">Koble til PresenceX</string>
+    <string name="presencex_enabled">Del Battly-aktivitet</string>
+    <string name="presencex_world">Del verdensnavn</string>
+    <string name="presencex_server">Del serveradresser</string>
+    <string name="presencex_open">Åpne PresenceX</string>
+    <string name="presencex_unlink">Koble fra PresenceX</string>
+    <string name="presencex_linked">Tilkoblet</string>
+    <string name="presencex_not_linked">Ikke tilkoblet</string>
+    <string name="presencex_unavailable">PresenceX mangler, er utilgjengelig eller er inkompatibel</string>
+    <string name="presencex_intro_title">Ta spillet ditt med på Discord</string>
+    <string name="presencex_intro_body">La vennene dine se at du spiller Minecraft, også fra mobilen. Koble Battly til PresenceX, så viser Discord-profilen din spillet ditt mens du spiller.\n\nBegge appene er laget av TECNO BROS Studios og fungerer nå sammen. Du velger selv om du også vil dele verdensnavnet eller serveren.</string>
+    <string name="presencex_install">Installer PresenceX</string>
+    <string name="presencex_later">Ikke nå</string>
+    <string name="presencex_description">Installer PresenceX, logg inn på Discord der, og kom tilbake hit for å koble til Battly. Discord-påloggingsopplysningene dine blir i PresenceX.</string>
+    <string name="presencex_enabled_summary">Oppdaterer Discord-aktiviteten din mens du spiller og gjenoppretter forrige status når du forlater Minecraft.</string>
+    <string name="presencex_world_summary">Av som standard. Tillat at verdensnavn vises på Discord.</string>
+    <string name="presencex_server_summary">Av som standard. Tillat at serveradresser vises på Discord.</string>
+    <string name="presencex_unlink_confirm">Koble Battly fra PresenceX? Battly slutter å oppdatere Discord-aktiviteten din. Du kan koble dem sammen igjen når som helst.</string>
+</resources>

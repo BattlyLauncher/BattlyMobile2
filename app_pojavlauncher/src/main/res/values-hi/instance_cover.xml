@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">कवर बदलें</string>
+    <string name="instance_cover_reset">डिफ़ॉल्ट कवर लगाएँ</string>
+    <string name="instance_cover_error">कवर सेव नहीं हो सका। फिर से कोशिश करें।</string>
+</resources>

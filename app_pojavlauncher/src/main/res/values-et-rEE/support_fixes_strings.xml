@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Ühildumatud renderdamisviisid</string>
+    <string name="render_mod_conflict_message">Sodium ja VulkanMod asendavad sama Minecraft renderduskoodi ega saa koos töötada. Sodium ja selle lisandmoodulite säilitamiseks keelake VulkanMod. Selle faili säilitatakse, et saaksite selle hiljem uuesti lubada. See ei ole käivitusprogrammi Vulkan renderdaja.</string>
+</resources>

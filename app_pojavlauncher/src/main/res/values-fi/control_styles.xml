@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Tyyli</string>
+    <string name="control_style_all">Käytä kaikissa</string>
+    <string name="control_style_accent">Korostusväri</string>
+</resources>

@@ -347,12 +347,18 @@
     <string name="battly_plus_api_error">Battly+ sa nepodarilo pripojiť k API. HTTP %1$d.</string>
     <string name="battly_plus_app_icon_applied">Ikona Battly bola aktualizovaná.</string>
     <string name="battly_plus_app_icon_choose">Použite ikonu</string>
-    <string name="battly_plus_app_icon_custom_1">Ikona Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">Ikona Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">Ikona Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">Ikona Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">Ikona Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">Ikona Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koral</string>
+    <string name="battly_plus_app_icon_custom_2">Mäta</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Kosatec</string>
+    <string name="battly_plus_app_icon_custom_5">Perla</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamant</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametyst</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Zmena jazyka sa prejaví po reštartovaní Battly.</string>
     <string name="battly_plus_app_icon_default">Klasický Battly</string>
     <string name="battly_plus_app_icon_desc">Battly+ vám umožňuje vybrať ikonu zobrazenú v spúšťači Android. Zmena sa aplikuje okamžite.</string>
     <string name="battly_plus_app_icon_selected">Vybrané</string>
@@ -492,7 +498,7 @@
     <string name="battlyworlds_friend_request_message">Poslať žiadosť o priateľstvo %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Žiadosť o priateľstvo bola odoslaná na adresu %1$s.</string>
     <string name="battlyworlds_friend_request_title">Odoslať žiadosť o priateľstvo</string>
-    <string name="battlyworlds_guest_connected_simple">Otvorte multiplayer a pripojte sa k BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Otvorte multiplayer a pripojte sa k BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Ak sa server nezobrazí, počkajte niekoľko sekúnd a obnovte multiplayer.</string>
     <string name="battlyworlds_guest_url">Záložná adresa: %1$s</string>
     <string name="battlyworlds_host">Hostiteľ</string>
@@ -518,7 +524,7 @@
     <string name="battlyworlds_join">Pripojte sa</string>
     <string name="battlyworlds_join_hint">Pozývací kód</string>
     <string name="battlyworlds_join_status_preparing">Pripravuje sa súkromné pripojenie LAN...</string>
-    <string name="battlyworlds_join_status_ready">Pripojené. V hre pre viacerých hráčov sa pripojte k serveru BattlyWorlds Lobby LAN.</string>
+    <string name="battlyworlds_join_status_ready">Pripojené. V hre pre viacerých hráčov sa pripojte k serveru BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">Pripájam sa k BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Pozvať</string>
     <string name="battlyworlds_lan_prompt_message">Použite BattlyWorlds na pozvanie priateľov bez zdieľania vašej siete.</string>
@@ -528,8 +534,8 @@
     <string name="battlyworlds_logs_live">Živé denníky</string>
     <string name="battlyworlds_logs_saved">Uložené ako %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Hľadanie denníkov</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Metadáta Terracotta nie sú k dispozícii</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Metadáta LAN nie sú k dispozícii</string>
     <string name="battlyworlds_mode_guest">hosť</string>
     <string name="battlyworlds_mode_host">Hostiteľ</string>
     <string name="battlyworlds_nothing_to_copy">Zatiaľ neexistuje pozývací kód ani adresa na skopírovanie.</string>
@@ -549,7 +555,7 @@
     <string name="battlyworlds_short_code_failed">Nepodarilo sa vytvoriť krátky pozývací kód.</string>
     <string name="battlyworlds_state_exception">Typ chyby BattlyWorlds %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Pripája sa na pozvanie…</string>
-    <string name="battlyworlds_state_guest_ok">Pripojené. Použite multiplayer a pripojte sa k Terracotta Lobby. Záloha: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Pripojené. Použite multiplayer a pripojte sa k BattlyWorlds. Záloha: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Spúšťa sa virtuálny LAN…</string>
     <string name="battlyworlds_state_host_ok">Pripravený. Pozývací kód: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Hľadáte svet LAN. Otvorte svoj svet LAN v Minecraft.</string>
@@ -562,7 +568,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds zostane deaktivovaný, kým Google neudelí prístup VPNService. Kód je stále zahrnutý, ale funkcia sa momentálne nedá spustiť.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds je dočasne vypnutý.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds dočasne deaktivované</string>
-    <string name="battlyworlds_tip">Najprv hosťujte a potom otvorte svet LAN. Hostia by sa mali pripojiť k serveru Lobby Terracotta v hre pre viacerých hráčov.</string>
+    <string name="battlyworlds_tip">Najprv hosťujte a potom otvorte svet LAN. Hostia by sa mali pripojiť k serveru BattlyWorlds v hre pre viacerých hráčov.</string>
     <string name="battlyworlds_tip_simple">Hostite miestnosť alebo sa pripojte pomocou kódu. Battly spracováva virtuálne LAN na pozadí.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds potrebuje povolenie VPN na vytvorenie virtuálneho LAN.</string>
@@ -618,7 +624,7 @@
     <string name="credits_primary_development">Hlavný vývoj</string>
     <string name="credits_section_title">Kredity</string>
     <string name="credits_unaffiliated">Táto aplikácia nie je pridružená k Minecraft, Mojang alebo Microsoft.</string>
-    <string name="credits_version">Verzia 2.2.9</string>
+    <string name="credits_version">Verzia 2.4.0</string>
     <string name="ctrl_applied_success">Kontrola „%1$s“ bola úspešne použitá.</string>
     <string name="ctrl_apply_btn">Použite kontrolu</string>
     <string name="ctrl_apply_msg">Stiahnuť a použiť „%1$s“ ako rozloženie ovládacích prvkov?</string>
@@ -813,7 +819,7 @@
     <string name="java_runtime_download_progress">Sťahovanie Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Inštalácia Java 8</string>
     <string name="java_runtime_download_waiting">Pripravuje sa stiahnutie Java 8...</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launcher založený na PojavLauncher a Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Kredity&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -824,11 +830,11 @@
         • GNU GPLv3 a komponenty tretích strán zahrnuté v projekte.&lt;br/&gt;
         • OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j a ďalšie pod ich pôvodnými licenciami.&lt;br/&gt;&lt;br/&gt;
         Táto aplikácia nie je pridružená k Minecraft, Mojang alebo Microsoft.</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">Stiahnuť</string>
     <string name="launcher_download_modpack">Importujte modpack</string>
     <string name="launcher_execute">Hrať</string>
-    <string name="launcher_mobile_badge">Mobil 2.2.9</string>
+    <string name="launcher_mobile_badge">Mobil 2.4.0</string>
     <string name="launcher_nav_back">Choď späť</string>
     <string name="launcher_nav_home">Vráťte sa domov</string>
     <string name="launcher_nav_workspace">Pracovný priestor Battly</string>
@@ -1252,11 +1258,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Navrhnite hosting so Battly Worlds po otvorení sveta pre LAN</string>
     <string name="battlyworlds_auto_lan_title">Automaticky zisťovať svety LAN</string>
-    <string name="battlyworlds_close_on_exit_summary">Odpojte Terracotta a po skončení hry vypršajte platnosť aktívnej miestnosti</string>
+    <string name="battlyworlds_close_on_exit_summary">Odpojte Battly Worlds a po skončení hry vypršajte platnosť aktívnej miestnosti</string>
     <string name="battlyworlds_close_on_exit_title">Pri odchode zo Minecraft zatvorte miestnosť</string>
     <string name="battlyworlds_connection_alerts_summary">Zobrazovať upozornenia, keď sa virtuálne pripojenie LAN zmení</string>
     <string name="battlyworlds_connection_alerts_title">Upozornenia na pripojenie</string>
-    <string name="battlyworlds_connection_status_summary">Uzol: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Uzol: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Stav pripojenia</string>
     <string name="battlyworlds_connection_test_failed">Nepodarilo sa dosiahnuť %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Uzol: %1$s\nLatencia: %2$d ms\n%3$s</string>
@@ -1266,7 +1272,7 @@
     <string name="battlyworlds_default_visibility_summary">Vyberte, či budú nové miestnosti súkromné alebo verejné</string>
     <string name="battlyworlds_default_visibility_title">Predvolená miestnosť</string>
     <string name="battlyworlds_diagnostics_empty">Zatiaľ nie sú k dispozícii žiadne denníky Battly Worlds.</string>
-    <string name="battlyworlds_diagnostics_summary">Otvárajte, vyhľadávajte a zdieľajte protokoly Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Otvárajte, vyhľadávajte a zdieľajte protokoly Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">Svetová diagnostika Battly</string>
     <string name="battlyworlds_duration_hours">%1$d hodín</string>
     <string name="battlyworlds_duration_summary">Zvolené hodiny %1$d · limit účtu: %2$d hodín</string>
@@ -1331,7 +1337,7 @@
     <string name="customctrl_voice_microphone_off">MIC OFF</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">ZVUK VYPNUTÝ</string>
-    <string name="battlyworlds_member_joined">Pripojil som sa k miestnosti Battly Worlds</string>
+    <string name="battlyworlds_member_joined">Pripojenie do miestnosti</string>
     <string name="battlyworlds_voice_title">Hlasový rozhovor</string>
     <string name="battlyworlds_voice_description">Porozprávajte sa s ľuďmi v tejto miestnosti Battly Worlds. Zvuk sa posiela priamo medzi účastníkmi.</string>
     <string name="battlyworlds_voice_join">Pripojte sa k hlasu</string>
@@ -1409,7 +1415,7 @@
     <string name="world_install_button">Inštalovať svet</string>
     <string name="world_install_success">%1$s nainštalovaný do tejto inštancie</string>
 
-    <string name="battly_whats_new_transition_desc">Vaše inštancie zostávajú na svojom mieste. Pred použitím overte dôveryhodné externé doplnky v Nastaveniach.</string>
+    <string name="battly_whats_new_transition_desc">Vaše inštancie a nastavenia zostanú na svojom mieste.</string>
     <string name="download_action_import_mods_title">Importujte externé moduly</string>
     <string name="download_action_import_mods_subtitle">Vyberte jeden alebo viac súborov `.jar` a pridajte ich do vybranej inštancie.</string>
     <string name="library_installed_show_more">Zobraziť viac %1$d</string>
@@ -1419,20 +1425,20 @@
     <string name="library_import_mods_success">Importované modifikácie %1$d do %2$s.</string>
     <string name="library_import_mods_partial">Importované mody %1$d do %2$s · Súbory %3$d nebolo možné importovať.</string>
     <string name="library_import_mods_error">Vybrané mody nebolo možné importovať.</string>
-    <string name="battly_whats_new_action_start">Preskúmať 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Odpovede na prihlásenie sa musia zhodovať s čakajúcou žiadosťou, ich platnosť vyprší po krátkom čase a môžu byť prijaté iba raz.</string>
-    <string name="battly_whats_new_compatibility_title">Bezpečnejšie prihlásenie Discord</string>
-    <string name="battly_whats_new_controllers_desc">Zdieľanie jedného priečinka už neumožňuje prístup k iným priečinkom mimo povolenia, ktoré ste udelili.</string>
-    <string name="battly_whats_new_controllers_title">Chránené zdieľanie súborov</string>
-    <string name="battly_whats_new_desc">Bezpečnejšia inštalácia modpacku, zdieľanie súborov a autorizácia externých doplnkov.</string>
-    <string name="battly_whats_new_instances_desc">Obsah archívu a stiahnuté súbory zostávajú vo svojej priradenej inštancii bez toho, aby sa upravovali iné inštancie.</string>
-    <string name="battly_whats_new_instances_title">Chránená inštalácia modpacku</string>
-    <string name="battly_whats_new_recovery_desc">Analýza používania sa aktivuje pri spustení Battly, okrem režimu offline. Poznámky k vydaniu a správy doplnkov boli preložené.</string>
-    <string name="battly_whats_new_recovery_title">Štatistiky a preklady</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 je pripravený</string>
-    <string name="battly_whats_new_worlds_desc">Externé doplnky potrebujú pred použitím autorizáciu. Predtým nainštalované doplnky musia byť znova autorizované.</string>
-    <string name="battly_whats_new_worlds_title">Povolenia vášho pluginu</string>
+    <string name="battly_whats_new_action_start">Preskúmajte aktualizáciu</string>
+    <string name="battly_whats_new_workspace_desc">Filtruj podľa verzie a zavádzača modov alebo importuj mody, svety, shadery, textúry a dátové balíky. S Battly+ môžeš zaradiť inštalácie do frontu.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Pozri si rozloženia tlačidiel v Marketplace a prepínaj profily PvP počas hry. Vylepšili sme klávesnicu, myš, ovládač a dotykové ovládanie v Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Ovládanie pre každú hru</string>
+    <string name="battly_whats_new_desc">Pozri si novú úvodnú obrazovku a ponuky. Vyber si skin z Marketplace, nastav mu 3D pózu a hľadaj nastavenia podľa názvu.</string>
+    <string name="battly_whats_new_replay_desc">V bočnej ponuke si ulož posledné sekundy hry ako klip. V Studiu zapózuj s kamarátom a spravte si spoločnú fotku.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">V Studiu zapózuj s kamarátom a spravte si spoločnú fotku.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 je pripravený</string>
+    <string name="battly_whats_new_worlds_desc">Zdieľaj mody a textúry svojho sveta bez zmeny herných inštancií priateľov. Hráš cez Microsoft? Prepoj si účet Battly.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Kože a plášte Battly</string>
     <string name="battly_appearance_subtitle">Prezerajte si a spravujte svoj kompletný vzhľad Minecraft z Mobile.</string>
     <string name="battly_capes_title">Battly plášte</string>
@@ -1458,8 +1464,8 @@
     <string name="native_plugins_bundled_category">Závislosti Android zahrnuté v Battly</string>
     <string name="native_plugins_bundled_ready">Verzia %1$s · Pripravená</string>
 
-    <string name="battly_whats_new_native_title">Natívne závislosti zostávajú dostupné</string>
-    <string name="battly_whats_new_native_desc">Vstavané knižnice fungujú automaticky. Povolenia pre externé doplnky sú prepojené s podpisovou identitou súboru APK.</string>
+    <string name="battly_whats_new_native_title">Viac kompatibilných modpackov</string>
+    <string name="battly_whats_new_native_desc">Opravili sme chyby pri inštalácii Pixelmon, načítaní Better MC a vstupe do svetov Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Denná aktivita · Mobil</string>

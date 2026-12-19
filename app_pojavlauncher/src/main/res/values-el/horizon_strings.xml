@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Μητρική μηχανή · Πειραματική</string>
+    <string name="horizon_compatibility">Πειραματικός κινητήρας Android. Οι τροποποιήσεις Fabric και Forge δεν υποστηρίζονται. Η υποστήριξη Gamepad δεν είναι πλήρης.</string>
+    <string name="horizon_unavailable">Αυτή η έκδοση ή η συσκευή Android δεν μπορεί να εκτελέσει το Horizon.</string>
+</resources>

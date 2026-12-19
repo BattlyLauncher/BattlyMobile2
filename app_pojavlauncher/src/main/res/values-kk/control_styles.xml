@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Стиль</string>
+    <string name="control_style_all">Барлығына қолдану</string>
+    <string name="control_style_accent">Бөлектеу түсі</string>
+</resources>

@@ -23,6 +23,7 @@ public class TestStorageActivity extends Activity {
         }
         //Initialize constants (implicitly) and preferences after we confirm that we have storage.
         LauncherPreferences.loadPreferences(this);
+        ((PojavApplication) getApplication()).refreshLocale();
         AsyncAssetManager.unpackComponents(this);
         AsyncAssetManager.unpackSingleFiles(this);
 

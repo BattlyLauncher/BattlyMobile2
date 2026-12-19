@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Туган двигатель · Эксперименталь</string>
+    <string name="horizon_compatibility">Эксперименталь Android двигателе. Fabric һәм Forge режимнары ярдәм итми. Геймпад ярдәме тулы түгел.</string>
+    <string name="horizon_unavailable">Бу төзү яки Android җайланмасы Horizon эшли алмый.</string>
+</resources>

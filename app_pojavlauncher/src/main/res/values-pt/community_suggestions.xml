@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">Mods para versões antigas do Minecraft</string>
+    <string name="workspace_search_id_hint">Buscar por nome, link do projeto ou ID</string>
+    <string name="game_guest_directory_error">Não foi possível criar a pasta de convidados do Battly Worlds.</string>
+    <string name="game_settings_handle">Botão de configurações no jogo</string>
+    <string name="game_settings_handle_show">Mostrar botão flutuante</string>
+    <string name="game_settings_handle_hide">Ocultar botão flutuante</string>
+    <string name="game_settings_handle_reset">Redefinir posição</string>
+    <string name="game_settings_handle_recover">Deslize da borda direita da tela para a esquerda para abrir as configurações.</string>
+    <string name="mouse_menu_speed">Velocidade do mouse nos menus</string>
+    <string name="mouse_menu_speed_summary">O valor 0 mantém o comportamento atual do mouse. Com outros valores, os menus usam o cursor do jogo sem alterar a sensibilidade da câmera.</string>
+    <string name="community_whats_new_intro">Novidades no Battly Worlds, na busca de conteúdo e nos controles do jogo.</string>
+    <string name="community_whats_new_worlds">Quando você abre um convite pelo launcher, o Minecraft usa uma pasta separada para convidados. A instância selecionada permanece como está.</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">Busque projetos pelo ID ou cole um link do Modrinth ou do CurseForge.</string>
+    <string name="community_whats_new_controls_title">Teclado e mouse</string>
+    <string name="community_whats_new_controls">O texto que você digita aparece acima do teclado. Você pode mover ou ocultar o botão de configurações e ajustar separadamente a velocidade do mouse nos menus.</string>
+    <string name="community_whats_new_ornithe">Na tela de versões, instale o carregador de mods Ornithe para versões antigas do Minecraft.</string>
+    <string name="community_whats_new_java_title">Downloads do Java</string>
+    <string name="community_whats_new_java">Quando o GitHub está indisponível, o Battly pode baixar o Java dos próprios servidores.</string>
+    <string name="community_whats_new_start">Ver novidades</string>
+</resources>

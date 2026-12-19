@@ -1,0 +1,13 @@
+<resources>
+    <string name="skin_tab">Skins</string>
+    <string name="capes_tab">Capas</string>
+    <string name="skin_market_search">Buscar skins</string>
+    <string name="skin_market_models">Todos los modelos</string>
+    <string name="skin_market_rated">Mejor valoradas</string>
+    <string name="skin_market_empty">No hay skins que coincidan con tu búsqueda.</string>
+    <string name="skin_market_error">No se ha podido cargar la skin. Vuelve a intentarlo.</string>
+    <string name="skin_market_unavailable">No se ha podido cargar el marketplace.</string>
+    <string name="skin_market_full">Tu biblioteca está llena. Elimina una skin antes de añadir otra.</string>
+    <string name="skin_market_offline">Desactiva el modo offline para ver las skins de la comunidad.</string>
+    <string name="skin_market_local">Tu skin se guarda en este dispositivo.</string>
+</resources>

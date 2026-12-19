@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX no ha podido aceptar la actividad. Revisa el enlace en PresenceX.</string>
+    <string name="presencex_link">Vincular PresenceX</string>
+    <string name="presencex_enabled">Compartir actividad de Battly</string>
+    <string name="presencex_world">Compartir nombres de mundos</string>
+    <string name="presencex_server">Compartir direcciones de servidores</string>
+    <string name="presencex_open">Abrir PresenceX</string>
+    <string name="presencex_unlink">Desvincular PresenceX</string>
+    <string name="presencex_linked">Vinculado</string>
+    <string name="presencex_not_linked">Sin vincular</string>
+    <string name="presencex_unavailable">PresenceX no está instalado, no responde o no es compatible</string>
+    <string name="presencex_intro_title">Actividad en Discord</string>
+    <string name="presencex_intro_body">Que tus amigos vean que estás jugando a Minecraft, incluso desde el móvil. Conecta Battly con PresenceX y tu perfil de Discord mostrará tu partida mientras juegas.\n\nLas dos apps son de TECNO BROS Studios y ahora trabajan juntas. Tú eliges si también compartes el nombre del mundo o el servidor.</string>
+    <string name="presencex_install">Instalar PresenceX</string>
+    <string name="presencex_later">Ahora no</string>
+    <string name="presencex_description">Instala PresenceX, inicia sesión en Discord desde allí y vuelve aquí para vincular Battly. Tus credenciales de Discord se quedan en PresenceX.</string>
+    <string name="presencex_enabled_summary">Muestra tu partida en Discord y recupera tu estado anterior al cerrar Minecraft.</string>
+    <string name="presencex_world_summary">Tus amigos podrán ver el nombre del mundo en el que juegas.</string>
+    <string name="presencex_server_summary">Tus amigos podrán ver la dirección del servidor al que te conectes.</string>
+    <string name="presencex_unlink_confirm">¿Desvincular Battly de PresenceX? Battly dejará de actualizar tu actividad de Discord. Puedes volver a vincularlos cuando quieras.</string>
+</resources>

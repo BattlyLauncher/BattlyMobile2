@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">مدهای رندر ناسازگار</string>
+    <string name="render_mod_conflict_message">Sodium و VulkanMod جایگزین کد رندر Minecraft می شوند و نمی توانند با هم اجرا شوند. برای حفظ Sodium و افزونه های آن، VulkanMod را غیرفعال کنید. فایل آن حفظ خواهد شد تا بتوانید بعداً دوباره آن را فعال کنید. این رندر Vulkan راه‌انداز نیست.</string>
+</resources>

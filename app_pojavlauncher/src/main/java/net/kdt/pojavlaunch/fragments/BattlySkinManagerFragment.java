@@ -1,24 +1,18 @@
 package net.kdt.pojavlaunch.fragments;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.GridLayout;
-import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.Space;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,6 +20,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import net.kdt.pojavlaunch.PojavApplication;
@@ -35,240 +30,296 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.utils.BattlyCapeApi;
 import net.kdt.pojavlaunch.utils.BattlySkinApi;
 import net.kdt.pojavlaunch.utils.BattlySkinPreviewRenderer;
+import net.kdt.pojavlaunch.utils.HomeSkinLoader;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 import net.kdt.pojavlaunch.utils.OfflineSkinManager;
+import net.kdt.pojavlaunch.utils.SkinMarketplace;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 
 public class BattlySkinManagerFragment extends Fragment {
     public static final String TAG = "BattlySkinManagerFragment";
 
-    private ActivityResultLauncher<String[]> mSkinPicker;
-    private ActivityResultLauncher<String[]> mCapePicker;
-    private LinearLayout mRoot;
-    private LinearLayout mSkinListContainer;
-    private LinearLayout mCapeListContainer;
-    private View mCapePanel;
-    private WebView mSkin3dPreview;
-    private TextView mCurrentStatus;
-    private TextView mCapeStatus;
-    private ProgressBar mProgressBar;
-    private Button mUploadButton;
-    private Button mCapeUploadButton;
-    private String mCurrentSkinDataUri;
-    private String mCurrentCapeDataUri;
-    private boolean mCapeUploadAllowed;
-    private boolean mCapeServiceAvailable;
+    private final ActivityResultLauncher<String[]> mSkinPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), this::onSkinPicked);
+    private final ActivityResultLauncher<String[]> mCapePicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), this::onCapePicked);
+    private WardrobePreview preview;
+    private WardrobeMarket market;
+    private Button marketTab;
+    private View actions;
+    private String username;
+    private boolean canApplyMarket;
+    private ScrollView scroll;
+    private GridLayout skins, capes;
+    private Button skinsTab, capesTab, option, upload, apply;
+    private View delete, refresh, progress;
+    private TextView status, help;
+    private AlertDialog confirmation;
+    private boolean capeMode, local, loading;
     private int mRequestId;
+    private BattlySkinApi.SkinLibrary library;
+    private BattlyCapeApi.CapeLibrary capeLibrary;
+    private String capeError;
+    // Entries describe what is being tried on; their selected flags belong to the server.
+    private BattlySkinApi.SkinEntry skin;
+    private BattlyCapeApi.CapeEntry cape;
+    private String skinTexture, capeTexture;
 
     public BattlySkinManagerFragment() {
-        super();
-    }
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        mSkinPicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onSkinPicked);
-        mCapePicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onCapePicked);
-    }
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull android.view.LayoutInflater inflater, @Nullable android.view.ViewGroup container, @Nullable Bundle savedInstanceState) {
-        ScrollView scrollView = new ScrollView(requireContext());
-        scrollView.setFillViewport(true);
-        scrollView.setClipToPadding(false);
-        scrollView.setPadding(dp(24), dp(12), dp(24), dp(24));
-        scrollView.setScrollBarStyle(View.SCROLLBARS_INSIDE_INSET);
-
-        mRoot = new LinearLayout(requireContext());
-        mRoot.setOrientation(LinearLayout.VERTICAL);
-        scrollView.addView(mRoot, new ScrollView.LayoutParams(
-                ScrollView.LayoutParams.MATCH_PARENT,
-                ScrollView.LayoutParams.WRAP_CONTENT
-        ));
-
-        buildHeader();
-        buildCurrentSkinPanel();
-        buildSkinListPanel();
-        buildCapePanel();
-        return scrollView;
+        super(R.layout.fragment_bui_wardrobe);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        refreshLibrary();
-    }
+        preview = view.findViewById(R.id.wardrobe_preview);
+        scroll = view.findViewById(R.id.wardrobe_scroll);
+        skins = view.findViewById(R.id.wardrobe_skin_grid);
+        capes = view.findViewById(R.id.wardrobe_cape_grid);
+        market = new WardrobeMarket(this, view);
+        marketTab = view.findViewById(R.id.wardrobe_market);
+        actions = view.findViewById(R.id.wardrobe_actions);
+        skinsTab = view.findViewById(R.id.wardrobe_skins);
+        capesTab = view.findViewById(R.id.wardrobe_capes);
+        status = view.findViewById(R.id.wardrobe_status);
+        help = view.findViewById(R.id.wardrobe_help);
+        option = view.findViewById(R.id.wardrobe_option);
+        refresh = view.findViewById(R.id.wardrobe_refresh);
+        progress = view.findViewById(R.id.wardrobe_loading);
+        upload = view.findViewById(R.id.wardrobe_upload);
+        apply = view.findViewById(R.id.wardrobe_apply);
+        delete = view.findViewById(R.id.wardrobe_delete);
 
-    private void buildHeader() {
-        LinearLayout header = new LinearLayout(requireContext());
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setBackgroundResource(R.drawable.bg_battly_launcher_play);
-        header.setPadding(dp(16), dp(14), dp(16), dp(14));
-
-        ImageView icon = new ImageView(requireContext());
-        icon.setImageResource(R.drawable.logo);
-        icon.setBackgroundResource(R.drawable.bg_battly_profile_icon);
-        icon.setPadding(dp(9), dp(9), dp(9), dp(9));
-        header.addView(icon, new LinearLayout.LayoutParams(dp(46), dp(46)));
-
-        LinearLayout textBlock = new LinearLayout(requireContext());
-        textBlock.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        textParams.setMargins(dp(14), 0, 0, 0);
-        header.addView(textBlock, textParams);
-
-        TextView title = titleText(R.string.battly_appearance_title, 22);
-        textBlock.addView(title);
-
-        TextView subtitle = bodyText(R.string.battly_appearance_subtitle);
-        subtitle.setPadding(0, dp(4), 0, 0);
-        textBlock.addView(subtitle);
-
-        mRoot.addView(header);
-    }
-
-    private void buildCurrentSkinPanel() {
-        LinearLayout card = panel();
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(8), dp(6), dp(12), dp(6));
-
-        LinearLayout previews = new LinearLayout(requireContext());
-        previews.setGravity(Gravity.CENTER);
-        previews.setOrientation(LinearLayout.HORIZONTAL);
-        previews.setBackgroundColor(0x00000000);
-        previews.setPadding(0, 0, 0, 0);
-        card.addView(previews, new LinearLayout.LayoutParams(dp(300), dp(202)));
-
-        mSkin3dPreview = createSkin3dPreview();
-        previews.addView(mSkin3dPreview, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.MATCH_PARENT));
-
-        LinearLayout textBlock = new LinearLayout(requireContext());
-        textBlock.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        textParams.setMargins(dp(16), 0, 0, 0);
-        card.addView(textBlock, textParams);
-
-        textBlock.addView(titleText(R.string.battly_skins_current, 18));
-        mCurrentStatus = bodyText(R.string.battly_skins_loading);
-        mCurrentStatus.setPadding(0, dp(6), 0, 0);
-        textBlock.addView(mCurrentStatus);
-
-        LinearLayout actions = new LinearLayout(requireContext());
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-
-        Button slimButton = secondaryButton(R.string.battly_skins_slim);
-        LinearLayout.LayoutParams slimParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(44));
-        actions.addView(slimButton, slimParams);
-        slimButton.setOnClickListener(v -> {
-            Context appContext = requireContext().getApplicationContext();
-            runMutation(() -> BattlySkinApi.toggleSlim(appContext), R.string.battly_skins_slim_done);
+        LauncherMotion.press(refresh);
+        LauncherMotion.press(delete);
+        refresh.setOnClickListener(v -> {
+            if (market.visible()) market.refresh();
+            else refreshLibrary();
         });
-
-        mProgressBar = new ProgressBar(requireContext());
-        mProgressBar.setVisibility(View.GONE);
-        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(dp(38), dp(38));
-        progressParams.setMargins(dp(8), 0, 0, 0);
-        actions.addView(mProgressBar, progressParams);
-
-        Button refreshButton = secondaryButton(R.string.battly_skins_refresh);
-        LinearLayout.LayoutParams refreshParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(44));
-        refreshParams.setMargins(dp(8), 0, 0, 0);
-        actions.addView(refreshButton, refreshParams);
-        refreshButton.setOnClickListener(v -> refreshLibrary());
-
-        mUploadButton = primaryButton(R.string.battly_skins_upload);
-        LinearLayout.LayoutParams uploadParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(44));
-        uploadParams.setMargins(dp(8), 0, 0, 0);
-        actions.addView(mUploadButton, uploadParams);
-        mUploadButton.setOnClickListener(v -> mSkinPicker.launch(new String[]{"image/png"}));
-
-        LinearLayout.LayoutParams actionsParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        actionsParams.setMargins(0, dp(12), 0, 0);
-        textBlock.addView(actions, actionsParams);
-
-        addWithTopMargin(card, dp(10));
-    }
-
-    private void buildSkinListPanel() {
-        LinearLayout card = panel();
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.addView(titleText(R.string.battly_skins_library, 18));
-
-        TextView subtitle = bodyText(R.string.battly_skins_upload_desc);
-        subtitle.setPadding(0, dp(4), 0, 0);
-        card.addView(subtitle);
-
-        mSkinListContainer = new LinearLayout(requireContext());
-        mSkinListContainer.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        listParams.setMargins(0, dp(12), 0, 0);
-        card.addView(mSkinListContainer, listParams);
-
-        addWithTopMargin(card, dp(12));
-    }
-
-    private void buildCapePanel() {
-        LinearLayout card = panel();
-        mCapePanel = card;
-        card.setOrientation(LinearLayout.VERTICAL);
-
-        LinearLayout heading = new LinearLayout(requireContext());
-        heading.setOrientation(LinearLayout.HORIZONTAL);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-
-        LinearLayout textBlock = new LinearLayout(requireContext());
-        textBlock.setOrientation(LinearLayout.VERTICAL);
-        heading.addView(textBlock, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        TextView capeTitle = titleText(R.string.battly_capes_title, 18);
-        net.kdt.pojavlaunch.utils.NewFeatureBadge.apply(capeTitle);
-        textBlock.addView(capeTitle);
-        mCapeStatus = bodyText(R.string.battly_capes_loading);
-        mCapeStatus.setPadding(0, dp(4), 0, 0);
-        textBlock.addView(mCapeStatus);
-
-        Button clearButton = secondaryButton(R.string.battly_capes_disable);
-        heading.addView(clearButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(44)));
-        clearButton.setOnClickListener(v -> {
-            Context appContext = requireContext().getApplicationContext();
-            runMutation(() -> BattlyCapeApi.clearCape(appContext), R.string.battly_capes_disabled);
+        marketTab.setOnClickListener(v -> {
+            if (loading || market.visible()) return;
+            capeMode = false;
+            preview.turn(false);
+            market.open();
+            bindControls();
         });
-
-        mCapeUploadButton = primaryButton(R.string.battly_capes_upload);
-        LinearLayout.LayoutParams uploadParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(44));
-        uploadParams.setMargins(dp(8), 0, 0, 0);
-        heading.addView(mCapeUploadButton, uploadParams);
-        mCapeUploadButton.setOnClickListener(v -> {
-            if (!mCapeUploadAllowed) {
+        skinsTab.setOnClickListener(v -> switchTab(false));
+        capesTab.setOnClickListener(v -> switchTab(true));
+        upload.setOnClickListener(v -> {
+            if (capeMode && (capeLibrary == null || !capeLibrary.premium)) {
                 toast(getString(R.string.battly_capes_plus_required));
                 return;
             }
-            mCapePicker.launch(new String[]{"image/png"});
+            (capeMode ? mCapePicker : mSkinPicker).launch(new String[]{"image/png"});
         });
-        card.addView(heading);
+        Context app = requireContext().getApplicationContext();
+        option.setOnClickListener(v -> {
+            if (capeMode) runMutation(() -> BattlyCapeApi.clearCape(app), R.string.battly_capes_disabled);
+            else runMutation(() -> BattlySkinApi.toggleSlim(app), R.string.battly_skins_slim_done);
+        });
+        apply.setOnClickListener(v -> applySelection(app));
+        delete.setOnClickListener(v -> confirmDelete(app));
+        refreshLibrary();
+    }
 
-        TextView help = bodyText(R.string.battly_capes_description);
-        help.setPadding(0, dp(10), 0, 0);
-        card.addView(help);
+    @Override
+    public void onDestroyView() {
+        mRequestId++;
+        if (confirmation != null) confirmation.dismiss();
+        confirmation = null;
+        market.close();
+        market = null;
+        marketTab = null;
+        actions = null;
+        preview.release();
+        preview = null;
+        skins = capes = null;
+        scroll = null;
+        skinsTab = capesTab = option = upload = apply = null;
+        status = help = null;
+        delete = refresh = progress = null;
+        skinTexture = capeTexture = null;
+        super.onDestroyView();
+    }
 
-        mCapeListContainer = new LinearLayout(requireContext());
-        mCapeListContainer.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        listParams.setMargins(0, dp(12), 0, 0);
-        card.addView(mCapeListContainer, listParams);
+    private boolean current(int request) {
+        return request == mRequestId && preview != null && isAdded();
+    }
 
-        addWithTopMargin(card, dp(12));
+    private void switchTab(boolean showCapes) {
+        if (loading || (!market.visible() && capeMode == showCapes)) return;
+        capeMode = showCapes;
+        if (market.visible()) {
+            market.close();
+            restorePreview();
+        } else preview.turn(capeMode);
+        scroll.scrollTo(0, 0);
+        bindControls();
+        LauncherMotion.section(scroll);
+    }
+
+    void restorePreview() {
+        String model = local && skinTexture == null
+                ? HomeSkinLoader.placeholderDataUri(requireContext()) : skinTexture;
+        preview.show(model, capeTexture, library != null ? Boolean.valueOf(library.slim) : null, capeMode);
+    }
+
+    void previewMarketSkin(String data, boolean slim) {
+        preview.show(data, capeTexture, slim, false);
+    }
+
+    void marketProgress(boolean busy) {
+        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
+        refresh.setVisibility(busy ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    void applyCommunity(SkinMarketplace.Skin selected) {
+        if (loading) return;
+        if (!canApplyMarket || (!local && library == null)) {
+            toast(getString(R.string.battly_skins_auth_required));
+            return;
+        }
+        Context app = requireContext().getApplicationContext();
+        BattlySkinApi.SkinLibrary snapshot = library;
+        String name = username;
+        market.close();
+        restorePreview();
+        runMutation(() -> BattlySkinApi.applyCommunity(app, name, snapshot, selected),
+                local ? R.string.battly_skins_offline_saved : R.string.battly_skins_applied_offline);
+    }
+
+    private void bindControls() {
+        boolean browsing = market.visible();
+        marketTab.setSelected(browsing);
+        marketTab.setEnabled(!loading);
+        marketTab.setAlpha(loading ? .5f : 1f);
+        styleTab(marketTab, browsing, R.drawable.bui_globe);
+        actions.setVisibility(browsing ? View.GONE : View.VISIBLE);
+        scroll.setVisibility(browsing ? View.GONE : View.VISIBLE);
+        boolean hasChoice = capeMode ? cape != null : skin != null;
+        boolean active = hasChoice && (capeMode ? cape.selected : skin.selected);
+        boolean available = capeMode ? capeLibrary != null : library != null;
+        skinsTab.setSelected(!capeMode && !browsing);
+        capesTab.setSelected(capeMode);
+        capesTab.setVisibility(local ? View.GONE : View.VISIBLE);
+        styleTab(skinsTab, !capeMode && !browsing, R.drawable.bui_shirt);
+        styleTab(capesTab, capeMode, R.drawable.ic_plus_cape);
+        if (browsing) {
+            option.setVisibility(View.GONE);
+            return;
+        }
+        skins.setVisibility(capeMode ? View.GONE : View.VISIBLE);
+        capes.setVisibility(capeMode ? View.VISIBLE : View.GONE);
+        progress.setVisibility(loading ? View.VISIBLE : View.GONE);
+        refresh.setVisibility(loading ? View.INVISIBLE : View.VISIBLE);
+
+        option.setVisibility(available ? View.VISIBLE : View.GONE);
+        option.setEnabled(!loading);
+        if (capeMode) {
+            option.setText(R.string.battly_capes_disable);
+            option.setContentDescription(null);
+            icon(option, R.drawable.ic_close_white, LauncherUi.MINT);
+        } else if (library != null) {
+            option.setText(library.slim ? R.string.battly_skins_model_slim : R.string.battly_skins_model_classic);
+            option.setContentDescription(getString(R.string.battly_skins_slim) + ", " + option.getText());
+            icon(option, R.drawable.bui_chevrons_up_down, LauncherUi.MINT);
+        }
+        upload.setText(!capeMode ? R.string.battly_skins_upload : capeLibrary != null && !capeLibrary.premium
+                ? R.string.battly_capes_upload_plus : R.string.battly_capes_upload);
+        upload.setEnabled(!loading && (!capeMode || available));
+        boolean primaryUpload = !hasChoice || active;
+        upload.setBackgroundResource(primaryUpload ? R.drawable.bui_play : R.drawable.bg_battly_popup);
+        int color = primaryUpload ? 0xff0b2021 : LauncherUi.MINT;
+        upload.setTextColor(color);
+        icon(upload, R.drawable.bui_cloud_upload, color);
+        apply.setVisibility(hasChoice ? View.VISIBLE : View.GONE);
+        apply.setEnabled(!active && !loading);
+        apply.setText(!active ? R.string.battly_skins_apply : capeMode
+                ? R.string.battly_capes_active : R.string.battly_skins_active_label);
+        apply.setBackgroundResource(active ? R.drawable.bg_battly_popup : R.drawable.bui_play);
+        apply.setTextColor(active ? LauncherUi.MINT : 0xff0b2021);
+        icon(apply, R.drawable.bui_check, apply.getCurrentTextColor());
+        delete.setVisibility(hasChoice && (!capeMode || cape.deletable) ? View.VISIBLE : View.GONE);
+        delete.setEnabled(!loading);
+
+        GridLayout grid = capeMode ? capes : skins;
+        Object choice = capeMode ? cape : skin;
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            View item = grid.getChildAt(i);
+            if (item.getTag() == null) continue;
+            boolean selected = choice == item.getTag();
+            item.setEnabled(!loading);
+            if (item.isSelected() == selected && item.getBackground() != null) continue;
+            item.setSelected(selected);
+            item.setBackground(LauncherUi.shape(requireContext(), selected ? 0xff203d3a : 0xff10191f,
+                    selected ? LauncherUi.MINT : 0x29ffffff, 8));
+        }
+        bindLabels(active);
+    }
+
+    private void styleTab(Button tab, boolean selected, int drawable) {
+        tab.setBackground(LauncherUi.shape(requireContext(), selected ? 0xff203d3a : 0, 0, 6));
+        tab.setTextColor(selected ? LauncherUi.MINT : LauncherUi.MUTED);
+        icon(tab, drawable, tab.getCurrentTextColor());
+    }
+
+    private void icon(Button button, int drawable, int color) {
+        boolean compact = local || getResources().getConfiguration().screenWidthDp < 760;
+        button.setCompoundDrawablesRelative(compact ? null : LauncherUi.icon(requireContext(), drawable, 17, color),
+                null, null, null);
+    }
+
+    private void bindLabels(boolean active) {
+        help.setText(null);
+        if (loading && library == null) {
+            status.setText(capeMode ? R.string.battly_capes_loading : R.string.battly_skins_loading);
+        } else if (local) {
+            status.setText(skinTexture == null ? R.string.battly_skins_no_selected : R.string.battly_skins_current);
+            help.setText(R.string.skin_market_local);
+        } else if (library == null) {
+            status.setText(R.string.battly_skins_auth_required);
+        } else if (capeMode && capeLibrary == null) {
+            status.setText(R.string.battly_capes_unavailable);
+            if (Tools.isValidString(capeError) && !capeError.contains("HTTP 404")) help.setText(capeError);
+        } else if (capeMode) {
+            status.setText(cape == null ? R.string.battly_capes_none : active
+                    ? R.string.battly_capes_active : R.string.battly_capes_previewing);
+            help.setText(capeLibrary.capes.isEmpty() ? R.string.battly_capes_empty : R.string.battly_capes_description);
+        } else {
+            status.setText(skin == null ? R.string.battly_skins_no_selected : active
+                    ? R.string.battly_skins_current : R.string.battly_skins_previewing_clean);
+            help.setText(library.skins.isEmpty() ? R.string.battly_skins_empty : R.string.battly_skins_upload_desc);
+        }
+        help.setVisibility(help.length() == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    private void applySelection(Context app) {
+        if (capeMode) {
+            String id = cape.id;
+            runMutation(() -> BattlyCapeApi.setCape(app, id), R.string.battly_capes_applied);
+        } else {
+            String username = library.username;
+            String id = skin.id;
+            boolean slim = library.slim;
+            runMutation(() -> {
+                BattlySkinApi.setSkin(app, id);
+                OfflineSkinManager.saveSkin(app, username, BattlySkinApi.downloadSkinBytes(username, id), slim);
+            }, R.string.battly_skins_applied_offline);
+        }
+    }
+
+    private void confirmDelete(Context app) {
+        boolean deletingCape = capeMode;
+        String id = deletingCape ? cape.id : skin.id;
+        String name = deletingCape ? capeName(cape) : skinName(library.skins.indexOf(skin));
+        confirmation = Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
+                .setTitle(R.string.battly_files_delete_title)
+                .setMessage(getString(R.string.battly_files_delete_message, name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.global_delete, (dialog, which) -> {
+                    if (deletingCape) runMutation(() -> BattlyCapeApi.deleteCape(app, id), R.string.battly_capes_deleted);
+                    else runMutation(() -> BattlySkinApi.deleteSkin(app, id), R.string.battly_skins_deleted);
+                }));
     }
 
     private void onSkinPicked(Uri uri) {
@@ -276,32 +327,33 @@ public class BattlySkinManagerFragment extends Fragment {
             return;
         }
         Context appContext = requireContext().getApplicationContext();
+        int request = mRequestId;
         setLoading(true);
         PojavApplication.sExecutorService.execute(() -> {
             try {
-                MinecraftAccount currentAccount = PojavProfile.getCurrentProfileContent(appContext, null);
+                MinecraftAccount currentAccount = PojavProfile.serviceProfile(appContext);
                 String offlineUsername = currentAccount == null ? "Steve" : currentAccount.username;
                 byte[] skinBytes = BattlySkinApi.readSkinBytesForOffline(appContext, uri);
                 OfflineSkinManager.saveSkin(appContext, offlineUsername, skinBytes);
                 if (currentAccount == null || currentAccount.isLocal()) {
                     Tools.runOnUiThread(() -> {
-                        if (!isAdded()) return;
+                        if (!current(request)) return;
                         toast(getString(R.string.battly_skins_offline_saved));
-                        loadSkin3dPreview("data:image/png;base64," + android.util.Base64.encodeToString(skinBytes, android.util.Base64.NO_WRAP));
-                        mCurrentStatus.setText(R.string.battly_skins_offline_active);
+                        skinTexture = "data:image/png;base64," + android.util.Base64.encodeToString(skinBytes, android.util.Base64.NO_WRAP);
+                        preview.show(skinTexture, null, null, false);
                         setLoading(false);
                     });
                     return;
                 }
                 BattlySkinApi.UploadResult result = BattlySkinApi.uploadSkin(appContext, uri);
                 Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
+                    if (!current(request)) return;
                     toast(getString(R.string.battly_skins_uploaded_offline, result.skinId));
                     refreshLibrary();
                 });
             } catch (Exception e) {
                 Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
+                    if (!current(request)) return;
                     showError(e);
                 });
             }
@@ -311,83 +363,232 @@ public class BattlySkinManagerFragment extends Fragment {
     private void onCapePicked(Uri uri) {
         if (uri == null) return;
         Context appContext = requireContext().getApplicationContext();
+        int request = mRequestId;
         setLoading(true);
         PojavApplication.sExecutorService.execute(() -> {
             try {
                 BattlyCapeApi.UploadResult result = BattlyCapeApi.uploadCape(appContext, uri);
                 BattlyCapeApi.setCape(appContext, result.capeId);
                 Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
+                    if (!current(request)) return;
                     toast(getString(R.string.battly_capes_uploaded));
                     refreshLibrary();
                 });
             } catch (Exception exception) {
                 Tools.runOnUiThread(() -> {
-                    if (isAdded()) showError(exception);
+                    if (current(request)) showError(exception);
                 });
             }
         });
     }
 
     private void refreshLibrary() {
-        if (!isAdded()) {
-            return;
-        }
-        int requestId = ++mRequestId;
+        if (!isAdded() || preview == null) return;
+        int request = ++mRequestId;
+        Context app = requireContext().getApplicationContext();
+        MinecraftAccount account = PojavProfile.serviceProfile(app);
+        local = account != null && account.isLocal();
+        if (local) capeMode = false;
+        username = account == null ? null : account.username;
+        canApplyMarket = account != null && (local || account.isBattly());
+        if (market.visible()) market.close();
+        skinsTab.setText(local ? username : getString(R.string.skin_tab));
+        status.setTextColor(local ? LauncherUi.MINT : 0xffc4cfd5);
+        status.setTextSize(local ? 15 : 12);
+        help.setTextSize(local ? 14 : 12);
+        library = null;
+        capeLibrary = null;
+        skin = null;
+        cape = null;
+        skinTexture = capeTexture = null;
+        skins.removeAllViews();
+        capes.removeAllViews();
+        scroll.scrollTo(0, 0);
         setLoading(true);
-        Context appContext = requireContext().getApplicationContext();
-        MinecraftAccount currentAccount = PojavProfile.getCurrentProfileContent(appContext, null);
-        if (currentAccount != null && currentAccount.isLocal()) {
-            bindLocalOfflineSkin(currentAccount);
+        if (local) {
+            String username = account.username;
+            PojavApplication.sExecutorService.execute(() -> {
+                String data = readLocalSkinDataUri(OfflineSkinManager.getSkinFile(username));
+                String model = data != null ? data : HomeSkinLoader.placeholderDataUri(app);
+                Tools.runOnUiThread(() -> {
+                    if (!current(request)) return;
+                    skinTexture = data;
+                    preview.show(model, null, data == null ? Boolean.FALSE : null, false);
+                    setLoading(false);
+                });
+            });
             return;
         }
-        if (mCapePanel != null) mCapePanel.setVisibility(View.VISIBLE);
-        mCurrentStatus.setText(R.string.battly_skins_loading);
-        mCapeStatus.setText(R.string.battly_capes_loading);
         PojavApplication.sExecutorService.execute(() -> {
             try {
-                BattlySkinApi.SkinLibrary library = BattlySkinApi.loadLibrary(appContext);
-                CapeLoadResult capeResult = loadCapeLibrarySafely(appContext);
-                String currentSkin = safeLoadCurrentSkin(library.username);
-                String currentCape = capeResult.library == null ? null : safeLoadCurrentCape(capeResult.library);
+                BattlySkinApi.SkinLibrary loaded = BattlySkinApi.loadLibrary(app);
+                HomeSkinLoader.onLibraryLoaded(app, loaded);
+                CapeLoadResult result = loadCapeLibrarySafely(app);
+                String currentSkin = safeLoadCurrentSkin(loaded.username);
+                String currentCape = result.library == null ? null : safeLoadCurrentCape(result.library);
                 Tools.runOnUiThread(() -> {
-                    if (!isAdded() || requestId != mRequestId) return;
-                    bindLibrary(library, currentSkin, capeResult, currentCape);
+                    if (!current(request)) return;
+                    library = loaded;
+                    capeLibrary = result.library;
+                    capeError = result.error;
+                    skinTexture = currentSkin;
+                    capeTexture = currentCape;
+                    fillGallery();
+                    preview.show(skinTexture, capeTexture, library.slim, capeMode);
                     setLoading(false);
                 });
             } catch (Exception e) {
                 Tools.runOnUiThread(() -> {
-                    if (!isAdded() || requestId != mRequestId) return;
-                    setLoading(false);
+                    if (!current(request)) return;
+                    preview.fallback(null);
                     showError(e);
-                    mCurrentStatus.setText(R.string.battly_skins_auth_required);
-                    mCapeStatus.setText(R.string.battly_skins_auth_required);
-                    mSkinListContainer.removeAllViews();
-                    mCapeListContainer.removeAllViews();
-                    addEmptyState();
                 });
             }
         });
     }
 
-    private void bindLocalOfflineSkin(MinecraftAccount account) {
-        setLoading(false);
-        if (mCapePanel != null) mCapePanel.setVisibility(View.GONE);
-        mSkinListContainer.removeAllViews();
-        java.io.File skinFile = OfflineSkinManager.getSkinFile(account.username);
-        if (skinFile.isFile()) {
-            String dataUri = readLocalSkinDataUri(skinFile);
-            loadSkin3dPreview(dataUri);
-            mCurrentStatus.setText(R.string.battly_skins_offline_active);
-        } else {
-            loadSkin3dPlaceholder();
-            mCurrentStatus.setText(R.string.battly_skins_offline_empty);
+    private void fillGallery() {
+        int width = getResources().getConfiguration().screenWidthDp;
+        int galleryWidth = Math.round((width - 54) * .64f);
+        int columns = Math.max(2, Math.min(7, galleryWidth / 100));
+        skins.setColumnCount(columns);
+        capes.setColumnCount(columns);
+        String username = library.username;
+        for (int i = 0; i < library.skins.size(); i++) {
+            BattlySkinApi.SkinEntry entry = library.skins.get(i);
+            if (entry.selected) skin = entry;
+            addTile(skins, entry, entry.selected, skinName(i), () -> {
+                Bitmap bitmap = BattlySkinApi.downloadSkinBitmap(username, entry.id);
+                if (bitmap.getWidth() > 64) {
+                    bitmap = Bitmap.createScaledBitmap(bitmap, 64, bitmap.getHeight() == bitmap.getWidth() ? 64 : 32, false);
+                }
+                return BattlySkinPreviewRenderer.renderCardPreview(bitmap);
+            }, v -> tryOn(username, entry, null));
         }
-        TextView info = bodyText(R.string.battly_skins_offline_help);
-        info.setGravity(Gravity.CENTER);
-        info.setBackgroundResource(R.drawable.bg_battly_form_section);
-        info.setPadding(dp(16), dp(22), dp(16), dp(22));
-        mSkinListContainer.addView(info);
+        if (capeLibrary != null) {
+            for (BattlyCapeApi.CapeEntry entry : capeLibrary.capes) {
+                if (entry.selected) cape = entry;
+                addTile(capes, entry, entry.selected, capeName(entry),
+                        () -> BattlyCapeApi.downloadCapeBitmap(entry.url), v -> tryOn(username, null, entry));
+            }
+        }
+        // Keep a short first row the same width per tile as a full collection.
+        for (GridLayout grid : new GridLayout[]{skins, capes}) {
+            if (grid.getChildCount() == 0) continue;
+            while (grid.getChildCount() < columns) grid.addView(new Space(requireContext()), tileParams());
+        }
+    }
+
+    private GridLayout.LayoutParams tileParams() {
+        GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+        params.width = 0;
+        params.height = dp(118);
+        params.setMargins(dp(3), dp(3), dp(3), dp(3));
+        return params;
+    }
+
+    private void addTile(GridLayout grid, Object entry, boolean equipped, String label,
+                         Thumbnail source, View.OnClickListener click) {
+        Context context = requireContext();
+        FrameLayout tile = new FrameLayout(context);
+        tile.setTag(entry);
+        tile.setFocusable(true);
+        tile.setOnClickListener(click);
+        LauncherMotion.press(tile);
+        CharSequence description = label;
+        if (equipped) description = label + ", " + getString(grid == skins
+                ? R.string.battly_skins_active_label : R.string.battly_capes_active);
+        tile.setContentDescription(description);
+        grid.addView(tile, tileParams());
+
+        ImageView picture = new ImageView(context);
+        picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        picture.setImageDrawable(LauncherUi.icon(context, grid == skins
+                ? R.drawable.bui_shirt : R.drawable.ic_plus_cape, 22, LauncherUi.MUTED));
+        picture.setPadding(dp(6), dp(7), dp(6), dp(25));
+        tile.addView(picture, -1, -1);
+
+        TextView caption = LauncherUi.label(context, label, 11, equipped ? LauncherUi.MINT : LauncherUi.MUTED);
+        caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        caption.setPadding(dp(6), 0, dp(6), dp(3));
+        caption.setGravity(Gravity.CENTER);
+        tile.addView(caption, new FrameLayout.LayoutParams(-1, dp(25), Gravity.BOTTOM));
+        if (equipped) {
+            ImageView tick = new ImageView(context);
+            tick.setImageDrawable(LauncherUi.icon(context, R.drawable.bui_check, 14, 0xff0b2021));
+            tick.setBackground(LauncherUi.shape(context, LauncherUi.MINT, 0, 6));
+            tick.setPadding(dp(3), dp(3), dp(3), dp(3));
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.TOP | Gravity.END);
+            params.topMargin = dp(5);
+            params.setMarginEnd(dp(5));
+            tile.addView(tick, params);
+        }
+        int request = mRequestId;
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                Bitmap bitmap = source.load();
+                Tools.runOnUiThread(() -> {
+                    if (!current(request)) return;
+                    BitmapDrawable texture = new BitmapDrawable(getResources(), bitmap);
+                    texture.setFilterBitmap(false);
+                    picture.setImageDrawable(texture);
+                });
+            } catch (Exception ignored) {
+                // Leave the item icon available for retry via the full preview.
+            }
+        });
+    }
+
+    private String skinName(int index) {
+        return getString(R.string.battly_skins_item_label) + " " + (index + 1);
+    }
+
+    private String capeName(BattlyCapeApi.CapeEntry entry) {
+        return Tools.isValidString(entry.name) ? entry.name : readableCapeName(entry.id);
+    }
+
+    private void tryOn(String username, BattlySkinApi.SkinEntry nextSkin, BattlyCapeApi.CapeEntry nextCape) {
+        if (loading) return;
+        if ((nextSkin != null && nextSkin == skin && skinTexture != null)
+                || (nextCape != null && nextCape == cape && capeTexture != null)) {
+            preview.turn(capeMode);
+            return;
+        }
+        int request = mRequestId;
+        setLoading(true);
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                String data = nextSkin != null ? BattlySkinApi.downloadSkinDataUri(username, nextSkin.id)
+                        : BattlyCapeApi.downloadCapeDataUri(nextCape.url);
+                Tools.runOnUiThread(() -> {
+                    if (!current(request)) return;
+                    if (nextSkin != null) {
+                        skin = nextSkin;
+                        skinTexture = data;
+                    } else {
+                        cape = nextCape;
+                        capeTexture = data;
+                    }
+                    preview.show(skinTexture, capeTexture, library.slim, capeMode);
+                    setLoading(false);
+                });
+            } catch (Exception e) {
+                Tools.runOnUiThread(() -> {
+                    if (current(request)) showError(e);
+                });
+            }
+        });
+    }
+
+    private interface Thumbnail {
+        Bitmap load() throws Exception;
+    }
+
+    private void setLoading(boolean busy) {
+        loading = busy;
+        bindControls();
     }
 
     private String readLocalSkinDataUri(java.io.File skinFile) {
@@ -436,153 +637,6 @@ public class BattlySkinManagerFragment extends Fragment {
         }
     }
 
-    private void bindLibrary(BattlySkinApi.SkinLibrary library, String currentSkin,
-                             CapeLoadResult capeResult, String currentCape) {
-        mCurrentSkinDataUri = currentSkin;
-        mCurrentCapeDataUri = currentCape;
-        if (currentSkin != null) {
-            loadSkin3dPreview(currentSkin, currentCape);
-        } else {
-            loadSkin3dPlaceholder();
-        }
-        String current = Tools.isValidString(library.establishedSkinId)
-                ? getString(R.string.battly_skins_selected_model,
-                        getString(library.slim ? R.string.battly_skins_model_slim : R.string.battly_skins_model_classic))
-                : getString(R.string.battly_skins_no_selected);
-        mCurrentStatus.setText(current);
-        mSkinListContainer.removeAllViews();
-        if (capeResult.library != null) {
-            bindCapeLibrary(capeResult.library);
-        } else {
-            bindCapeError(capeResult.error);
-        }
-        if (library.skins.isEmpty()) {
-            addEmptyState();
-            return;
-        }
-
-        GridLayout grid = new GridLayout(requireContext());
-        grid.setColumnCount(4);
-        grid.setUseDefaultMargins(true);
-        for (BattlySkinApi.SkinEntry entry : library.skins) {
-            grid.addView(createSkinCard(library.username, entry));
-        }
-        mSkinListContainer.addView(grid);
-    }
-
-    private void bindCapeError(String error) {
-        mCapeServiceAvailable = false;
-        mCapeUploadAllowed = false;
-        mCapeUploadButton.setText(R.string.battly_capes_upload);
-        mCapeUploadButton.setEnabled(false);
-        mCapeStatus.setText(R.string.battly_capes_unavailable);
-        mCapeListContainer.removeAllViews();
-        TextView message = bodyText(R.string.battly_capes_unavailable);
-        if (Tools.isValidString(error) && !error.contains("HTTP 404")) {
-            message.setText(error);
-        }
-        message.setGravity(Gravity.CENTER);
-        message.setPadding(dp(16), dp(22), dp(16), dp(22));
-        message.setBackgroundResource(R.drawable.bg_battly_form_section);
-        mCapeListContainer.addView(message);
-    }
-
-    private void bindCapeLibrary(BattlyCapeApi.CapeLibrary library) {
-        mCapeServiceAvailable = true;
-        mCapeUploadAllowed = library.premium;
-        mCapeUploadButton.setText(library.premium
-                ? R.string.battly_capes_upload : R.string.battly_capes_upload_plus);
-        mCapeStatus.setText(Tools.isValidString(library.establishedCapeId)
-                ? R.string.battly_capes_active : R.string.battly_capes_none);
-        mCapeListContainer.removeAllViews();
-        if (library.capes.isEmpty()) {
-            TextView empty = bodyText(R.string.battly_capes_empty);
-            empty.setGravity(Gravity.CENTER);
-            empty.setPadding(dp(16), dp(22), dp(16), dp(22));
-            empty.setBackgroundResource(R.drawable.bg_battly_form_section);
-            mCapeListContainer.addView(empty);
-            return;
-        }
-
-        GridLayout grid = new GridLayout(requireContext());
-        grid.setColumnCount(4);
-        grid.setUseDefaultMargins(true);
-        for (BattlyCapeApi.CapeEntry entry : library.capes) {
-            grid.addView(createCapeCard(entry));
-        }
-        mCapeListContainer.addView(grid);
-    }
-
-    private View createCapeCard(BattlyCapeApi.CapeEntry entry) {
-        LinearLayout card = new LinearLayout(requireContext());
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_battly_form_section);
-        card.setPadding(dp(10), dp(10), dp(10), dp(10));
-        card.setClickable(true);
-        card.setFocusable(true);
-        card.setOnClickListener(v -> previewCape(entry));
-        GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-        params.width = 0;
-        params.height = GridLayout.LayoutParams.WRAP_CONTENT;
-        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-        params.setMargins(dp(4), dp(4), dp(4), dp(10));
-        card.setLayoutParams(params);
-
-        ImageView preview = new ImageView(requireContext());
-        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        preview.setAdjustViewBounds(false);
-        preview.setPadding(dp(18), dp(8), dp(18), dp(8));
-        card.addView(preview, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(112)));
-        PojavApplication.sExecutorService.execute(() -> {
-            try {
-                Bitmap bitmap = BattlyCapeApi.downloadCapeBitmap(entry.url);
-                Tools.runOnUiThread(() -> {
-                    if (isAdded()) preview.setImageBitmap(bitmap);
-                });
-            } catch (Exception ignored) {
-                Tools.runOnUiThread(() -> {
-                    if (isAdded()) preview.setImageResource(R.drawable.logo);
-                });
-            }
-        });
-
-        TextView name = new TextView(requireContext());
-        name.setText(Tools.isValidString(entry.name) ? entry.name : readableCapeName(entry.id));
-        name.setTextSize(13);
-        name.setTextColor(entry.selected ? 0xFF8DEEDC : 0xFFFFFFFF);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setGravity(Gravity.CENTER);
-        name.setSingleLine(true);
-        card.addView(name);
-
-        LinearLayout actions = new LinearLayout(requireContext());
-        actions.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setPadding(0, dp(8), 0, 0);
-        Button apply = secondaryButton(R.string.battly_skins_apply);
-        apply.setEnabled(!entry.selected);
-        actions.addView(apply, new LinearLayout.LayoutParams(0, dp(42), 1));
-        apply.setOnClickListener(v -> {
-            Context appContext = requireContext().getApplicationContext();
-            runMutation(() -> BattlyCapeApi.setCape(appContext, entry.id), R.string.battly_capes_applied);
-        });
-        if (entry.deletable) {
-            ImageButton delete = new ImageButton(requireContext());
-            delete.setImageResource(android.R.drawable.ic_menu_delete);
-            delete.setBackgroundResource(R.drawable.bg_battly_profile_icon);
-            delete.setColorFilter(0xFFFFFFFF);
-            LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(dp(42), dp(42));
-            deleteParams.setMargins(dp(8), 0, 0, 0);
-            actions.addView(delete, deleteParams);
-            delete.setOnClickListener(v -> {
-                Context appContext = requireContext().getApplicationContext();
-                runMutation(() -> BattlyCapeApi.deleteCape(appContext, entry.id), R.string.battly_capes_deleted);
-            });
-        }
-        card.addView(actions);
-        return card;
-    }
-
     private String readableCapeName(String id) {
         if (!Tools.isValidString(id)) return getString(R.string.battly_capes_custom);
         if (id.endsWith("_custom")) return getString(R.string.battly_capes_custom);
@@ -591,285 +645,23 @@ public class BattlySkinManagerFragment extends Fragment {
         return Character.toUpperCase(normalized.charAt(0)) + normalized.substring(1);
     }
 
-    private View createSkinCard(String username, BattlySkinApi.SkinEntry entry) {
-        LinearLayout card = new LinearLayout(requireContext());
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_battly_form_section);
-        card.setPadding(dp(10), dp(10), dp(10), dp(10));
-        card.setClickable(true);
-        card.setFocusable(true);
-        card.setOnClickListener(v -> previewLibrarySkin(username, entry));
-        GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-        params.width = 0;
-        params.height = GridLayout.LayoutParams.WRAP_CONTENT;
-        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-        params.setMargins(dp(4), dp(4), dp(4), dp(10));
-        card.setLayoutParams(params);
-
-        ImageView preview = new ImageView(requireContext());
-        preview.setBackgroundColor(0x00000000);
-        preview.setAdjustViewBounds(false);
-        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        preview.setImageBitmap(BattlySkinPreviewRenderer.renderCardPreview(null));
-        card.addView(preview, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(188)));
-
-        PojavApplication.sExecutorService.execute(() -> {
-            try {
-                Bitmap bitmap = BattlySkinApi.downloadSkinBitmap(username, entry.id);
-                Bitmap rendered = BattlySkinPreviewRenderer.renderCardPreview(bitmap);
-                Tools.runOnUiThread(() -> {
-                    if (isAdded()) preview.setImageBitmap(rendered);
-                });
-            } catch (Exception ignored) {
-                Tools.runOnUiThread(() -> {
-                    if (isAdded()) preview.setImageBitmap(BattlySkinPreviewRenderer.renderCardPreview(null));
-                });
-            }
-        });
-
-        LinearLayout actions = new LinearLayout(requireContext());
-        actions.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setPadding(0, dp(10), 0, 0);
-
-        Button apply = secondaryButton(R.string.battly_skins_apply);
-        apply.setEnabled(!entry.selected);
-        actions.addView(apply, new LinearLayout.LayoutParams(0, dp(42), 1));
-        apply.setOnClickListener(v -> {
-            Context appContext = requireContext().getApplicationContext();
-            runMutation(() -> {
-                BattlySkinApi.setSkin(appContext, entry.id);
-                OfflineSkinManager.saveSkin(appContext, username, BattlySkinApi.downloadSkinBytes(username, entry.id));
-            }, R.string.battly_skins_applied_offline);
-        });
-
-        ImageButton delete = new ImageButton(requireContext());
-        delete.setImageResource(android.R.drawable.ic_menu_delete);
-        delete.setBackgroundResource(R.drawable.bg_battly_profile_icon);
-        delete.setColorFilter(0xFFFFFFFF);
-        LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(dp(42), dp(42));
-        deleteParams.setMargins(dp(8), 0, 0, 0);
-        actions.addView(delete, deleteParams);
-        delete.setOnClickListener(v -> {
-            Context appContext = requireContext().getApplicationContext();
-            runMutation(() -> BattlySkinApi.deleteSkin(appContext, entry.id), R.string.battly_skins_deleted);
-        });
-
-        card.addView(actions);
-        return card;
-    }
-
-    @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
-    private WebView createSkin3dPreview() {
-        WebView webView = new WebView(requireContext());
-        webView.setBackgroundColor(0x00000000);
-        webView.setWebViewClient(new WebViewClient());
-        webView.setVerticalScrollBarEnabled(false);
-        webView.setHorizontalScrollBarEnabled(false);
-        webView.setOnTouchListener((view, event) -> {
-            view.getParent().requestDisallowInterceptTouchEvent(
-                    event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_MOVE);
-            return false;
-        });
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setLoadWithOverviewMode(true);
-        settings.setUseWideViewPort(true);
-        loadSkin3dPlaceholder(webView);
-        return webView;
-    }
-
-    private void loadSkin3dPlaceholder() {
-        loadSkin3dPlaceholder(mSkin3dPreview);
-    }
-
-    private void loadSkin3dPlaceholder(WebView webView) {
-        if (webView == null) {
-            return;
-        }
-        String html = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-                "<style>html,body{margin:0;width:100%;height:100%;background:transparent;color:#c7d4df;font:500 13px sans-serif;}" +
-                "body{display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;box-sizing:border-box;}</style></head>" +
-                "<body>" + escapeHtml(getString(R.string.battly_skins_3d_loading)) + "</body></html>";
-        webView.loadDataWithBaseURL("https://api.battlylauncher.com/", html, "text/html", "UTF-8", null);
-    }
-
-    private void loadSkin3dPreview(String skinDataUri) {
-        loadSkin3dPreview(skinDataUri, mCurrentCapeDataUri);
-    }
-
-    private void loadSkin3dPreview(String skinDataUri, String capeDataUri) {
-        loadSkin3dPreview(mSkin3dPreview, skinDataUri, capeDataUri, false);
-    }
-
-    private void loadSkin3dPreview(WebView targetWebView, String skinDataUri, String capeDataUri, boolean compact) {
-        if (targetWebView == null) {
-            return;
-        }
-        if (!Tools.isValidString(skinDataUri)) {
-            loadSkin3dPlaceholder(targetWebView);
-            return;
-        }
-        String skin = escapeJs(skinDataUri);
-        String cape = escapeJs(capeDataUri);
-        String loading = escapeJs(getString(R.string.battly_skins_3d_loading));
-        String error = escapeJs(getString(R.string.battly_skins_3d_error));
-        String hint = "";
-        String camera = compact ? "viewer.camera.position.set(16,15,40);" : "viewer.camera.position.set(18,15,46);";
-        String animation = compact ? "viewer.animation=new skinview3d.IdleAnimation();" : "viewer.animation=new skinview3d.WalkingAnimation();viewer.animation.speed=.55;";
-        String html = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1\">" +
-                "<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;touch-action:none;}" +
-                "canvas{width:100%;height:100%;display:block;background:transparent;transform:translateY(-7%);}" +
-                "#status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c7d4df;font:600 12px sans-serif;text-align:center;padding:16px;box-sizing:border-box;}" +
-                "#hint{display:none;}" +
-                "</style><script src=\"file:///android_asset/skinview3d/skinview3d.bundle.js\"></script></head><body>" +
-                "<canvas id=\"skin\"></canvas><div id=\"status\">" + loading + "</div><div id=\"hint\">" + hint + "</div>" +
-                "<script>(function(){const skin='" + skin + "';const cape='" + cape + "';const status=document.getElementById('status');" +
-                "function fail(){status.textContent='" + error + "';status.style.display='flex';}" +
-                "function resize(viewer){const w=Math.max(240,document.body.clientWidth||320);const h=Math.max(240,document.body.clientHeight||320);viewer.setSize(w,h);}" +
-                "function boot(){try{if(!window.skinview3d){fail();return;}const canvas=document.getElementById('skin');" +
-                "const viewer=new skinview3d.SkinViewer({canvas:canvas,width:320,height:320});" +
-                camera + "viewer.camera.lookAt(0,2,0);viewer.controls.target.set(0,2,0);viewer.controls.enableRotate=true;viewer.controls.enableZoom=true;viewer.controls.enablePan=false;viewer.controls.update();" +
-                animation + "resize(viewer);window.addEventListener('resize',()=>resize(viewer));" +
-                "const loads=[Promise.resolve(viewer.loadSkin(skin))];if(cape){loads.push(Promise.resolve(viewer.loadCape(cape)));}" +
-                "Promise.all(loads).then(()=>{status.style.display='none';}).catch(fail);" +
-                "}catch(e){fail();}}" +
-                "if(document.readyState==='complete'){boot();}else{window.addEventListener('load',boot);}" +
-                "})();</script></body></html>";
-        targetWebView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
-    }
-
-    private void previewLibrarySkin(String username, BattlySkinApi.SkinEntry entry) {
-        setLoading(true);
-        PojavApplication.sExecutorService.execute(() -> {
-            try {
-                String dataUri = BattlySkinApi.downloadSkinDataUri(username, entry.id);
-                Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
-                    mCurrentSkinDataUri = dataUri;
-                    loadSkin3dPreview(dataUri, mCurrentCapeDataUri);
-                    mCurrentStatus.setText(getString(R.string.battly_skins_previewing_clean));
-                    setLoading(false);
-                });
-            } catch (Exception e) {
-                Tools.runOnUiThread(() -> {
-                    if (isAdded()) showError(e);
-                });
-            }
-        });
-    }
-
-    private void previewCape(BattlyCapeApi.CapeEntry entry) {
-        if (!Tools.isValidString(mCurrentSkinDataUri)) return;
-        setLoading(true);
-        PojavApplication.sExecutorService.execute(() -> {
-            try {
-                String capeDataUri = BattlyCapeApi.downloadCapeDataUri(entry.url);
-                Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
-                    loadSkin3dPreview(mCurrentSkinDataUri, capeDataUri);
-                    mCapeStatus.setText(R.string.battly_capes_previewing);
-                    setLoading(false);
-                });
-            } catch (Exception exception) {
-                Tools.runOnUiThread(() -> {
-                    if (isAdded()) showError(exception);
-                });
-            }
-        });
-    }
-
     private void runMutation(Mutation mutation, int successTextRes) {
+        int request = mRequestId;
         setLoading(true);
         PojavApplication.sExecutorService.execute(() -> {
             try {
                 mutation.run();
                 Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
+                    if (!current(request)) return;
                     toast(getString(successTextRes));
                     refreshLibrary();
                 });
             } catch (Exception e) {
                 Tools.runOnUiThread(() -> {
-                    if (isAdded()) showError(e);
+                    if (current(request)) showError(e);
                 });
             }
         });
-    }
-
-    private void addEmptyState() {
-        TextView empty = bodyText(R.string.battly_skins_empty);
-        empty.setGravity(Gravity.CENTER);
-        empty.setBackgroundResource(R.drawable.bg_battly_form_section);
-        empty.setPadding(dp(16), dp(22), dp(16), dp(22));
-        mSkinListContainer.addView(empty);
-    }
-
-    private LinearLayout panel() {
-        LinearLayout panel = new LinearLayout(requireContext());
-        panel.setBackgroundResource(R.drawable.bg_battly_form_panel);
-        panel.setPadding(dp(16), dp(16), dp(16), dp(16));
-        return panel;
-    }
-
-    private void addWithTopMargin(View view, int marginTop) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        params.setMargins(0, marginTop, 0, 0);
-        mRoot.addView(view, params);
-    }
-
-    private TextView titleText(int textRes, int sp) {
-        TextView textView = new TextView(requireContext());
-        textView.setText(textRes);
-        textView.setTextColor(0xFFFFFFFF);
-        textView.setTextSize(sp);
-        textView.setTypeface(Typeface.DEFAULT_BOLD);
-        return textView;
-    }
-
-    private TextView bodyText(int textRes) {
-        TextView textView = new TextView(requireContext());
-        textView.setText(textRes);
-        textView.setTextColor(0xFFC7D4DF);
-        textView.setTextSize(13);
-        return textView;
-    }
-
-    private Button primaryButton(int textRes) {
-        Button button = new Button(requireContext());
-        button.setText(textRes);
-        button.setAllCaps(false);
-        button.setTextColor(0xFF073A34);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setBackgroundResource(R.drawable.bg_battly_button_primary);
-        return button;
-    }
-
-    private Button secondaryButton(int textRes) {
-        Button button = new Button(requireContext());
-        button.setText(textRes);
-        button.setAllCaps(false);
-        button.setTextColor(0xFF8DEEDC);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setBackgroundResource(R.drawable.bg_battly_button_secondary);
-        return button;
-    }
-
-    private void setLoading(boolean loading) {
-        if (mProgressBar != null) {
-            mProgressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
-        }
-        if (mUploadButton != null) {
-            mUploadButton.setEnabled(!loading);
-        }
-        if (mCapeUploadButton != null) {
-            mCapeUploadButton.setEnabled(!loading && mCapeServiceAvailable);
-        }
     }
 
     private void showError(Exception e) {
@@ -883,31 +675,8 @@ public class BattlySkinManagerFragment extends Fragment {
         }
     }
 
-    private String escapeJs(String value) {
-        if (value == null) {
-            return "";
-        }
-        return value
-                .replace("\\", "\\\\")
-                .replace("'", "\\'")
-                .replace("\n", "\\n")
-                .replace("\r", "");
-    }
-
-    private String escapeHtml(String value) {
-        if (value == null) {
-            return "";
-        }
-        return value
-                .replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&#39;");
-    }
-
     private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+        return LauncherUi.dp(requireContext(), value);
     }
 
     private interface Mutation {

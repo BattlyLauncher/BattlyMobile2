@@ -4,15 +4,16 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.animation.ArgbEvaluator;
 import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
 import android.net.Uri;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -27,6 +28,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Keep;
@@ -51,6 +53,7 @@ import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 import net.kdt.pojavlaunch.utils.BattlyPlusManager;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 import java.io.File;
 import java.io.IOException;
@@ -72,6 +75,28 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     private final List<String> mAccountList = new ArrayList<>(2);
     private MinecraftAccount mSelectecAccount = null;
+    private final SharedPreferences.OnSharedPreferenceChangeListener mPlusListener = (prefs, key) -> {
+        MinecraftAccount account = PojavProfile.serviceProfile(getContext(), mSelectecAccount);
+        if (account != null && account.isBattly()
+                && BattlyPlusManager.premiumPreferenceKey(account.username).equals(key)) {
+            rebindAccountDisplay();
+        }
+    };
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getContext().getSharedPreferences(BattlyPlusManager.PREFS_NAME, Context.MODE_PRIVATE)
+                .registerOnSharedPreferenceChangeListener(mPlusListener);
+        rebindAccountDisplay();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getContext().getSharedPreferences(BattlyPlusManager.PREFS_NAME, Context.MODE_PRIVATE)
+                .unregisterOnSharedPreferenceChangeListener(mPlusListener);
+        super.onDetachedFromWindow();
+    }
 
     /* Display the head of the current profile, here just to allow bitmap recycling */
     private BitmapDrawable mHeadDrawable;
@@ -104,7 +129,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         Log.i("McAccountSpinner", "Account login completed for " + account.username);
         Toast.makeText(getContext(), R.string.main_login_done, Toast.LENGTH_SHORT).show();
 
-        int existingPosition = mAccountList.indexOf(account.username);
+        int existingPosition = mAccountList.indexOf(account.storageKey());
         mSelectecAccount = account;
         invalidate();
         if (existingPosition > 0) {
@@ -113,7 +138,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             return;
         }
 
-        mAccountList.add(account.username);
+        mAccountList.add(account.storageKey());
         reloadAccounts(false, mAccountList.size() -1);
     };
 
@@ -137,7 +162,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     /* Triggered when we need to do microsoft login */
     @Keep
     private final ExtraListener<Uri> mMicrosoftLoginListener = (key, value) -> {
-        mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
+        mLoginBarPaint.setColor(LauncherUi.MINT);
         new MicrosoftBackgroundLogin(false, value.getQueryParameter("code")).performLogin(
                 mProgressListener, mDoneListener, mErrorListener);
         return false;
@@ -147,8 +172,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     @Keep
     private final ExtraListener<String[]> mMojangLoginListener = (key, value) -> {
         Log.i("McAccountSpinner", "Processing account login for " + value[0]);
-        MinecraftAccount account = MinecraftAccount.load(value[0]);
-        if (account == null) account = new MinecraftAccount();
+        MinecraftAccount account = MinecraftAccount.forLogin(value[0], false);
         account.username = value[0];
         account.isMicrosoft = false;
         account.msaRefreshToken = "0";
@@ -189,7 +213,13 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     @SuppressLint("ClickableViewAccessibility")
     private void init(){
-        mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
+        Context context = getContext();
+        if (getId() == R.id.account_spinner) {
+            setPopupBackgroundDrawable(LauncherUi.shape(context, 0xff101a21, 0xff34434b, 8));
+            setDropDownWidth(Math.min(LauncherUi.dp(context, 268),
+                    getResources().getDisplayMetrics().widthPixels - LauncherUi.dp(context, 24)));
+        }
+        mLoginBarPaint.setColor(LauncherUi.MINT);
         mLoginBarPaint.setStrokeWidth(getResources().getDimensionPixelOffset(R.dimen._2sdp));
 
         // Set behavior
@@ -208,7 +238,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
                 // Reset selection to current account so back navigation doesn't re-trigger this
                 post(() -> {
                     int accountPos = mSelectecAccount != null
-                            ? mAccountList.indexOf(mSelectecAccount.username)
+                            ? mAccountList.indexOf(mSelectecAccount.storageKey())
                             : 1;
                     setSelection(accountPos > 0 ? accountPos : 1, false);
                 });
@@ -241,7 +271,11 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     private void removeAccount(int position) {
         if(position == 0) return;
         File accountFile = new File(Tools.DIR_ACCOUNT_NEW, mAccountList.get(position)+".json");
-        if(accountFile.exists()) accountFile.delete();
+        PojavProfile.unlinkRemovedProfile(getContext(), mAccountList.get(position));
+        if (accountFile.exists() && !accountFile.delete()) {
+            Tools.showError(getContext(), new IOException("Unable to remove account"));
+            return;
+        }
         mAccountList.remove(position);
 
         reloadAccounts(false, 0);
@@ -343,7 +377,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         }
         if(minecraftAccount.isLocal()) return;
 
-        mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
+        mLoginBarPaint.setColor(LauncherUi.MINT);
         if(minecraftAccount.isMicrosoft){
             if(System.currentTimeMillis() + 300_000L >= minecraftAccount.expiresAt){
                 // Perform login only if needed
@@ -352,7 +386,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             }
             return;
         }
-        if (minecraftAccount.isBattly() && MinecraftAccount.getSkinFace(minecraftAccount.username) == null) {
+        if (minecraftAccount.isBattly() && MinecraftAccount.getSkinFace(minecraftAccount.storageKey()) == null) {
             PojavApplication.sExecutorService.execute(() -> {
                 minecraftAccount.updateSkinFace();
                 Tools.runOnUiThread(this::setImageFromSelectedAccount);
@@ -362,6 +396,8 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     /** Pick the selected account, the one in settings if 0 is passed */
     private void pickAccount(int position){
+        boolean switched = position > 0 && mSelectecAccount != null
+                && !mAccountList.get(position).equals(mSelectecAccount.storageKey());
         MinecraftAccount selectedAccount;
         if(position != -1){
             PojavProfile.setCurrentProfile(getContext(), mAccountList.get(position));
@@ -372,18 +408,14 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             if (selectedAccount == null){
                 Context ctx = Objects.requireNonNull(getContext());
 
-                new AlertDialog.Builder(ctx, R.style.BattlyDialog)
+                showAccountDialog(new AlertDialog.Builder(ctx, R.style.BattlyDialog)
                         .setCancelable(false)
-                        .setTitle(R.string.account_corrupted)
                         .setMessage(R.string.login_again)
                         .setPositiveButton(R.string.delete_account_and_login, (dialog, which) -> {
                             removeCurrentAccount();
                             pickAccount(-1);
                             setSelection(0);
-                        })
-                        .show();
-
-
+                        }), ctx.getString(R.string.account_corrupted));
             }
             setSelection(position);
         }else {
@@ -391,19 +423,45 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             selectedAccount = PojavProfile.getCurrentProfileContent(getContext(), null);
             int spinnerPosition = selectedAccount == null
                     ? mAccountList.size() <= 1 ? 0 : 1
-                    : mAccountList.indexOf(selectedAccount.username);
+                    : mAccountList.indexOf(selectedAccount.storageKey());
             setSelection(spinnerPosition, false);
         }
 
         mSelectecAccount = selectedAccount;
         setImageFromSelectedAccount();
         BattlyPlusManager.refreshAsync(getContext(), isPlus -> {
-            if (getAdapter() instanceof AccountAdapter) {
-                ((AccountAdapter) getAdapter()).notifyDataSetChanged();
+            rebindAccountDisplay();
+            if (isPlus && switched && selectedAccount == mSelectecAccount && isAttachedToWindow()
+                    && getContext() instanceof android.app.Activity) {
+                net.kdt.pojavlaunch.utils.BattlyPlusWelcomeDialog.celebrateAccountSwitch(
+                        (android.app.Activity) getContext());
             }
-            setImageFromSelectedAccount();
-            invalidate();
         });
+    }
+
+    private void rebindAccountDisplay() {
+        if (getAdapter() instanceof AccountAdapter) {
+            ((AccountAdapter) getAdapter()).notifyDataSetChanged();
+        }
+        setImageFromSelectedAccount();
+        invalidate();
+    }
+
+    private static AlertDialog showAccountDialog(AlertDialog.Builder builder, CharSequence heading) {
+        AlertDialog dialog = Tools.showStyledDialog(builder.setTitle(heading));
+        TextView delete = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        if (delete != null) {
+            delete.setTextColor(0xffff9a9a);
+        }
+        return dialog;
+    }
+
+    static AlertDialog confirmLink(Context context, String microsoftName, String battlyName, Runnable onConfirm) {
+        return showAccountDialog(Tools.createStyledDialogBuilder(context)
+                .setMessage(context.getString(R.string.account_link_explain, microsoftName, battlyName))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.account_link_battly, (dialog, which) -> onConfirm.run()),
+                microsoftName + " + " + battlyName);
     }
 
     @Deprecated()
@@ -435,24 +493,64 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
         @Override
         public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-            if(convertView == null){
-                convertView = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_minecraft_account, parent, false);
+            return bindAccount(position, convertView, parent, true);
+        }
+
+        @NonNull
+        @Override
+        public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+            return bindAccount(position, convertView, parent, false);
+        }
+
+        private View bindAccount(int position, View convertView, ViewGroup parent, boolean dropdown) {
+            Context context = parent.getContext();
+            if (convertView == null) {
+                convertView = LayoutInflater.from(context).inflate(R.layout.item_minecraft_account, parent, false);
+                // A popup can detach a premium row without rebinding it to another account.
+                convertView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                    @Override public void onViewAttachedToWindow(View view) {
+                        ValueAnimator animator = (ValueAnimator) view.getTag(R.id.tag_battly_plus_animator);
+                        if (animator != null) animator.start();
+                    }
+
+                    @Override public void onViewDetachedFromWindow(View view) {
+                        ValueAnimator animator = (ValueAnimator) view.getTag(R.id.tag_battly_plus_animator);
+                        if (animator != null) animator.cancel();
+                    }
+                });
             }
 
+            boolean compact = !dropdown && getId() == R.id.account_spinner;
+            boolean current = dropdown && position > 0 && position == getSelectedItemPosition();
             ExtendedTextView textview = convertView.findViewById(R.id.account_item);
             ImageView deleteButton = convertView.findViewById(R.id.delete_account_button);
-
-            // Handle the "Add account section"
-            if(position == 0) {
-                convertView.animate().cancel();
-                convertView.setAlpha(1f);
-                convertView.setBackgroundResource(R.drawable.bg_battly_launcher_account);
-                clearPlusTextAnimation(convertView, textview);
-                textview.setText(super.getItem(position));
-                textview.setCompoundDrawables(ResourcesCompat.getDrawable(parent.getResources(), R.drawable.ic_add, null), null, null, null);
-                deleteButton.setVisibility(View.GONE);
+            ImageView linkButton = convertView.findViewById(R.id.link_battly_account);
+            linkButton.setVisibility(View.GONE);
+            linkButton.setOnClickListener(null);
+            clearPlusTextAnimation(convertView, textview);
+            if (compact) {
+                convertView.setBackground(null);
+                convertView.setPaddingRelative(LauncherUi.dp(context, 9), 0, 0, 0);
+            } else {
+                int gap = LauncherUi.dp(context, 2);
+                Drawable surface = LauncherUi.shape(context, current ? 0xff203d3a : 0xff19252c,
+                        current ? 0xff528e80 : 0, 6);
+                convertView.setBackground(new InsetDrawable(surface, gap * 2, gap, gap * 2, gap));
+                convertView.setPaddingRelative(LauncherUi.dp(context, 14), gap, LauncherUi.dp(context, 4), gap);
             }
-            else {
+            textview.setSingleLine(compact);
+            textview.setMaxLines(compact ? 1 : 2);
+            textview.setTextSize(compact ? 12 : 13);
+            textview.setTextColor(position == 0 ? LauncherUi.MINT : Color.WHITE);
+            textview.setCompoundDrawablePadding(LauncherUi.dp(context, compact ? 6 : 9));
+            convertView.findViewById(R.id.account_selected_mark).setVisibility(current ? View.VISIBLE : View.GONE);
+            deleteButton.setVisibility(dropdown && position > 0 ? View.VISIBLE : View.GONE);
+
+            if (position == 0) {
+                textview.setText(super.getItem(position));
+                textview.setCompoundDrawables(LauncherUi.icon(context, R.drawable.ic_add, 24, LauncherUi.MINT),
+                        null, null, null);
+            } else {
                 String username = super.getItem(position);
                 Drawable accountHead = mImageCache.get(username);
                 if (accountHead == null){
@@ -465,52 +563,45 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
                 accountHead = accountHead.getConstantState() != null
                         ? accountHead.getConstantState().newDrawable(parent.getResources()).mutate()
                         : accountHead.mutate();
-                textview.setText(getStyledAccountText(username));
+                int size = LauncherUi.dp(context, 24);
+                accountHead.setBounds(0, 0, size, size);
                 textview.setCompoundDrawables(accountHead, null, null, null);
-                applyAccountStyle(convertView, textview, username);
-
-                deleteButton.setVisibility(View.VISIBLE);
-                deleteButton.setOnClickListener(v -> {
-                    showDeleteDialog(getContext(), position);
-                });
+                MinecraftAccount account = MinecraftAccount.load(username);
+                boolean plus = BattlyPlusManager.isPlus(getContext(), account);
+                String displayName = account == null ? username : account.username;
+                textview.setText(compact ? displayName : getStyledAccountText(displayName, account, plus));
+                if (dropdown && account != null && account.isMicrosoft && !account.isDemo()) {
+                    linkButton.setVisibility(View.VISIBLE);
+                    linkButton.setOnClickListener(v -> showLinkDialog(account));
+                }
+                if (plus) animatePlusText(convertView, textview);
+                if (dropdown) deleteButton.setOnClickListener(v -> showDeleteDialog(getContext(), position));
             }
             return convertView;
         }
 
-        private CharSequence getStyledAccountText(String username) {
-            MinecraftAccount account = net.kdt.pojavlaunch.value.MinecraftAccount.load(username);
+        private CharSequence getStyledAccountText(String username, MinecraftAccount account, boolean plus) {
             String status;
             if (account != null && account.isBattly()) {
-                status = BattlyPlusManager.isPlus(getContext(), account)
+                status = plus
                         ? getContext().getString(R.string.launcher_status_battly_plus)
                         : getContext().getString(R.string.launcher_status_battly);
             } else if (account != null && account.isMicrosoft) {
                 status = getContext().getString(R.string.launcher_status_microsoft);
+                MinecraftAccount linked = PojavProfile.serviceProfile(getContext(), account);
+                if (linked != null) status += " · " + (plus ? "Battly+ " : "Battly ") + linked.username;
             } else {
                 status = getContext().getString(R.string.launcher_status_local);
             }
             SpannableStringBuilder textBuilder = new SpannableStringBuilder(username);
             textBuilder.append('\n').append(status);
             int statusStart = username.length() + 1;
-            textBuilder.setSpan(new RelativeSizeSpan(0.72f), statusStart, textBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            textBuilder.setSpan(new ForegroundColorSpan(Color.parseColor("#C6D6E3")), statusStart, textBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            textBuilder.setSpan(new RelativeSizeSpan(0.85f), statusStart, textBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            textBuilder.setSpan(new ForegroundColorSpan(LauncherUi.MUTED), statusStart, textBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             return textBuilder;
         }
 
-        private void applyAccountStyle(View view, ExtendedTextView textview, String username) {
-            MinecraftAccount account = MinecraftAccount.load(username);
-            boolean isBattlyAccount = account != null && account.isBattly();
-            view.setBackgroundResource(R.drawable.bg_battly_launcher_account);
-            if (!isBattlyAccount || !BattlyPlusManager.isPlus(getContext(), account)) {
-                view.animate().cancel();
-                clearPlusTextAnimation(view, textview);
-                view.setAlpha(1f);
-                return;
-            }
-            ValueAnimator oldAnimator = (ValueAnimator) view.getTag(R.id.tag_battly_plus_animator);
-            if (oldAnimator != null) {
-                oldAnimator.cancel();
-            }
+        private void animatePlusText(View view, ExtendedTextView textview) {
             ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
             animator.setDuration(1800);
             animator.setRepeatCount(ValueAnimator.INFINITE);
@@ -530,7 +621,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
                 textview.invalidate();
             });
             view.setTag(R.id.tag_battly_plus_animator, animator);
-            textview.post(animator::start);
+            if (view.isAttachedToWindow()) animator.start();
         }
 
         private void clearPlusTextAnimation(View view, ExtendedTextView textview) {
@@ -543,27 +634,55 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             textview.invalidate();
         }
 
+        private void showLinkDialog(MinecraftAccount microsoft) {
+            Context context = getContext();
+            MinecraftAccount linked = PojavProfile.serviceProfile(context, microsoft);
+            List<MinecraftAccount> choices = new ArrayList<>();
+            for (MinecraftAccount profile : PojavProfile.getAllProfiles()) {
+                if (profile.isBattly() && profile.accessToken.length() >= 32) choices.add(profile);
+            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.BattlyDialog)
+                    .setPositiveButton(android.R.string.cancel, null);
+            if (linked != null) {
+                builder.setNeutralButton(context.getString(R.string.account_unlink_battly, linked.username),
+                        (d, w) -> applyLink(microsoft, null));
+            }
+            if (choices.isEmpty()) {
+                builder.setMessage(R.string.account_link_none)
+                        .setPositiveButton(R.string.main_add_account,
+                                (d, w) -> ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true));
+            } else {
+                String[] names = new String[choices.size()];
+                for (int i = 0; i < names.length; i++) names[i] = choices.get(i).username;
+                builder.setItems(names, (d, i) -> {
+                    MinecraftAccount choice = choices.get(i);
+                    confirmLink(context, microsoft.username, choice.username, () -> applyLink(microsoft, choice));
+                });
+            }
+            showAccountDialog(builder, context.getString(R.string.account_link_battly) + " · " + microsoft.username);
+        }
 
-
-        @NonNull
-        @Override
-        public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-            View view = getDropDownView(position, convertView, parent);
-            view.findViewById(R.id.delete_account_button).setVisibility(View.GONE);
-            return view;
+        private void applyLink(MinecraftAccount microsoft, MinecraftAccount battly) {
+            Context context = getContext();
+            if (!PojavProfile.linkBattly(context, microsoft, battly)) {
+                Toast.makeText(context, R.string.account_link_failed, Toast.LENGTH_LONG).show();
+                return;
+            }
+            rebindAccountDisplay();
+            if (!microsoft.storageKey().equals(PojavProfile.getCurrentProfileName(context))) return;
+            BattlyPlusManager.refreshAsync(context, plus -> rebindAccountDisplay());
+            net.kdt.pojavlaunch.battlyworlds.BattlyWorldsInvites.registerDeviceToken(context);
+            if (context instanceof android.app.Activity) {
+                net.kdt.pojavlaunch.utils.BattlyAccessManager.checkOnResume((android.app.Activity) context);
+            }
         }
 
         private void showDeleteDialog(Context context, int position) {
-            new AlertDialog.Builder(context, R.style.BattlyDialog)
+            showAccountDialog(new AlertDialog.Builder(context, R.style.BattlyDialog)
                     .setMessage(R.string.warning_remove_account)
                     .setPositiveButton(android.R.string.cancel, null)
-                    .setNeutralButton(R.string.global_delete, (dialog, which) -> {
-                        removeAccount(position);
-                    })
-                    .show();
+                    .setNeutralButton(R.string.global_delete, (dialog, which) -> removeAccount(position)),
+                    getItem(position));
         }
     }
-
-
-
 }

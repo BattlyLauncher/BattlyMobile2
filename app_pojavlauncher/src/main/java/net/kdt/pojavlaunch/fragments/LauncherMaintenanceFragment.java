@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.fragments;
 
 import android.app.Dialog;
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -16,7 +17,14 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.Preference;
+
+import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
@@ -29,62 +37,93 @@ import net.kdt.pojavlaunch.views.TouchCalibrationView;
 
 import java.util.List;
 
-public class LauncherMaintenanceFragment extends Fragment {
-    public LauncherMaintenanceFragment() {
-        super(R.layout.fragment_launcher_maintenance);
+public class LauncherMaintenanceFragment extends LauncherPreferenceFragment {
+    private static final String GRAPHICS = "maintenance_graphics";
+    private static final String REPAIR = "maintenance_repair";
+    private static final String COMPONENTS = "maintenance_components";
+    private static final String TOUCH = "maintenance_touch";
+
+    // Switching sections replaces the fragment. Keep a running check with its launcher.
+    public static final class Checks extends ViewModel {
+        final MutableLiveData<String> progress = new MutableLiveData<>();
+        String running;
+        String graphicsProfile;
+        GraphicsAdvisor.Result graphics;
+        BattlyRepairManager.Result repair;
+        BattlyComponentUpdater.Result components;
+        Throwable failure;
+
+        static String currentProfile() {
+            return LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+        }
+
+        void start(Context context, String key) {
+            if (running != null) return;
+            running = key;
+            if (GRAPHICS.equals(key)) graphicsProfile = currentProfile();
+            progress.setValue(context.getString(GRAPHICS.equals(key) ? R.string.maintenance_testing
+                    : REPAIR.equals(key) ? R.string.maintenance_repairing : R.string.maintenance_components_checking));
+            PojavApplication.sExecutorService.execute(() -> {
+                try {
+                    if (GRAPHICS.equals(key)) {
+                        graphics = GraphicsAdvisor.run(context);
+                    } else if (REPAIR.equals(key)) {
+                        repair = BattlyRepairManager.repair(context,
+                                (percent, stage) -> progress.postValue(percent + "% · " + stage));
+                    } else {
+                        components = BattlyComponentUpdater.updateAll(context, (current, total, component) ->
+                                progress.postValue(context.getString(R.string.maintenance_components_progress,
+                                        current, Math.max(total, 1))));
+                    }
+                } catch (Throwable throwable) {
+                    failure = throwable;
+                } finally {
+                    progress.postValue(null);
+                }
+            });
+        }
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        bindCard(view, R.id.maintenance_graphics_card, R.id.maintenance_graphics_status,
-                this::runGraphicsAdvisor);
-        bindCard(view, R.id.maintenance_repair_card, R.id.maintenance_repair_status,
-                this::confirmRepair);
-        bindCard(view, R.id.maintenance_touch_card, R.id.maintenance_touch_status,
-                this::showTouchCalibration);
-        bindCard(view, R.id.maintenance_components_card, R.id.maintenance_components_status,
-                this::updateComponents);
-        updateTouchStatus(view.findViewById(R.id.maintenance_touch_status));
+    private Checks checks;
+    private Dialog calibration;
+
+    @Override public void onCreatePreferences(Bundle state, String rootKey) {
+        setPreferencesFromResource(R.xml.pref_maintenance, rootKey);
+        checks = new ViewModelProvider(requireActivity()).get(Checks.class);
+        bind(GRAPHICS, () -> runCheck(GRAPHICS));
+        bind(REPAIR, this::confirmRepair);
+        bind(TOUCH, this::showTouchCalibration);
+        bind(COMPONENTS, () -> runCheck(COMPONENTS));
+        updateTouchStatus();
     }
 
-    private void bindCard(View root, int cardId, int statusId, Runnable action) {
-        View card = root.findViewById(cardId);
-        TextView status = root.findViewById(statusId);
-        card.setOnClickListener(v -> {
-            if (!card.isEnabled()) return;
-            action.run();
-        });
-        card.setTag(R.id.maintenance_status_tag, status);
-    }
-
-    private void runGraphicsAdvisor() {
-        View card = requireView().findViewById(R.id.maintenance_graphics_card);
-        setBusy(card, true, getString(R.string.maintenance_testing));
-        PojavApplication.sExecutorService.execute(() -> {
-            try {
-                GraphicsAdvisor.Result result = GraphicsAdvisor.run(requireContext().getApplicationContext());
-                Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
-                    setBusy(card, false, getString(R.string.maintenance_graphics_ready,
-                            friendlyRenderer(result.recommendedRenderer)));
-                    String message = getString(R.string.maintenance_graphics_result,
-                            result.versionId,
-                            friendlyRenderer(result.recommendedRenderer),
-                            result.deviceSummary(),
-                            result.benchmarkMs);
-                    Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
-                            .setTitle(R.string.maintenance_graphics_title)
-                            .setMessage(message)
-                            .setNegativeButton(android.R.string.cancel, null)
-                            .setPositiveButton(R.string.maintenance_apply, (dialog, which) -> {
-                                GraphicsAdvisor.apply(result.recommendedRenderer);
-                                Toast.makeText(requireContext(), R.string.maintenance_applied, Toast.LENGTH_LONG).show();
-                            }));
-                });
-            } catch (Throwable throwable) {
-                showFailure(card, throwable);
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
+        checks.progress.observe(getViewLifecycleOwner(), status -> {
+            String key = checks.running;
+            if (key == null) return;
+            requirePreference(GRAPHICS).setEnabled(status == null);
+            requirePreference(REPAIR).setEnabled(status == null);
+            requirePreference(COMPONENTS).setEnabled(status == null);
+            Preference row = requirePreference(key);
+            if (status != null) {
+                row.setSummary(status);
+                return;
             }
+            checks.running = null;
+            showResult(row);
         });
+    }
+
+    private void bind(String key, Runnable action) {
+        requirePreference(key).setOnPreferenceClickListener(pref -> {
+            action.run();
+            return true;
+        });
+    }
+
+    private void runCheck(String key) {
+        if (getView() != null) checks.start(requireContext().getApplicationContext(), key);
     }
 
     private void confirmRepair() {
@@ -92,33 +131,51 @@ public class LauncherMaintenanceFragment extends Fragment {
                 .setTitle(R.string.maintenance_repair_title)
                 .setMessage(R.string.maintenance_repair_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.maintenance_repair_action, (dialog, which) -> runRepair()));
+                .setPositiveButton(R.string.maintenance_repair_action, (dialog, which) -> runCheck(REPAIR)));
     }
 
-    private void runRepair() {
-        View card = requireView().findViewById(R.id.maintenance_repair_card);
-        setBusy(card, true, getString(R.string.maintenance_repairing));
-        PojavApplication.sExecutorService.execute(() -> {
-            try {
-                BattlyRepairManager.Result result = BattlyRepairManager.repair(
-                        requireContext().getApplicationContext(),
-                        (progress, stage) -> Tools.runOnUiThread(() -> {
-                            if (isAdded()) setStatus(card, progress + "% · " + stage);
-                        }));
-                Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
-                    setBusy(card, false, getString(result.isSuccessful()
-                            ? R.string.maintenance_repair_complete
-                            : R.string.maintenance_repair_warning));
-                    Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
-                            .setTitle(R.string.maintenance_repair_result_title)
-                            .setMessage(buildRepairResult(result))
-                            .setPositiveButton(android.R.string.ok, null));
-                });
-            } catch (Throwable throwable) {
-                showFailure(card, throwable);
+    private void showResult(Preference row) {
+        if (checks.failure != null) {
+            Throwable failure = checks.failure;
+            checks.failure = null;
+            row.setSummary(R.string.maintenance_failed);
+            Tools.showError(requireContext(), failure);
+        } else if (checks.graphics != null) {
+            GraphicsAdvisor.Result result = checks.graphics;
+            checks.graphics = null;
+            String profile = checks.graphicsProfile;
+            if (!profile.equals(Checks.currentProfile())) {
+                row.setSummary(R.string.maintenance_graphics_summary);
+                return;
             }
-        });
+            String name = friendlyRenderer(result.recommendedRenderer);
+            row.setSummary(getString(R.string.maintenance_graphics_ready, name));
+            Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
+                    .setTitle(R.string.maintenance_graphics_title)
+                    .setMessage(getString(R.string.maintenance_graphics_result,
+                            result.versionId, name, result.deviceSummary(), result.benchmarkMs))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.maintenance_apply, (dialog, which) -> {
+                        if (getView() == null || !profile.equals(Checks.currentProfile())) return;
+                        GraphicsAdvisor.apply(result.recommendedRenderer);
+                        Toast.makeText(requireContext(), R.string.maintenance_applied, Toast.LENGTH_LONG).show();
+                    }));
+        } else if (checks.repair != null) {
+            BattlyRepairManager.Result result = checks.repair;
+            checks.repair = null;
+            row.setSummary(result.isSuccessful() ? R.string.maintenance_repair_complete
+                    : R.string.maintenance_repair_warning);
+            Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
+                    .setTitle(R.string.maintenance_repair_result_title)
+                    .setMessage(buildRepairResult(result))
+                    .setPositiveButton(android.R.string.ok, null));
+        } else if (checks.components != null) {
+            BattlyComponentUpdater.Result result = checks.components;
+            checks.components = null;
+            row.setSummary(getString(R.string.maintenance_components_result,
+                    result.updated.size(), result.current.size()));
+            Toast.makeText(requireContext(), row.getSummary(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private String buildRepairResult(BattlyRepairManager.Result result) {
@@ -133,42 +190,21 @@ public class LauncherMaintenanceFragment extends Fragment {
         return builder.toString();
     }
 
-    private void updateComponents() {
-        View card = requireView().findViewById(R.id.maintenance_components_card);
-        setBusy(card, true, getString(R.string.maintenance_components_checking));
-        PojavApplication.sExecutorService.execute(() -> {
-            try {
-                BattlyComponentUpdater.Result result = BattlyComponentUpdater.updateAll(
-                        requireContext().getApplicationContext(),
-                        (current, total, component) -> Tools.runOnUiThread(() -> {
-                            if (isAdded()) setStatus(card, getString(
-                                    R.string.maintenance_components_progress, current, Math.max(total, 1)));
-                        }));
-                Tools.runOnUiThread(() -> {
-                    if (!isAdded()) return;
-                    setBusy(card, false, getString(R.string.maintenance_components_result,
-                            result.updated.size(), result.current.size()));
-                    Toast.makeText(requireContext(), getString(R.string.maintenance_components_result,
-                            result.updated.size(), result.current.size()), Toast.LENGTH_LONG).show();
-                });
-            } catch (Throwable throwable) {
-                showFailure(card, throwable);
-            }
-        });
-    }
-
     private void showTouchCalibration() {
         LauncherPreferences.loadPreferences(requireContext());
         final int original = Math.round(LauncherPreferences.PREF_TOUCHSCREEN_SENSITIVITY * 100f);
         Dialog dialog = new Dialog(requireContext());
+        calibration = dialog;
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout root = new LinearLayout(requireContext());
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(22), dp(18), dp(22), dp(18));
-        root.setBackgroundResource(R.drawable.bg_battly_form_panel);
+        root.setPadding(dp(16), dp(12), dp(16), dp(12));
+        root.setBackground(LauncherUi.shape(requireContext(), 0xff10191f, 0x28ffffff, 8));
 
-        TextView title = text(getString(R.string.maintenance_touch_title), 22, Color.WHITE, true);
+        TextView title = text(getString(R.string.maintenance_touch_title), 17, Color.WHITE, true);
+        LauncherUi.title(title);
         root.addView(title);
-        TextView description = text(getString(R.string.maintenance_touch_instruction), 13,
+        TextView description = text(getString(R.string.maintenance_touch_instruction), 12,
                 Color.rgb(199, 212, 223), false);
         LinearLayout.LayoutParams descriptionParams = matchWrap();
         descriptionParams.topMargin = dp(4);
@@ -177,19 +213,19 @@ public class LauncherMaintenanceFragment extends Fragment {
         TouchCalibrationView test = new TouchCalibrationView(requireContext());
         LinearLayout.LayoutParams testParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
-        testParams.topMargin = dp(14);
+        testParams.topMargin = dp(8);
         root.addView(test, testParams);
 
-        TextView feedback = text(getString(R.string.maintenance_touch_waiting), 13,
-                Color.rgb(142, 210, 229), true);
+        TextView feedback = text(getString(R.string.maintenance_touch_waiting), 12,
+                0xff92efd2, true);
         LinearLayout.LayoutParams feedbackParams = matchWrap();
         feedbackParams.topMargin = dp(8);
-        root.addView(feedback, feedbackParams);
-
-        TextView value = text(original + "%", 16, Color.WHITE, true);
-        LinearLayout.LayoutParams valueParams = matchWrap();
-        valueParams.topMargin = dp(8);
-        root.addView(value, valueParams);
+        LinearLayout readings = new LinearLayout(requireContext());
+        readings.setGravity(Gravity.CENTER_VERTICAL);
+        readings.addView(feedback, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        TextView value = text(original + "%", 14, Color.WHITE, true);
+        readings.addView(value);
+        root.addView(readings, feedbackParams);
 
         SeekBar sensitivity = new SeekBar(requireContext());
         sensitivity.setMax(390);
@@ -217,17 +253,20 @@ public class LauncherMaintenanceFragment extends Fragment {
         Button cancel = dialogButton(android.R.string.cancel);
         cancel.setOnClickListener(v -> dialog.dismiss());
         Button save = dialogButton(R.string.maintenance_save);
-        save.setBackgroundResource(R.drawable.bg_battly_launcher_play);
+        save.setBackground(LauncherUi.shape(requireContext(), 0xff92efd2, 0, 6));
+        save.setTextColor(0xff09241e);
         save.setOnClickListener(v -> {
             int selected = sensitivity.getProgress() + 10;
             LauncherPreferences.DEFAULT_PREF.edit().putInt("touchscreenSensitivity", selected).apply();
             LauncherPreferences.loadPreferences(requireContext());
-            updateTouchStatus(requireView().findViewById(R.id.maintenance_touch_status));
+            updateTouchStatus();
             dialog.dismiss();
         });
-        actions.addView(reset, new LinearLayout.LayoutParams(dp(120), dp(46)));
-        actions.addView(cancel, new LinearLayout.LayoutParams(dp(120), dp(46)));
-        actions.addView(save, new LinearLayout.LayoutParams(dp(120), dp(46)));
+        for (Button button : new Button[]{reset, cancel, save}) {
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+            if (button != reset) params.setMarginStart(dp(8));
+            actions.addView(button, params);
+        }
         LinearLayout.LayoutParams actionsParams = matchWrap();
         actionsParams.topMargin = dp(10);
         root.addView(actions, actionsParams);
@@ -238,36 +277,23 @@ public class LauncherMaintenanceFragment extends Fragment {
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             WindowManager.LayoutParams params = window.getAttributes();
-            params.width = (int) (getResources().getDisplayMetrics().widthPixels * 0.78f);
-            params.height = (int) (getResources().getDisplayMetrics().heightPixels * 0.88f);
+            params.width = Math.min(dp(660), (int) (getResources().getDisplayMetrics().widthPixels * 0.9f));
+            params.height = Math.min(dp(480), (int) (getResources().getDisplayMetrics().heightPixels * 0.92f));
             params.gravity = Gravity.CENTER;
             window.setAttributes(params);
         }
     }
 
-    private void updateTouchStatus(TextView status) {
+    @Override public void onDestroyView() {
+        if (calibration != null) calibration.dismiss();
+        calibration = null;
+        super.onDestroyView();
+    }
+
+    private void updateTouchStatus() {
         LauncherPreferences.loadPreferences(requireContext());
-        status.setText(getString(R.string.maintenance_touch_current,
+        requirePreference(TOUCH).setSummary(getString(R.string.maintenance_touch_current,
                 Math.round(LauncherPreferences.PREF_TOUCHSCREEN_SENSITIVITY * 100f)));
-    }
-
-    private void showFailure(View card, Throwable throwable) {
-        Tools.runOnUiThread(() -> {
-            if (!isAdded()) return;
-            setBusy(card, false, getString(R.string.maintenance_failed));
-            Tools.showError(requireContext(), throwable);
-        });
-    }
-
-    private void setBusy(View card, boolean busy, String text) {
-        card.setEnabled(!busy);
-        card.setAlpha(busy ? 0.72f : 1f);
-        setStatus(card, text);
-    }
-
-    private void setStatus(View card, String text) {
-        Object tag = card.getTag(R.id.maintenance_status_tag);
-        if (tag instanceof TextView) ((TextView) tag).setText(text);
     }
 
     private String friendlyRenderer(String id) {
@@ -296,7 +322,12 @@ public class LauncherMaintenanceFragment extends Fragment {
         button.setText(textResource);
         button.setTransformationMethod(null);
         button.setTextColor(Color.WHITE);
-        button.setBackgroundResource(R.drawable.bg_battly_button_secondary);
+        button.setMinHeight(dp(40));
+        button.setMinimumHeight(dp(40));
+        button.setTextSize(13);
+        button.setPadding(dp(6), dp(4), dp(6), dp(4));
+        button.setBackground(LauncherUi.shape(requireContext(), 0xff1a282e, 0x28ffffff, 6));
+        LauncherMotion.press(button);
         return button;
     }
 

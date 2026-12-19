@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_credits_studio">Developed by TECNO BROS Studios</string>
+    <string name="settings_credits_contributors">Projects and contributors</string>
+    <string name="settings_credits_amethyst">Amethyst, the base for Battly Mobile</string>
+    <string name="settings_credits_pojav">PojavLauncher game engine</string>
+    <string name="settings_credits_boardwalk">Inspiration for PojavLauncher</string>
+    <string name="settings_credits_link_failed">Could not open the link: %1$s</string>
+</resources>

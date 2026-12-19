@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">претплатника</string>
+    <string name="creator_approx">Приближан број на %1$s</string>
+    <string name="creator_youtube_update">YouTube · Приближан број · %1$s</string>
+    <string name="creator_unavailable">Није могуће отворити YouTube на овом уређају.</string>
+</resources>

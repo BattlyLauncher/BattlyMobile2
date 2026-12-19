@@ -277,7 +277,7 @@
     <string name="crash_no_findings">No s\'ha trobat cap patró d\'error conegut als darrers registres.</string>
     <string name="crash_recovery_applied">Acció de recuperació completada</string>
     <string name="crash_recovery_manual">Aquest problema necessita un canvi manual. Obriu el registre per obtenir més informació.</string>
-    <string name="credits_version">Versió 2.2.9</string>
+    <string name="credits_version">Versió 2.4.0</string>
     <string name="ctrl_like_btn">M\'agrada</string>
     <string name="ctrl_liked_added">S\'ha afegit als controls que m\'agraden.</string>
     <string name="ctrl_liked_btn">M\'ha agradat</string>
@@ -338,8 +338,8 @@
     <string name="java_runtime_download_progress">S\'està baixant Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Instal·lació de Java 8</string>
     <string name="java_runtime_download_waiting">S\'està preparant la baixada de Java 8...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mòbil 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mòbil 2.4.0</string>
     <string name="launcher_status_battly">Compte Battly</string>
     <string name="launcher_status_battly_plus">Compte Battly+</string>
     <string name="library_analyze_mods">Analitzar</string>
@@ -491,12 +491,18 @@
     <string name="battly_plus_app_icon_title">Icona de l’aplicació</string>
     <string name="battly_plus_app_icon_desc">Battly+ us permet triar la icona que es mostra al llançador Android. El canvi s\'aplica immediatament.</string>
     <string name="battly_plus_app_icon_default">Clàssic Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Icona Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">Icona Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">Icona Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">Icona Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">Icona Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">Icona Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">Corall</string>
+    <string name="battly_plus_app_icon_custom_2">Menta</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Perla</string>
+    <string name="battly_plus_app_icon_custom_6">Cobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamant</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametista</string>
+    <string name="battly_plus_app_icon_custom_11">Cirerer</string>
+    <string name="battly_language_restart">Reinicia Battly per aplicar el canvi d\'idioma.</string>
     <string name="battly_plus_app_icon_selected">Seleccionat</string>
     <string name="battly_plus_app_icon_choose">Utilitza la icona</string>
     <string name="battly_plus_app_icon_applied">S\'ha actualitzat la icona Battly.</string>
@@ -585,7 +591,7 @@
     <string name="battlyworlds_friend_request_message">Envieu una sol·licitud d\'amistat a %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Sol·licitud d\'amistat enviada a %1$s.</string>
     <string name="battlyworlds_friend_request_title">Envia sol·licitud d\'amistat</string>
-    <string name="battlyworlds_guest_connected_simple">Obre Multijugador i uneix-te al lobby BattlyWorlds.</string>
+    <string name="battlyworlds_guest_connected_simple">Obre Multijugador i uneix-te al BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Si el servidor no apareix, espereu uns segons i actualitzeu Multijugador.</string>
     <string name="battlyworlds_guest_url">Adreça de còpia de seguretat: %1$s</string>
     <string name="battlyworlds_host">Amfitrió</string>
@@ -610,7 +616,7 @@
     <string name="battlyworlds_join">Uneix-te</string>
     <string name="battlyworlds_join_hint">Codi d\'invitació</string>
     <string name="battlyworlds_join_status_preparing">S\'està preparant la connexió privada LAN...</string>
-    <string name="battlyworlds_join_status_ready">Connectat. En Multijugador, uneix-te al servidor BattlyWorlds Lobby LAN.</string>
+    <string name="battlyworlds_join_status_ready">Connectat. En Multijugador, uneix-te al servidor BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">S\'uneix a BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Convidar</string>
     <string name="battlyworlds_lan_prompt_message">Utilitzeu BattlyWorlds per convidar amics sense compartir la vostra xarxa.</string>
@@ -620,8 +626,8 @@
     <string name="battlyworlds_logs_live">Registres en directe</string>
     <string name="battlyworlds_logs_saved">Desat com a %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Cerca registres</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Les metadades Terracotta no estan disponibles</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Les metadades LAN no estan disponibles</string>
     <string name="battlyworlds_mode_guest">Convidat</string>
     <string name="battlyworlds_mode_host">Amfitrió</string>
     <string name="battlyworlds_nothing_to_copy">Encara no hi ha cap codi d\'invitació ni adreça per copiar.</string>
@@ -640,7 +646,7 @@
     <string name="battlyworlds_short_code_failed">No s\'ha pogut crear el codi d\'invitació breu.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds tipus d\'error %1$d</string>
     <string name="battlyworlds_state_guest_connecting">S\'està connectant per convidar...</string>
-    <string name="battlyworlds_state_guest_ok">Connectat. Utilitza el multijugador i uneix-te a Terracotta Lobby. Còpia de seguretat: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Connectat. Utilitza el multijugador i uneix-te a BattlyWorlds. Còpia de seguretat: %1$s</string>
     <string name="battlyworlds_state_guest_starting">S\'està iniciant LAN virtual...</string>
     <string name="battlyworlds_state_host_ok">A punt. Codi d\'invitació: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Buscant el món LAN. Obre el teu món a LAN a Minecraft.</string>
@@ -653,7 +659,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds romandrà desactivat fins que Google concedeixi accés a VPNService. El codi encara està inclòs, però la funció no pot començar ara mateix.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds està desactivat temporalment.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds desactivat temporalment</string>
-    <string name="battlyworlds_tip">Amfitriu primer, després obriu el món a LAN. Els convidats haurien d\'unir-se al servidor del vestíbul Terracotta en Multijugador.</string>
+    <string name="battlyworlds_tip">Amfitriu primer, després obriu el món a LAN. Els convidats haurien d\'unir-se al servidor BattlyWorlds en Multijugador.</string>
     <string name="battlyworlds_tip_simple">Allotja una habitació o uneix-te amb un codi. Battly gestiona el LAN virtual en segon pla.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds necessita permís VPN per crear el LAN virtual.</string>
     <string name="content_download_downloading">S\'està baixant %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -820,7 +826,7 @@
     <string name="installer_internal_fallback">Instal·lador no compatible, que obre la interfície d\'usuari Java heretada</string>
     <string name="installer_internal_running">S\'està analitzant l\'instal·lador...</string>
     <string name="installer_internal_success">%1$s instal·lat directament dins de Battly</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Llançador basat en PojavLauncher i Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Crèdits&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1100,11 +1106,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Suggereix allotjament amb Battly Worlds després d\'obrir un món a LAN</string>
     <string name="battlyworlds_auto_lan_title">Detecteu els mons LAN automàticament</string>
-    <string name="battlyworlds_close_on_exit_summary">Desconnecteu Terracotta i caduqueu la sala activa quan es tanqui el joc</string>
+    <string name="battlyworlds_close_on_exit_summary">Desconnecteu Battly Worlds i caduqueu la sala activa quan es tanqui el joc</string>
     <string name="battlyworlds_close_on_exit_title">Tanqueu l\'habitació en sortir de Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Mostra les notificacions quan canvia la connexió virtual LAN</string>
     <string name="battlyworlds_connection_alerts_title">Alertes de connexió</string>
-    <string name="battlyworlds_connection_status_summary">Node: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Node: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Estat de connexió</string>
     <string name="battlyworlds_connection_test_failed">No s\'ha pogut arribar a %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Node: %1$s\nLatència: %2$d ms\n%3$s</string>
@@ -1114,7 +1120,7 @@
     <string name="battlyworlds_default_visibility_summary">Trieu si les sales noves comencen a ser públiques o privades</string>
     <string name="battlyworlds_default_visibility_title">Sala per defecte</string>
     <string name="battlyworlds_diagnostics_empty">Encara no hi ha registres Battly Worlds disponibles.</string>
-    <string name="battlyworlds_diagnostics_summary">Obre, cerca i comparteix els registres de Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Obre, cerca i comparteix els registres de Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">Battly Diagnòstic mundial</string>
     <string name="battlyworlds_duration_hours">%1$d hores</string>
     <string name="battlyworlds_duration_summary">%1$d hores seleccionades · límit del compte: %2$d hores</string>
@@ -1179,7 +1185,7 @@
     <string name="customctrl_voice_microphone_off">MIC APAGAT</string>
     <string name="customctrl_voice_audio_on">ÀUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO DESACTIVAT</string>
-    <string name="battlyworlds_member_joined">S\'ha unit a la sala Battly Worlds</string>
+    <string name="battlyworlds_member_joined">Ha entrat a la sala</string>
     <string name="battlyworlds_voice_title">Xat de veu</string>
     <string name="battlyworlds_voice_description">Parla amb la gent en aquesta sala Battly Worlds. L\'àudio s\'envia directament entre els participants.</string>
     <string name="battlyworlds_voice_join">Uneix la veu</string>
@@ -1257,7 +1263,7 @@
     <string name="world_install_button">Instal·leu el món</string>
     <string name="world_install_success">%1$s instal·lat en aquesta instància</string>
 
-    <string name="battly_whats_new_transition_desc">Les vostres instàncies continuen al seu lloc. Autoritzeu connectors externs de confiança a Configuració abans d\'utilitzar-los.</string>
+    <string name="battly_whats_new_transition_desc">Les instàncies i la configuració es mantenen al seu lloc.</string>
     <string name="download_action_import_mods_title">Importa modificacions externes</string>
     <string name="download_action_import_mods_subtitle">Trieu un o més fitxers `.jar` i afegiu-los a la instància seleccionada.</string>
     <string name="library_installed_show_more">Mostra més %1$d</string>
@@ -1267,20 +1273,20 @@
     <string name="library_import_mods_success">Modificacions %1$d importades a %2$s.</string>
     <string name="library_import_mods_partial">Modificacions %1$d importades a %2$s · No s\'han pogut importar fitxers %3$d.</string>
     <string name="library_import_mods_error">Les modificacions seleccionades no s\'han pogut importar.</string>
-    <string name="battly_whats_new_action_start">Exploreu 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Les respostes d\'inici de sessió han de coincidir amb una sol·licitud pendent, caducar al cap de poc temps i només es poden acceptar una vegada.</string>
-    <string name="battly_whats_new_compatibility_title">Inici de sessió Discord més segur</string>
-    <string name="battly_whats_new_controllers_desc">Compartir una carpeta ja no permet l\'accés a altres carpetes fora del permís que vau concedir.</string>
-    <string name="battly_whats_new_controllers_title">Compartició de fitxers protegida</string>
-    <string name="battly_whats_new_desc">Instal·lació de modpack més segura, intercanvi de fitxers i autorització de connectors externs.</string>
-    <string name="battly_whats_new_instances_desc">Els continguts de l\'arxiu i els fitxers descarregats romanen dins de la seva instància assignada, sense modificar altres instàncies.</string>
-    <string name="battly_whats_new_instances_title">Instal·lació de modpack protegida</string>
-    <string name="battly_whats_new_recovery_desc">Les analítiques d\'ús s\'activen quan s\'inicia Battly, excepte en mode fora de línia. Les notes de la versió i els missatges del connector s\'han traduït.</string>
-    <string name="battly_whats_new_recovery_title">Estadístiques i traduccions</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 està llest</string>
-    <string name="battly_whats_new_worlds_desc">Els connectors externs necessiten autorització abans d\'utilitzar-los. Els connectors instal·lats anteriorment s\'han d\'autoritzar una vegada més.</string>
-    <string name="battly_whats_new_worlds_title">Els vostres permisos de connectors</string>
+    <string name="battly_whats_new_action_start">Exploreu l\'actualització</string>
+    <string name="battly_whats_new_workspace_desc">Filtra per versió i carregador o importa mods, mons, shaders, textures i paquets de dades. Amb Battly+ pots posar instal·lacions en cua.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Previsualitza dissenys del Marketplace i canvia de perfil PvP en plena partida. Hem millorat el teclat, el ratolí, el comandament i els controls tàctils de Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Controls per a cada partida</string>
+    <string name="battly_whats_new_desc">Estrenem inici i menús. Tria una skin del Marketplace, posa-la en 3D i cerca qualsevol ajust pel nom.</string>
+    <string name="battly_whats_new_replay_desc">Desa un clip dels últims segons de la partida des del menú lateral. A Studio, posa amb un amic i fes una foto de tots dos.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">A Studio, posa amb un amic i fes una foto de tots dos.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 està llest</string>
+    <string name="battly_whats_new_worlds_desc">Comparteix els mods i les textures del teu món sense canviar les instàncies dels amics. Jugues amb Microsoft? Vincula el teu compte de Battly.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly pells i capes</string>
     <string name="battly_appearance_subtitle">Previsualitza i gestiona la teva aparença completa de Minecraft des del mòbil.</string>
     <string name="battly_capes_title">Battly capes</string>
@@ -1306,8 +1312,8 @@
     <string name="native_plugins_bundled_category">Dependències de Android incloses amb Battly</string>
     <string name="native_plugins_bundled_ready">Versió %1$s · A punt</string>
 
-    <string name="battly_whats_new_native_title">Les dependències natives continuen disponibles</string>
-    <string name="battly_whats_new_native_desc">Les biblioteques integrades funcionen automàticament. Els permisos per a connectors externs estan enllaçats a la identitat de signatura de l\'APK.</string>
+    <string name="battly_whats_new_native_title">Més modpacks compatibles</string>
+    <string name="battly_whats_new_native_desc">Hem corregit errors en instal·lar Pixelmon, en carregar Better MC i en entrar als mons de Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Activitat diària · Mòbil</string>

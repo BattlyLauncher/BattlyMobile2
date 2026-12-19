@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">Changer la couverture</string>
+    <string name="instance_cover_reset">Réinitialiser la couverture</string>
+    <string name="instance_cover_error">Impossible d’enregistrer la couverture. Réessayez.</string>
+</resources>

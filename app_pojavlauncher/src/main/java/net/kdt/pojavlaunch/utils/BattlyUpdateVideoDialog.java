@@ -5,10 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -16,27 +13,38 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 import android.widget.VideoView;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 
+import java.util.Locale;
+
 public final class BattlyUpdateVideoDialog {
-    private static final String PREF_UPDATE_VIDEO_SEEN = "battly_update_video_seen_2026_06_v2_t75b_v6";
+    private static final String PREF_UPDATE_VIDEO_SEEN = "battly_update_video_seen_2_4_estreno";
     private static final long ACTION_AUTO_HIDE_MS = 2600L;
-    private static final String VIDEO_URL =
-            "https://cdn.battlylauncher.com/public/mobile/onboarding/battly-mobile-v2-update.mp4";
+    private static final String VIDEO_PREFIX =
+            "https://cdn.battlylauncher.com/public/mobile/onboarding/battly-mobile-v2.4-estreno-";
 
     private BattlyUpdateVideoDialog() {
     }
 
+    static String videoUrl(Locale systemLocale) {
+        return VIDEO_PREFIX + (systemLocale != null && "es".equals(systemLocale.getLanguage())
+                ? "es.mp4" : "en.mp4");
+    }
+
     public static void showIfNeeded(Activity activity) {
         showIfNeeded(activity, null);
+    }
+
+    public static boolean pending(Activity activity) {
+        return !BattlyOfflineMode.isOffline(activity)
+                && !activity.getSharedPreferences(BattlyPlusManager.PREFS_NAME, Context.MODE_PRIVATE)
+                .getBoolean(PREF_UPDATE_VIDEO_SEEN, false);
     }
 
     public static void showIfNeeded(Activity activity, Runnable afterDone) {
@@ -44,15 +52,11 @@ public final class BattlyUpdateVideoDialog {
             runAfterDone(afterDone);
             return;
         }
-        if (BattlyOfflineMode.isOffline(activity)) {
+        if (!pending(activity)) {
             runAfterDone(afterDone);
             return;
         }
         SharedPreferences prefs = activity.getSharedPreferences(BattlyPlusManager.PREFS_NAME, Context.MODE_PRIVATE);
-        if (prefs.getBoolean(PREF_UPDATE_VIDEO_SEEN, false)) {
-            runAfterDone(afterDone);
-            return;
-        }
         Tools.runOnUiThread(() -> show(activity, prefs, afterDone));
     }
 
@@ -74,21 +78,16 @@ public final class BattlyUpdateVideoDialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
 
         ProgressBar progressBar = new ProgressBar(activity);
+        progressBar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(LauncherUi.MINT));
         root.addView(progressBar, new FrameLayout.LayoutParams(
-                dp(activity, 44), dp(activity, 44), Gravity.CENTER));
+                dp(activity, 32), dp(activity, 32), Gravity.CENTER));
 
-        LinearLayout actions = new LinearLayout(activity);
-        actions.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        actions.setPadding(dp(activity, 18), dp(activity, 10), dp(activity, 18), dp(activity, 10));
-        actions.setBackgroundColor(0xB0000000);
-        FrameLayout.LayoutParams actionParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 72), Gravity.BOTTOM);
-        root.addView(actions, actionParams);
-
-        TextView skip = actionButton(activity, activity.getString(R.string.onboarding_action_skip));
-        TextView continueButton = actionButton(activity, activity.getString(R.string.battly_update_video_continue));
-        actions.addView(skip);
-        actions.addView(continueButton);
+        Button actions = skipButton(activity);
+        FrameLayout.LayoutParams placement = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+        placement.topMargin = dp(activity, 12);
+        placement.setMarginEnd(dp(activity, 20));
+        root.addView(actions, placement);
 
         Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         dialog.setContentView(root);
@@ -112,19 +111,38 @@ public final class BattlyUpdateVideoDialog {
         videoView.setOnTouchListener(revealActions);
 
         final boolean[] dismissing = {false};
-        skip.setOnClickListener(v -> closeVideoDialog(dialog, root, dismissing, false));
-        continueButton.setOnClickListener(v -> closeVideoDialog(dialog, root, dismissing, false));
+        actions.setOnClickListener(v -> closeVideoDialog(dialog, root, dismissing, false));
 
-        videoView.setVideoURI(Uri.parse(VIDEO_URL));
+        Runnable abort = () -> closeVideoDialog(dialog, root, dismissing, false);
         videoView.setOnPreparedListener(mp -> {
+            if (dismissing[0] || !dialog.isShowing()) return;
+            handler.removeCallbacks(abort);
             progressBar.setVisibility(View.GONE);
             videoView.start();
             showActions.run();
         });
-        videoView.setOnCompletionListener(mp -> closeVideoDialog(dialog, root, dismissing, true));
+        videoView.setOnCompletionListener(mp -> {
+            if (dismissing[0] || !dialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) return;
+            CreatorCampaign campaign = CreatorCampaign.active(activity);
+            if (campaign == null || campaign.trailer == null
+                    || prefs.getString("creator_trailer_seen", "").equals(campaign.id)) {
+                closeVideoDialog(dialog, root, dismissing, true);
+                return;
+            }
+            dismissing[0] = true;
+            handler.removeCallbacksAndMessages(null);
+            videoView.stopPlayback();
+            root.setOnTouchListener(null);
+            root.removeAllViews();
+            LauncherMotion.resume(root.getRootView());
+            View invitation = new CreatorViews(activity, campaign).invitation(
+                    () -> dismissOnReturn(activity, dialog), dialog::dismiss);
+            root.addView(invitation, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            LauncherMotion.section(invitation);
+            prefs.edit().putString("creator_trailer_seen", campaign.id).apply();
+        });
         videoView.setOnErrorListener((mp, what, extra) -> {
-            progressBar.setVisibility(View.GONE);
-            showActions.run();
+            abort.run();
             return true;
         });
 
@@ -141,11 +159,38 @@ public final class BattlyUpdateVideoDialog {
         dialog.setOnDismissListener(d -> {
             handler.removeCallbacksAndMessages(null);
             videoView.stopPlayback();
-            showWelcomeDialog(activity, afterDone);
+            if (!activity.isFinishing() && !activity.isDestroyed()) runAfterDone(afterDone);
         });
+        if (activity.isDestroyed()) return;
         dialog.show();
         hideSystemUi(dialog);
         prefs.edit().putBoolean(PREF_UPDATE_VIDEO_SEEN, true).apply();
+        handler.postDelayed(abort, 10000L);
+        try {
+            videoView.setVideoURI(android.net.Uri.parse(videoUrl(LocaleUtils.getCurrentLocale(activity))));
+        } catch (RuntimeException unavailable) {
+            abort.run();
+        }
+    }
+
+    // Let YouTube come to the foreground before continuing with the next startup activity.
+    private static void dismissOnReturn(Activity activity, Dialog dialog) {
+        if (!(activity instanceof androidx.lifecycle.LifecycleOwner)) {
+            dialog.dismiss();
+            return;
+        }
+        androidx.lifecycle.Lifecycle lifecycle = ((androidx.lifecycle.LifecycleOwner) activity).getLifecycle();
+        lifecycle.addObserver(new androidx.lifecycle.DefaultLifecycleObserver() {
+            private boolean left;
+            @Override public void onPause(androidx.lifecycle.LifecycleOwner owner) {
+                left = true;
+            }
+            @Override public void onResume(androidx.lifecycle.LifecycleOwner owner) {
+                if (!left) return;
+                lifecycle.removeObserver(this);
+                if (dialog.isShowing()) dialog.dismiss();
+            }
+        });
     }
 
     private static void hideSystemUi(Dialog dialog) {
@@ -195,89 +240,6 @@ public final class BattlyUpdateVideoDialog {
         actions.animate().alpha(1f).setDuration(160).start();
     }
 
-    private static void showWelcomeDialog(Activity activity, Runnable afterDone) {
-        if (activity == null || activity.isFinishing()) {
-            runAfterDone(afterDone);
-            return;
-        }
-
-        FrameLayout overlay = new FrameLayout(activity);
-        overlay.setBackgroundColor(0xCC000000);
-        overlay.setPadding(dp(activity, 32), dp(activity, 32), dp(activity, 32), dp(activity, 32));
-
-        LinearLayout card = new LinearLayout(activity);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPadding(dp(activity, 28), dp(activity, 26), dp(activity, 28), dp(activity, 24));
-        card.setBackground(makeGradient(activity, 28, 0xF0264D4A, 0xF0101B2A, 0x778DEEDC));
-        FrameLayout.LayoutParams cardParams = new FrameLayout.LayoutParams(
-                Math.min(activity.getResources().getDisplayMetrics().widthPixels - dp(activity, 96), dp(activity, 560)),
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER);
-        overlay.addView(card, cardParams);
-
-        ImageView logo = new ImageView(activity);
-        logo.setImageResource(R.drawable.logo);
-        logo.setPadding(dp(activity, 13), dp(activity, 13), dp(activity, 13), dp(activity, 13));
-        logo.setBackground(makeRound(activity, 22, 0x3037E9C5, 0x558DEEDC));
-        card.addView(logo, new LinearLayout.LayoutParams(dp(activity, 78), dp(activity, 78)));
-
-        TextView title = text(activity, activity.getString(R.string.battly_update_welcome_title), 25, true, 0xFFFFFFFF);
-        title.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        titleParams.setMargins(0, dp(activity, 18), 0, 0);
-        card.addView(title, titleParams);
-
-        TextView desc = text(activity, activity.getString(R.string.battly_update_welcome_desc), 14, false, 0xFFD3E4EA);
-        desc.setGravity(Gravity.CENTER);
-        desc.setLineSpacing(dp(activity, 2), 1f);
-        LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        descParams.setMargins(0, dp(activity, 10), 0, dp(activity, 22));
-        card.addView(desc, descParams);
-
-        TextView start = actionButton(activity, activity.getString(R.string.onboarding_action_enter));
-        start.setBackground(makeRound(activity, 22, 0xFF8DEEDC, 0x008DEEDC));
-        start.setTextColor(0xFF062321);
-        LinearLayout.LayoutParams startParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 48));
-        card.addView(start, startParams);
-
-        Dialog dialog = new Dialog(activity, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
-        dialog.setContentView(overlay);
-        dialog.setCanceledOnTouchOutside(false);
-        start.setOnClickListener(v -> dialog.dismiss());
-        dialog.setOnDismissListener(d -> runAfterDone(afterDone));
-        dialog.setOnShowListener(d -> {
-            Window window = dialog.getWindow();
-            if (window != null) {
-                window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-                window.getDecorView().setPadding(0, 0, 0, 0);
-                window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            }
-            card.setAlpha(0f);
-            card.setScaleX(0.88f);
-            card.setScaleY(0.88f);
-            card.setTranslationY(dp(activity, 22));
-            card.animate()
-                    .alpha(1f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .translationY(0f)
-                    .setDuration(420)
-                    .start();
-            logo.animate().rotation(360f).setDuration(680).start();
-            title.setAlpha(0f);
-            title.setTranslationY(dp(activity, 10));
-            title.animate().alpha(1f).translationY(0f).setStartDelay(160).setDuration(300).start();
-            desc.setAlpha(0f);
-            desc.animate().alpha(1f).setStartDelay(260).setDuration(300).start();
-            start.setAlpha(0f);
-            start.animate().alpha(1f).setStartDelay(360).setDuration(260).start();
-        });
-        dialog.show();
-    }
 
     private static void runAfterDone(Runnable afterDone) {
         if (afterDone != null) {
@@ -285,51 +247,24 @@ public final class BattlyUpdateVideoDialog {
         }
     }
 
-    private static TextView actionButton(Activity activity, String value) {
-        TextView textView = new TextView(activity);
-        textView.setText(value.toUpperCase());
-        textView.setTextSize(14);
-        textView.setTypeface(Typeface.DEFAULT_BOLD);
-        textView.setTextColor(0xFFFFFFFF);
-        textView.setGravity(Gravity.CENTER);
-        textView.setMinWidth(dp(activity, 116));
-        textView.setPadding(dp(activity, 16), 0, dp(activity, 16), 0);
-        textView.setBackgroundColor(0x00000000);
-        return textView;
-    }
-
-    private static TextView text(Activity activity, String value, int sp, boolean bold, int color) {
-        TextView textView = new TextView(activity);
-        textView.setText(value);
-        textView.setTextSize(sp);
-        textView.setTextColor(color);
-        if (bold) {
-            textView.setTypeface(Typeface.DEFAULT_BOLD);
-        }
-        return textView;
-    }
-
-    private static GradientDrawable makeRound(Activity activity, int radiusDp, int fill, int stroke) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(fill);
-        drawable.setCornerRadius(dp(activity, radiusDp));
-        if (stroke != 0) {
-            drawable.setStroke(dp(activity, 1), stroke);
-        }
-        return drawable;
-    }
-
-    private static GradientDrawable makeGradient(Activity activity, int radiusDp, int startColor, int endColor,
-                                                 int strokeColor) {
-        GradientDrawable drawable = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{startColor, endColor});
-        drawable.setCornerRadius(dp(activity, radiusDp));
-        drawable.setStroke(dp(activity, 1), strokeColor);
-        return drawable;
+    private static Button skipButton(Activity activity) {
+        Button button = new Button(activity);
+        button.setText(R.string.onboarding_action_skip);
+        button.setAllCaps(false);
+        button.setSingleLine(false);
+        button.setTextSize(13);
+        button.setTextColor(Color.WHITE);
+        button.setBackgroundTintList(null);
+        button.setBackground(LauncherUi.shape(activity, 0xb010191f, 0x55ffffff, 6));
+        button.setMinWidth(dp(activity, 96));
+        button.setMinimumHeight(0);
+        button.setMinHeight(dp(activity, 42));
+        button.setPadding(dp(activity, 14), dp(activity, 8), dp(activity, 14), dp(activity, 8));
+        LauncherMotion.press(button);
+        return button;
     }
 
     private static int dp(Activity activity, int value) {
-        return Math.round(value * activity.getResources().getDisplayMetrics().density);
+        return LauncherUi.dp(activity, value);
     }
 }

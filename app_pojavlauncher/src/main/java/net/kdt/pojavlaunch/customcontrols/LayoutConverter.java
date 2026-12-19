@@ -15,20 +15,23 @@ import java.util.ArrayList;
 
 public class LayoutConverter {
     public static CustomControls loadAndConvertIfNecessary(String jsonPath) throws IOException, JsonSyntaxException {
+        return loadAndConvertIfNecessary(jsonPath, true);
+    }
 
+    static CustomControls loadAndConvertIfNecessary(String jsonPath, boolean saveConversion) throws IOException {
         String jsonLayoutData = Tools.read(jsonPath);
         try {
             JSONObject layoutJobj = new JSONObject(jsonLayoutData);
 
             if (!layoutJobj.has("version")) { //v1 layout
                 CustomControls layout = LayoutConverter.convertV1Layout(layoutJobj);
-                layout.save(jsonPath);
+                if (saveConversion) layout.save(jsonPath);
                 return layout;
             } else {
                 int version = layoutJobj.getInt("version");
                 if (version == 2) {
                     CustomControls layout = LayoutConverter.convertV2Layout(layoutJobj);
-                    layout.save(jsonPath);
+                    if (saveConversion) layout.save(jsonPath);
                     return layout;
                 }
                 if (version == 3 || version == 4 || version == 5) {

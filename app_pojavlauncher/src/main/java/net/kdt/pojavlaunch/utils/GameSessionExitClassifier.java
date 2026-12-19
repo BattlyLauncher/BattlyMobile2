@@ -21,6 +21,8 @@ public final class GameSessionExitClassifier {
         if (log == null || log.trim().isEmpty()) return false;
         String lower = log.toLowerCase(Locale.ROOT);
         boolean fatal = lower.contains("game crashed!")
+                || lower.contains("a fatal error has been detected by the java runtime environment")
+                || lower.contains("fatal error in native method: processing of -javaagent failed")
                 || lower.contains("---- minecraft crash report ----")
                 || lower.contains("exception in thread \"main\"")
                 || lower.contains("unable to launch")

@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+html,body,canvas { margin:0; width:100%; height:100%; overflow:hidden; background:transparent; touch-action:none }
+canvas { display:block }
+#status { position:absolute; inset:0; display:grid; place-items:center; text-align:center;
+          padding:12px; color:white; font:500 13px sans-serif; pointer-events:none }
+</style>
+<script src="skinview3d.bundle.js"></script>
+</head>
+<body>
+<canvas id="model"></canvas>
+<div id="status" role="status"></div>
+<script>
+const statusLabel = document.getElementById('status');
+let viewer, revision = 0, back = false, paused = false;
+
+function orient(rear) {
+    back = rear;
+    if (!viewer) return;
+    viewer.camera.position.set(rear ? -0.32 : 0.43, 0.12, rear ? -1 : 1);
+    viewer.zoom = Math.min(.9, innerWidth / Math.max(1, innerHeight) * 1.4);
+    viewer.controls.update();
+}
+
+function resize() {
+    if (!viewer || !innerWidth || !innerHeight) return;
+    viewer.setSize(innerWidth, innerHeight);
+    orient(back);
+}
+
+function pauseModel(value) {
+    paused = value;
+    if (viewer) viewer.renderPaused = value;
+}
+
+function image(source) {
+    if (!source) return null;
+    return new Promise((resolve, reject) => {
+        const texture = new Image();
+        texture.onload = () => resolve(texture);
+        texture.onerror = reject;
+        texture.src = source;
+    });
+}
+
+async function dress(skin, cape, model, rear, loading, error) {
+    const request = ++revision;
+    back = rear;
+    statusLabel.textContent = loading;
+    try {
+        if (!viewer) {
+            viewer = new skinview3d.SkinViewer({
+                canvas: document.getElementById('model'), width: innerWidth || 1, height: innerHeight || 1,
+                pixelRatio: Math.min(2, devicePixelRatio), renderPaused: paused
+            });
+            viewer.controls.enablePan = false;
+            viewer.controls.enableZoom = true;
+            viewer.animation = new skinview3d.IdleAnimation();
+            addEventListener('resize', resize);
+        }
+        // Decode both images before changing the model. A newer outfit can supersede this one.
+        const textures = await Promise.all([image(skin), image(cape)]);
+        if (request !== revision) return;
+        viewer.loadSkin(textures[0], {model});
+        viewer.loadCape(textures[1]);
+        orient(back);
+        statusLabel.textContent = '';
+    } catch (e) {
+        if (request !== revision) return;
+        if (viewer) {
+            viewer.resetSkin();
+            viewer.resetCape();
+        }
+        statusLabel.textContent = error;
+    }
+}
+addEventListener('pagehide', () => {
+    revision++;
+    if (viewer) viewer.dispose();
+});
+</script>
+</body>
+</html>

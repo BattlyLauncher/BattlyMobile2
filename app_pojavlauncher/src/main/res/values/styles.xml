@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light or not? -->
-    <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
+    <style name="BattlyBaseTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowContentOverlay">@null</item>
@@ -9,8 +8,17 @@
         <item name="android:navigationBarColor">@color/background_app</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
 
-        <item name="android:textSize">@dimen/_12ssp</item>
+        <item name="alertDialogTheme">@style/BattlyDialog</item>
+        <item name="android:alertDialogTheme">@style/BattlyDialog</item>
+        <item name="colorAccent">@color/bui_accent</item>
+        <item name="android:colorAccent">@color/bui_accent</item>
+        <item name="colorControlActivated">@color/bui_accent</item>
+        <item name="android:colorControlActivated">@color/bui_accent</item>
+        <item name="android:textColorHighlight">#5592EFD2</item>
+    </style>
 
+    <style name="AppTheme" parent="BattlyBaseTheme">
+        <item name="android:textSize">@dimen/_12ssp</item>
     </style>
 
     <style name="LauncherFragment_Divider">
@@ -41,16 +49,66 @@
     </style>
 
     <!-- Battly-styled AlertDialog -->
-    <style name="BattlyDialog" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="android:windowBackground">@drawable/bg_battly_popup</item>
+    <style name="BattlyDialog" parent="BattlyDialogBase" />
+    <style name="BattlyDialogBase" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bui_alert_window</item>
         <item name="android:textColorPrimary">#FFFFFFFF</item>
         <item name="android:textColor">#FFFFFFFF</item>
-        <item name="colorAccent">#4C99A8</item>
+        <item name="alertDialogStyle">@style/BuiAlertDialog</item>
+        <item name="android:windowTitleStyle">@style/BuiDialogTitle</item>
+        <item name="colorAccent">@color/bui_accent</item>
+        <item name="android:colorAccent">@color/bui_accent</item>
+        <item name="colorControlActivated">@color/bui_accent</item>
+        <item name="android:colorControlActivated">@color/bui_accent</item>
+        <item name="android:textColorHighlight">#5592EFD2</item>
+        <item name="editTextStyle">@style/BuiEditText</item>
+        <item name="android:editTextStyle">@style/BuiEditText</item>
+        <item name="buttonBarStyle">@style/BuiDialogBar</item>
+        <item name="buttonBarPositiveButtonStyle">@style/BuiDialogAction.Primary</item>
+        <item name="android:buttonBarStyle">@style/BuiDialogBar</item>
+        <!-- Framework dialogs and some OEM button bars read the platform attributes. -->
+        <item name="android:buttonBarPositiveButtonStyle">@style/BuiDialogAction.Primary</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/BuiDialogAction</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/BuiDialogAction.Link</item>
+        <item name="android:buttonBarButtonStyle">@style/BuiDialogAction</item>
+        <item name="buttonBarButtonStyle">@style/BuiDialogAction</item>
+        <item name="buttonBarNegativeButtonStyle">@style/BuiDialogAction</item>
+        <item name="buttonBarNeutralButtonStyle">@style/BuiDialogAction.Link</item>
         <item name="android:windowMinWidthMajor">70%</item>
         <item name="android:windowMinWidthMinor">85%</item>
     </style>
 
-    <style name="BattlyFullscreenDialog" parent="Theme.AppCompat.NoActionBar">
+    <style name="BuiDialogBar" parent="Widget.AppCompat.ButtonBar.AlertDialog">
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+    <style name="BuiDialogAction" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">#C7D4DF</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:paddingTop">7dp</item>
+        <item name="android:paddingBottom">7dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingLeft">13dp</item>
+        <item name="android:paddingRight">13dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="BuiDialogAction.Primary" parent="BuiDialogAction">
+        <item name="android:textAppearance">@style/BuiPrimaryText</item>
+        <item name="android:background">@drawable/bui_play</item>
+        <item name="android:textColor">@color/bui_action_text</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:stateListAnimator">@animator/bui_press</item>
+    </style>
+    <style name="BuiDialogAction.Link">
+        <item name="android:textColor">#92EFD2</item>
+    </style>
+
+    <style name="BattlyFullscreenDialog" parent="BattlyBaseTheme">
         <item name="android:windowIsFloating">false</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowNoTitle">true</item>

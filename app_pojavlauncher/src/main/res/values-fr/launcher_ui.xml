@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">Accueil</string>
+    <string name="bui_instances">Instances</string>
+    <string name="bui_controls">Contrôles</string>
+    <string name="bui_appearance">Apparence</string>
+    <string name="bui_skins">Skins et capes</string>
+    <string name="bui_news">Actualités</string>
+    <string name="bui_selected">Instance sélectionnée</string>
+    <string name="bui_installed">Installés</string>
+    <string name="bui_textures">Textures</string>
+    <string name="bui_filters">Filtres</string>
+    <string name="bui_popular">Populaires</string>
+    <string name="bui_recent">Récents</string>
+    <string name="bui_search_settings">Rechercher un réglage</string>
+    <string name="bui_video">Vidéo</string>
+    <string name="bui_java">Java et mémoire</string>
+    <string name="bui_general">Général</string>
+    <string name="bui_settings">Réglages</string>
+    <string name="bui_reset">Réinitialiser les paramètres vidéo ?</string>
+    <string name="bui_files">Fichiers</string>
+    <string name="bui_import">Importer des mods</string>
+    <string name="bui_friends">Joue avec tes amis</string>
+    <string name="bui_resolution">Échelle de résolution</string>
+    <string name="bui_sustained">Performances soutenues</string>
+    <string name="bui_advanced">Réglages avancés</string>
+    <string name="bui_empty">Aucune instance sélectionnée</string>
+    <string name="bui_renderer">Moteur de rendu</string>
+    <string name="bui_search">Rechercher</string>
+    <string name="bui_downloads">Téléchargements</string>
+
+    <string name="bui_maintenance">Maintenance</string>
+    <string name="bui_no_results">Aucun réglage trouvé</string>
+</resources>

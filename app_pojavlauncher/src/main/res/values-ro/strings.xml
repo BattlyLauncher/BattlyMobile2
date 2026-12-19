@@ -310,7 +310,7 @@
     <string name="crash_no_findings">Nu a fost găsit niciun model de blocare cunoscut în cele mai recente jurnale.</string>
     <string name="crash_recovery_applied">Acțiune de recuperare finalizată</string>
     <string name="crash_recovery_manual">Această problemă necesită o modificare manuală. Deschideți jurnalul pentru detalii.</string>
-    <string name="credits_version">Versiunea 2.2.9</string>
+    <string name="credits_version">Versiunea 2.4.0</string>
     <string name="ctrl_like_btn">Ca</string>
     <string name="ctrl_liked_added">Adăugat la comenzile apreciate.</string>
     <string name="ctrl_liked_btn">Mi-a plăcut</string>
@@ -371,8 +371,8 @@
     <string name="java_runtime_download_progress">Se descarcă Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Instalarea Java 8</string>
     <string name="java_runtime_download_waiting">Se pregătește descărcarea Java 8...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobil 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobil 2.4.0</string>
     <string name="launcher_status_battly">cont Battly</string>
     <string name="launcher_status_battly_plus">Cont Battly+</string>
     <string name="library_analyze_mods">Analizează</string>
@@ -525,12 +525,18 @@
     <string name="battly_plus_app_icon_title">Pictogramă aplicație</string>
     <string name="battly_plus_app_icon_desc">Battly+ vă permite să alegeți pictograma afișată în lansatorul Android. Modificarea se aplică imediat.</string>
     <string name="battly_plus_app_icon_default">Clasic Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Pictograma Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">Pictograma Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">Pictograma Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">Pictograma Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">Pictograma Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">Pictograma Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">Coral</string>
+    <string name="battly_plus_app_icon_custom_2">Mentă</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Perlă</string>
+    <string name="battly_plus_app_icon_custom_6">Cobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamant</string>
+    <string name="battly_plus_app_icon_custom_9">Magmă</string>
+    <string name="battly_plus_app_icon_custom_10">Ametist</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Repornește Battly pentru a schimba limba.</string>
     <string name="battly_plus_app_icon_selected">Selectat</string>
     <string name="battly_plus_app_icon_choose">Folosește pictogramă</string>
     <string name="battly_plus_app_icon_applied">Pictograma Battly a fost actualizată.</string>
@@ -619,7 +625,7 @@
     <string name="battlyworlds_friend_request_message">Trimiți o cerere de prietenie către %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Solicitare de prietenie trimisă către %1$s.</string>
     <string name="battlyworlds_friend_request_title">Trimite cerere de prietenie</string>
-    <string name="battlyworlds_guest_connected_simple">Deschideți Multiplayer și alăturați-vă Lobby-ului BattlyWorlds.</string>
+    <string name="battlyworlds_guest_connected_simple">Deschideți Multiplayer și alăturați-vă serverului BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Dacă serverul nu apare, așteptați câteva secunde și reîmprospătați Multiplayer.</string>
     <string name="battlyworlds_guest_url">Adresă de rezervă: %1$s</string>
     <string name="battlyworlds_host">Gazdă</string>
@@ -644,7 +650,7 @@
     <string name="battlyworlds_join">Alăturați-vă</string>
     <string name="battlyworlds_join_hint">Cod de invitație</string>
     <string name="battlyworlds_join_status_preparing">Se pregătește conexiunea privată LAN...</string>
-    <string name="battlyworlds_join_status_ready">Conectat. În Multiplayer, alăturați-vă serverului BattlyWorlds Lobby LAN.</string>
+    <string name="battlyworlds_join_status_ready">Conectat. În Multiplayer, alăturați-vă serverului BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">Aderarea la BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Invită</string>
     <string name="battlyworlds_lan_prompt_message">Utilizați BattlyWorlds pentru a invita prieteni fără a vă partaja rețeaua.</string>
@@ -654,8 +660,8 @@
     <string name="battlyworlds_logs_live">Jurnalele live</string>
     <string name="battlyworlds_logs_saved">Salvat ca %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Căutați jurnalele</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Metadatele Terracotta nu sunt disponibile</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Metadatele LAN nu sunt disponibile</string>
     <string name="battlyworlds_mode_guest">Oaspete</string>
     <string name="battlyworlds_mode_host">Gazdă</string>
     <string name="battlyworlds_nothing_to_copy">Nu există încă un cod de invitare sau o adresă de copiat.</string>
@@ -674,7 +680,7 @@
     <string name="battlyworlds_short_code_failed">Nu s-a putut crea codul scurt de invitație.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds tip de eroare %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Se conectează pentru a invita...</string>
-    <string name="battlyworlds_state_guest_ok">Conectat. Utilizați Multiplayer și alăturați-vă Lobby-ului Terracotta. Backup: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Conectat. Utilizați Multiplayer și alăturați-vă serverului BattlyWorlds. Backup: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Se pornește virtualul LAN...</string>
     <string name="battlyworlds_state_host_ok">Gata. Cod de invitație: %1$s</string>
     <string name="battlyworlds_state_host_scanning">În căutarea lumii LAN. Deschide-ți lumea către LAN în Minecraft.</string>
@@ -687,7 +693,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds va rămâne dezactivat până când Google acordă acces VPNService. Codul este încă inclus, dar funcția nu poate începe chiar acum.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds este dezactivat temporar.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds dezactivat temporar</string>
-    <string name="battlyworlds_tip">Mai întâi găzduiește, apoi deschide lumea către LAN. Oaspeții ar trebui să se alăture serverului de lobby Terracotta în Multiplayer.</string>
+    <string name="battlyworlds_tip">Mai întâi găzduiește, apoi deschide lumea către LAN. Oaspeții ar trebui să se alăture serverului BattlyWorlds în Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Găzduiește o cameră sau alătură-te cu un cod. Battly gestionează LAN virtual în fundal.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds are nevoie de permisiunea VPN pentru a crea LAN virtual.</string>
     <string name="content_download_downloading">Se descarcă %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -854,7 +860,7 @@
     <string name="installer_internal_fallback">Program de instalare neacceptat, deschiderea vechii interfețe de utilizare Java</string>
     <string name="installer_internal_running">Se analizează programul de instalare...</string>
     <string name="installer_internal_success">%1$s instalat direct în interiorul Battly</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Lansator bazat pe PojavLauncher și Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Credite&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1135,11 +1141,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Sugerați găzduire cu Battly Worlds după deschiderea unei lumi la LAN</string>
     <string name="battlyworlds_auto_lan_title">Detectează automat lumile LAN</string>
-    <string name="battlyworlds_close_on_exit_summary">Deconectați Terracotta și expirați camera activă când jocul se închide</string>
+    <string name="battlyworlds_close_on_exit_summary">Deconectați Battly Worlds și expirați camera activă când jocul se închide</string>
     <string name="battlyworlds_close_on_exit_title">Închideți camera când părăsiți Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Afișați notificări când se schimbă conexiunea virtuală LAN</string>
     <string name="battlyworlds_connection_alerts_title">Alerte de conexiune</string>
-    <string name="battlyworlds_connection_status_summary">Nod: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Nod: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Starea conexiunii</string>
     <string name="battlyworlds_connection_test_failed">Nu s-a putut ajunge la %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Nod: %1$s\nLatență: %2$d ms\n%3$s</string>
@@ -1149,7 +1155,7 @@
     <string name="battlyworlds_default_visibility_summary">Alegeți dacă camerele noi încep private sau publice</string>
     <string name="battlyworlds_default_visibility_title">Camera implicită</string>
     <string name="battlyworlds_diagnostics_empty">Încă nu sunt disponibile jurnalele Battly Worlds.</string>
-    <string name="battlyworlds_diagnostics_summary">Deschideți, căutați și partajați jurnalele Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Deschideți, căutați și partajați jurnalele Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">Battly Diagnosticarea lumii</string>
     <string name="battlyworlds_duration_hours">%1$d ore</string>
     <string name="battlyworlds_duration_summary">%1$d ore selectate · limita contului: %2$d ore</string>
@@ -1214,7 +1220,7 @@
     <string name="customctrl_voice_microphone_off">MIC OPRIT</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO OPRIT</string>
-    <string name="battlyworlds_member_joined">S-a alăturat camerei Battly Worlds</string>
+    <string name="battlyworlds_member_joined">A intrat în cameră</string>
     <string name="battlyworlds_voice_title">Chat vocal</string>
     <string name="battlyworlds_voice_description">Vorbește cu oamenii din această sală Battly Worlds. Audio este trimis direct între participanți.</string>
     <string name="battlyworlds_voice_join">Alăturați-vă vocii</string>
@@ -1292,7 +1298,7 @@
     <string name="world_install_button">Instalați lumea</string>
     <string name="world_install_success">%1$s instalat în această instanță</string>
 
-    <string name="battly_whats_new_transition_desc">Instanțele dvs. rămân pe loc. Autorizați pluginuri externe de încredere în Setări înainte de a le folosi.</string>
+    <string name="battly_whats_new_transition_desc">Instanțele și setările dvs. rămân la locul lor.</string>
     <string name="download_action_import_mods_title">Importă modificări externe</string>
     <string name="download_action_import_mods_subtitle">Alegeți unul sau mai multe fișiere `.jar` și adăugați-le la instanța selectată.</string>
     <string name="library_installed_show_more">Afișați mai multe %1$d</string>
@@ -1302,20 +1308,20 @@
     <string name="library_import_mods_success">Moduri %1$d importate în %2$s.</string>
     <string name="library_import_mods_partial">Moduri %1$d importate în %2$s · Fișierele %3$d nu au putut fi importate.</string>
     <string name="library_import_mods_error">Modificările selectate nu au putut fi importate.</string>
-    <string name="battly_whats_new_action_start">Explorați 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Răspunsurile de conectare trebuie să corespundă unei cereri în așteptare, să expire după o perioadă scurtă de timp și să poată fi acceptate o singură dată.</string>
-    <string name="battly_whats_new_compatibility_title">Conectare Discord mai sigură</string>
-    <string name="battly_whats_new_controllers_desc">Partajarea unui folder nu mai permite accesul la alte dosare în afara permisiunii pe care i-ați acordat-o.</string>
-    <string name="battly_whats_new_controllers_title">Partajarea fișierelor protejată</string>
-    <string name="battly_whats_new_desc">Instalare modpack mai sigură, partajare de fișiere și autorizare externă a pluginurilor.</string>
-    <string name="battly_whats_new_instances_desc">Conținutul arhivării și fișierele descărcate rămân în instanța lor atribuită, fără a modifica alte instanțe.</string>
-    <string name="battly_whats_new_instances_title">Instalare modpack protejată</string>
-    <string name="battly_whats_new_recovery_desc">Analizele de utilizare se activează când pornește Battly, cu excepția modului offline. Notele de lansare și mesajele plugin au fost traduse.</string>
-    <string name="battly_whats_new_recovery_title">Statistici și traduceri</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 este gata</string>
-    <string name="battly_whats_new_worlds_desc">Pluginurile externe necesită autorizare înainte de utilizare. Pluginurile instalate anterior trebuie autorizate din nou o dată.</string>
-    <string name="battly_whats_new_worlds_title">Permisiunile dvs. pentru plugin</string>
+    <string name="battly_whats_new_action_start">Explorați actualizarea</string>
+    <string name="battly_whats_new_workspace_desc">Filtrează după versiune și loader sau importă moduri, lumi, shadere, texturi și pachete de date. Cu Battly+ poți pune instalările în coadă.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Vezi aranjarea butoanelor în Marketplace și schimbă profilul PvP în timpul jocului. Am îmbunătățit tastatura, mouse-ul, controlerul și comenzile tactile din Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Comenzi pentru fiecare joc</string>
+    <string name="battly_whats_new_desc">Descoperă noul ecran de pornire și meniurile. Alege un skin din Marketplace, ajustează postura în 3D și caută setări după nume.</string>
+    <string name="battly_whats_new_replay_desc">Salvează ultimele secunde de joc ca videoclip din meniul lateral. În Studio, alege o postură și fă o poză împreună cu un prieten.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">În Studio, alege o postură și fă o poză împreună cu un prieten.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 este gata</string>
+    <string name="battly_whats_new_worlds_desc">Partajează modurile și texturile lumii tale fără a schimba instanțele prietenilor. Joci prin Microsoft? Asociază contul Battly.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly piei și pelerine</string>
     <string name="battly_appearance_subtitle">Previzualizați și gestionați aspectul dvs. complet Minecraft de pe mobil.</string>
     <string name="battly_capes_title">Battly pelerine</string>
@@ -1341,8 +1347,8 @@
     <string name="native_plugins_bundled_category">Dependențe Android incluse cu Battly</string>
     <string name="native_plugins_bundled_ready">Versiunea %1$s · Gata</string>
 
-    <string name="battly_whats_new_native_title">Dependențe native rămân disponibile</string>
-    <string name="battly_whats_new_native_desc">Bibliotecile încorporate funcționează automat. Permisiunile pentru pluginurile externe sunt legate de identitatea de semnare APK.</string>
+    <string name="battly_whats_new_native_title">Mai multe modpackuri compatibile</string>
+    <string name="battly_whats_new_native_desc">Am corectat erori la instalarea Pixelmon, la încărcarea Better MC și la intrarea în lumile Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Activitate zilnică · Mobil</string>

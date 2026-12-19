@@ -1,0 +1,31 @@
+<resources>
+    <string name="battly_play_open">Battly+ sur Google Play</string>
+    <string name="battly_play_subscribe">Choisir une formule</string>
+    <string name="battly_play_manage">Gérer sur Google Play</string>
+    <string name="battly_play_restore">Restaurer l\'achat</string>
+    <string name="battly_play_loading">Vérification de votre abonnement Google Play…</string>
+    <string name="battly_play_unavailable">Les abonnements Google Play sont indisponibles pour le moment.</string>
+    <string name="battly_play_pending">Le paiement est en attente. Battly+ sera activé dès que Google Play aura confirmé le paiement.</string>
+    <string name="battly_play_verify_error">Nous n\'avons pas pu vérifier cet achat pour ce compte Battly. Vérifiez votre compte, puis appuyez sur « Restaurer l\'achat ».</string>
+    <string name="battly_play_already_plus">Ce compte Battly a déjà accès à Battly+.</string>
+    <string name="battly_play_no_purchase">Aucun achat de Battly+ trouvé sur ce compte Google Play.</string>
+    <string name="battly_play_restored">Votre achat de Battly+ a été restauré.</string>
+    <string name="battly_play_shared_access">Utilisez le même compte Battly sur mobile et sur PC pour accéder à Battly+. Vous pouvez gérer votre abonnement Google Play depuis Battly Mobile.</string>
+    <string name="battly_play_monthly">%1$s par mois</string>
+    <string name="battly_play_yearly">%1$s par an</string>
+    <string name="battly_play_tagline">Jouez avec vos amis.</string>
+    <string name="battly_play_pick">Choisissez votre formule</string>
+    <string name="battly_play_membership">Votre abonnement</string>
+    <string name="battly_play_month">Mensuel</string>
+    <string name="battly_play_year">Annuel</string>
+    <string name="battly_play_month_note">Facturation mensuelle</string>
+    <string name="battly_play_year_note">Facturation annuelle</string>
+    <string name="battly_play_current_plan">Formule actuelle</string>
+    <string name="battly_play_continue_month">Continuer avec la formule mensuelle</string>
+    <string name="battly_play_continue_year">Continuer avec la formule annuelle</string>
+    <string name="battly_play_invites">Jusqu\'à 50 invitations par salle</string>
+    <string name="battly_play_rooms">Les salles restent ouvertes jusqu\'à 12 heures</string>
+    <string name="battly_play_capes">Capes personnalisées</string>
+    <string name="battly_play_crossplatform">Un seul abonnement pour mobile et PC.</string>
+    <string name="battly_play_terms">Le renouvellement est automatique. Vous pouvez résilier votre abonnement sur Google Play.</string>
+</resources>

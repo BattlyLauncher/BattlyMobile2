@@ -1,171 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginStart="6dp"
-    android:layout_marginTop="5dp"
-    android:layout_marginEnd="6dp"
-    android:layout_marginBottom="5dp"
-    android:background="@drawable/bg_ctrl_item_card"
-    android:clipToOutline="true"
-    android:orientation="vertical">
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:background="@drawable/bg_ctrl_accent_bar" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="10dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="10dp">
-
-        <TextView
-            android:id="@+id/ctrl_item_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="@font/noto_sans_bold"
-            android:lineSpacingMultiplier="1.2"
-            android:maxLines="2"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/ctrl_item_stats"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="#4a8fa8"
-            android:textSize="10sp" />
-
-        <TextView
-            android:id="@+id/ctrl_item_author"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:textColor="#3d6a82"
-            android:textSize="10sp" />
-
-        <TextView
-            android:id="@+id/ctrl_item_desc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:ellipsize="end"
-            android:lineSpacingMultiplier="1.3"
-            android:maxLines="2"
-            android:textColor="#8aabbf"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/ctrl_item_tags"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="#2a6a88"
-            android:textSize="10sp"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/ctrl_item_preview_btn"
-                style="@style/Widget.AppCompat.Button.Borderless"
-                android:layout_width="0dp"
-                android:layout_height="34dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:text="@string/ctrl_preview_btn"
-                android:textAlignment="center"
-                android:textColor="#FFFFFFFF"
-                android:textSize="12sp" />
-
-            <Space
-                android:layout_width="6dp"
-                android:layout_height="1dp" />
-
-            <Button
-                android:id="@+id/ctrl_item_apply_btn"
-                style="@style/Widget.AppCompat.Button.Borderless"
-                android:layout_width="0dp"
-                android:layout_height="34dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_primary"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:text="@string/ctrl_apply_btn"
-                android:textAlignment="center"
-                android:textColor="#FFFFFFFF"
-                android:textSize="12sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_margin="6dp" android:background="@drawable/bui_market_card"
+    android:orientation="vertical" android:clipToOutline="true">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ImageView android:id="@+id/ctrl_item_cover" android:layout_width="0dp"
+            android:layout_height="0dp" android:scaleType="centerCrop" android:importantForAccessibility="no"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/ctrl_item_caption"
+            app:layout_constraintBottom_toBottomOf="@id/ctrl_item_caption" />
+        <LinearLayout android:id="@+id/ctrl_item_caption" android:layout_width="match_parent"
+            android:layout_height="wrap_content" app:layout_constraintTop_toTopOf="parent"
+            android:background="@drawable/bui_market_shade" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingStart="10dp" android:paddingEnd="6dp" android:paddingTop="5dp"
+                android:gravity="center_vertical">
+                <TextView android:id="@+id/ctrl_item_stats" android:layout_width="wrap_content"
+                    android:layout_height="28dp" android:paddingStart="8dp" android:paddingEnd="8dp"
+                    android:gravity="center" android:textColor="#FFFFFF" android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium" android:drawablePadding="5dp" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <TextView android:id="@+id/ctrl_item_like_btn" style="@style/BuiTab"
+                    android:layout_height="36dp" android:minWidth="43dp" android:paddingStart="8dp"
+                    android:paddingEnd="8dp" android:focusable="true" android:textColor="#FFFFFF" />
+                <ImageButton android:id="@+id/ctrl_item_save_btn" style="@style/MarketTool"
+                    android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="5dp"
+                    android:src="@drawable/bui_bookmark" />
+            </LinearLayout>
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/ctrl_item_name"
+                style="@style/BuiPageTitle" android:layout_width="match_parent" android:layout_height="48dp"
+                android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginTop="6dp"
+                android:gravity="bottom" android:ellipsize="end" android:maxLines="2" android:includeFontPadding="false"
+                android:textSize="16sp" android:shadowColor="#C0000000" android:shadowRadius="4"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="17sp"
+                app:autoSizeStepGranularity="1sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:gravity="center_vertical">
+                <TextView android:id="@+id/ctrl_item_author" android:layout_width="0dp"
+                    android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#E1EBEF"
+                    android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/ctrl_item_tags" android:layout_width="wrap_content"
+                    android:maxWidth="98dp" android:layout_marginStart="5dp" android:layout_height="wrap_content"
+                    android:ellipsize="end" android:maxLines="1" android:textSize="11sp" android:textColor="#92EFD2" />
+            </LinearLayout>
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/ctrl_item_like_btn"
-                style="@style/Widget.AppCompat.Button.Borderless"
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:text="@string/ctrl_like_btn"
-                android:textAlignment="center"
-                android:textColor="#9CF4DF"
-                android:textSize="11sp" />
-
-            <Space
-                android:layout_width="6dp"
-                android:layout_height="1dp" />
-
-            <Button
-                android:id="@+id/ctrl_item_save_btn"
-                style="@style/Widget.AppCompat.Button.Borderless"
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:text="@string/ctrl_save_btn"
-                android:textAlignment="center"
-                android:textColor="#9CF4DF"
-                android:textSize="11sp" />
-        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <TextView android:id="@+id/ctrl_item_desc" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+        android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="#B6C7CD"
+        android:maxLines="1" android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:padding="10dp" android:baselineAligned="false">
+        <net.kdt.pojavlaunch.views.CenteredIconLabel android:id="@+id/ctrl_item_preview_btn"
+            style="@style/MarketSort" android:background="@drawable/bui_surface" android:textColor="#F4F8FA"
+            android:text="@string/ctrl_preview_btn" app:drawableStartCompat="@drawable/bui_eye" />
+        <net.kdt.pojavlaunch.views.CenteredIconLabel android:id="@+id/ctrl_item_apply_btn"
+            style="@style/MarketSort" android:layout_marginStart="8dp" android:background="@drawable/bui_play"
+            android:textColor="#0B2021" android:text="@string/launcher_download"
+            android:contentDescription="@string/ctrl_apply_btn" app:drawableStartCompat="@drawable/bui_download"
+            app:drawableTint="#0B2021" />
     </LinearLayout>
 </LinearLayout>

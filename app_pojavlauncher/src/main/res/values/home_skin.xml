@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">Show my 3D skin on Home</string>
+    <string name="home_pose_title">Edit pose</string>
+    <string name="home_pose_classic">Classic</string>
+    <string name="home_pose_wave">Wave</string>
+    <string name="home_pose_ready">Ready</string>
+    <string name="home_pose_victory">Victory</string>
+    <string name="home_pose_flight">Flight</string>
+    <string name="home_pose_turn">Turn</string>
+    <string name="home_pose_head">Head tilt</string>
+    <string name="home_pose_right">Right arm</string>
+    <string name="home_pose_left">Left arm</string>
+    <string name="home_pose_prev">Previous pose</string>
+    <string name="home_pose_next">Next pose</string>
+    <string name="home_skin_random">Random pose when opening Home</string>
+    <string name="home_skin_animate">Animate my skin on Home</string>
+</resources>

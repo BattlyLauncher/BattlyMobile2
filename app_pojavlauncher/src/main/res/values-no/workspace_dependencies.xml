@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Obligatorisk</string>
+    <string name="workspace_dep_optional">Valgfritt</string>
+    <string name="workspace_dep_missing">Ingen kompatibel versjon</string>
+    <string name="workspace_dep_warning">Noen avhengigheter mangler. Moden fungerer kanskje ikke.</string>
+</resources>

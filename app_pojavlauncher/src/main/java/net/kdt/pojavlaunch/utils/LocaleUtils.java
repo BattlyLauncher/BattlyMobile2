@@ -1,68 +1,52 @@
 package net.kdt.pojavlaunch.utils;
 
-
-import static net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF;
 import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_FORCE_ENGLISH;
 
-import android.content.*;
-import android.content.res.*;
+import android.app.Activity;
+import android.content.Context;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Build;
 import android.os.LocaleList;
 
-import androidx.preference.*;
-import java.util.*;
+import java.util.Locale;
 
-public class LocaleUtils extends ContextWrapper {
+public final class LocaleUtils {
+    private LocaleUtils() {}
 
-    public LocaleUtils(Context base) {
-        super(base);
+    // Keep only the language override when Android reapplies orientation or screen size.
+    private static Configuration english() {
+        Configuration override = new Configuration();
+        override.setLocale(Locale.ENGLISH);
+        return override;
     }
 
-    public static ContextWrapper setLocale(Context context) {
-        Locale targetLocale = getCurrentLocale(context);
-        Resources resources = context.getResources();
-        Configuration configuration = new Configuration(resources.getConfiguration());
+    public static void configureActivity(Activity activity) {
+        if (PREF_FORCE_ENGLISH) activity.applyOverrideConfiguration(english());
+    }
 
-        Locale.setDefault(targetLocale);
-        configuration.setLocale(targetLocale);
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N){
-            LocaleList localeList = new LocaleList(targetLocale);
-            LocaleList.setDefault(localeList);
-            configuration.setLocales(localeList);
+    public static Resources applicationResources(Context base) {
+        // Services and background tasks don't have an Activity. A separate resource
+        // context keeps their strings in sync even after system configuration changes.
+        Resources resources = PREF_FORCE_ENGLISH
+                ? base.createConfigurationContext(english()).getResources()
+                : base.getResources();
+        Configuration config = resources.getConfiguration();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            LocaleList.setDefault(config.getLocales());
+        } else {
+            Locale.setDefault(config.locale);
         }
-
-        resources.updateConfiguration(configuration, resources.getDisplayMetrics());
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1){
-            context = context.createConfigurationContext(configuration);
-        }
-
-        return new LocaleUtils(context);
+        return resources;
     }
 
     public static Locale getCurrentLocale(Context context) {
-        if (DEFAULT_PREF == null) {
-            DEFAULT_PREF = PreferenceManager.getDefaultSharedPreferences(context);
-            // Too early to initialize all prefs here, as this is called by PojavApplication
-            // before storage checks are done and before the storage paths are initialized.
-            // So only initialize PREF_FORCE_ENGLISH for the check below.
-            PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);
-        }
-
-        if (PREF_FORCE_ENGLISH) {
-            return Locale.ENGLISH;
-        }
-
-        Locale locale = getPrimaryLocale(Resources.getSystem().getConfiguration());
-        if (locale == null) locale = getPrimaryLocale(context.getResources().getConfiguration());
-        return locale != null ? locale : Locale.getDefault();
-    }
-
-    private static Locale getPrimaryLocale(Configuration configuration) {
+        if (PREF_FORCE_ENGLISH) return Locale.ENGLISH;
+        Configuration config = context.getResources().getConfiguration();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            LocaleList locales = configuration.getLocales();
-            if (locales != null && !locales.isEmpty()) return locales.get(0);
-            return null;
+            LocaleList locales = config.getLocales();
+            if (!locales.isEmpty()) return locales.get(0);
         }
-        return configuration.locale;
+        return config.locale != null ? config.locale : Locale.getDefault();
     }
 }

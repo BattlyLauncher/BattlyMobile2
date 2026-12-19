@@ -14,6 +14,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 @Keep
 public class ExitActivity extends AppCompatActivity {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        net.kdt.pojavlaunch.utils.LocaleUtils.configureActivity(this);
+        super.attachBaseContext(base);
+    }
+
 
     @SuppressLint("StringFormatInvalid") //invalid on some translations but valid on most, cant fix that atm
     @Override
@@ -29,14 +34,15 @@ public class ExitActivity extends AppCompatActivity {
 
         int message = isSignal ? R.string.mcn_signal_title : R.string.mcn_exit_title;
 
-        new AlertDialog.Builder(this, R.style.BattlyDialog)
-                .setMessage(getString(message,code))
+        AlertDialog.Builder report = new AlertDialog.Builder(this, R.style.BattlyDialog)
                 .setPositiveButton(R.string.main_share_logs, (dialog, which) -> shareLog(this))
-                .setOnDismissListener(dialog -> ExitActivity.this.finish())
-                .show();
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(dialog -> ExitActivity.this.finish());
+        CrashReportDialog.show(report, R.string.global_error, getString(message, code), null);
     }
 
     public static void showExitMessage(Context ctx, int code, boolean isSignal) {
+        net.kdt.pojavlaunch.presencex.PresenceX.stopGame(ctx);
         Intent i = new Intent(ctx,ExitActivity.class);
         i.putExtra("code",code);
         i.putExtra("isSignal", isSignal);

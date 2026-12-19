@@ -1,82 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="24dp"
+    android:paddingEnd="16dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="32dp"
-        android:paddingTop="24dp"
-        android:paddingEnd="32dp"
-        android:paddingBottom="18dp">
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
             android:id="@+id/onboarding_slide_content"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:gravity="start|center_vertical"
             android:orientation="vertical"
-            android:paddingEnd="32dp">
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
+
+            <ImageView
+                android:id="@+id/onboarding_slide_icon"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_marginBottom="14dp"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/onboarding_slide_title"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#FFFFFFFF"
-                android:textSize="28sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/poppins_bold"
+                android:maxWidth="448dp"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp" />
 
             <TextView
                 android:id="@+id/onboarding_slide_desc"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:lineSpacingExtra="4dp"
-                android:textColor="#C7D4DF"
-                android:textSize="16sp" />
-
-            <LinearLayout
-                android:id="@+id/onboarding_slide_background_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <GridLayout
-                    android:id="@+id/onboarding_background_grid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:columnCount="2" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/onboarding_slide_controls_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <GridLayout
-                    android:id="@+id/onboarding_controls_grid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:columnCount="2" />
-            </LinearLayout>
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp"
+                android:maxWidth="430dp"
+                android:textColor="#E1E9EB"
+                android:textSize="14sp" />
         </LinearLayout>
+    </ScrollView>
 
-        <ImageView
-            android:id="@+id/onboarding_slide_icon"
-            android:layout_width="160dp"
-            android:layout_height="160dp"
-            android:background="@drawable/bg_battly_profile_icon"
-            android:padding="32dp" />
+    <ScrollView
+        android:id="@+id/onboarding_slide_options"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1.8"
+        android:background="@drawable/bg_battly_popup"
+        android:visibility="gone">
 
-    </LinearLayout>
-</ScrollView>
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="6dp">
+
+            <LinearLayout
+                android:id="@+id/onboarding_game_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <GridLayout
+                android:id="@+id/onboarding_background_grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:visibility="gone" />
+
+            <GridLayout
+                android:id="@+id/onboarding_controls_grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:visibility="gone" />
+        </FrameLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,7 +1,7 @@
 package net.kdt.pojavlaunch.battlyworlds;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -85,6 +85,7 @@ public final class BattlyWorldsInvites {
     private static final String PREF_PENDING_FROM = "pending_from";
     private static final String PREF_PENDING_VERSION = "pending_version";
     private static final String PREF_PENDING_LAUNCH_VERSION = "pending_launch_version";
+    private static final String PREF_PENDING_CONTENT = "pending_worlds_content";
     private static final String PREF_SEEN_INVITES = "seen_invites";
     private static final String INVITE_CHANNEL_ID = "battlyworlds_invites_high";
     // FCM delivers invites immediately. Polling is only a foreground fallback.
@@ -492,6 +493,7 @@ public final class BattlyWorldsInvites {
     }
 
     public static boolean handleLauncherIntent(LauncherActivity activity, Intent intent) {
+        if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction())) return false;
         if (!BattlyWorldsPreferences.areInvitationsEnabled(activity)) return false;
         Invite invite = fromIntent(intent);
         if (!invite.isValid()) {
@@ -502,7 +504,8 @@ public final class BattlyWorldsInvites {
     }
 
     public static void joinPendingIfAny(MainActivity activity) {
-        if (!BattlyWorldsFeature.ENABLED) {
+        if (!BattlyWorldsFeature.ENABLED
+                || !activity.getIntent().getBooleanExtra(MainActivity.INTENT_WORLDS_GUEST, false)) {
             prefs(activity).edit()
                     .remove(PREF_PENDING_CODE)
                     .remove(PREF_PENDING_FROM)
@@ -681,17 +684,32 @@ public final class BattlyWorldsInvites {
         });
     }
 
-    public static String createShortRoomCode(Context context, String fullCode, String version) throws Exception {
+    static String createShortRoomCode(Context context, String fullCode, String version, List<String> names) throws Exception {
         String token = requireBattlyToken(context);
         Entitlements entitlements = refreshEntitlements(context);
         JSONObject body = new JSONObject();
         body.put("fullCode", safe(fullCode));
-        body.put("version", safe(version));
         body.put("hostPlayer", getPlayerName(context));
+        if (!(context instanceof MainActivity)) throw new IllegalStateException("No active game");
+        MainActivity game = (MainActivity) context;
+        body.put("version", first(game.getIntent().getStringExtra(MainActivity.INTENT_MINECRAFT_VERSION), version));
+        WorldsContent.Inventory inventory = WorldsContent.scan(game.worldsGameDirectory());
+        names.addAll(inventory.names);
+        body.put("sharedContent", inventory.json());
         body.put("persistent", true);
         body.put("durationHours", BattlyWorldsPreferences.getDefaultDurationHours(context,
                 entitlements.roomDurationHours));
         JsonObject response = postJson(API_BASE + "/api/v2/battlyworlds/rooms", token, body);
+        int failed = jsonInt(response, "fileIndex", -1);
+        if (failed >= 0 && failed < inventory.names.size()) {
+            throw new java.io.IOException(context.getString(jsonInt(response, "status", 500) == 503
+                    ? R.string.worlds_catalog_busy : R.string.worlds_unavailable_file, inventory.names.get(failed)));
+        }
+        if (!inventory.names.isEmpty() && jsonInt(response, "status", 500) == 200
+                && !WorldsContent.validId(jsonString(response, "contentId"))) {
+            if (looksLikeShortCode(jsonString(response, "shortCode"))) closeRoom(context, jsonString(response, "shortCode"));
+            throw new java.io.IOException(context.getString(R.string.worlds_content_unsupported));
+        }
         updateEntitlements(response);
         if (response.has("status") && response.get("status").getAsInt() == 200 && response.has("shortCode")) {
             String code = response.get("shortCode").getAsString();
@@ -810,18 +828,30 @@ public final class BattlyWorldsInvites {
 
     private static void validateRoomAndLaunch(LauncherActivity activity, Invite invite,
                                               Runnable onRoomValidated) {
-        Toast.makeText(activity, R.string.battly_social_join_preparing, Toast.LENGTH_LONG).show();
         Context appContext = activity.getApplicationContext();
+        Toast preparing = Toast.makeText(appContext, R.string.battly_social_join_preparing, Toast.LENGTH_LONG);
+        Runnable showPreparing = () -> {
+            if (!activity.isFinishing() && !activity.isDestroyed()) preparing.show();
+        };
+        Tools.MAIN_HANDLER.postDelayed(showPreparing, 500);
         PojavApplication.sExecutorService.execute(() -> {
             try {
-                resolveRoomCode(appContext, invite.code);
+                JsonObject room = fetchRoom(appContext, invite.code);
+                WorldsContent content = WorldsContent.parse(room);
+                Invite confirmed = new Invite(invite.code, invite.from,
+                        first(jsonString(room, "version"), invite.version), invite.inviteId);
                 Tools.MAIN_HANDLER.post(() -> {
+                    Tools.MAIN_HANDLER.removeCallbacks(showPreparing);
+                    preparing.cancel();
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     if (onRoomValidated != null) onRoomValidated.run();
-                    prepareVersionAndLaunch(activity, invite);
+                    if (content == null) prepareVersionAndLaunch(activity, confirmed, "");
+                    else confirmContent(activity, confirmed, content);
                 });
             } catch (Throwable throwable) {
                 Tools.MAIN_HANDLER.post(() -> {
+                    Tools.MAIN_HANDLER.removeCallbacks(showPreparing);
+                    preparing.cancel();
                     if (!activity.isFinishing() && !activity.isDestroyed()) {
                         Tools.showError(activity, throwable);
                     }
@@ -847,16 +877,80 @@ public final class BattlyWorldsInvites {
         );
     }
 
-    public static String resolveRoomCode(Context context, String code) throws Exception {
-        String cleanCode = safe(code).toUpperCase();
-        if (!looksLikeShortCode(cleanCode)) {
-            return code;
+    private static void confirmContent(LauncherActivity activity, Invite invite, WorldsContent content) {
+        WorldsContentPanel.guest(activity, content, invite.version, () -> downloadContent(activity, invite, content));
+    }
+
+    static WorldsContent hostContent(Context context, String code) throws Exception {
+        return WorldsContent.parse(fetchRoom(context, code));
+    }
+
+    private static void downloadContent(LauncherActivity activity, Invite invite, WorldsContent content) {
+        BattlyWorldsPanel progress = new BattlyWorldsPanel(activity, R.string.worlds_shared_files,
+                R.drawable.bui_globe, 440);
+        android.widget.TextView status = progress.text(R.string.battly_social_join_preparing, 14, android.graphics.Color.WHITE);
+        progress.body.addView(status);
+        java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
+        progress.setOnDismissListener(d -> cancelled.set(true));
+        progress.cancelAction();
+        progress.show();
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                java.io.File guest = BattlyWorldsGuestProfile.sharedDirectory(activity.getFilesDir(), content.id);
+                WorldsContent.cleanExpiredDownloads(guest, System.currentTimeMillis());
+                content.install(guest,
+                        (number, name) -> {
+                            if (cancelled.get()) throw new java.io.InterruptedIOException();
+                            status.post(() -> status.setText(number + " / " + content.files.size() + "  " + name));
+                        }, cancelled);
+                Tools.MAIN_HANDLER.post(() -> {
+                    if (!progress.isShowing() || activity.isFinishing() || activity.isDestroyed()) return;
+                    progress.dismiss();
+                    prepareVersionAndLaunch(activity, invite, content.id);
+                });
+            } catch (Exception e) {
+                Tools.MAIN_HANDLER.post(() -> {
+                    if (!progress.isShowing() || activity.isFinishing() || activity.isDestroyed()) return;
+                    progress.dismiss();
+                    Tools.showError(activity, e);
+                });
+            }
+        });
+    }
+
+    public static void verifyGuestBeforeLaunch(MainActivity activity, String version) throws Exception {
+        String id = safe(activity.getIntent().getStringExtra(MainActivity.INTENT_WORLDS_CONTENT));
+        if (id.isEmpty()) return;
+        String code = prefs(activity).getString(PREF_PENDING_CODE, "");
+        JsonObject room = fetchRoom(activity, code);
+        WorldsContent content = WorldsContent.parse(room);
+        if (content == null || !content.id.equals(id) || !BattlyWorldsVersionResolver.canonical(version)
+                .equals(BattlyWorldsVersionResolver.canonical(jsonString(room, "version")))) {
+            throw new java.io.IOException(activity.getString(R.string.worlds_rejoin_launcher));
         }
+        content.verifyInstalled(activity.worldsGameDirectory());
+        Tools.MAIN_HANDLER.post(() -> joinPendingIfAny(activity));
+    }
+
+    public static String resolveRoomCode(Context context, String code) throws Exception {
+        if (!looksLikeShortCode(code)) return code;
+        JsonObject room = fetchRoom(context, code);
+        WorldsContent content = WorldsContent.parse(room);
+        String loaded = context instanceof MainActivity ? safe(((MainActivity) context).getIntent()
+                .getStringExtra(MainActivity.INTENT_WORLDS_CONTENT)) : "";
+        if (!(content == null ? "" : content.id).equals(loaded)) {
+            throw new java.io.IOException(context.getString(R.string.worlds_rejoin_launcher));
+        }
+        return room.get("fullCode").getAsString();
+    }
+
+    private static JsonObject fetchRoom(Context context, String code) throws Exception {
+        if (!looksLikeShortCode(code)) throw new java.io.IOException(context.getString(R.string.battlyworlds_invalid_code));
+        String cleanCode = safe(code).toUpperCase(java.util.Locale.ROOT);
         JsonObject response = getAuthorizedJson(API_BASE + "/api/v2/battlyworlds/rooms/"
-                + URLEncoder.encode(cleanCode, StandardCharsets.UTF_8.name()),
-                requireBattlyToken(context));
+                + cleanCode + "?content=1", requireBattlyToken(context));
         if (response.has("status") && response.get("status").getAsInt() == 200 && response.has("fullCode")) {
-            return response.get("fullCode").getAsString();
+            return response;
         }
         String message = response.has("message") ? response.get("message").getAsString()
                 : response.has("error") ? response.get("error").getAsString()
@@ -868,6 +962,34 @@ public final class BattlyWorldsInvites {
         return safe(code).matches("(?i)^[A-Z0-9]{6}$");
     }
 
+    public static android.app.Dialog confirmLink(Activity activity, String code, Runnable onConfirmed) {
+        if (!looksLikeShortCode(code) || !canAcceptLink(activity)) return null;
+        BattlyWorldsPanel panel = new BattlyWorldsPanel(activity, R.string.battlyworlds_invite_title,
+                R.drawable.bui_globe, 438);
+        panel.message(activity.getString(activity instanceof LauncherActivity
+                ? R.string.bw_link_confirm_launch : R.string.bw_link_confirm_game, code));
+        panel.cancelAction();
+        panel.confirm(R.string.battlyworlds_join, () -> {
+            if (canAcceptLink(activity)) onConfirmed.run();
+        });
+        panel.show();
+        return panel;
+    }
+
+    private static boolean canAcceptLink(Activity activity) {
+        if (activity.isFinishing() || activity.isDestroyed()) return false;
+        if (!BattlyWorldsFeature.ENABLED || !BattlyWorldsPreferences.areInvitationsEnabled(activity)
+                || BattlyOfflineMode.isOffline(activity)) {
+            Toast.makeText(activity, R.string.bw_link_unavailable, Toast.LENGTH_LONG).show();
+            return false;
+        }
+        if (!isBattlyLoggedIn(activity)) {
+            Toast.makeText(activity, R.string.battlyworlds_login_required, Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return true;
+    }
+
     private static void showLauncherInvite(LauncherActivity activity, Invite invite) {
         new AlertDialog.Builder(activity, R.style.BattlyDialog)
                 .setTitle(activity.getString(R.string.battlyworlds_invite_title))
@@ -876,7 +998,7 @@ public final class BattlyWorldsInvites {
                         invite.version.isEmpty() ? "-" : invite.version))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.battlyworlds_invite_accept, (dialog, which) -> {
-                    prepareVersionAndLaunch(activity, invite);
+                    validateRoomAndLaunch(activity, invite, null);
                 })
                 .show();
     }
@@ -891,57 +1013,58 @@ public final class BattlyWorldsInvites {
                 && !BattlyWorldsVersionResolver.canonical(invite.version)
                 .equals(BattlyWorldsVersionResolver.canonical(currentVersion))) {
             String activeVersion = currentVersion;
-            activity.runOnUiThread(() -> new AlertDialog.Builder(activity, R.style.BattlyDialog)
-                    .setTitle(activity.getString(R.string.battlyworlds_invite_version_warning_title))
-                    .setMessage(activity.getString(R.string.battlyworlds_invite_version_warning,
-                            invite.version, activeVersion.isEmpty() ? "-" : activeVersion))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.battlyworlds_invite_open_launcher, (dialog, which) -> {
-                        savePendingInvite(activity, invite);
-                        LauncherActivity.openAfterExpectedGameExit(activity);
-                        activity.finish();
-                        Tools.MAIN_HANDLER.postDelayed(
-                                () -> android.os.Process.killProcess(android.os.Process.myPid()), 450L);
-                    })
-                    .show());
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                BattlyWorldsPanel warning = new BattlyWorldsPanel(activity,
+                        R.string.battlyworlds_invite_version_warning_title, R.drawable.bui_layers, 496);
+                warning.message(activity.getString(R.string.battlyworlds_invite_version_warning,
+                        invite.version, activeVersion.isEmpty() ? "-" : activeVersion));
+                warning.cancelAction();
+                warning.confirm(R.string.battlyworlds_invite_open_launcher, () -> {
+                    Intent launcher = new Intent(activity, LauncherActivity.class);
+                    LauncherActivity.openAfterExpectedGameExit(activity, toIntent(launcher, invite));
+                    activity.finish();
+                    Tools.MAIN_HANDLER.postDelayed(
+                            () -> android.os.Process.killProcess(android.os.Process.myPid()), 450L);
+                });
+                warning.show();
+            });
             return;
         }
-        activity.runOnUiThread(() -> new AlertDialog.Builder(activity, R.style.BattlyDialog)
-                .setTitle(activity.getString(R.string.battlyworlds_invite_title))
-                .setMessage(activity.getString(R.string.battlyworlds_invite_ingame_message,
-                        invite.from.isEmpty() ? activity.getString(R.string.battlyworlds_player_anonymous) : invite.from))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.battlyworlds_invite_accept, (dialog, which) -> startGuest(activity, invite))
-                .show());
+        activity.runOnUiThread(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            BattlyWorldsPanel dialog = new BattlyWorldsPanel(activity, R.string.battlyworlds_invite_title,
+                    R.drawable.bui_globe, 456);
+            dialog.message(activity.getString(R.string.battlyworlds_invite_ingame_message,
+                    invite.from.isEmpty() ? activity.getString(R.string.battlyworlds_player_anonymous) : invite.from));
+            dialog.cancelAction();
+            dialog.confirm(R.string.battlyworlds_invite_accept, () -> startGuest(activity, invite));
+            dialog.show();
+        });
     }
 
-    private static void prepareVersionAndLaunch(LauncherActivity activity, Invite invite) {
+    private static void prepareVersionAndLaunch(LauncherActivity activity, Invite invite, String contentId) {
+        if (invite.version.indexOf('/') >= 0 || invite.version.indexOf('\\') >= 0
+                || invite.version.indexOf('\0') >= 0 || ".".equals(invite.version) || "..".equals(invite.version)) {
+            Toast.makeText(activity, R.string.error_no_version, Toast.LENGTH_LONG).show();
+            return;
+        }
         savePendingInvite(activity, invite);
         if (!invite.version.isEmpty()) {
-            LauncherProfiles.load();
-            String selectedProfile = LauncherPreferences.DEFAULT_PREF
-                    .getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
-            String matchingProfile = LauncherProfiles.mainProfileJson == null ? null
-                    : BattlyWorldsVersionResolver.findProfileKey(
-                            LauncherProfiles.mainProfileJson.profiles, selectedProfile, invite.version);
-            if (matchingProfile != null) {
-                LauncherPreferences.DEFAULT_PREF.edit()
-                        .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, matchingProfile)
-                        .remove(PREF_PENDING_LAUNCH_VERSION)
-                        .apply();
-                Log.i("BattlyWorldsInvites", "Using installed profile for hosted version: "
-                        + matchingProfile + " (" + invite.version + ")");
-            } else {
-                String localVersion = BattlyWorldsVersionResolver.findInstalledVersionId(
-                        new java.io.File(Tools.DIR_HOME_VERSION), invite.version);
-                LauncherPreferences.DEFAULT_PREF.edit()
-                        .putString(PREF_PENDING_LAUNCH_VERSION, localVersion)
-                        .apply();
-                Log.i("BattlyWorldsInvites", "Using one-shot hosted version: " + localVersion
-                        + " (requested " + invite.version + ")");
-            }
+            String localVersion = BattlyWorldsVersionResolver.findInstalledVersionId(
+                    new java.io.File(Tools.DIR_HOME_VERSION), invite.version);
+            LauncherPreferences.DEFAULT_PREF.edit()
+                    .putString(PREF_PENDING_CONTENT, contentId)
+                    .putString(PREF_PENDING_LAUNCH_VERSION, localVersion)
+                    .apply();
         } else {
-            LauncherPreferences.DEFAULT_PREF.edit().remove(PREF_PENDING_LAUNCH_VERSION).apply();
+            String selected = LauncherPreferences.DEFAULT_PREF
+                    .getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+            MinecraftProfile current = LauncherProfiles.mainProfileJson == null
+                    ? null : LauncherProfiles.mainProfileJson.profiles.get(selected);
+            LauncherPreferences.DEFAULT_PREF.edit().remove(PREF_PENDING_CONTENT).putString(PREF_PENDING_LAUNCH_VERSION,
+                    current == null || !Tools.isValidString(current.lastVersionId)
+                            ? MinecraftProfile.LATEST_RELEASE : current.lastVersionId).apply();
         }
         Toast.makeText(activity, R.string.battlyworlds_invite_launching, Toast.LENGTH_LONG).show();
         new AsyncVersionList().getVersionList(versions -> {
@@ -953,12 +1076,26 @@ public final class BattlyWorldsInvites {
     }
 
     /** Returns a one-shot hosted version without persisting it into the active instance. */
-    public static String consumePendingLaunchVersion() {
+    public static final class GuestLaunch {
+        public final String version, contentId;
+        GuestLaunch(String version, String contentId) {
+            this.version = version;
+            this.contentId = contentId;
+        }
+    }
+
+    public static GuestLaunch consumeGuestLaunch() {
         SharedPreferences preferences = LauncherPreferences.DEFAULT_PREF;
-        if (preferences == null) return "";
-        String version = preferences.getString(PREF_PENDING_LAUNCH_VERSION, "");
-        preferences.edit().remove(PREF_PENDING_LAUNCH_VERSION).apply();
-        return safe(version);
+        if (preferences == null) return new GuestLaunch("", "");
+        String version = safe(preferences.getString(PREF_PENDING_LAUNCH_VERSION, ""));
+        String id = safe(preferences.getString(PREF_PENDING_CONTENT, ""));
+        preferences.edit().remove(PREF_PENDING_LAUNCH_VERSION).remove(PREF_PENDING_CONTENT).apply();
+        return new GuestLaunch(version, id);
+    }
+
+    public static boolean hasPendingLaunchVersion() {
+        SharedPreferences preferences = LauncherPreferences.DEFAULT_PREF;
+        return preferences != null && !safe(preferences.getString(PREF_PENDING_LAUNCH_VERSION, "")).isEmpty();
     }
 
     private static void startGuest(Activity activity, Invite invite) {
@@ -1247,7 +1384,7 @@ public final class BattlyWorldsInvites {
             connection.setRequestProperty("Authorization", "Bearer " + token);
         }
         connection.setConnectTimeout(12000);
-        connection.setReadTimeout(12000);
+        connection.setReadTimeout(endpoint.endsWith("/battlyworlds/rooms") ? 95000 : 12000);
         connection.setDoOutput(true);
         byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
         try (OutputStream outputStream = connection.getOutputStream()) {
@@ -1344,8 +1481,7 @@ public final class BattlyWorldsInvites {
 
     static String getBattlyToken(Context context) {
         if (context == null) return "";
-        MinecraftAccount account = PojavProfile.getCurrentProfileContent(
-                context.getApplicationContext(), null);
+        MinecraftAccount account = PojavProfile.serviceProfile(context);
         if (account == null || !account.isBattly() || !Tools.isValidString(account.accessToken)) {
             return "";
         }
@@ -1354,7 +1490,8 @@ public final class BattlyWorldsInvites {
     }
 
     static String getBattlyUsername(Context context) {
-        return getPlayerName(context);
+        MinecraftAccount account = PojavProfile.serviceProfile(context);
+        return account != null && account.isBattly() ? account.username : "";
     }
 
     private static String requireBattlyToken(Context context) {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">חובה</string>
+    <string name="workspace_dep_optional">אופציונלי</string>
+    <string name="workspace_dep_missing">אין גרסה תואמת</string>
+    <string name="workspace_dep_warning">חלק מהתלות חסרות. ייתכן שהמוד לא יעבוד.</string>
+</resources>

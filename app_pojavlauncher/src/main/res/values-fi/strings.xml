@@ -175,7 +175,7 @@
     <string name="crash_no_findings">Uusimmista lokeista ei löytynyt tunnettua törmäyskuviota.</string>
     <string name="crash_recovery_applied">Palautustoimenpide suoritettu</string>
     <string name="crash_recovery_manual">Tämä ongelma vaatii manuaalisen muutoksen. Avaa loki lisätietoja varten.</string>
-    <string name="credits_version">Versio 2.2.9</string>
+    <string name="credits_version">Versio 2.4.0</string>
     <string name="ctrl_like_btn">Kuten</string>
     <string name="ctrl_liked_added">Lisätty tykättyihin säätimiin.</string>
     <string name="ctrl_liked_btn">Pidin</string>
@@ -236,8 +236,8 @@
     <string name="java_runtime_download_progress">Ladataan Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Java 8:n asentaminen</string>
     <string name="java_runtime_download_waiting">Valmistellaan Java 8 latausta...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobiili 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobiili 2.4.0</string>
     <string name="launcher_status_battly">Battly-tili</string>
     <string name="launcher_status_battly_plus">Battly+ tili</string>
     <string name="library_analyze_mods">Analysoi</string>
@@ -392,12 +392,18 @@
     <string name="battly_plus_app_icon_title">Sovelluskuvake</string>
     <string name="battly_plus_app_icon_desc">Battly+ antaa sinun valita Android-kantoraketissa näkyvän kuvakkeen. Muutos otetaan käyttöön välittömästi.</string>
     <string name="battly_plus_app_icon_default">Klassinen Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly-kuvake 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly-kuvake 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly-kuvake 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly-kuvake 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly-kuvake 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly-kuvake 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koralli</string>
+    <string name="battly_plus_app_icon_custom_2">Minttu</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iiris</string>
+    <string name="battly_plus_app_icon_custom_5">Helmi</string>
+    <string name="battly_plus_app_icon_custom_6">Koboltti</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Timantti</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametisti</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Ota kielenvaihto käyttöön käynnistämällä Battly uudelleen.</string>
     <string name="battly_plus_app_icon_selected">Valittu</string>
     <string name="battly_plus_app_icon_choose">Käytä kuvaketta</string>
     <string name="battly_plus_app_icon_applied">Battly-kuvake päivitetty.</string>
@@ -486,7 +492,7 @@
     <string name="battlyworlds_friend_request_message">Lähetetäänkö kaveripyyntö numeroon %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Ystäväpyyntö lähetetty numeroon %1$s.</string>
     <string name="battlyworlds_friend_request_title">Lähetä kaveripyyntö</string>
-    <string name="battlyworlds_guest_connected_simple">Avaa moninpeli ja liity BattlyWorlds Aulaan.</string>
+    <string name="battlyworlds_guest_connected_simple">Avaa moninpeli ja liity BattlyWorlds-palvelimelle.</string>
     <string name="battlyworlds_guest_hint_simple">Jos palvelin ei tule näkyviin, odota muutama sekunti ja päivitä moninpeli.</string>
     <string name="battlyworlds_guest_url">Varaosoite: %1$s</string>
     <string name="battlyworlds_host">Isäntä</string>
@@ -511,7 +517,7 @@
     <string name="battlyworlds_join">Liity</string>
     <string name="battlyworlds_join_hint">Kutsukoodi</string>
     <string name="battlyworlds_join_status_preparing">Valmistellaan yksityistä LAN-yhteyttä...</string>
-    <string name="battlyworlds_join_status_ready">Yhdistetty. Liity moninpelissä BattlyWorlds Lobby LAN -palvelimeen.</string>
+    <string name="battlyworlds_join_status_ready">Yhdistetty. Liity moninpelissä BattlyWorlds LAN -palvelimeen.</string>
     <string name="battlyworlds_join_status_title">Liittyy BattlyWorlds:hen</string>
     <string name="battlyworlds_lan_prompt_action">Kutsu</string>
     <string name="battlyworlds_lan_prompt_message">Käytä BattlyWorlds:tä kutsuaksesi ystäviä jakamatta verkkoasi.</string>
@@ -521,8 +527,8 @@
     <string name="battlyworlds_logs_live">Live-lokit</string>
     <string name="battlyworlds_logs_saved">Tallennettu nimellä %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Hakulokit</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta-metatiedot eivät ole saatavilla</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN-metatiedot eivät ole saatavilla</string>
     <string name="battlyworlds_mode_guest">Vieras</string>
     <string name="battlyworlds_mode_host">Isäntä</string>
     <string name="battlyworlds_nothing_to_copy">Kopioitavaa kutsukoodia tai osoitetta ei ole vielä.</string>
@@ -541,7 +547,7 @@
     <string name="battlyworlds_short_code_failed">Lyhyen kutsukoodin luominen epäonnistui.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds virhetyyppi %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Yhdistetään kutsuun…</string>
-    <string name="battlyworlds_state_guest_ok">Yhdistetty. Käytä moninpeliä ja liity Terracotta Aulaan. Varmuuskopiointi: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Yhdistetty. Käytä moninpeliä ja liity BattlyWorlds-palvelimelle. Varmuuskopiointi: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Käynnistetään virtuaalista LAN…</string>
     <string name="battlyworlds_state_host_ok">Valmis. Kutsukoodi: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Etsitkö LAN-maailmaa. Avaa maailmasi LAN:lle Minecraft:ssä.</string>
@@ -554,7 +560,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds pysyy poissa käytöstä, kunnes Google myöntää VPNService:lle käyttöoikeuden. Koodi on edelleen mukana, mutta ominaisuus ei voi käynnistyä juuri nyt.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds on väliaikaisesti poissa käytöstä.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds tilapäisesti poistettu käytöstä</string>
-    <string name="battlyworlds_tip">Isännöi ensin ja avaa sitten maailma LAN:lle. Vieraiden tulee liittyä Terracotta Lobby -palvelimeen moninpelissä.</string>
+    <string name="battlyworlds_tip">Isännöi ensin ja avaa sitten maailma LAN:lle. Vieraiden tulee liittyä BattlyWorlds -palvelimeen moninpelissä.</string>
     <string name="battlyworlds_tip_simple">Isännöi huone tai liity koodilla. Battly käsittelee virtuaalista LAN:tä taustalla.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds tarvitsee VPN-luvan virtuaalisen LAN:n luomiseen.</string>
     <string name="content_download_downloading">Ladataan %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -722,7 +728,7 @@
     <string name="installer_internal_fallback">Asennusohjelma, jota ei tueta, avaa vanhan Java-käyttöliittymän</string>
     <string name="installer_internal_running">Analysoidaan asennusohjelmaa…</string>
     <string name="installer_internal_success">%1$s asennettu suoraan Battly:n sisään</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launcher perustuu PojavLauncheriin ja Boardwalkiin.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Krevitykset&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1005,11 +1011,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Ehdota isännöintiä Battly Worldsin kanssa avattuasi maailman LAN:lle</string>
     <string name="battlyworlds_auto_lan_title">Tunnista LAN-maailmat automaattisesti</string>
-    <string name="battlyworlds_close_on_exit_summary">Irrota Terracotta ja sulje aktiivinen huone, kun peli sulkeutuu</string>
+    <string name="battlyworlds_close_on_exit_summary">Irrota Battly Worlds ja sulje aktiivinen huone, kun peli sulkeutuu</string>
     <string name="battlyworlds_close_on_exit_title">Sulje huone poistuessasi Minecraft:stä</string>
     <string name="battlyworlds_connection_alerts_summary">Näytä ilmoitukset, kun virtuaalinen LAN-yhteys vaihtuu</string>
     <string name="battlyworlds_connection_alerts_title">Yhteyshälytykset</string>
-    <string name="battlyworlds_connection_status_summary">Solmu: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Solmu: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Yhteyden tila</string>
     <string name="battlyworlds_connection_test_failed">Ei saatu yhteyttä %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Solmu: %1$s\nViive: %2$d ms\n%3$s</string>
@@ -1019,7 +1025,7 @@
     <string name="battlyworlds_default_visibility_summary">Valitse, alkavatko uudet huoneet yksityisiä vai julkisia</string>
     <string name="battlyworlds_default_visibility_title">Oletushuone</string>
     <string name="battlyworlds_diagnostics_empty">Battly Worlds -lokeja ei ole vielä saatavilla.</string>
-    <string name="battlyworlds_diagnostics_summary">Avaa, etsi ja jaa Terracotta-lokeja</string>
+    <string name="battlyworlds_diagnostics_summary">Avaa, etsi ja jaa Battly Worlds-lokeja</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds -diagnostiikka</string>
     <string name="battlyworlds_duration_hours">%1$d tuntia</string>
     <string name="battlyworlds_duration_summary">%1$d tuntia valittu · Tilin raja: %2$d tuntia</string>
@@ -1084,7 +1090,7 @@
     <string name="customctrl_voice_microphone_off">MIC OFF</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO POIS</string>
-    <string name="battlyworlds_member_joined">Liittyi Battly Worlds -huoneeseen</string>
+    <string name="battlyworlds_member_joined">Liittyi huoneeseen</string>
     <string name="battlyworlds_voice_title">Äänichat</string>
     <string name="battlyworlds_voice_description">Keskustele ihmisten kanssa tässä Battly Worlds -huoneessa. Ääni lähetetään suoraan osallistujien välillä.</string>
     <string name="battlyworlds_voice_join">Liity ääneen</string>
@@ -1162,7 +1168,7 @@
     <string name="world_install_button">Asenna maailma</string>
     <string name="world_install_success">%1$s asennettu tähän ilmentymään</string>
 
-    <string name="battly_whats_new_transition_desc">Esiintymäsi pysyvät paikoillaan. Valtuuta luotetut ulkoiset laajennukset asetuksissa ennen niiden käyttöä.</string>
+    <string name="battly_whats_new_transition_desc">Esiintymäsi ja asetuksesi pysyvät paikoillaan.</string>
     <string name="download_action_import_mods_title">Tuo ulkoiset modit</string>
     <string name="download_action_import_mods_subtitle">Valitse yksi tai useampi .jar-tiedosto ja lisää ne valittuun esiintymään.</string>
     <string name="library_installed_show_more">Näytä %1$d lisää</string>
@@ -1172,20 +1178,20 @@
     <string name="library_import_mods_success">Tuodut %1$d-modit %2$s:hen.</string>
     <string name="library_import_mods_partial">Tuodut %1$d-modit kohteeseen %2$s · %3$d-tiedostoja ei voitu tuoda.</string>
     <string name="library_import_mods_error">Valittuja modeja ei voitu tuoda.</string>
-    <string name="battly_whats_new_action_start">Tutustu 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Kirjautumisvastausten tulee vastata odottavaa pyyntöä, vanhentua lyhyen ajan kuluttua ja ne voidaan hyväksyä vain kerran.</string>
-    <string name="battly_whats_new_compatibility_title">Turvallisempi Discord-kirjautuminen</string>
-    <string name="battly_whats_new_controllers_desc">Yhden kansion jakaminen ei enää salli pääsyä muihin kansioihin myöntämäsi luvan ulkopuolella.</string>
-    <string name="battly_whats_new_controllers_title">Suojattu tiedostojen jakaminen</string>
-    <string name="battly_whats_new_desc">Turvallisempi modpack-asennus, tiedostojen jakaminen ja ulkoisen laajennuksen valtuutus.</string>
-    <string name="battly_whats_new_instances_desc">Arkiston sisältö ja ladatut tiedostot pysyvät niille osoitetussa ilmentymässä muuttamatta muita esiintymiä.</string>
-    <string name="battly_whats_new_instances_title">Suojattu modpack-asennus</string>
-    <string name="battly_whats_new_recovery_desc">Käyttöanalytiikka aktivoituu, kun Battly käynnistyy, paitsi offline-tilassa. Julkaisutiedot ja laajennusviestit on käännetty.</string>
-    <string name="battly_whats_new_recovery_title">Tilastot ja käännökset</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 on valmis</string>
-    <string name="battly_whats_new_worlds_desc">Ulkoiset laajennukset tarvitsevat valtuutuksen ennen käyttöä. Aiemmin asennetut laajennukset on valtuutettava uudelleen.</string>
-    <string name="battly_whats_new_worlds_title">Laajennuksesi käyttöoikeudet</string>
+    <string name="battly_whats_new_action_start">Tutustu päivitykseen</string>
+    <string name="battly_whats_new_workspace_desc">Suodata version ja modilataajan mukaan tai tuo modeja, maailmoja, varjostimia, tekstuureja ja datapaketteja. Battly+ tuo käyttöösi asennusjonon.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Esikatsele painikeasetteluja Marketplacessa ja vaihda PvP-profiilia kesken pelin. Paransimme näppäimistön, hiiren ja ohjaimen toimintaa sekä Horizonin kosketusohjausta.</string>
+    <string name="battly_whats_new_controllers_title">Ohjaus joka peliin</string>
+    <string name="battly_whats_new_desc">Tutustu uuteen aloitusnäyttöön ja valikoihin. Valitse skini Marketplace-kaupasta, säädä sen 3D-asentoa ja hae asetuksia nimellä.</string>
+    <string name="battly_whats_new_replay_desc">Tallenna pelin viime sekunnit videoleikkeeksi sivuvalikosta. Poseeraa kaverin kanssa Studiossa ja ota teistä yhteiskuva.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Poseeraa kaverin kanssa Studiossa ja ota teistä yhteiskuva.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 on valmis</string>
+    <string name="battly_whats_new_worlds_desc">Jaa maailmasi modit ja tekstuurit muuttamatta kavereidesi peliasennuksia. Pelaatko Microsoft-tilillä? Yhdistä Battly-tilisi.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly nahat ja viitat</string>
     <string name="battly_appearance_subtitle">Esikatsele ja hallitse koko Minecraft-ulkoasi Mobilesta.</string>
     <string name="battly_capes_title">Battly viitat</string>
@@ -1211,8 +1217,8 @@
     <string name="native_plugins_bundled_category">Android-riippuvuudet sisältyvät Battly:hen</string>
     <string name="native_plugins_bundled_ready">Versio %1$s · Valmis</string>
 
-    <string name="battly_whats_new_native_title">Alkuperäiset riippuvuudet ovat edelleen käytettävissä</string>
-    <string name="battly_whats_new_native_desc">Sisäänrakennetut kirjastot toimivat automaattisesti. Ulkoisten laajennusten käyttöoikeudet on linkitetty APK:n allekirjoitusidentiteettiin.</string>
+    <string name="battly_whats_new_native_title">Tuki useammille modipaketeille</string>
+    <string name="battly_whats_new_native_desc">Korjasimme virheitä, joita ilmeni Pixelmonin asennuksessa, Better MC:n latauksessa ja Horror OneBlockin maailmoihin siirryttäessä.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Päivittäinen toiminta · Mobiili</string>

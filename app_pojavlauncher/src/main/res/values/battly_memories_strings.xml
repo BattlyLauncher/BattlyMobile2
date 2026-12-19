@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memories_title">Battly Memories</string>
+    <string name="memories_default">Default instance</string>
+    <string name="memories_shared">Shared instance</string>
+    <string name="memories_loading">Loading screenshots…</string>
+    <string name="memories_empty">No Minecraft screenshots yet.</string>
+    <string name="memories_failed">Could not load this screenshot.</string>
+    <string name="memories_scan_failed">Could not load your screenshots.</string>
+    <string name="memories_apply">Set as background · Battly+</string>
+    <string name="memories_saving">Applying background…</string>
+    <string name="memories_close">Close</string>
+</resources>

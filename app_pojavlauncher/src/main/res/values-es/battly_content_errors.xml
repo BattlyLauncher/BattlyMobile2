@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="api_skin_load">No se pudo cargar la biblioteca de skins</string>
+    <string name="api_skin_upload">No se pudo subir la skin</string>
+    <string name="api_skin_apply">No se pudo establecer la skin</string>
+    <string name="api_skin_delete">No se pudo eliminar la skin</string>
+    <string name="api_skin_model">No se pudo cambiar el modelo de skin</string>
+    <string name="api_cape_load">No se pudo cargar la biblioteca de capas</string>
+    <string name="api_cape_upload">No se pudo subir la capa</string>
+    <string name="api_cape_apply">No se pudo establecer la capa</string>
+    <string name="api_cape_clear">No se pudo desactivar la capa</string>
+    <string name="api_cape_delete">No se pudo eliminar la capa</string>
+    <string name="api_invalid_image">Imagen no válida</string>
+    <string name="api_invalid_cape">Selecciona una capa PNG válida</string>
+    <string name="api_invalid_skin">Selecciona una skin PNG válida</string>
+    <string name="api_skin_limit">La skin supera el límite de 100 KB de Battly</string>
+    <string name="api_cape_limit">La capa supera el límite de 100 KB de Battly</string>
+    <string name="api_cape_oversized">La capa es demasiado grande para descargarla</string>
+    <string name="api_open_file_failed">No se pudo abrir el archivo</string>
+    <string name="api_empty_response">Respuesta vacía del servidor</string>
+    <string name="api_bad_response">Respuesta no válida del servidor (HTTP %1$d)</string>
+    <string name="api_cape_auth">Inicia sesión con una cuenta de Battly para gestionar capas</string>
+    <string name="api_social_login">Inicia sesión con tu cuenta de Battly</string>
+    <string name="api_social_response">La API de Battly Social devolvió una respuesta no válida</string>
+    <string name="library_move_create_failed">No se pudo crear la carpeta destino</string>
+    <string name="library_move_copy_failed">No se pudo copiar la carpeta</string>
+    <string name="client_missing_json">El cliente no incluye %1$s.json</string>
+</resources>

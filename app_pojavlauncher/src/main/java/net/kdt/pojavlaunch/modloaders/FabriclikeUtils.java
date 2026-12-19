@@ -18,6 +18,8 @@ public class FabriclikeUtils {
 
     public static final FabriclikeUtils FABRIC_UTILS = new FabriclikeUtils("https://meta.fabricmc.net/v2", "fabric", "Fabric", "fabric");
     public static final FabriclikeUtils QUILT_UTILS = new FabriclikeUtils("https://meta.quiltmc.org/v3", "quilt", "Quilt", "quilt");
+    public static final FabriclikeUtils ORNITHE_UTILS = new FabriclikeUtils(
+            "https://meta.ornithemc.net/v2", "ornithe", "Ornithe", "ornithe");
     public static final FabriclikeUtils LEGACY_FABRIC_UTILS = new FabriclikeUtils(
             "https://meta.legacyfabric.net/v2",
             "legacyfabric",
@@ -56,7 +58,18 @@ public class FabriclikeUtils {
                         input -> deserializeLegacyMetadata(input, "game"));
             }
             return DownloadUtils.downloadStringCached(String.format(GAME_METADATA_URL, mApiUrl), mCachePrefix+"_game_versions",
-                    FabriclikeUtils::deserializeRawVersions
+                    input -> {
+                        FabricVersion[] versions = deserializeRawVersions(input);
+                        if (this != ORNITHE_UTILS || versions == null) return versions;
+                        // Start with release IDs that the vanilla downloader can resolve.
+                        FabricVersion[] releases = Arrays.stream(versions)
+                                .filter(v -> v.version.matches("1\\.[0-9]+(\\.[0-9]+)?"))
+                                .toArray(FabricVersion[]::new);
+                        // Ornithe's stability flag describes mappings, not the Minecraft release.
+                        for (FabricVersion version : releases) version.stable = true;
+                        Arrays.sort(releases, (a, b) -> compareVersionDescending(a.version, b.version));
+                        return releases;
+                    }
             );
         }catch (DownloadUtils.ParseException ignored) {}
         return null;

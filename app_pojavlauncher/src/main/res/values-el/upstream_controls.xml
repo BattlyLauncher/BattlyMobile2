@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Σπριντ στην άκρη του joystick</string>
+    <string name="joystick_sprint_threshold">Όριο σπριντ: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Κατώφλι σπριντ</string>
+</resources>

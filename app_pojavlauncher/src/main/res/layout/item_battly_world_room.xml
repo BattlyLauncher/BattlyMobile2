@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="5dp"
-    android:background="@drawable/bg_battly_form_section"
+    android:background="@drawable/bui_surface"
     android:gravity="center_vertical"
     android:minHeight="92dp"
     android:orientation="horizontal"
@@ -14,7 +14,7 @@
         android:layout_width="44dp"
         android:layout_height="44dp"
         android:contentDescription="@null"
-        android:background="@drawable/bg_battly_launcher_chip"
+        android:background="@drawable/bui_surface"
         android:clipToOutline="true"
         android:scaleType="centerCrop" />
 
@@ -77,9 +77,9 @@
         android:id="@+id/battlyworlds_room_join"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:background="@drawable/bg_battly_button_primary"
+        android:background="@drawable/bui_play"
         android:contentDescription="@string/battlyworlds_join"
         android:padding="12dp"
         android:src="@drawable/ic_social_join"
-        android:tint="#FF10212B" />
+        android:tint="#0B2021" />
 </LinearLayout>

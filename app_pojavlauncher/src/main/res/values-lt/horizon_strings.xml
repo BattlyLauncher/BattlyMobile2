@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Vietinis variklis · Eksperimentinis</string>
+    <string name="horizon_compatibility">Eksperimentinis Android variklis. Fabric ir Forge modifikacijos nepalaikomos. Žaidimų pulto palaikymas yra neišsamus.</string>
+    <string name="horizon_unavailable">Šis modelis arba Android įrenginys negali paleisti Horizon.</string>
+</resources>

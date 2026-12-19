@@ -226,7 +226,7 @@
     <string name="crash_no_findings">Соңғы журналдарда белгілі бұзылу үлгісі табылмады.</string>
     <string name="crash_recovery_applied">Қалпына келтіру әрекеті аяқталды</string>
     <string name="crash_recovery_manual">Бұл мәселе қолмен өзгертуді қажет етеді. Мәліметтер алу үшін журналды ашыңыз.</string>
-    <string name="credits_version">2.2.9 нұсқасы</string>
+    <string name="credits_version">2.4.0 нұсқасы</string>
     <string name="ctrl_like_btn">Ұнайды</string>
     <string name="ctrl_liked_added">Ұнаған басқару элементтеріне қосылды.</string>
     <string name="ctrl_liked_btn">Ұнады</string>
@@ -287,8 +287,8 @@
     <string name="java_runtime_download_progress">Жүктеп алынуда Java %1$d (%2$.1f МБ / %3$.1f МБ)</string>
     <string name="java_runtime_download_title">Java орнату 8</string>
     <string name="java_runtime_download_waiting">Java 8 жүктеп алу дайындалуда...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Ұялы телефон 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Ұялы телефон 2.4.0</string>
     <string name="launcher_status_battly">Battly тіркелгісі</string>
     <string name="launcher_status_battly_plus">Battly+ тіркелгісі</string>
     <string name="library_analyze_mods">Талдау</string>
@@ -442,12 +442,18 @@
     <string name="battly_plus_app_icon_title">Қолданба белгісі</string>
     <string name="battly_plus_app_icon_desc">Battly+ Android іске қосу құралында көрсетілген белгішені таңдауға мүмкіндік береді. Өзгеріс дереу қолданылады.</string>
     <string name="battly_plus_app_icon_default">Классикалық Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly белгішесі 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly белгішесі 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly белгішесі 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly белгішесі 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly белгішесі 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly белгішесі 6</string>
+    <string name="battly_plus_app_icon_custom_1">Маржан</string>
+    <string name="battly_plus_app_icon_custom_2">Жалбыз</string>
+    <string name="battly_plus_app_icon_custom_3">Манго</string>
+    <string name="battly_plus_app_icon_custom_4">Ирис</string>
+    <string name="battly_plus_app_icon_custom_5">Інжу</string>
+    <string name="battly_plus_app_icon_custom_6">Кобальт</string>
+    <string name="battly_plus_app_icon_custom_7">Крипер</string>
+    <string name="battly_plus_app_icon_custom_8">Алмас</string>
+    <string name="battly_plus_app_icon_custom_9">Магма</string>
+    <string name="battly_plus_app_icon_custom_10">Аметист</string>
+    <string name="battly_plus_app_icon_custom_11">Сакура</string>
+    <string name="battly_language_restart">Тілді өзгерту үшін Battly қолданбасын қайта іске қосыңыз.</string>
     <string name="battly_plus_app_icon_selected">Таңдалған</string>
     <string name="battly_plus_app_icon_choose">Белгішені пайдалану</string>
     <string name="battly_plus_app_icon_applied">Battly белгішесі жаңартылды.</string>
@@ -536,7 +542,7 @@
     <string name="battlyworlds_friend_request_message">%1$s нөміріне достық сұрау жіберу керек пе?</string>
     <string name="battlyworlds_friend_request_sent">%1$s мекенжайына достық сұрау жіберілді.</string>
     <string name="battlyworlds_friend_request_title">Досқа сұрау жіберу</string>
-    <string name="battlyworlds_guest_connected_simple">Мультипликаторды ашыңыз және BattlyWorlds Lobby қызметіне қосылыңыз.</string>
+    <string name="battlyworlds_guest_connected_simple">Мультипликаторды ашыңыз және BattlyWorlds қызметіне қосылыңыз.</string>
     <string name="battlyworlds_guest_hint_simple">Сервер пайда болмаса, бірнеше секунд күтіп, Multiplayer қолданбасын жаңартыңыз.</string>
     <string name="battlyworlds_guest_url">Сақтық көшірме мекенжайы: %1$s</string>
     <string name="battlyworlds_host">Хост</string>
@@ -561,7 +567,7 @@
     <string name="battlyworlds_join">Қосылыңыз</string>
     <string name="battlyworlds_join_hint">Шақыру коды</string>
     <string name="battlyworlds_join_status_preparing">Жеке LAN қосылымы дайындалуда...</string>
-    <string name="battlyworlds_join_status_ready">Қосылды. Көп ойыншыда BattlyWorlds Lobby LAN серверіне қосылыңыз.</string>
+    <string name="battlyworlds_join_status_ready">Қосылды. Көп ойыншыда BattlyWorlds LAN серверіне қосылыңыз.</string>
     <string name="battlyworlds_join_status_title">BattlyWorlds қосылуда</string>
     <string name="battlyworlds_lan_prompt_action">Шақыру</string>
     <string name="battlyworlds_lan_prompt_message">Желімен бөліспей достарды шақыру үшін BattlyWorlds пайдаланыңыз.</string>
@@ -571,8 +577,8 @@
     <string name="battlyworlds_logs_live">Тікелей журналдар</string>
     <string name="battlyworlds_logs_saved">%1$s ретінде сақталды.</string>
     <string name="battlyworlds_logs_search_hint">Журналдарды іздеу</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta метадеректері қолжетімді емес</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN метадеректері қолжетімді емес</string>
     <string name="battlyworlds_mode_guest">Қонақ</string>
     <string name="battlyworlds_mode_host">Хост</string>
     <string name="battlyworlds_nothing_to_copy">Көшіру үшін шақыру коды немесе мекенжайы әлі жоқ.</string>
@@ -591,7 +597,7 @@
     <string name="battlyworlds_short_code_failed">Қысқа шақыру кодын жасау мүмкін болмады.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds қате түрі %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Шақыруға қосылуда…</string>
-    <string name="battlyworlds_state_guest_ok">Қосылды. Көп ойыншыны пайдаланыңыз және Terracotta Lobby қызметіне қосылыңыз. Сақтық көшірме: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Қосылды. Көп ойыншыны пайдаланыңыз және BattlyWorlds қызметіне қосылыңыз. Сақтық көшірме: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Виртуалды LAN іске қосылуда…</string>
     <string name="battlyworlds_state_host_ok">Дайын. Шақыру коды: %1$s</string>
     <string name="battlyworlds_state_host_scanning">LAN әлемін іздеуде. Minecraft ішінде LAN әлеміңізді ашыңыз.</string>
@@ -604,7 +610,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds Google VPNService рұқсатын бермейінше өшірілген күйінде қалады. Код әлі де қамтылған, бірақ мүмкіндік дәл қазір іске қосылмайды.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds уақытша өшірілген.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds уақытша өшірілген</string>
-    <string name="battlyworlds_tip">Алдымен хост, содан кейін LAN үшін әлемді ашыңыз. Қонақтар Terracotta Lobby серверіне Multiplayer режимінде қосылуы керек.</string>
+    <string name="battlyworlds_tip">Алдымен хост, содан кейін LAN үшін әлемді ашыңыз. Қонақтар BattlyWorlds серверіне Multiplayer режимінде қосылуы керек.</string>
     <string name="battlyworlds_tip_simple">Бөлмені орналастырыңыз немесе кодпен қосылыңыз. Battly фондық режимде виртуалды LAN өңдейді.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds виртуалды LAN жасау үшін VPN рұқсатын қажет етеді.</string>
     <string name="content_download_downloading">Жүктеп алынуда %1$s (%2$.2f МБ / %3$.2f МБ)</string>
@@ -771,7 +777,7 @@
     <string name="installer_internal_fallback">Қолдау көрсетілмейтін орнатушы, ескі Java UI ашады</string>
     <string name="installer_internal_running">Орнатушы талдауда…</string>
     <string name="installer_internal_success">%1$s тікелей Battly ішінде орнатылған</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         PojavLauncher және Boardwalk негізіндегі қосқыш.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Несиелер&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1054,11 +1060,11 @@
 
     <string name="battlyworlds_auto_lan_summary">LAN әлемін ашқаннан кейін Battly Worlds арқылы хостингті ұсыну</string>
     <string name="battlyworlds_auto_lan_title">LAN әлемдерін автоматты түрде анықтаңыз</string>
-    <string name="battlyworlds_close_on_exit_summary">Terracotta ажыратыңыз және ойын жабылған кезде белсенді бөлменің мерзімі аяқталады</string>
+    <string name="battlyworlds_close_on_exit_summary">Battly Worlds ажыратыңыз және ойын жабылған кезде белсенді бөлменің мерзімі аяқталады</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft шығу кезінде бөлмені жабыңыз</string>
     <string name="battlyworlds_connection_alerts_summary">Виртуалды LAN қосылымы өзгерген кезде хабарландыруларды көрсету</string>
     <string name="battlyworlds_connection_alerts_title">Қосылым ескертулері</string>
-    <string name="battlyworlds_connection_status_summary">Түйін: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Түйін: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Қосылым күйі</string>
     <string name="battlyworlds_connection_test_failed">%1$s\n%2$s жету мүмкін болмады</string>
     <string name="battlyworlds_connection_test_ok">Түйін: %1$s\nКідіріс: %2$d мс\n%3$s</string>
@@ -1068,7 +1074,7 @@
     <string name="battlyworlds_default_visibility_summary">Жаңа бөлмелер жеке немесе қоғамдық басталатынын таңдаңыз</string>
     <string name="battlyworlds_default_visibility_title">Әдепкі бөлме</string>
     <string name="battlyworlds_diagnostics_empty">Battly Worlds журналдары әлі қол жетімді емес.</string>
-    <string name="battlyworlds_diagnostics_summary">Terracotta журналдарын ашыңыз, іздеңіз және бөлісіңіз</string>
+    <string name="battlyworlds_diagnostics_summary">Battly Worlds журналдарын ашыңыз, іздеңіз және бөлісіңіз</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds диагностикасы</string>
     <string name="battlyworlds_duration_hours">%1$d сағат</string>
     <string name="battlyworlds_duration_summary">%1$d сағат таңдалды · тіркелгі шегі: %2$d сағат</string>
@@ -1133,7 +1139,7 @@
     <string name="customctrl_voice_microphone_off">MIC OFF</string>
     <string name="customctrl_voice_audio_on">АУДИО</string>
     <string name="customctrl_voice_audio_off">AUDIO OFF</string>
-    <string name="battlyworlds_member_joined">Battly Worlds бөлмесіне қосылды</string>
+    <string name="battlyworlds_member_joined">Бөлмеге қосылды</string>
     <string name="battlyworlds_voice_title">Дауыстық чат</string>
     <string name="battlyworlds_voice_description">Осы Battly Worlds бөлмесіндегі адамдармен сөйлесіңіз. Аудио тікелей қатысушылар арасында жіберіледі.</string>
     <string name="battlyworlds_voice_join">Дауысқа қосылыңыз</string>
@@ -1211,7 +1217,7 @@
     <string name="world_install_button">Әлемді орнату</string>
     <string name="world_install_success">%1$s осы данаға орнатылған</string>
 
-    <string name="battly_whats_new_transition_desc">Даналарыңыз орнында қалады. Сенімді сыртқы плагиндерді қолданбас бұрын "Параметрлер" бөлімінде рұқсат етіңіз.</string>
+    <string name="battly_whats_new_transition_desc">Даналарыңыз бен параметрлеріңіз орнында қалады.</string>
     <string name="download_action_import_mods_title">Сыртқы режимдерді импорттау</string>
     <string name="download_action_import_mods_subtitle">Бір немесе бірнеше `.jar` файлын таңдап, оларды таңдалған данаға қосыңыз.</string>
     <string name="library_installed_show_more">%1$d көбірек көрсету</string>
@@ -1221,20 +1227,20 @@
     <string name="library_import_mods_success">%1$d моддері %2$s ішіне импортталды.</string>
     <string name="library_import_mods_partial">Импортталған %1$d режимдерін %2$s ішіне импорттау · %3$d файлдарын импорттау мүмкін емес.</string>
     <string name="library_import_mods_error">Таңдалған модтерді импорттау мүмкін емес.</string>
-    <string name="battly_whats_new_action_start">2.2.9 зерттеңіз</string>
-    <string name="battly_whats_new_compatibility_desc">Жүйеге кіру жауаптары күтудегі сұрауға сәйкес болуы керек, мерзімі қысқа уақыттан кейін аяқталады және тек бір рет қабылдануы мүмкін.</string>
-    <string name="battly_whats_new_compatibility_title">Қауіпсіз Discord жүйеге кіру</string>
-    <string name="battly_whats_new_controllers_desc">Бір қалтаны ортақ пайдалану бұдан былай сіз берген рұқсаттан тыс басқа қалталарға кіруге мүмкіндік бермейді.</string>
-    <string name="battly_whats_new_controllers_title">Қорғалған файлды ортақ пайдалану</string>
-    <string name="battly_whats_new_desc">Қауіпсіз модпакетті орнату, файлдарды ортақ пайдалану және сыртқы плагин авторизациясы.</string>
-    <string name="battly_whats_new_instances_desc">Мұрағат мазмұны мен жүктеп алынған файлдар басқа даналарды өзгертпей тағайындалған дананың ішінде қалады.</string>
-    <string name="battly_whats_new_instances_title">Қорғалған модпакетті орнату</string>
-    <string name="battly_whats_new_recovery_desc">Желіден тыс режимді қоспағанда, Battly іске қосылғанда пайдалану талдаулары белсендіріледі. Шығарылым жазбалары мен плагин хабарлары аударылды.</string>
-    <string name="battly_whats_new_recovery_title">Статистика және аудармалар</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 дайын</string>
-    <string name="battly_whats_new_worlds_desc">Сыртқы плагиндерді пайдалану алдында авторизация қажет. Бұрын орнатылған плагиндерге бір рет қайта рұқсат беру керек.</string>
-    <string name="battly_whats_new_worlds_title">Плагин рұқсаттарыңыз</string>
+    <string name="battly_whats_new_action_start">Жаңартуды зерттеңіз</string>
+    <string name="battly_whats_new_workspace_desc">Нұсқа мен мод жүктеуші бойынша сүз немесе модтарды, әлемдерді, шейдерлерді, текстуралар мен деректер пакеттерін импортта. Battly+ арқылы орнатуларды кезекке қоюға болады.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Marketplace дүкенінде батырмалардың орналасуын қарап, ойын кезінде PvP профилін ауыстыр. Пернетақта, тінтуір, геймпад және Horizon сенсорлық басқаруы жақсарды.</string>
+    <string name="battly_whats_new_controllers_title">Әр ойынға арналған басқару</string>
+    <string name="battly_whats_new_desc">Жаңа басты экран мен мәзірлерді қарап шық. Marketplace дүкенінен скин таңдап, 3D кейпін ретте және баптауларды атымен ізде.</string>
+    <string name="battly_whats_new_replay_desc">Бүйірлік мәзірден ойынның соңғы секундтарын бейнеклип ретінде сақта. Studio ішінде досыңмен бірге суретке түс.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Studio ішінде досыңмен бірге суретке түс.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 дайын</string>
+    <string name="battly_whats_new_worlds_desc">Достарыңның ойын даналарын өзгертпей, өз әлеміңнің модтары мен текстураларын бөліс. Microsoft арқылы ойнайсың ба? Battly тіркелгіңді байланыстыр.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly терілері мен мүйістері</string>
     <string name="battly_appearance_subtitle">Ұялы телефоннан толық Minecraft сыртқы түрін алдын ала қараңыз және басқарыңыз.</string>
     <string name="battly_capes_title">Battly қалпақшалары</string>
@@ -1260,8 +1266,8 @@
     <string name="native_plugins_bundled_category">Android тәуелділіктері Battly құрамына кіреді</string>
     <string name="native_plugins_bundled_ready">%1$s нұсқасы · Дайын</string>
 
-    <string name="battly_whats_new_native_title">Жергілікті тәуелділіктер қолжетімді болып қалады</string>
-    <string name="battly_whats_new_native_desc">Кірістірілген кітапханалар автоматты түрде жұмыс істейді. Сыртқы плагиндерге арналған рұқсаттар APK қол қою идентификаторымен байланыстырылған.</string>
+    <string name="battly_whats_new_native_title">Көбірек модтар жинағын қолдау</string>
+    <string name="battly_whats_new_native_desc">Pixelmon орнату, Better MC жүктеу және Horror OneBlock әлемдеріне кіру кезінде туындайтын қателерді түзеттік.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Күнделікті әрекет · Ұялы телефон</string>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX không thể nhận hoạt động. Hãy kiểm tra liên kết trong PresenceX.</string>
+    <string name="presencex_link">Liên kết PresenceX</string>
+    <string name="presencex_enabled">Chia sẻ hoạt động Battly</string>
+    <string name="presencex_world">Chia sẻ tên thế giới</string>
+    <string name="presencex_server">Chia sẻ địa chỉ máy chủ</string>
+    <string name="presencex_open">Mở PresenceX</string>
+    <string name="presencex_unlink">Hủy liên kết PresenceX</string>
+    <string name="presencex_linked">Đã liên kết</string>
+    <string name="presencex_not_linked">Chưa liên kết</string>
+    <string name="presencex_unavailable">PresenceX chưa được cài đặt, không khả dụng hoặc không tương thích</string>
+    <string name="presencex_intro_title">Đưa trò chơi của bạn lên Discord</string>
+    <string name="presencex_intro_body">Cho bạn bè thấy bạn đang chơi Minecraft, ngay cả trên điện thoại. Kết nối Battly với PresenceX và hồ sơ Discord của bạn sẽ hiển thị trò chơi khi bạn đang chơi.\n\nCả hai ứng dụng đều do TECNO BROS Studios phát triển và giờ đã hoạt động cùng nhau. Bạn tự chọn có chia sẻ thêm tên thế giới hoặc máy chủ hay không.</string>
+    <string name="presencex_install">Cài đặt PresenceX</string>
+    <string name="presencex_later">Để sau</string>
+    <string name="presencex_description">Cài đặt PresenceX, đăng nhập Discord trong ứng dụng đó, rồi quay lại đây để liên kết Battly. Thông tin đăng nhập Discord của bạn được giữ trong PresenceX.</string>
+    <string name="presencex_enabled_summary">Cập nhật hoạt động Discord khi bạn chơi và khôi phục trạng thái hiện diện trước đó khi bạn thoát Minecraft.</string>
+    <string name="presencex_world_summary">Mặc định tắt. Cho phép hiển thị tên thế giới trên Discord.</string>
+    <string name="presencex_server_summary">Mặc định tắt. Cho phép hiển thị địa chỉ máy chủ trên Discord.</string>
+    <string name="presencex_unlink_confirm">Hủy liên kết Battly khỏi PresenceX? Battly sẽ ngừng cập nhật hoạt động Discord của bạn. Bạn có thể liên kết lại bất cứ lúc nào.</string>
+</resources>

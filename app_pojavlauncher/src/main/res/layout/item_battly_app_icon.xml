@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="100dp">
+
+    <ImageView
+        android:id="@+id/icon_preview"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_marginTop="2dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/icon_caption"
+        android:layout_width="match_parent"
+        android:layout_height="23dp"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="3dp"
+        android:layout_marginBottom="6dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        app:autoSizeTextType="uniform"
+        app:autoSizeMinTextSize="9sp"
+        app:autoSizeMaxTextSize="13sp"
+        app:autoSizeStepGranularity="1sp" />
+
+    <ImageView
+        android:id="@+id/icon_check"
+        android:layout_width="15dp"
+        android:layout_height="15dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="5dp"
+        android:contentDescription="@string/battly_plus_app_icon_selected"
+        app:srcCompat="@drawable/bui_check"
+        app:tint="#92EFD2" />
+</FrameLayout>

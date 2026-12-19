@@ -1,0 +1,5 @@
+<resources>
+    <string name="workspace_world_target_title">Where do you want to import the datapacks?</string>
+    <string name="workspace_world_target_general">General instance folder</string>
+    <string name="workspace_world_target_unavailable">The selected world is no longer available in this instance. Choose a destination again.</string>
+</resources>

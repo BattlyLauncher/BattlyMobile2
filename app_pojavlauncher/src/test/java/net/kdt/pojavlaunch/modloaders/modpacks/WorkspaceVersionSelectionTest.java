@@ -12,6 +12,26 @@ import static org.junit.Assert.assertEquals;
 
 public class WorkspaceVersionSelectionTest {
     @Test
+    public void rejectWrongLoaderAndMissingOrWrongPinnedRelease() {
+        ModDetail d = detail();
+        d.versionIds = new String[]{"first", "second", "third"};
+        assertEquals(1, WorkspaceVersionSelection.dependencyIndex(d, "Forge", "1.20.1", null));
+        assertEquals(2, WorkspaceVersionSelection.dependencyIndex(d, "fabric", "1.21.4", "third"));
+        assertEquals(-1, WorkspaceVersionSelection.dependencyIndex(d, "fabric", "1.21.4", "second"));
+        assertEquals(-1, WorkspaceVersionSelection.dependencyIndex(d, "neoforge", "1.20.1", null));
+        assertEquals(-1, WorkspaceVersionSelection.dependencyIndex(d, "forge", "1.21.4", null));
+        assertEquals(-1, WorkspaceVersionSelection.dependencyIndex(d, "fabric", "26.4", null));
+        assertEquals(-1, WorkspaceVersionSelection.dependencyIndex(d, null, "1.20.1", null));
+    }
+
+    @Test
+    public void checksDestinationWithoutConfusingForgeAndNeoForge() {
+        assertEquals(true, WorkspaceVersionSelection.acceptsProfile("1.20.1-forge-47.4.23", "forge", "1.20.1"));
+        assertEquals(false, WorkspaceVersionSelection.acceptsProfile("1.21.1-neoforge-21.1", "forge", "1.21.1"));
+        assertEquals(false, WorkspaceVersionSelection.acceptsProfile("fabric-loader-0.20.1-26.4", "fabric", "26.3"));
+        assertEquals(true, WorkspaceVersionSelection.acceptsProfile("fabric-loader-0.20.1-26.4", "fabric", "26.4"));
+    }
+    @Test
     public void selectionNarrowsLoaderMinecraftAndReleaseWithoutLosingApiIndices() {
         ModDetail detail = detail();
 
@@ -49,6 +69,14 @@ public class WorkspaceVersionSelectionTest {
                 WorkspaceVersionSelection.collectMinecraftVersions(detail, null));
         assertEquals(Arrays.asList(0),
                 WorkspaceVersionSelection.collectReleaseIndices(detail, null, "1.21.1"));
+    }
+
+    @Test
+    public void automaticLoaderPrefersAReleaseForTheRequestedGame() {
+        List<String> loaders = Arrays.asList("forge", "fabric");
+        assertEquals("fabric", WorkspaceVersionSelection.preferredLoader(detail(), loaders, "", "1.21.4"));
+        assertEquals("forge", WorkspaceVersionSelection.preferredLoader(detail(), loaders, "Forge", "1.20.1"));
+        assertEquals(null, WorkspaceVersionSelection.preferredLoader(detail(), Arrays.asList(), "", "1.20.1"));
     }
 
     private static ModDetail detail() {

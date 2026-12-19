@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Moduri de randare incompatibile</string>
+    <string name="render_mod_conflict_message">Sodiumm și VulkanMod înlocuiesc același cod de randare Minecraft și nu pot rula împreună. Dezactivați VulkanMod pentru a păstra Sodiumm și suplimentele sale. Fișierul său va fi păstrat, astfel încât să îl puteți activa din nou mai târziu. Acesta nu este redarea Vulkan al lansatorului.</string>
+</resources>

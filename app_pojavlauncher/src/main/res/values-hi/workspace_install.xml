@@ -1,0 +1,5 @@
+<resources>
+    <string name="workspace_install_required">ज़रूरी डिपेंडेंसी: %1$d</string>
+    <string name="workspace_install_none">कोई डिपेंडेंसी ज़रूरी नहीं है</string>
+    <string name="workspace_install_follows">फ़ॉलोअर</string>
+</resources>

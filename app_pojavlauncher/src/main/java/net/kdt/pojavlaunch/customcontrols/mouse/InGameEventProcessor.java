@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.MotionEvent;
 
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.customcontrols.SmartInputProfiles;
 
 import org.lwjgl.glfw.CallbackBridge;
 
@@ -33,7 +34,7 @@ public class InGameEventProcessor implements TouchEventProcessor {
             case MotionEvent.ACTION_MOVE:
                 mTracker.trackEvent(motionEvent);
                 float[] motionVector = mTracker.getMotionVector();
-                double touchSensitivity = LauncherPreferences.PREF_TOUCHSCREEN_SENSITIVITY;
+                double touchSensitivity = SmartInputProfiles.touch(LauncherPreferences.PREF_TOUCHSCREEN_SENSITIVITY);
                 float deltaX = (float) (motionVector[0] * mSensitivity * touchSensitivity);
                 float deltaY = (float) (motionVector[1] * mSensitivity * touchSensitivity);
                 mLeftClickGesture.setMotion(deltaX, deltaY);

@@ -1,0 +1,5 @@
+<resources>
+    <string name="workspace_install_required">Обязательные зависимости: %1$d</string>
+    <string name="workspace_install_none">Нет обязательных зависимостей</string>
+    <string name="workspace_install_follows">Подписчики</string>
+</resources>

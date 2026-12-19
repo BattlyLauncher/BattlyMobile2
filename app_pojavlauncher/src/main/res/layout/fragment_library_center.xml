@@ -1,305 +1,50 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:fillViewport="true"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="16dp"
-    android:paddingBottom="32dp"
-    android:scrollbars="none">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_battly_launcher_play"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
-
-            <ImageView
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/bg_battly_profile_icon"
-                android:padding="8dp"
-                android:src="@drawable/minecraft_bookshelf" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/library_workspace_title"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/library_workspace_subtitle"
-                    android:textColor="#E0FFFFFF"
-                    android:textSize="12sp" />
-            </LinearLayout>
+    android:layout_width="match_parent" android:layout_height="match_parent" android:baselineAligned="false">
+    <ScrollView android:layout_width="0dp" android:layout_weight="23" android:layout_height="match_parent"
+        android:scrollbars="none" android:background="#F00A131A" android:fillViewport="true">
+        <LinearLayout android:id="@+id/bui_sidebar" android:orientation="vertical" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="12dp" android:paddingBottom="10dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="72dp" android:background="@drawable/bui_surface"
+                android:clipToOutline="true" android:layout_marginBottom="9dp">
+                <ImageView android:id="@+id/bui_instance_image" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop"/>
+                <TextView android:id="@+id/library_instance_selector" android:stateListAnimator="@animator/bui_press" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:background="@drawable/bui_hero" android:padding="8dp" android:gravity="center_vertical"
+                    android:textColor="#FFFFFF" android:textSize="13sp" android:fontFamily="sans-serif-medium"
+                    android:ellipsize="end" android:maxLines="2" app:drawableEndCompat="@drawable/bui_chevrons_up_down"/>
+            </FrameLayout>
         </LinearLayout>
-
-        <GridLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:alignmentMode="alignMargins"
-            android:columnCount="3"
-            android:useDefaultMargins="true">
-
-            <LinearLayout
-                android:id="@+id/download_panel_import_modpack"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_name_tag" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_modpack_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_modpack_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_browse_modpacks"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_chest" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_browse_modpacks_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_browse_modpacks_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_browse_mods"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_diamond_pickaxe" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_browse_mods_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_browse_mods_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_import_mods"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:padding="6dp"
-                    android:src="@drawable/ic_add_modded" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_import_mods_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_import_mods_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_browse_resourcepacks"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_bookshelf" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_browse_resourcepacks_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_browse_resourcepacks_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_browse_shaders"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_sunflower" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_browse_shaders_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_browse_shaders_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_browse_datapacks"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_filled_map" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_browse_datapacks_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_browse_datapacks_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_browse_worlds"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_filled_map" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/download_action_browse_worlds_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/download_action_browse_worlds_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_battly_skins"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/logo" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/battly_appearance_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/battly_appearance_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_instances"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/minecraft_chest" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/instance_manager_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/instance_manager_subtitle" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/download_panel_file_manager"
-                style="@style/Widget_Battly_LibraryCard">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/ic_folder"
-                    app:tint="#FFFFFFFF" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardTitle"
-                    android:text="@string/battly_files_title" />
-
-                <TextView
-                    style="@style/Widget_Battly_LibraryCardSubtitle"
-                    android:text="@string/battly_files_subtitle" />
-            </LinearLayout>
-        </GridLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/library_installed_title"
-            android:textColor="#FFFFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/library_installed_subtitle"
-            android:textColor="#C7D4DF"
-            android:textSize="12sp" />
-
-        <Button
-            android:id="@+id/library_instance_selector"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_battly_button_secondary"
-            android:gravity="center_vertical|start"
-            android:paddingHorizontal="16dp"
-            android:text="@string/library_instance_selector_title"
-            android:textColor="#FF8DEEDC"
-            android:textAllCaps="false" />
-
-        <LinearLayout
-            android:id="@+id/library_installed_content_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical" />
+    </ScrollView>
+    <View android:layout_width="1dp" android:layout_height="match_parent" android:background="#20FFFFFF"/>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="77" android:layout_height="match_parent"
+        android:paddingStart="14dp" android:paddingEnd="18dp" android:paddingTop="5dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="46dp" android:gravity="center_vertical">
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/bui_heading" android:layout_width="wrap_content"
+                android:maxWidth="132dp" android:layout_height="36dp" android:fontFamily="@font/poppins_bold" android:gravity="center_vertical"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="15sp" app:autoSizeMaxTextSize="21sp" app:autoSizeStepGranularity="1sp"
+                android:textColor="#FFFFFF" android:textSize="21sp" android:maxLines="1" android:ellipsize="end"/>
+            <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:layout_marginStart="10dp">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent"
+                    android:padding="2dp" android:background="@drawable/bui_surface">
+                    <TextView android:id="@+id/bui_browse" style="@style/BuiTab" android:layout_weight="1"
+                        android:ellipsize="end" android:text="@string/control_hub_marketplace_action"/>
+                    <TextView android:id="@+id/bui_installed" style="@style/BuiTab" android:layout_weight="1"
+                        android:ellipsize="end" android:text="@string/bui_installed"/>
+                </LinearLayout>
+            </FrameLayout>
+            <TextView android:id="@+id/bui_import" style="@style/BuiTab" android:layout_width="0dp" android:layout_weight="0.85"
+                android:gravity="end|center_vertical" android:ellipsize="end" android:textColor="#92EFD2" app:drawableEndCompat="@drawable/bui_import" app:drawableTint="#92EFD2"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <androidx.fragment.app.FragmentContainerView android:id="@+id/bui_content" android:layout_width="match_parent"
+                android:layout_height="match_parent"/>
+            <ScrollView android:id="@+id/bui_library" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+                <LinearLayout android:id="@+id/library_installed_content_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+            </ScrollView>
+            <ProgressBar android:id="@+id/workspace_import_progress" style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="3dp" android:layout_gravity="top"
+                android:indeterminate="true" android:indeterminateTint="#92EFD2" android:visibility="gone"
+                android:contentDescription="@string/workspace_import_progress"/>
+        </FrameLayout>
     </LinearLayout>
-</ScrollView>
+</LinearLayout>

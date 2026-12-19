@@ -1,6 +1,9 @@
 package net.kdt.pojavlaunch.fragments;
 
+import android.app.Dialog;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.SpannableString;
@@ -38,6 +41,8 @@ import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsInvites;
 import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsPreferences;
 import net.kdt.pojavlaunch.utils.BattlySkinApi;
 import net.kdt.pojavlaunch.utils.BattlyPlusManager;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 
 import java.util.ArrayList;
@@ -68,14 +73,15 @@ public class BattlySocialFragment extends Fragment {
     private TextView summaryView;
     private View searchBar;
     private EditText searchInput;
-    private Button friendsTab;
-    private Button requestsTab;
-    private Button searchTab;
+    private TextView friendsTab;
+    private TextView requestsTab;
+    private TextView searchTab;
     private BattlySocialApi.Overview overview;
     private List<BattlySocialApi.Invite> invites = Collections.emptyList();
     private List<BattlySocialApi.SearchUser> searchResults = Collections.emptyList();
     private Mode mode = Mode.FRIENDS;
     private boolean loading;
+    private Dialog friendProfile;
 
     public BattlySocialFragment() {
         super(R.layout.fragment_battly_social);
@@ -87,21 +93,25 @@ public class BattlySocialFragment extends Fragment {
         summaryView = view.findViewById(R.id.social_summary);
         searchBar = view.findViewById(R.id.social_search_bar);
         searchInput = view.findViewById(R.id.social_search_input);
-        friendsTab = view.findViewById(R.id.social_tab_friends);
-        requestsTab = view.findViewById(R.id.social_tab_requests);
-        searchTab = view.findViewById(R.id.social_tab_search);
+        android.widget.LinearLayout rail = view.findViewById(R.id.bui_sidebar);
+        friendsTab = LauncherUi.rail(rail, R.string.battly_social_friends, R.drawable.bui_users_round, false);
+        requestsTab = LauncherUi.rail(rail, R.string.battly_social_requests, R.drawable.bui_bell, false);
+        searchTab = LauncherUi.rail(rail, R.string.battly_social_search, R.drawable.bui_search, false);
+        com.bumptech.glide.Glide.with(this).load(R.drawable.bg_battly_custom_04)
+                .into((ImageView) view.findViewById(R.id.bui_social_cover));
         ImageButton refresh = view.findViewById(R.id.social_refresh);
         ImageButton stats = view.findViewById(R.id.social_stats);
-        boolean newStats = net.kdt.pojavlaunch.utils.NewFeatureBadge.isCurrentRelease();
-        view.findViewById(R.id.social_stats_new_badge).setVisibility(newStats ? View.VISIBLE : View.GONE);
-        if (newStats) stats.setContentDescription(getString(R.string.battly_stats_title)
-                + ", " + getString(R.string.battly_new_badge));
         ImageButton searchSubmit = view.findViewById(R.id.social_search_submit);
         RecyclerView list = view.findViewById(R.id.social_list);
-        list.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        list.setLayoutManager(new GridLayoutManager(requireContext(), getResources().getConfiguration().screenWidthDp < 825 ? 1 : 2));
         list.setAdapter(adapter);
         updateSummary(0, 0, 0);
 
+        View signIn = view.findViewById(R.id.bui_social_login);
+        signIn.setVisibility(Tools.isValidString(BattlySocialApi.usageAccountToken(requireContext()))
+                ? View.GONE : View.VISIBLE);
+        signIn.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SelectAuthFragment.class,
+                SelectAuthFragment.TAG, null));
         refresh.setOnClickListener(v -> loadOverview(true));
         stats.setOnClickListener(v -> showUsageStats());
         friendsTab.setOnClickListener(v -> setMode(Mode.FRIENDS));
@@ -116,6 +126,7 @@ public class BattlySocialFragment extends Fragment {
             }
             return false;
         });
+        setMode(mode);
         BattlySocialManager.heartbeatLauncher(requireContext());
         loadOverview(true);
     }
@@ -133,12 +144,24 @@ public class BattlySocialFragment extends Fragment {
         super.onPause();
     }
 
+    @Override
+    public void onDestroyView() {
+        if (friendProfile != null) friendProfile.dismiss();
+        friendProfile = null;
+        super.onDestroyView();
+    }
+
     private void setMode(Mode nextMode) {
+        if (mode != nextMode) {
+            net.kdt.pojavlaunch.utils.LauncherMotion.section(requireView().findViewById(R.id.bui_social_title));
+        }
         mode = nextMode;
         searchBar.setVisibility(mode == Mode.SEARCH ? View.VISIBLE : View.GONE);
-        friendsTab.setAlpha(mode == Mode.FRIENDS ? 1f : 0.68f);
-        requestsTab.setAlpha(mode == Mode.REQUESTS ? 1f : 0.68f);
-        searchTab.setAlpha(mode == Mode.SEARCH ? 1f : 0.68f);
+        LauncherUi.mark(friendsTab, mode == Mode.FRIENDS);
+        LauncherUi.mark(requestsTab, mode == Mode.REQUESTS);
+        LauncherUi.mark(searchTab, mode == Mode.SEARCH);
+        TextView active = mode == Mode.FRIENDS ? friendsTab : mode == Mode.REQUESTS ? requestsTab : searchTab;
+        requireView().<TextView>findViewById(R.id.bui_social_title).setText(active.getText());
         rebuildRows();
         if (mode == Mode.SEARCH) searchInput.requestFocus();
     }
@@ -297,6 +320,7 @@ public class BattlySocialFragment extends Fragment {
 
         SocialHolder(@NonNull View itemView) {
             super(itemView);
+            LauncherMotion.press(itemView);
             avatar = itemView.findViewById(R.id.social_avatar);
             name = itemView.findViewById(R.id.social_name);
             detail = itemView.findViewById(R.id.social_detail);
@@ -315,10 +339,19 @@ public class BattlySocialFragment extends Fragment {
             secondary.setEnabled(true);
             primary.setOnClickListener(null);
             secondary.setOnClickListener(null);
+            itemView.setOnClickListener(null);
             itemView.setOnLongClickListener(null);
+            itemView.setClickable(row.kind == Row.KIND_FRIEND);
+            itemView.setLongClickable(row.kind == Row.KIND_FRIEND);
+            itemView.setFocusable(row.kind == Row.KIND_FRIEND);
+            name.setCompoundDrawablesRelative(null, null, null, null);
 
             if (row.kind == Row.KIND_FRIEND) {
                 BattlySocialApi.Friend friend = row.friend;
+                name.setCompoundDrawablePadding(LauncherUi.dp(name.getContext(), 4));
+                name.setCompoundDrawablesRelative(null, null, LauncherUi.icon(name.getContext(),
+                        R.drawable.bui_chevron_right, 15, LauncherUi.MINT), null);
+                itemView.setOnClickListener(v -> showFriendProfile(friend));
                 detail.setText(friendDetail(friend));
                 if (friend.server != null && friend.server.joinable) {
                     setActionText(primary, R.string.battly_social_join, R.drawable.ic_social_join);
@@ -416,6 +449,76 @@ public class BattlySocialFragment extends Fragment {
             return;
         }
         statusView.setText(R.string.battlyworlds_invite_no_room);
+    }
+
+    private void showFriendProfile(BattlySocialApi.Friend friend) {
+        if (friendProfile != null) return;
+        Dialog dialog = new Dialog(requireContext());
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_bui_friend);
+        dialog.setTitle(friend.username);
+        WardrobePreview preview = dialog.findViewById(R.id.friend_wardrobe_preview);
+        TextView heading = dialog.findViewById(R.id.friend_wardrobe_heading);
+        if (friend.premium) {
+            heading.setText(R.string.battly_plus_title);
+            heading.setCompoundDrawablesRelative(LauncherUi.icon(requireContext(),
+                    R.drawable.bui_sparkles, 18, LauncherUi.MINT), null, null, null);
+        }
+        TextView name = dialog.findViewById(R.id.friend_wardrobe_name);
+        name.setText(friend.username);
+        TextView status = dialog.findViewById(R.id.friend_wardrobe_status);
+        status.setText(friendDetail(friend));
+        status.setTextColor(friend.isOnline() ? LauncherUi.MINT : LauncherUi.MUTED);
+        View close = dialog.findViewById(R.id.friend_wardrobe_close);
+        LauncherMotion.press(close);
+        close.setOnClickListener(v -> dialog.dismiss());
+        Button invite = dialog.findViewById(R.id.friend_wardrobe_invite);
+        invite.setOnClickListener(v -> {
+            dialog.dismiss();
+            inviteFriend(friend);
+        });
+        if (friend.server != null && friend.server.joinable) {
+            Button join = dialog.findViewById(R.id.friend_wardrobe_join);
+            join.setVisibility(View.VISIBLE);
+            join.setOnClickListener(v -> {
+                dialog.dismiss();
+                BattlySocialManager.joinServer(requireActivity(), friend.server, friend.version);
+            });
+        } else {
+            invite.setBackgroundResource(R.drawable.bui_play);
+            invite.setTextColor(0xff0b2021);
+        }
+        invite.setCompoundDrawablesRelative(LauncherUi.icon(requireContext(), R.drawable.ic_social_add,
+                17, invite.getCurrentTextColor()), null, null, null);
+        dialog.setOnDismissListener(d -> {
+            preview.release();
+            if (friendProfile == dialog) friendProfile = null;
+        });
+        Window window = dialog.getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        friendProfile = dialog;
+        dialog.show();
+        View root = requireView().getRootView();
+        window.setLayout(Math.min(LauncherUi.dp(requireContext(), 590), Math.round(root.getWidth() * .94f)),
+                Math.min(LauncherUi.dp(requireContext(), 300), Math.round(root.getHeight() * .9f)));
+
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                String texture = BattlySkinApi.downloadCurrentSkinDataUri(friend.username);
+                Tools.runOnUiThread(() -> {
+                    if (friendProfile != dialog || !dialog.isShowing()) return;
+                    dialog.findViewById(R.id.friend_wardrobe_loading).setVisibility(View.GONE);
+                    preview.show(texture, null, null, false);
+                });
+            } catch (Exception ignored) {
+                Tools.runOnUiThread(() -> {
+                    if (friendProfile != dialog || !dialog.isShowing()) return;
+                    dialog.findViewById(R.id.friend_wardrobe_loading).setVisibility(View.GONE);
+                    preview.fallback(avatarCache.get(friend.username));
+                    dialog.findViewById(R.id.friend_wardrobe_error).setVisibility(View.VISIBLE);
+                });
+            }
+        });
     }
 
     private void showUsageStats() {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The settings rail assigns square bounds. Keep Discord's 127.14:96.36 aspect ratio. -->
+    <item android:width="17dp" android:height="12.88dp" android:gravity="center"
+        android:drawable="@drawable/ic_discord" />
+</layer-list>

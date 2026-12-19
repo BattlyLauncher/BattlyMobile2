@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">शैली</string>
+    <string name="control_style_all">सभी पर लागू करें</string>
+    <string name="control_style_accent">हाइलाइट का रंग</string>
+</resources>

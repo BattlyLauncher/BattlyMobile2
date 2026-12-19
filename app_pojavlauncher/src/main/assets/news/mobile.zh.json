@@ -1,5 +1,12 @@
 [
   {
+    "id": "31",
+    "title": "Battly Mobile 2.4.0",
+    "content": "首页和菜单焕然一新。去市场挑选皮肤，摆出 3D 造型，还能按名称搜索设置。\n\n**更新内容:**\n\n- Battly Replay + Studio：在游戏侧边菜单中把刚才的精彩瞬间保存为短片。在 Studio 里和好友一起摆姿势，拍张合照。\n- Battly Worlds：分享你世界里的模组和材质，不会改动好友的游戏实例。用 Microsoft 账号玩游戏？可以关联你的 Battly 账号。\n- Battly Workspace：按版本和模组加载器筛选，或直接导入模组、世界、光影、材质和数据包。Battly+ 支持排队安装。\n- 在市场预览按键布局，游戏中随时切换 PvP 配置。键鼠、手柄和 Horizon 的触控操作也有改进。\n- 修复了安装 Pixelmon、加载 Better MC 和进入 Horror OneBlock 世界时出现的问题。\n\n感谢大家分享游戏体验和改进建议！",
+    "author": "Battly Staff - 1ly4s0",
+    "publish_date": "2026-12-19 00:00:00"
+  },
+  {
     "id": "27",
     "title": "Battly Mobile 2.2.9现已推出",
     "content": "本次更新重点加强文件、整合包和外部插件的安全性。\n\n## 更新内容\n- 加强安装和导入整合包时的保护，防止其中的文件影响其他实例。\n- 修复文件共享权限。授予某个文件夹的访问权限不再允许访问其他文件夹。\n- 外部原生插件现在需要先在 Battly 中获得授权才能使用。\n- 加强 Discord 登录安全性，并改善 Android 重新创建界面时的登录恢复。\n- 整体稳定性和兼容性改进。\n\n已安装的外部插件需要在设置中重新授权一次。\n\n感谢大家持续反馈问题，帮助我们改进 Battly :heart:",

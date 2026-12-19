@@ -1,7 +1,6 @@
 package net.kdt.pojavlaunch.prefs.screens;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
@@ -18,12 +17,11 @@ import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceScreen;
 import androidx.preference.PreferenceViewHolder;
+import androidx.preference.SeekBarPreference;
 import androidx.recyclerview.widget.RecyclerView;
 
-import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
-import net.kdt.pojavlaunch.prefs.CustomSeekBarPreference;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 /**
@@ -45,44 +43,17 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat
         listView.setClipToPadding(false);
         listView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         listView.setPadding(dpToPx(SETTINGS_SIDE_PADDING_DP), dpToPx(8), dpToPx(SETTINGS_SIDE_PADDING_DP), dpToPx(28));
+        if (inHub()) {
+            listView.setPadding(0, 0, 0, dpToPx(12));
+            setDivider(new android.graphics.drawable.ColorDrawable(0x20ffffff));
+            setDividerHeight(1);
+        }
         stylePreferenceTree(getPreferenceScreen());
     }
 
     @Override
     public void onCreatePreferences(Bundle b, String str) {
         addPreferencesFromResource(R.xml.pref_main);
-        setupNotificationRequestPreference();
-
-        Preference showOnboardingPref = findPreference("show_onboarding_again");
-        if (showOnboardingPref != null) {
-            showOnboardingPref.setOnPreferenceClickListener(preference -> {
-                android.content.Intent intent = new android.content.Intent(requireContext(), net.kdt.pojavlaunch.onboarding.OnboardingActivity.class);
-                startActivity(intent);
-                return true;
-            });
-        }
-    }
-
-    private void setupNotificationRequestPreference() {
-        Preference mRequestNotificationPermissionPreference = requirePreference("notification_permission_request");
-        Preference mMicrophonePermissionPreference = requirePreference("microphone_permission_request");
-        Activity activity = getActivity();
-        if (activity instanceof LauncherActivity) {
-            LauncherActivity launcherActivity = (LauncherActivity) activity;
-            mRequestNotificationPermissionPreference.setVisible(!launcherActivity.checkForNotificationPermission());
-            mRequestNotificationPermissionPreference.setOnPreferenceClickListener(preference -> {
-                launcherActivity
-                        .askForNotificationPermission(() -> mRequestNotificationPermissionPreference.setVisible(false));
-                return true;
-            });
-            mMicrophonePermissionPreference.setVisible(!launcherActivity.checkForMicrophonePermission());
-            mMicrophonePermissionPreference.setOnPreferenceClickListener(preference -> {
-                launcherActivity.askForMicrophonePermission(() -> mMicrophonePermissionPreference.setVisible(false));
-                return true;
-            });
-        } else {
-            mRequestNotificationPermissionPreference.setVisible(false);
-        }
     }
 
     @Override
@@ -145,10 +116,19 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat
                                 || isSettingsHeader(next));
                     }
 
-                    stylePreferenceRow(holder, preference, isFirstInCategory, isLastInCategory);
+                    if (inHub() && "graphicsProfile".equals(preference.getKey()) && LauncherPreferenceFragment.this instanceof LauncherPreferenceVideoFragment) {
+                        ((LauncherPreferenceVideoFragment) LauncherPreferenceFragment.this).bindProfiles(
+                                (android.widget.LinearLayout) holder.itemView, (androidx.preference.ListPreference) preference);
+                    } else {
+                        stylePreferenceRow(holder, preference, isFirstInCategory, isLastInCategory);
+                    }
                 }
             }
         };
+    }
+
+    protected boolean inHub() {
+        return getParentFragment() instanceof net.kdt.pojavlaunch.fragments.SettingsHubFragment;
     }
 
     private void stylePreferenceTree(@Nullable Preference preference) {
@@ -156,14 +136,22 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat
             return;
         }
 
-        if (preference instanceof PreferenceCategory) {
+        if (preference instanceof androidx.preference.EditTextPreference) {
+            ((androidx.preference.EditTextPreference) preference).setDialogLayoutResource(R.layout.dialog_bui_preference_edit);
+        }
+
+        if (inHub() && "graphicsProfile".equals(preference.getKey())) {
+            preference.setLayoutResource(R.layout.preference_graphics_profiles);
+        } else if (inHub() && "resolutionRatio".equals(preference.getKey())) {
+            preference.setLayoutResource(R.layout.preference_hub_resolution);
+        } else if (preference instanceof PreferenceCategory) {
             preference.setLayoutResource(R.layout.preference_battly_category);
         } else if (isSettingsHeader(preference)) {
             preference.setLayoutResource(R.layout.preference_battly_header);
             preference.setSelectable(false);
             preference.setIconSpaceReserved(false);
-        } else if (!(preference instanceof CustomSeekBarPreference)) {
-            preference.setLayoutResource(R.layout.preference_battly_item);
+        } else if (!(preference instanceof SeekBarPreference)) {
+            preference.setLayoutResource(inHub() ? R.layout.preference_hub : R.layout.preference_battly_item);
             preference.setIconSpaceReserved(preference.getIcon() != null);
         } else {
             preference.setIconSpaceReserved(preference.getIcon() != null);
@@ -194,7 +182,14 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat
         if (preference instanceof PreferenceCategory) {
             itemView.setBackground(null);
             itemView.setPadding(0, 0, 0, 0);
-            layoutParams.topMargin = dpToPx(24);
+            layoutParams.topMargin = dpToPx(inHub() ? 8 : 24);
+            if (inHub() && this instanceof LauncherPreferenceVideoFragment) {
+                layoutParams.height = 0;
+                layoutParams.bottomMargin = 0;
+                layoutParams.topMargin = 0;
+                itemView.setLayoutParams(layoutParams);
+                return;
+            }
             layoutParams.bottomMargin = dpToPx(4);
             if (titleView != null) {
                 titleView.setAllCaps(true);
@@ -220,7 +215,10 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat
                 iconFrame.setVisibility(View.GONE);
             }
         } else {
-            if (isFirst && isLast) {
+            if (inHub()) {
+                itemView.setBackground(net.kdt.pojavlaunch.utils.LauncherUi.shape(requireContext(), 0, 0, 0));
+                layoutParams.bottomMargin = 0;
+            } else if (isFirst && isLast) {
                 itemView.setBackgroundResource(R.drawable.bg_battly_settings_item_single);
                 layoutParams.bottomMargin = 0;
             } else if (isFirst) {
@@ -257,6 +255,22 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat
                     }
                 }
             }
+        }
+        if (inHub() && "renderer".equals(preference.getKey()) && summaryView != null) {
+            android.widget.LinearLayout bar = (android.widget.LinearLayout) itemView;
+            if (summaryView.getParent() != bar) {
+                ((ViewGroup) summaryView.getParent()).removeView(summaryView);
+                bar.addView(summaryView, new android.widget.LinearLayout.LayoutParams(
+                        dpToPx(168), dpToPx(35)));
+            }
+            summaryView.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            summaryView.setTextSize(12);
+            summaryView.setTextColor(0xfff0f7fa);
+            summaryView.setBackground(net.kdt.pojavlaunch.utils.LauncherUi.shape(requireContext(),
+                    0xff172328, 0x35ffffff, 6));
+            summaryView.setPadding(dpToPx(10), 0, dpToPx(10), 0);
+            summaryView.setCompoundDrawablesRelative(null, null,
+                    net.kdt.pojavlaunch.utils.LauncherUi.icon(requireContext(), R.drawable.bui_chevron_down, 14, 0), null);
         }
         if (titleView != null && net.kdt.pojavlaunch.utils.NewFeatureBadge.isNewPreference(preference.getKey())) {
             titleView.setSingleLine(false);

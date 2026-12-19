@@ -20,9 +20,11 @@ import com.google.android.gms.ads.AdLoader;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.ResponseInfo;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
 
+import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 
@@ -30,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 
 public final class BattlyNativeAdHelper {
     private static final String TAG = "BattlyAds";
@@ -43,35 +46,71 @@ public final class BattlyNativeAdHelper {
     }
 
     public static void load(Activity activity, String unitId, Callback callback) {
-        if (activity == null || activity.isFinishing() || BattlyPlusManager.isPlus(activity)) {
-            Log.d(TAG, "Native ad skipped: unavailable activity or Battly+ account");
+        load(activity, unitId, () -> true, callback);
+    }
+
+    public static void load(Activity activity, String unitId, BooleanSupplier requestActive, Callback callback) {
+        boolean unavailable = activity == null || activity.isFinishing() || activity.isDestroyed();
+        if (unavailable || BattlyPlusManager.isPlus(activity)) {
+            if (BuildConfig.DEBUG) {
+                Log.d(TAG, "Native ad skipped: " + (unavailable ? "unavailable activity" : "Battly+ account"));
+            } else {
+                Log.d(TAG, "Native ad skipped: unavailable activity or Battly+ account");
+            }
             callback.onFailed();
             return;
         }
-        PojavApplication.sExecutorService.execute(() ->
-                MobileAds.initialize(activity.getApplicationContext(), status ->
-                        activity.runOnUiThread(() -> {
-                            if (activity.isFinishing() || activity.isDestroyed()) {
-                                Log.d(TAG, "Native ad cancelled: activity is closing");
-                                callback.onFailed();
-                                return;
+        Context context = activity.getApplicationContext();
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                MobileAds.initialize(context, status -> PojavApplication.sExecutorService.execute(
+                        () -> buildAndLoad(activity, unitId, requestActive, callback)));
+            } catch (RuntimeException error) {
+                Log.w(TAG, "Native ad initialization failed", error);
+                activity.runOnUiThread(callback::onFailed);
+            }
+        });
+    }
+
+    private static void buildAndLoad(Activity activity, String unitId, BooleanSupplier requestActive,
+                                     Callback callback) {
+        if (!requestActive.getAsBoolean() || activity.isFinishing() || activity.isDestroyed()) return;
+        try {
+            AdLoader loader = new AdLoader.Builder(activity, unitId)
+                    .forNativeAd(ad -> activity.runOnUiThread(() -> {
+                        if (!requestActive.getAsBoolean() || activity.isFinishing() || activity.isDestroyed()) {
+                            ad.destroy();
+                        } else {
+                            callback.onLoaded(ad);
+                        }
+                    }))
+                    .withAdListener(new com.google.android.gms.ads.AdListener() {
+                        @Override
+                        public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                            Log.w(TAG, "Native ad failed: " + error.getCode() + " " + error.getMessage());
+                            if (BuildConfig.DEBUG) {
+                                ResponseInfo response = error.getResponseInfo();
+                                Log.d(TAG, "Native ad failure: sdk=" + MobileAds.getVersion()
+                                        + ", domain=" + error.getDomain()
+                                        + ", responseId=" + (response == null ? null : response.getResponseId()));
                             }
-                            new AdLoader.Builder(activity, unitId)
-                                    .forNativeAd(ad -> activity.runOnUiThread(() -> {
-                                        if (activity.isFinishing() || activity.isDestroyed()) ad.destroy();
-                                        else callback.onLoaded(ad);
-                                    }))
-                                    .withAdListener(new com.google.android.gms.ads.AdListener() {
-                                        @Override
-                                        public void onAdFailedToLoad(@NonNull LoadAdError error) {
-                                            Log.w(TAG, "Native ad failed: " + error.getCode() + " "
-                                                    + error.getMessage());
-                                            activity.runOnUiThread(callback::onFailed);
-                                        }
-                                    })
-                                    .build()
-                                    .loadAd(new AdRequest.Builder().build());
-                        })));
+                            activity.runOnUiThread(callback::onFailed);
+                        }
+                    })
+                    .build();
+            activity.runOnUiThread(() -> {
+                if (!requestActive.getAsBoolean() || activity.isFinishing() || activity.isDestroyed()) return;
+                try {
+                    loader.loadAd(new AdRequest.Builder().build());
+                } catch (RuntimeException error) {
+                    Log.w(TAG, "Native ad request failed", error);
+                    callback.onFailed();
+                }
+            });
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Native ad loader could not be created", error);
+            activity.runOnUiThread(callback::onFailed);
+        }
     }
 
     public static NativeAdView createCompactView(Context context, NativeAd nativeAd) {
@@ -113,17 +152,7 @@ public final class BattlyNativeAdHelper {
         copy.addView(body);
         adView.setBodyView(body);
 
-        Button action = new Button(context);
-        action.setAllCaps(false);
-        action.setMinWidth(0);
-        action.setMinimumWidth(0);
-        action.setPadding(dp(context, 10), 0, dp(context, 10), 0);
-        action.setText(nativeAd.getCallToAction());
-        action.setTextSize(10);
-        action.setTextColor(0xFF0E1B24);
-        action.setBackground(round(context, 10, 0xFF8DEEDC, 0));
-        row.addView(action, new LinearLayout.LayoutParams(dp(context, 92), dp(context, 38)));
-        adView.setCallToActionView(action);
+        addCompactAction(context, nativeAd, adView, row, false);
         adView.setNativeAd(nativeAd);
         return adView;
     }
@@ -170,24 +199,38 @@ public final class BattlyNativeAdHelper {
         copy.addView(body);
         adView.setBodyView(body);
 
-        Button action = new Button(context);
-        action.setAllCaps(false);
-        action.setMinWidth(0);
-        action.setMinimumWidth(0);
-        action.setPadding(dp(context, 8), 0, dp(context, 8), 0);
-        action.setText(nativeAd.getCallToAction());
-        action.setTextSize(10);
-        action.setTextColor(0xFF0E1B24);
-        action.setBackground(round(context, 8, 0xFF8DEEDC, 0));
-        row.addView(action, new LinearLayout.LayoutParams(dp(context, 78), dp(context, 36)));
-        adView.setCallToActionView(action);
+        addCompactAction(context, nativeAd, adView, row, true);
         adView.setNativeAd(nativeAd);
         return adView;
     }
 
+    private static void addCompactAction(Context context, NativeAd nativeAd, NativeAdView adView,
+                                         LinearLayout row, boolean catalog) {
+        String label = nativeAd.getCallToAction();
+        if (label == null || label.trim().isEmpty()) return;
+        Button action = new Button(context);
+        action.setAllCaps(false);
+        action.setMinWidth(0);
+        action.setMinimumWidth(0);
+        int padding = dp(context, catalog ? 8 : 10);
+        action.setPadding(padding, 0, padding, 0);
+        action.setText(label);
+        action.setTextSize(10);
+        action.setTextColor(0xFF0E1B24);
+        action.setBackgroundTintList(null);
+        action.setBackground(round(context, catalog ? 8 : 10, 0xFF8DEEDC, 0));
+        row.addView(action, new LinearLayout.LayoutParams(
+                dp(context, catalog ? 78 : 92), dp(context, catalog ? 36 : 38)));
+        adView.setCallToActionView(action);
+    }
+
     public static List<Integer> randomAdPositions(int contentCount, int adCount, long seed) {
+        return randomAdPositions(contentCount, adCount, seed, 2);
+    }
+
+    public static List<Integer> randomAdPositions(int contentCount, int adCount, long seed, int columns) {
         if (contentCount <= 0 || adCount <= 0) return Collections.emptyList();
-        int rowCount = (contentCount + 1) / 2;
+        int rowCount = (contentCount + columns - 1) / columns;
         ArrayList<Integer> rows = new ArrayList<>();
         for (int row = rowCount > 1 ? 1 : 0; row <= rowCount; row++) rows.add(row);
         Collections.shuffle(rows, new Random(seed));
@@ -195,7 +238,7 @@ public final class BattlyNativeAdHelper {
         Collections.sort(rows);
         ArrayList<Integer> positions = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
-            positions.add(Math.min(contentCount + i, rows.get(i) * 2 + i));
+            positions.add(Math.min(contentCount + i, rows.get(i) * columns + i));
         }
         return positions;
     }

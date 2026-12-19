@@ -8,12 +8,16 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
 import com.kdt.SideDialogView;
 
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.customcontrols.handleview.ControlEditorPanel;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 public class ColorSelector extends SideDialogView implements HueSelectionListener, RectangleSelectionListener, AlphaSelectionListener, TextWatcher{
     private static final int ALPHA_MASK = ~(0xFF << 24);
@@ -22,6 +26,7 @@ public class ColorSelector extends SideDialogView implements HueSelectionListene
     private AlphaView mAlphaView;
     private ColorSideBySideView mColorView;
     private EditText mTextView;
+    private TextView mTitle;
 
     private ColorSelectionListener mColorSelectionListener;
     private final float[] mHueTemplate = new float[] {0,1,1};
@@ -55,13 +60,23 @@ public class ColorSelector extends SideDialogView implements HueSelectionListene
         mTextColors = mTextView.getTextColors();
         mAlphaView.setVisibility(mAlphaEnabled ? View.VISIBLE : View.GONE);
 
-        // Set elevation to show above other side dialogs.
-        // Jank, should be done better
-        View contentParent = mDialogContent.findViewById(R.id.side_dialog_scrollview);
-        if(contentParent != null) {
-            ViewGroup dialogLayout = (ViewGroup) mDialogContent.getParent();
-            dialogLayout.setElevation(11);
-            dialogLayout.setTranslationZ(11);
+        mTitle = ControlEditorPanel.style(mDialogContent, R.string.customctrl_background_color, R.drawable.bui_palette);
+        mTitle.setCompoundDrawablesRelative(mTitle.getCompoundDrawablesRelative()[0], null,
+                LauncherUi.icon(mTitle.getContext(), R.drawable.bui_check, 20, LauncherUi.MINT), null);
+        mTitle.setOnClickListener(v -> {
+            Tools.hideKeyboard(mTextView);
+            disappear(false);
+        });
+        View panel = (View) mDialogContent.getParent().getParent();
+        panel.setElevation(LauncherUi.dp(panel.getContext(), 12));
+        panel.bringToFront();
+        for (View control : new View[]{mHueView, mLuminosityIntensityView, mAlphaView}) {
+            control.setOnTouchListener((v, event) -> {
+                if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            });
         }
     }
 
@@ -77,7 +92,12 @@ public class ColorSelector extends SideDialogView implements HueSelectionListene
      * @param previousColor the desired ARGB color
      */
     public void show(boolean fromRight, int previousColor) {
+        show(fromRight, previousColor, mAlphaEnabled ? R.string.customctrl_background_color : R.string.customctrl_stroke_color);
+    }
+
+    public void show(boolean fromRight, int previousColor, int title) {
         appear(fromRight);
+        mTitle.setText(title);
         runColor(previousColor); // initialize
         dispatchColorChange(); // set the hex text
     }
@@ -117,7 +137,8 @@ public class ColorSelector extends SideDialogView implements HueSelectionListene
         int color = Color.HSVToColor(mAlphaSelected, mHsvSelected);
         mColorView.setColor(color);
         mWatch = false;
-        mTextView.setText(String.format("%08X",color));
+        mTextView.setTextColor(mTextColors);
+        mTextView.setText(String.format(java.util.Locale.ROOT, "%08X", color));
         notifyColorSelector(color);
     }
 
@@ -141,17 +162,21 @@ public class ColorSelector extends SideDialogView implements HueSelectionListene
 
     @Override
     public void afterTextChanged(Editable s) {
-        if(mWatch) {
-            try {
-                int color = Integer.parseInt(s.toString(), 16);
-                mTextView.setTextColor(mTextColors);
-                runColor(color);
-            }catch (NumberFormatException exception) {
-                mTextView.setTextColor(Color.RED);
-            }
-        }else{
+        if (!mWatch) {
             mWatch = true;
+            return;
         }
+        String hex = s.toString();
+        boolean valid = hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?");
+        if (!valid) {
+            mTextView.setTextColor(0xffffa4a4);
+            return;
+        }
+        int color = (int) Long.parseLong(hex, 16);
+        if (hex.length() == 6) color = setAlpha(color, 255);
+        mTextView.setTextColor(mTextColors);
+        runColor(color);
+        notifyColorSelector(color);
     }
 
     public void setColorSelectionListener(ColorSelectionListener listener){

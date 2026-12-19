@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Sprint ved kanten af joysticket</string>
+    <string name="joystick_sprint_threshold">Sprinttærskel: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Sprinttærskel</string>
+</resources>

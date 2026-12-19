@@ -74,7 +74,8 @@ public class CurseforgeApi implements ModpackApi{
         params.put("gameId", CURSEFORGE_MINECRAFT_GAME_ID);
         params.put("classId", getClassId(searchFilters));
         params.put("searchFilter", searchFilters.name);
-        params.put("sortField", CURSEFORGE_SORT_RELEVANCY);
+        params.put("sortField", searchFilters.order == SearchFilters.DOWNLOADS ? 6 :
+                searchFilters.order == SearchFilters.RECENT ? 11 : CURSEFORGE_SORT_RELEVANCY);
         params.put("sortOrder", "desc");
         if(searchFilters.mcVersion != null && !searchFilters.mcVersion.isEmpty())
             params.put("gameVersion", searchFilters.mcVersion);
@@ -185,7 +186,43 @@ public class CurseforgeApi implements ModpackApi{
     public ModItem getModById(int contentType, String projectId) {
         JsonObject response = mApiHandler.get("mods/" + projectId, JsonObject.class);
         JsonObject data = GsonJsonUtils.getJsonObjectSafe(response, "data");
+        return toProject(contentType, data, false);
+    }
+
+    ModItem getWorkspaceModById(int contentType, String projectId) {
+        JsonObject response = mApiHandler.get("mods/" + projectId, JsonObject.class);
+        return toProject(contentType, GsonJsonUtils.getJsonObjectSafe(response, "data"), true);
+    }
+
+    ModItem getModBySlug(int contentType, String slug) {
+        if (!supportsContentType(contentType)) return null;
+        SearchFilters filter = new SearchFilters();
+        filter.contentType = contentType;
+        HashMap<String, Object> params = new HashMap<>();
+        params.put("gameId", CURSEFORGE_MINECRAFT_GAME_ID);
+        params.put("classId", getClassId(filter));
+        params.put("slug", slug);
+        JsonArray matches = GsonJsonUtils.getJsonArraySafe(
+                mApiHandler.get("mods/search", params, JsonObject.class), "data");
+        if (matches == null) return null;
+        for (JsonElement match : matches) {
+            JsonObject data = match.getAsJsonObject();
+            if (slug.equalsIgnoreCase(GsonJsonUtils.getStringSafe(data, "slug"))) {
+                return toProject(contentType, data, true);
+            }
+        }
+        return null;
+    }
+
+    private static ModItem toProject(int contentType, JsonObject data, boolean workspaceSearch) {
         if (data == null) return null;
+        if (workspaceSearch) {
+            SearchFilters filter = new SearchFilters();
+            filter.contentType = contentType;
+            if (GsonJsonUtils.getIntSafe(data, "classId", -1) != getClassId(filter)) return null;
+            JsonElement distribution = data.get("allowModDistribution");
+            if (distribution != null && !distribution.isJsonNull() && !distribution.getAsBoolean()) return null;
+        }
         JsonObject logo = GsonJsonUtils.getJsonObjectSafe(data, "logo");
         String logoUrl = logo == null ? null : GsonJsonUtils.getStringSafe(logo, "thumbnailUrl");
         JsonArray screenshots = GsonJsonUtils.getJsonArraySafe(data, "screenshots");
@@ -368,7 +405,9 @@ public class CurseforgeApi implements ModpackApi{
             JsonObject dependency = dependencyElement.getAsJsonObject();
             int relationType = GsonJsonUtils.getIntSafe(dependency, "relationType", 1);
             String projectId = Integer.toString(GsonJsonUtils.getIntSafe(dependency, "modId", 0));
-            items.add(new ModDependency(projectId, projectId, relationType == 3));
+            if ((relationType == 3 || relationType == 2) && !"0".equals(projectId)) {
+                items.add(new ModDependency(projectId, projectId, relationType == 3));
+            }
         }
         return items.toArray(new ModDependency[0]);
     }
@@ -492,11 +531,29 @@ public class CurseforgeApi implements ModpackApi{
         JsonObject fallbackResponse = mApiHandler.get(String.format("mods/%s/files/%s", projectID, fileID), JsonObject.class);
         if (fallbackResponse != null && !fallbackResponse.get("data").isJsonNull()){
             JsonObject modData = fallbackResponse.get("data").getAsJsonObject();
-            int id = modData.get("id").getAsInt();
-            return String.format("https://edge.forgecdn.net/files/%s/%s/%s", id/1000, id % 1000, modData.get("fileName").getAsString());
+            long id = modData.get("id").getAsLong();
+            try {
+                return fallbackDownloadUrl(id, modData.get("fileName").getAsString());
+            } catch (IOException invalid) {
+                Log.w("CurseforgeApi", "Rejected invalid file metadata for " + fileID, invalid);
+                return null;
+            }
         }
 
         return null;
+    }
+
+    static String fallbackDownloadUrl(long id, String fileName) throws IOException {
+        net.kdt.pojavlaunch.utils.SafeFilePaths.requireFileName(fileName);
+        if (id <= 0) throw new IOException("Invalid CurseForge file ID");
+        try {
+            // Encode the filename as path data, not as a query or URL fragment.
+            return new java.net.URI("https", "edge.forgecdn.net",
+                    "/files/" + (id / 1000) + "/" + (id % 1000) + "/" + fileName,
+                    null).toASCIIString();
+        } catch (java.net.URISyntaxException invalid) {
+            throw new IOException("Invalid CurseForge filename", invalid);
+        }
     }
 
     private @Nullable String getDownloadSha1(long projectID, long fileID) {

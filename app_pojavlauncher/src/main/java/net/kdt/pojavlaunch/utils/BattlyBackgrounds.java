@@ -2,26 +2,32 @@ package net.kdt.pojavlaunch.utils;
 
 import static android.content.res.Configuration.ORIENTATION_LANDSCAPE;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.ImageDecoder;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.SwitchCompat;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.signature.ObjectKey;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -30,12 +36,17 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.Calendar;
 import java.util.Locale;
 
 public final class BattlyBackgrounds {
     public static final String PREF_SELECTED_BACKGROUND = "battly_selected_background";
     public static final String PREF_CUSTOM_BACKGROUND_PATH = "battly_custom_background_path";
     public static final String PREF_CUSTOM_BACKGROUND_MIME = "battly_custom_background_mime";
+    private static final String PREF_DYNAMIC = "battly_dynamic_home_enabled";
+    private static final String PREF_WEATHER = "battly_dynamic_home_weather";
+    private static final String PREF_HOLIDAYS = "battly_dynamic_home_holidays";
+    private static final String DYNAMIC_KEY = "dynamic_home";
     private static final String PREF_ONBOARDING_PROMPTED = "battly_background_onboarding_prompted";
     private static final String DEFAULT_KEY = "default";
     private static final String ANIMATED_KEY = "animated_plus";
@@ -76,6 +87,13 @@ public final class BattlyBackgrounds {
             return;
         }
         String selectedKey = getSelectedKey(context);
+        if (DYNAMIC_KEY.equals(selectedKey)) {
+            SharedPreferences settings = prefs(context);
+            DynamicHomeBackground.apply(target, settings.getInt(PREF_WEATHER, DynamicHomeBackground.CLEAR),
+                    settings.getBoolean(PREF_HOLIDAYS, false));
+            return;
+        }
+        DynamicHomeBackground.remove(target);
         if (CUSTOM_FILE_KEY.equals(selectedKey) && BattlyPlusManager.isPlus(context)) {
             File customFile = getCustomBackgroundFile(context);
             if (customFile.exists()) {
@@ -102,6 +120,7 @@ public final class BattlyBackgrounds {
 
     public static int getSelectedBackgroundRes(Context context) {
         String selectedKey = getSelectedKey(context);
+        if (DYNAMIC_KEY.equals(selectedKey)) return DynamicHomeBackground.landscape(Calendar.getInstance());
         for (BackgroundOption option : OPTIONS) {
             if (option.key.equals(selectedKey)) {
                 return option.drawableRes;
@@ -148,24 +167,37 @@ public final class BattlyBackgrounds {
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
             throw new IllegalStateException("Could not create backgrounds folder");
         }
-        deleteOldCustomBackgrounds(parent);
         File target = new File(parent, "custom-background." + extension);
-        try (InputStream inputStream = context.getContentResolver().openInputStream(sourceUri);
-             FileOutputStream outputStream = new FileOutputStream(target, false)) {
-            if (inputStream == null) {
-                throw new IllegalArgumentException("Could not open selected background");
+        File previous = getCustomBackgroundFile(context);
+        File pending = File.createTempFile("import-", ".tmp", parent);
+        try {
+            try (InputStream inputStream = context.getContentResolver().openInputStream(sourceUri);
+                 FileOutputStream outputStream = new FileOutputStream(pending)) {
+                if (inputStream == null) {
+                    throw new IllegalArgumentException("Could not open selected background");
+                }
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = inputStream.read(buffer)) != -1) {
+                    outputStream.write(buffer, 0, read);
+                }
             }
-            byte[] buffer = new byte[8192];
-            int read;
-            while ((read = inputStream.read(buffer)) != -1) {
-                outputStream.write(buffer, 0, read);
-            }
+            if (pending.length() == 0) throw new IllegalArgumentException("Empty background");
+            // Both paths share a directory. Only replace the old file once the copy is complete.
+            android.system.Os.rename(pending.getAbsolutePath(), target.getAbsolutePath());
+        } finally {
+            if (pending.exists()) pending.delete();
         }
         prefs(context).edit()
+                .putBoolean(PREF_DYNAMIC, false)
                 .putString(PREF_SELECTED_BACKGROUND, CUSTOM_FILE_KEY)
                 .putString(PREF_CUSTOM_BACKGROUND_PATH, target.getAbsolutePath())
                 .putString(PREF_CUSTOM_BACKGROUND_MIME, mime)
                 .apply();
+        if (!previous.equals(target) && parent.equals(previous.getParentFile())
+                && previous.getName().startsWith("custom-background.") && previous.isFile()) {
+            previous.delete();
+        }
     }
 
     public static boolean wasOnboardingPromptShown(Context context) {
@@ -223,23 +255,36 @@ public final class BattlyBackgrounds {
             return;
         }
         grid.removeAllViews();
-        int columns = context.getResources().getConfiguration().orientation == ORIENTATION_LANDSCAPE ? 3 : 2;
+        int width = context.getResources().getConfiguration().screenWidthDp;
+        int columns = width >= 1050 ? 4 : width >= 640 ? 3 : 2;
         grid.setColumnCount(columns);
+        if (grid.getId() == R.id.background_settings_grid) {
+            addHomeControls(context, grid, columns, livePreview, afterSelect, () -> {
+                if (grid.isAttachedToWindow()) {
+                    populateOptions(context, grid, livePreview, afterSelect, showToast, actionHandler);
+                }
+            });
+        }
+        int firstCard = grid.getChildCount();
         String selectedKey = getSelectedKey(context);
         for (int i = 0; i < OPTIONS.length; i++) {
             BackgroundOption option = OPTIONS[i];
-            LinearLayout card = createOptionCard(context, option, option.key.equals(selectedKey));
+            View card = LayoutInflater.from(context).inflate(R.layout.item_bui_background, grid, false);
+            bindOption(context, card, option);
+            markOption(card, option.key.equals(selectedKey));
             GridLayout.LayoutParams cardParams = new GridLayout.LayoutParams();
             cardParams.width = 0;
-            cardParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            cardParams.height = dp(context, width >= 820 ? 104 : 90);
             cardParams.columnSpec = GridLayout.spec(i % columns, 1f);
-            cardParams.rowSpec = GridLayout.spec(i / columns);
-            cardParams.setMargins(dp(context, 5), dp(context, 5), dp(context, 5), dp(context, 5));
+            cardParams.rowSpec = GridLayout.spec(firstCard + i / columns);
+            int gap = dp(context, 4);
+            cardParams.setMargins(gap, gap, gap, gap);
             grid.addView(card, cardParams);
 
             card.setOnClickListener(v -> {
                 if (option.plusOnly && !BattlyPlusManager.isPlus(context)) {
                     BattlyPlusManager.refreshAsync(context, plus -> {
+                        if (!v.isAttachedToWindow()) return;
                         if (!plus) {
                             Toast.makeText(context, R.string.battly_plus_required, Toast.LENGTH_SHORT).show();
                             return;
@@ -264,9 +309,15 @@ public final class BattlyBackgrounds {
             }
             return;
         }
-        prefs(context).edit().putString(PREF_SELECTED_BACKGROUND, option.key).apply();
+        boolean wasDynamic = prefs(context).getBoolean(PREF_DYNAMIC, false);
+        prefs(context).edit().putBoolean(PREF_DYNAMIC, false)
+                .putString(PREF_SELECTED_BACKGROUND, option.key).apply();
         applySelectedBackground(context, livePreview);
-        populateOptions(context, grid, livePreview, null, false, actionHandler);
+        if (wasDynamic) {
+            populateOptions(context, grid, livePreview, afterSelect, showToast, actionHandler);
+        } else {
+            markSelection(grid, option.key);
+        }
         if (showToast) {
             Toast.makeText(context, R.string.battly_background_applied, Toast.LENGTH_SHORT).show();
         }
@@ -275,98 +326,152 @@ public final class BattlyBackgrounds {
         }
     }
 
-    private static LinearLayout createOptionCard(Context context, BackgroundOption option, boolean selected) {
-        LinearLayout card = new LinearLayout(context);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(context, 8), dp(context, 8), dp(context, 8), dp(context, 10));
-        card.setBackground(makeOptionBackground(context, selected, option.plusOnly));
-        card.setClickable(true);
-        card.setFocusable(true);
+    private static void addHomeControls(Context context, GridLayout grid, int columns,
+            @Nullable ImageView livePreview, @Nullable Runnable afterSelect, Runnable refreshGrid) {
+        SharedPreferences settings = prefs(context);
+        LinearLayout controls = new LinearLayout(context);
+        controls.setOrientation(LinearLayout.VERTICAL);
+        GridLayout.LayoutParams params = new GridLayout.LayoutParams(
+                GridLayout.spec(0), GridLayout.spec(0, columns, GridLayout.FILL));
+        params.width = 0;
+        int gap = dp(context, 4);
+        params.setMargins(gap, 0, gap, gap);
+        grid.addView(controls, params);
 
-        FrameLayout previewFrame = new FrameLayout(context);
-        card.addView(previewFrame, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(context, option.plusOnly ? 92 : 84)));
+        SwitchCompat enabled = homeSwitch(context, R.string.battly_dynamic_home_title,
+                settings.getBoolean(PREF_DYNAMIC, false));
+        enabled.setCompoundDrawablesRelative(
+                LauncherUi.icon(context, R.drawable.bui_sparkles, 18, LauncherUi.MINT), null, null, null);
+        enabled.setCompoundDrawablePadding(dp(context, 9));
+        controls.addView(enabled);
 
-        ImageView preview = new ImageView(context);
-        if (option.customPicker && getCustomBackgroundFile(context).exists() && !isCustomVideoSelected(context)) {
-            preview.setImageURI(Uri.fromFile(getCustomBackgroundFile(context)));
-        } else {
-            preview.setImageResource(option.drawableRes);
+        LinearLayout options = new LinearLayout(context);
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.setVisibility(enabled.isChecked() ? View.VISIBLE : View.GONE);
+        controls.addView(options);
+        TextView schedule = LauncherUi.label(context, context.getString(R.string.battly_dynamic_home_schedule),
+                12, LauncherUi.MUTED);
+        schedule.setMaxLines(Integer.MAX_VALUE);
+        schedule.setPadding(0, 0, 0, dp(context, 8));
+        options.addView(schedule);
+
+        Runnable apply = () -> {
+            applySelectedBackground(context, livePreview);
+            if (afterSelect != null) afterSelect.run();
+        };
+        enabled.setOnCheckedChangeListener((button, checked) -> {
+            settings.edit().putBoolean(PREF_DYNAMIC, checked).apply();
+            options.setVisibility(checked ? View.VISIBLE : View.GONE);
+            markSelection(grid, getSelectedKey(context));
+            apply.run();
+        });
+
+        RadioGroup weather = new RadioGroup(context);
+        weather.setOrientation(LinearLayout.HORIZONTAL);
+        weather.setBackground(LauncherUi.shape(context, 0x30000000, 0x20ffffff, 6));
+        options.addView(weather);
+        int[] labels = {R.string.battly_dynamic_home_clear, R.string.battly_dynamic_home_rain,
+                R.string.battly_dynamic_home_snow};
+        int current = settings.getInt(PREF_WEATHER, DynamicHomeBackground.CLEAR);
+        for (int i = 0; i < labels.length; i++) {
+            RadioButton item = new RadioButton(context);
+            item.setId(View.generateViewId());
+            item.setButtonDrawable(null);
+            item.setGravity(Gravity.CENTER);
+            item.setText(labels[i]);
+            item.setTextSize(13);
+            item.setMinHeight(dp(context, 48));
+            item.setPadding(gap, gap, gap, gap);
+            weather.addView(item, new RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+            item.setChecked(i == current);
+            LauncherUi.mark(item, item.isChecked());
         }
-        preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        preview.setBackground(makeRound(context, 18, 0x33122331, 0));
-        preview.setClipToOutline(true);
-        previewFrame.addView(preview, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
+        weather.setOnCheckedChangeListener((group, checkedId) -> {
+            RadioButton checked = group.findViewById(checkedId);
+            if (checked == null) return;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                RadioButton item = (RadioButton) group.getChildAt(i);
+                LauncherUi.mark(item, item == checked);
+            }
+            settings.edit().putInt(PREF_WEATHER, group.indexOfChild(checked)).apply();
+            apply.run();
+        });
 
-        if (option.plusOnly) {
-            TextView plusBadge = new TextView(context);
-            plusBadge.setText(R.string.battly_plus_title);
-            plusBadge.setTextColor(BattlyPlusManager.isPlus(context) ? 0xFF0A2D34 : 0xFFFFD65A);
-            plusBadge.setTextSize(10);
-            plusBadge.setTypeface(Typeface.DEFAULT_BOLD);
-            plusBadge.setGravity(Gravity.CENTER);
-            plusBadge.setPadding(dp(context, 9), dp(context, 4), dp(context, 9), dp(context, 4));
-            plusBadge.setBackground(makeRound(context, 999,
-                    BattlyPlusManager.isPlus(context) ? 0xFF8DEEDC : 0x7713212F,
-                    BattlyPlusManager.isPlus(context) ? 0 : 0x66FFD65A));
-            FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.END);
-            badgeParams.setMargins(0, dp(context, 8), dp(context, 8), 0);
-            previewFrame.addView(plusBadge, badgeParams);
+        SwitchCompat holidays = homeSwitch(context, R.string.battly_dynamic_home_holidays,
+                settings.getBoolean(PREF_HOLIDAYS, false));
+        options.addView(holidays);
+        holidays.setOnCheckedChangeListener((button, checked) -> {
+            settings.edit().putBoolean(PREF_HOLIDAYS, checked).apply();
+            apply.run();
+        });
+
+        if (context instanceof Activity) {
+            TextView memories = LauncherUi.label(context, context.getString(R.string.memories_title),
+                    13, 0xffffffff);
+            memories.setCompoundDrawablesRelative(LauncherUi.icon(context, R.drawable.bui_history,
+                    18, LauncherUi.MINT), null, LauncherUi.icon(context,
+                    R.drawable.bui_chevron_right, 18, LauncherUi.MUTED), null);
+            memories.setCompoundDrawablePadding(dp(context, 9));
+            memories.setMinHeight(dp(context, 48));
+            memories.setBackground(LauncherUi.shape(context, 0, 0, 6));
+            memories.setFocusable(true);
+            LauncherMotion.press(memories);
+            memories.setOnClickListener(v -> BattlyMemories.show((Activity) context, refreshGrid));
+            controls.addView(memories);
         }
+    }
 
-        if (selected) {
-            TextView selectedBadge = new TextView(context);
-            selectedBadge.setText(R.string.battly_background_active_badge);
-            selectedBadge.setTextColor(0xFF0A2D34);
-            selectedBadge.setTextSize(10);
-            selectedBadge.setTypeface(Typeface.DEFAULT_BOLD);
-            selectedBadge.setGravity(Gravity.CENTER);
-            selectedBadge.setPadding(dp(context, 8), dp(context, 4), dp(context, 8), dp(context, 4));
-            selectedBadge.setBackground(makeRound(context, 999, 0xFF8DEEDC, 0));
-            FrameLayout.LayoutParams selectedParams = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM | Gravity.START);
-            selectedParams.setMargins(dp(context, 8), 0, 0, dp(context, 8));
-            previewFrame.addView(selectedBadge, selectedParams);
+    private static SwitchCompat homeSwitch(Context context, int label, boolean checked) {
+        SwitchCompat toggle = new SwitchCompat(context);
+        toggle.setText(label);
+        toggle.setTextColor(0xffffffff);
+        toggle.setTextSize(13);
+        toggle.setGravity(Gravity.CENTER_VERTICAL);
+        toggle.setMinHeight(dp(context, 48));
+        toggle.setSwitchPadding(dp(context, 8));
+        toggle.setBackground(LauncherUi.shape(context, 0, 0, 6));
+        toggle.setChecked(checked);
+        return toggle;
+    }
+
+    private static void markSelection(GridLayout grid, String selectedKey) {
+        int firstCard = grid.getChildCount() - OPTIONS.length;
+        for (int i = 0; i < OPTIONS.length; i++) {
+            markOption(grid.getChildAt(firstCard + i), OPTIONS[i].key.equals(selectedKey));
         }
+    }
 
-        TextView label = new TextView(context);
+    private static void bindOption(Context context, View card, BackgroundOption option) {
+        LauncherMotion.press(card);
+        TextView label = card.findViewById(R.id.bui_wallpaper_label);
         label.setText(getLabel(context, option));
-        label.setTextColor(0xFFFFFFFF);
-        label.setTextSize(13);
-        label.setTypeface(Typeface.DEFAULT_BOLD);
-        label.setMaxLines(1);
-        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        labelParams.setMargins(dp(context, 2), dp(context, 8), dp(context, 2), 0);
-        card.addView(label, labelParams);
-
         if (option.plusOnly) {
-            TextView badge = new TextView(context);
-            badge.setText(BattlyPlusManager.isPlus(context)
-                    ? R.string.battly_plus_included
-                    : R.string.battly_plus_locked);
-            badge.setTextColor(BattlyPlusManager.isPlus(context) ? 0xFF8BE7D4 : 0xFFFFD65A);
-            badge.setTextSize(11);
-            badge.setMaxLines(1);
-            LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            badgeParams.setMargins(dp(context, 2), dp(context, 2), dp(context, 2), 0);
-            card.addView(badge, badgeParams);
+            card.findViewById(R.id.bui_wallpaper_plus).setVisibility(View.VISIBLE);
             if (!BattlyPlusManager.isPlus(context)) {
-                card.setAlpha(0.62f);
+                card.setContentDescription(label.getText() + ", " + context.getString(R.string.battly_plus_locked));
             }
         }
-        return card;
+        if (option.animated) card.setTag("animated");
+        if (option.customPicker) card.setTag("custom");
+        ImageView image = card.findViewById(R.id.bui_wallpaper_image);
+        File file = option.customPicker ? getCustomBackgroundFile(context) : null;
+        if (file != null && file.isFile() && BattlyPlusManager.isPlus(context)) {
+            Glide.with(context).asBitmap().load(file).signature(new ObjectKey(file.lastModified()))
+                    .centerCrop().error(option.drawableRes).into(image);
+        } else {
+            Glide.with(context).asBitmap().load(option.drawableRes).centerCrop().into(image);
+        }
+    }
+
+    private static void markOption(View card, boolean selected) {
+        Context context = card.getContext();
+        card.setSelected(selected);
+        card.setBackground(LauncherUi.shape(context, selected ? LauncherUi.MINT : 0x24ffffff, 0, 8));
+        View check = card.findViewById(R.id.bui_wallpaper_check);
+        check.setVisibility(selected ? View.VISIBLE : View.GONE);
+        if (selected) check.setBackground(LauncherUi.shape(context, LauncherUi.MINT, 0, 11));
+        TextView label = card.findViewById(R.id.bui_wallpaper_label);
+        label.setTextColor(selected ? LauncherUi.MINT : 0xffffffff);
     }
 
     private static CharSequence getLabel(Context context, BackgroundOption option) {
@@ -383,6 +488,8 @@ public final class BattlyBackgrounds {
     }
 
     private static String getSelectedKey(Context context) {
+        // Keep the original selection intact, including a Plus file or slideshow.
+        if (prefs(context).getBoolean(PREF_DYNAMIC, false)) return DYNAMIC_KEY;
         String selectedKey = prefs(context).getString(PREF_SELECTED_BACKGROUND, DEFAULT_KEY);
         if ((ANIMATED_KEY.equals(selectedKey) || CUSTOM_FILE_KEY.equals(selectedKey))
                 && !BattlyPlusManager.isPlus(context)) {
@@ -479,17 +586,6 @@ public final class BattlyBackgrounds {
         return Tools.isValidString(mime) ? mime : "image/*";
     }
 
-    private static void deleteOldCustomBackgrounds(File parent) {
-        File[] files = parent == null ? null : parent.listFiles((dir, name) -> name.startsWith("custom-background"));
-        if (files == null) {
-            return;
-        }
-        for (File file : files) {
-            //noinspection ResultOfMethodCallIgnored
-            file.delete();
-        }
-    }
-
     private static SharedPreferences prefs(Context context) {
         if (LauncherPreferences.DEFAULT_PREF != null) {
             return LauncherPreferences.DEFAULT_PREF;
@@ -499,29 +595,6 @@ public final class BattlyBackgrounds {
 
     private static int dp(Context context, int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
-    }
-
-    private static GradientDrawable makeOptionBackground(Context context, boolean selected, boolean plusOnly) {
-        GradientDrawable drawable = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{
-                        selected ? 0xD11B3D46 : plusOnly ? 0xC0193040 : 0xAE132232,
-                        selected ? 0xB8132232 : 0x99101D2A
-                });
-        drawable.setCornerRadius(dp(context, 24));
-        drawable.setStroke(dp(context, selected ? 2 : 1),
-                selected ? 0xFF8DEEDC : plusOnly ? 0x44FFD65A : 0x2CB9D6E8);
-        return drawable;
-    }
-
-    private static GradientDrawable makeRound(Context context, int radiusDp, int fill, int stroke) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(fill);
-        drawable.setCornerRadius(dp(context, radiusDp));
-        if (stroke != 0) {
-            drawable.setStroke(dp(context, 1), stroke);
-        }
-        return drawable;
     }
 
     private static final class BackgroundOption {

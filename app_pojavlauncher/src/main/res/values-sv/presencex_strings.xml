@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX kunde inte ta emot aktiviteten. Kontrollera kopplingen i PresenceX.</string>
+    <string name="presencex_link">Länka PresenceX</string>
+    <string name="presencex_enabled">Dela Battly-aktivitet</string>
+    <string name="presencex_world">Dela världsnamn</string>
+    <string name="presencex_server">Dela serveradresser</string>
+    <string name="presencex_open">Öppna PresenceX</string>
+    <string name="presencex_unlink">Koppla från PresenceX</string>
+    <string name="presencex_linked">Länkad</string>
+    <string name="presencex_not_linked">Inte länkad</string>
+    <string name="presencex_unavailable">PresenceX saknas, är inte tillgängligt eller är inte kompatibelt</string>
+    <string name="presencex_intro_title">Ta ditt spel till Discord</string>
+    <string name="presencex_intro_body">Låt dina vänner se att du spelar Minecraft, även från mobilen. Koppla Battly till PresenceX så visar din Discord-profil ditt spel medan du spelar.\n\nBåda apparna är från TECNO BROS Studios och fungerar nu tillsammans. Du väljer själv om du också vill dela världsnamnet eller servern.</string>
+    <string name="presencex_install">Installera PresenceX</string>
+    <string name="presencex_later">Inte nu</string>
+    <string name="presencex_description">Installera PresenceX, logga in på Discord där och kom sedan tillbaka hit för att länka Battly. Dina inloggningsuppgifter för Discord stannar i PresenceX.</string>
+    <string name="presencex_enabled_summary">Uppdaterar din Discord-aktivitet medan du spelar och återställer din tidigare status när du lämnar Minecraft.</string>
+    <string name="presencex_world_summary">Av som standard. Tillåt att världsnamn visas på Discord.</string>
+    <string name="presencex_server_summary">Av som standard. Tillåt att serveradresser visas på Discord.</string>
+    <string name="presencex_unlink_confirm">Koppla från Battly från PresenceX? Battly slutar uppdatera din Discord-aktivitet. Du kan länka dem igen när som helst.</string>
+</resources>

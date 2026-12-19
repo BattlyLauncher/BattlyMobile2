@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Obbligatorio</string>
+    <string name="workspace_dep_optional">Facoltativo</string>
+    <string name="workspace_dep_missing">Nessuna versione compatibile</string>
+    <string name="workspace_dep_warning">Mancano alcune dipendenze. La modalità potrebbe non funzionare.</string>
+</resources>

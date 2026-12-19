@@ -7,6 +7,7 @@ import android.view.Display;
 import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,10 @@ public final class DisplayRefreshRateUtils {
 
     public static float getMaximumSupportedRefreshRate(@Nullable Display display) {
         if (display == null) return 0f;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return FramePacingPolicy.selectSurfaceFrameRate(display.getRefreshRate(), null,
+                    display.getSupportedRefreshRates());
+        }
         Display.Mode currentMode = display.getMode();
         float currentRate = currentMode.getRefreshRate();
         float[] alternatives = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -48,14 +53,15 @@ public final class DisplayRefreshRateUtils {
 
         WindowManager.LayoutParams attributes = activity.getWindow().getAttributes();
         attributes.preferredRefreshRate = targetRate;
-        int preferredModeId = preferredModeId(display, display.getMode(), targetRate);
-        if (preferredModeId != 0) {
-            attributes.preferredDisplayModeId = preferredModeId;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            int preferredModeId = preferredModeId(display, display.getMode(), targetRate);
+            if (preferredModeId != 0) attributes.preferredDisplayModeId = preferredModeId;
         }
         activity.getWindow().setAttributes(attributes);
         return targetRate;
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
     private static float[] ratesAtCurrentResolution(Display display, Display.Mode currentMode) {
         List<Float> rates = new ArrayList<>();
         // This API is deprecated in favor of Display.Mode, but Samsung can hide high-refresh
@@ -80,6 +86,7 @@ public final class DisplayRefreshRateUtils {
         rates.add(candidate);
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
     private static int preferredModeId(Display display, Display.Mode currentMode, float targetRate) {
         for (Display.Mode mode : display.getSupportedModes()) {
             if (sameResolution(mode, currentMode)
@@ -90,6 +97,7 @@ public final class DisplayRefreshRateUtils {
         return 0;
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
     private static boolean sameResolution(Display.Mode first, Display.Mode second) {
         return first.getPhysicalWidth() == second.getPhysicalWidth()
                 && first.getPhysicalHeight() == second.getPhysicalHeight();

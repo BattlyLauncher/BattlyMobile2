@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Silnik natywny · Eksperymentalny</string>
+    <string name="horizon_compatibility">Eksperymentalny silnik Android. Mody Fabric i Forge nie są obsługiwane. Obsługa gamepada jest niekompletna.</string>
+    <string name="horizon_unavailable">W tej kompilacji lub urządzeniu Android nie można uruchomić Horizon.</string>
+</resources>

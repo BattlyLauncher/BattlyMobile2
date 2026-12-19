@@ -18,6 +18,8 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.gson.JsonSyntaxException;
 import com.kdt.pickafile.FileListView;
@@ -38,6 +40,7 @@ import net.kdt.pojavlaunch.customcontrols.handleview.ActionRow;
 import net.kdt.pojavlaunch.customcontrols.handleview.ControlHandleView;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 import java.io.File;
 import java.io.IOException;
@@ -54,6 +57,7 @@ public class ControlLayout extends FrameLayout {
 	private List<ControlInterface> mButtons;
 	private boolean mModifiable = false;
 	private boolean mIsModified;
+	private String editorSnapshot;
 	private boolean mControlVisible = false;
 
 	private EditControlSideDialog mControlDialog = null;
@@ -61,6 +65,45 @@ public class ControlLayout extends FrameLayout {
 	private ControlButtonMenuListener mMenuListener;
 	public ActionRow mActionRow = null;
 	public String mLayoutFileName;
+	private String loadedPath;
+	private SmartInputProfiles inputProfiles;
+
+	public void bindInputProfiles(androidx.lifecycle.LifecycleOwner owner, Runnable refreshMenu) {
+		if (inputProfiles != null || loadedPath == null) return;
+		inputProfiles = new SmartInputProfiles(this, loadedPath, refreshMenu);
+		owner.getLifecycle().addObserver(inputProfiles);
+	}
+
+	public void observeInput(android.view.InputEvent event) {
+		if (inputProfiles != null) inputProfiles.observe(event);
+	}
+
+	@Override public boolean dispatchTouchEvent(MotionEvent event) {
+		if (inputProfiles != null) inputProfiles.onTouch(event);
+		return super.dispatchTouchEvent(event);
+	}
+
+	public String loadedProfile() {
+		return loadedPath;
+	}
+
+	void installProfile(CustomControls layout, String path) {
+		CustomControls previous = mLayout;
+		try {
+			loadLayout(layout, true);
+			updateLoadedFileName(path);
+		} catch (RuntimeException error) {
+			Log.w("ControlLayout", "Cannot switch input profile", error);
+			if (previous == mLayout) return;
+			mButtons = null;
+			loadLayout(previous, true);
+		}
+		setControlVisible(mControlVisible);
+	}
+
+	public interface ProfileSelected {
+		void onSelected(String path);
+	}
 
 	public ControlLayout(Context ctx) {
 		super(ctx);
@@ -83,6 +126,10 @@ public class ControlLayout extends FrameLayout {
 	}
 
 	public void loadLayout(CustomControls controlLayout) {
+		loadLayout(controlLayout, false);
+	}
+
+	private void loadLayout(CustomControls controlLayout, boolean switching) {
 		boolean sanitizedModified = false;
 		if(controlLayout != null) {
 			sanitizedModified = LayoutSanitizer.sanitizeLayout(controlLayout);
@@ -92,13 +139,13 @@ public class ControlLayout extends FrameLayout {
 			addView(mActionRow);
 		}
 
-		removeAllButtons();
-		if(mLayout != null) {
+		removeAllButtons(switching);
+		if(!switching && mLayout != null) {
 			mLayout.mControlDataList = null;
 			mLayout = null;
 		}
 
-		System.gc();
+		if (!switching) System.gc();
 		mapTable.clear();
 
 		// Cleanup buttons only when input layout is null
@@ -126,6 +173,7 @@ public class ControlLayout extends FrameLayout {
 		mLayout.scaledAt = LauncherPreferences.PREF_BUTTONSIZE;
 
 		setModified(sanitizedModified);
+		if (mModifiable) editorSnapshot = Tools.GLOBAL_GSON.toJson(mLayout);
 		mButtons = null;
 		getButtonChildren(); // Force refresh
 	} // loadLayout
@@ -229,18 +277,19 @@ public class ControlLayout extends FrameLayout {
 	}
 
 
-	private void removeAllButtons() {
+	private void removeAllButtons(boolean switching) {
 		for(ControlInterface button : getButtonChildren()){
 			removeView(button.getControlView());
 		}
 
-		System.gc();
+		if (!switching) System.gc();
 		//i wanna be sure that all the removed Views will be removed after a reload
 		//because if frames will slowly go down after many control changes it will be warm and bad
 	}
 
 	public void saveLayout(String path) throws Exception {
 		mLayout.save(path);
+		if (mModifiable) editorSnapshot = Tools.GLOBAL_GSON.toJson(mLayout);
 		setModified(false);
 	}
 
@@ -267,10 +316,13 @@ public class ControlLayout extends FrameLayout {
 	}
 
 	public void setModifiable(boolean isModifiable) {
+		if (isModifiable && !mModifiable) editorSnapshot = Tools.GLOBAL_GSON.toJson(mLayout);
+		if (!isModifiable) editorSnapshot = null;
 		if(!isModifiable && mModifiable){
 			removeEditWindow();
 		}
 		mModifiable = isModifiable;
+		if (!isModifiable && inputProfiles != null) inputProfiles.editorClosed();
 		if(isModifiable){
 			// In edit mode, all controls have to be shown
 			for(ControlInterface button : getButtonChildren()){
@@ -286,6 +338,37 @@ public class ControlLayout extends FrameLayout {
 	public void setModified(boolean isModified) {
 		mIsModified = isModified;
 	}
+
+    private volatile int replayRevision;
+
+    @Override @androidx.annotation.RequiresApi(26)
+    public void onDescendantInvalidated(View child, View target) {
+        // A TextureView also invalidates this layout on every Minecraft frame.
+        if (child instanceof ControlInterface) replayRevision++;
+        super.onDescendantInvalidated(child, target);
+    }
+
+    public int replayRevision() {
+        return replayRevision;
+    }
+
+    // Only draw touch controls, never the menu, keyboard or the game surface itself.
+    public void drawReplayControls(android.graphics.Canvas target) {
+        if (getModifiable() || getWidth() == 0 || getHeight() == 0 || !isShown()) return;
+        int state = target.save();
+        try {
+            target.scale((float) target.getWidth() / getWidth(), (float) target.getHeight() / getHeight());
+            long time = getDrawingTime();
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                if (child instanceof ControlInterface && child.getVisibility() == VISIBLE && child.getAlpha() > 0) {
+                    drawChild(target, child, time);
+                }
+            }
+        } finally {
+            target.restoreToCount(state);
+        }
+    }
 
 	public List<ControlInterface> getButtonChildren(){
 		if(mModifiable || mButtons == null){
@@ -414,17 +497,16 @@ public class ControlLayout extends FrameLayout {
 	@SuppressLint("ClickableViewAccessibility")
 	@Override
 	public boolean onTouchEvent(MotionEvent event) {
-		if (mModifiable && event.getActionMasked() != MotionEvent.ACTION_UP || mControlDialog == null)
+		if (!mModifiable || event.getActionMasked() != MotionEvent.ACTION_UP || mControlDialog == null)
 			return true;
 
-		InputMethodManager imm = (InputMethodManager) getContext().getSystemService(INPUT_METHOD_SERVICE);
-
-		// When the input window cannot be hidden, it returns false
-		if(!imm.hideSoftInputFromWindow(getWindowToken(), 0)){
-			if(mControlDialog.disappearLayer()){
-				mActionRow.setFollowedButton(null);
-				mHandleView.hide();
-			}
+		// hideSoftInputFromWindow reports that a request was sent, not whether the IME was open.
+		WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(this);
+		if (insets != null && insets.isVisible(WindowInsetsCompat.Type.ime())) {
+			Tools.hideKeyboard(this);
+		} else if (mControlDialog.disappearLayer()) {
+			if (mActionRow != null) mActionRow.setFollowedButton(null);
+			if (mHandleView != null) mHandleView.hide();
 		}
 		return true;
 	}
@@ -475,8 +557,13 @@ public class ControlLayout extends FrameLayout {
 		return mGameSurface;
 	}
 
+	private boolean hasPendingChanges() {
+		// Dragging a control can change its coordinates without calling setModified.
+		return mIsModified || (editorSnapshot != null && !editorSnapshot.equals(Tools.GLOBAL_GSON.toJson(mLayout)));
+	}
+
 	public void askToExit(EditorExitable editorExitable) {
-		if(mIsModified) {
+		if(hasPendingChanges()) {
 			openSaveDialog(editorExitable);
 		}else{
 			openExitDialog(editorExitable);
@@ -484,6 +571,7 @@ public class ControlLayout extends FrameLayout {
 	}
 
 	public void updateLoadedFileName(String path) {
+		loadedPath = path;
 		path = path.replace(Tools.CTRLMAP_PATH, ".");
 		path = path.substring(0, path.length() - 5);
 		mLayoutFileName = path;
@@ -532,7 +620,7 @@ public class ControlLayout extends FrameLayout {
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.BattlyDialog);
 		builder.setTitle(R.string.global_save);
-		builder.setView(edit);
+		builder.setView(LauncherUi.dialogField(edit));
 		builder.setPositiveButton(android.R.string.ok, null);
 		builder.setNegativeButton(android.R.string.cancel, null);
 		if(editorExitable != null) builder.setNeutralButton(R.string.global_save_and_exit, null);
@@ -545,6 +633,84 @@ public class ControlLayout extends FrameLayout {
 					.setOnClickListener(new OnClickExitListener(dialog, edit, editorExitable));
 		});
 		dialog.show();
+	}
+
+	public void openProfiles(ProfileSelected selected) {
+		File[] files = ControlProfiles.list(new File(Tools.CTRLMAP_PATH));
+		String[] names = new String[files.length];
+		int current = -1;
+		for (int i = 0; i < files.length; i++) {
+			String name = files[i].getName();
+			names[i] = name.substring(0, name.length() - 5);
+			if (files[i].getAbsolutePath().equals(loadedPath)) current = i;
+		}
+		AlertDialog.Builder builder = Tools.createStyledDialogBuilder(getContext())
+				.setTitle(R.string.touch_profiles)
+				.setSingleChoiceItems(names, current, (dialog, index) -> {
+					dialog.dismiss();
+					selectProfile(files[index], selected);
+				})
+				.setNegativeButton(android.R.string.cancel, null);
+		if (mLayout != null) builder.setPositiveButton(R.string.touch_profile_copy,
+				(dialog, which) -> copyProfile(selected));
+		Tools.showStyledDialog(builder);
+	}
+
+	public void selectProfile(File file, ProfileSelected selected) {
+		String path = file.getAbsolutePath();
+		Runnable switchTo = () -> {
+			try {
+				if (!path.equals(loadedPath)) {
+					loadLayout(path);
+					if (!mModifiable) setControlVisible(mControlVisible);
+				}
+				if (inputProfiles != null && !mModifiable) inputProfiles.manualSelection(path);
+				selected.onSelected(path);
+			} catch (IOException | RuntimeException error) {
+				Tools.showError(getContext(), error);
+			}
+		};
+		if (mModifiable && !path.equals(loadedPath) && hasPendingChanges()) {
+			Tools.showStyledDialog(Tools.createStyledDialogBuilder(getContext())
+					.setMessage(R.string.touch_profile_unsaved)
+					.setPositiveButton(R.string.global_save, (d, w) -> {
+						try {
+							saveLayout(loadedPath);
+							switchTo.run();
+						} catch (Exception error) { Tools.showError(getContext(), error); }
+					})
+					.setNegativeButton(android.R.string.cancel, null)
+					.setNeutralButton(R.string.touch_profile_discard, (d, w) -> switchTo.run()));
+		} else switchTo.run();
+	}
+
+	private void copyProfile(ProfileSelected selected) {
+		EditText name = new EditText(getContext());
+		name.setSingleLine();
+		name.setHint(R.string.content_profile_name);
+		AlertDialog dialog = Tools.showStyledDialog(Tools.createStyledDialogBuilder(getContext())
+				.setTitle(R.string.touch_profile_copy).setView(LauncherUi.dialogField(name))
+				.setNegativeButton(android.R.string.cancel, null)
+				.setPositiveButton(R.string.global_save, null));
+		dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+			try {
+				File file = ControlProfiles.reserve(new File(Tools.CTRLMAP_PATH), name.getText().toString());
+				if (file == null) {
+					name.setError(getContext().getString(R.string.import_control_invalid_name));
+					return;
+				}
+				try {
+					saveLayout(file.getAbsolutePath());
+				} catch (Exception error) {
+					file.delete();
+					throw error;
+				}
+				updateLoadedFileName(file.getAbsolutePath());
+				dialog.dismiss();
+				if (inputProfiles != null && !mModifiable) inputProfiles.manualSelection(loadedPath);
+				selected.onSelected(loadedPath);
+			} catch (Exception error) { Tools.showError(getContext(), error); }
+		});
 	}
 
 	public void openLoadDialog() {

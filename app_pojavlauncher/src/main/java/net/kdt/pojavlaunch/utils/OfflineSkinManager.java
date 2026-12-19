@@ -43,6 +43,10 @@ public final class OfflineSkinManager {
     }
 
     public static void saveSkin(Context context, String username, byte[] pngBytes) throws IOException {
+        saveSkin(context, username, pngBytes, false);
+    }
+
+    public static void saveSkin(Context context, String username, byte[] pngBytes, boolean slim) throws IOException {
         if (!isPng(pngBytes)) {
             throw new IOException("Invalid PNG skin");
         }
@@ -54,7 +58,8 @@ public final class OfflineSkinManager {
         try (FileOutputStream output = new FileOutputStream(target)) {
             output.write(pngBytes);
         }
-        setKeepEnabled(context, true);
+        prefs(context).edit().putBoolean(KEY_KEEP_ENABLED, true)
+                .putBoolean(KEY_SLIM_PREFIX + sanitizeUsername(username), slim).apply();
         Logger.appendToLog("Info: Offline skin saved for " + sanitizeUsername(username));
     }
 

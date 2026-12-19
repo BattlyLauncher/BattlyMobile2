@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Kinakailangan</string>
+    <string name="workspace_dep_optional">Opsyonal</string>
+    <string name="workspace_dep_missing">Walang katugmang bersyon</string>
+    <string name="workspace_dep_warning">Nawawala ang ilang dependency. Maaaring hindi gumana ang mod.</string>
+</resources>

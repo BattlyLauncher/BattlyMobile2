@@ -40,6 +40,7 @@ public class ControlButton extends TextView implements ControlInterface {
 
     protected boolean mIsToggled = false;
     protected boolean mIsPointerOutOfBounds = false;
+    private float lastLookX, lastLookY;
 
     public ControlButton(ControlLayout layout, ControlData properties) {
         super(layout.getContext());
@@ -107,8 +108,13 @@ public class ControlButton extends TextView implements ControlInterface {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         drawCenteredIcon(canvas);
-        if (mIsToggled || (!mProperties.isToggle && isActivated()))
-            canvas.drawRoundRect(0, 0, getWidth(), getHeight(), mComputedRadius, mComputedRadius, mRectPaint);
+        if (mIsToggled || (!mProperties.isToggle && isActivated())) {
+            if (getBackground() instanceof ControlSkin) {
+                ((ControlSkin) getBackground()).drawPress(canvas, mRectPaint);
+            } else {
+                canvas.drawRoundRect(0, 0, getWidth(), getHeight(), mComputedRadius, mComputedRadius, mRectPaint);
+            }
+        }
     }
 
     private void drawCenteredIcon(Canvas canvas) {
@@ -146,12 +152,34 @@ public class ControlButton extends TextView implements ControlInterface {
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        // Android splits touches between views, but two fingers on the same
+        // control still share a stream. Only the last one releases the key.
+        if (event.getPointerCount() > 1 && CallbackBridge.hasNativeInputBackend()) {
+            if (event.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN) return true;
+            if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP) {
+                if (event.getActionIndex() == 0) {
+                    lastLookX = event.getX(1);
+                    lastLookY = event.getY(1);
+                }
+                return true;
+            }
+        }
         switch (event.getActionMasked()){
             case MotionEvent.ACTION_MOVE:
                 //Send the event to be taken as a mouse action
                 if(getProperties().passThruEnabled && CallbackBridge.isGrabbing()){
-                    View gameSurface = getControlLayoutParent().getGameSurface();
-                    if(gameSurface != null) gameSurface.dispatchTouchEvent(event);
+                    if (CallbackBridge.hasNativeInputBackend()) {
+                        // Horizon has no MinecraftGLSurface. Use deltas local to this
+                        // button so dragging attack never steals the other look finger.
+                        float scale = LauncherPreferences.PREF_TOUCHSCREEN_SENSITIVITY;
+                        float dx = event.getX() - lastLookX, dy = event.getY() - lastLookY;
+                        if (dx != 0 || dy != 0) CallbackBridge.sendCursorDelta(dx * scale, dy * scale);
+                        lastLookX = event.getX();
+                        lastLookY = event.getY();
+                    } else {
+                        View gameSurface = getControlLayoutParent().getGameSurface();
+                        if(gameSurface != null) gameSurface.dispatchTouchEvent(event);
+                    }
                 }
 
                 //If out of bounds
@@ -181,6 +209,8 @@ public class ControlButton extends TextView implements ControlInterface {
 
             case MotionEvent.ACTION_DOWN: // 0
             case MotionEvent.ACTION_POINTER_DOWN: // 5
+                lastLookX = event.getX();
+                lastLookY = event.getY();
                 if(!getProperties().isToggle){
                     sendKeyPresses(true);
                 }
@@ -189,13 +219,15 @@ public class ControlButton extends TextView implements ControlInterface {
             case MotionEvent.ACTION_UP: // 1
             case MotionEvent.ACTION_CANCEL: // 3
             case MotionEvent.ACTION_POINTER_UP: // 6
-                if(getProperties().passThruEnabled){
+                if(getProperties().passThruEnabled && !CallbackBridge.hasNativeInputBackend()){
                     View gameSurface = getControlLayoutParent().getGameSurface();
                     if(gameSurface != null) gameSurface.dispatchTouchEvent(event);
                 }
                 if(mIsPointerOutOfBounds) getControlLayoutParent().onTouch(this, event);
                 mIsPointerOutOfBounds = false;
 
+                if (event.getActionMasked() == MotionEvent.ACTION_CANCEL && mProperties.isToggle
+                        && CallbackBridge.hasNativeInputBackend()) break;
                 if(!triggerToggle()) {
                     sendKeyPresses(false);
                 }
@@ -222,10 +254,25 @@ public class ControlButton extends TextView implements ControlInterface {
         return false;
     }
 
+    @Override protected void onDetachedFromWindow() {
+        if (mIsToggled && CallbackBridge.hasNativeInputBackend()) {
+            mIsToggled = false;
+            sendKeyPresses(false);
+        }
+        super.onDetachedFromWindow();
+    }
+
     public void sendKeyPresses(boolean isDown){
         setActivated(isDown);
         boolean appMenuHandled = false;
-        for(int keycode : mProperties.keycodes){
+        boolean nativeInput = CallbackBridge.hasNativeInputBackend();
+        int[] codes = mProperties.keycodes;
+        keys: for(int i = 0; i < codes.length; ++i){
+            int keycode = codes[i];
+            if (nativeInput) {
+                if (keycode == GLFW_KEY_UNKNOWN) continue;
+                for (int j = 0; j < i; ++j) if (codes[j] == keycode) continue keys;
+            }
             if(keycode >= GLFW_KEY_UNKNOWN){
                 sendKeyPress(keycode, EfficientAndroidLWJGLKeycode.getLwjglChar(keycode), CallbackBridge.getCurrentMods(), isDown);
                 CallbackBridge.setModifiers(keycode, isDown);
@@ -245,11 +292,11 @@ public class ControlButton extends TextView implements ControlInterface {
     private void sendSpecialKey(int keycode, boolean isDown){
         switch (keycode) {
             case ControlData.SPECIALBTN_KEYBOARD:
-                if(isDown) MainActivity.switchKeyboardState();
+                if(isDown && !CallbackBridge.requestNativeKeyboard()) MainActivity.switchKeyboardState();
                 break;
 
             case ControlData.SPECIALBTN_KEYBOARDPAN:
-                if(isDown) MainActivity.switchKeyboardState(true);
+                if(isDown && !CallbackBridge.requestNativeKeyboard()) MainActivity.switchKeyboardState(true);
                 break;
 
             case ControlData.SPECIALBTN_TOGGLECTRL:
@@ -257,7 +304,7 @@ public class ControlButton extends TextView implements ControlInterface {
                 break;
 
             case ControlData.SPECIALBTN_VIRTUALMOUSE:
-                if(isDown) MainActivity.toggleMouse(getContext());
+                if(isDown && !CallbackBridge.toggleNativeMouse()) MainActivity.toggleMouse(getContext());
                 break;
 
             case ControlData.SPECIALBTN_MOUSEPRI:

@@ -100,11 +100,15 @@ public final class NativeLibraryPluginManager {
 
     public static void prepareForLaunch(@NonNull Context context, @Nullable String minecraftVersion,
                                         @Nullable File gameDirectory) {
+        prepareForCapabilities(context, minecraftVersion, gameDirectory == null
+                ? null : AndroidNativeModDetector.requiredCapabilitiesFromDirectory(gameDirectory));
+    }
+
+    public static void prepareForCapabilities(@NonNull Context context, @Nullable String minecraftVersion,
+                                              @Nullable Set<String> requiredCapabilities) {
         Set<String> approved = approvedPlugins(context);
         List<Plugin> active = new ArrayList<>();
         Set<String> capabilities = new LinkedHashSet<>();
-        Set<String> requiredCapabilities = gameDirectory == null
-                ? null : AndroidNativeModDetector.requiredCapabilitiesFromDirectory(gameDirectory);
         List<NativeDependencyCatalog.Dependency> bundled = bundledDependencies(context);
         List<NativeDependencyCatalog.Dependency> activeBundled = new ArrayList<>();
         List<File> bundledClasspath = new ArrayList<>();
@@ -203,7 +207,7 @@ public final class NativeLibraryPluginManager {
     private static List<File> prepareClasspathArtifacts(
             Context context, NativeDependencyCatalog.Dependency dependency) {
         if (dependency.classpathArtifacts.isEmpty()) return Collections.emptyList();
-        File outputDirectory = new File(context.getCacheDir(), "native-dependencies");
+        File outputDirectory = new File(Tools.getRuntimeComponentDirectory(context), "native-dependencies");
         List<File> files = new ArrayList<>();
         for (NativeDependencyCatalog.ClasspathArtifact artifact : dependency.classpathArtifacts) {
             File output = new File(outputDirectory, artifact.outputName);

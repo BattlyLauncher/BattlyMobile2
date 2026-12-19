@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Enjin asli · Eksperimen</string>
+    <string name="horizon_compatibility">Enjin eksperimen Android. Mod Fabric dan Forge tidak disokong. Sokongan pad permainan tidak lengkap.</string>
+    <string name="horizon_unavailable">Binaan atau peranti Android ini tidak boleh menjalankan Horizon.</string>
+</resources>

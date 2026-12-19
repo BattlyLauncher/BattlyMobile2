@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Обов\'язковий</string>
+    <string name="workspace_dep_optional">Додатково</string>
+    <string name="workspace_dep_missing">Немає сумісної версії</string>
+    <string name="workspace_dep_warning">Деякі залежності відсутні. Мод може не працювати.</string>
+</resources>

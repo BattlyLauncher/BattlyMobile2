@@ -284,7 +284,7 @@
     <string name="crash_no_findings">Viimastest logidest teadaolevat krahhimustrit ei leitud.</string>
     <string name="crash_recovery_applied">Taastetoiming lõpetatud</string>
     <string name="crash_recovery_manual">See probleem vajab käsitsi muutmist. Üksikasjade vaatamiseks avage logi.</string>
-    <string name="credits_version">Versioon 2.2.9</string>
+    <string name="credits_version">Versioon 2.4.0</string>
     <string name="ctrl_like_btn">meeldib</string>
     <string name="ctrl_liked_added">Lisatud meeldinud juhtnuppudele.</string>
     <string name="ctrl_liked_btn">Meeldis</string>
@@ -345,8 +345,8 @@
     <string name="java_runtime_download_progress">Java %1$d (%2$.1f MB / %3$.1f MB) allalaadimine</string>
     <string name="java_runtime_download_title">Java 8 installimine</string>
     <string name="java_runtime_download_waiting">Java 8 allalaadimise ettevalmistamine...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobiil 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobiil 2.4.0</string>
     <string name="launcher_status_battly">Battly konto</string>
     <string name="launcher_status_battly_plus">Battly+ konto</string>
     <string name="library_analyze_mods">Analüüsida</string>
@@ -500,12 +500,18 @@
     <string name="battly_plus_app_icon_title">Rakenduse ikoon</string>
     <string name="battly_plus_app_icon_desc">Battly+ võimaldab valida käivitusprogrammis Android kuvatava ikooni. Muudatus rakendatakse kohe.</string>
     <string name="battly_plus_app_icon_default">Klassikaline Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly ikoon 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly ikoon 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly ikoon 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly ikoon 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly ikoon 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly ikoon 6</string>
+    <string name="battly_plus_app_icon_custom_1">Korall</string>
+    <string name="battly_plus_app_icon_custom_2">Münt</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iiris</string>
+    <string name="battly_plus_app_icon_custom_5">Pärl</string>
+    <string name="battly_plus_app_icon_custom_6">Koobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Teemant</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametüst</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Keele muutmiseks taaskäivita Battly.</string>
     <string name="battly_plus_app_icon_selected">Valitud</string>
     <string name="battly_plus_app_icon_choose">Kasuta ikooni</string>
     <string name="battly_plus_app_icon_applied">Battly ikooni värskendati.</string>
@@ -594,7 +600,7 @@
     <string name="battlyworlds_friend_request_message">Kas saata sõbrakutse numbrile %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Sõbrakutse saadeti aadressile %1$s.</string>
     <string name="battlyworlds_friend_request_title">Saada sõbrakutse</string>
-    <string name="battlyworlds_guest_connected_simple">Avage mitmikmäng ja liituge BattlyWorlds fuajeega.</string>
+    <string name="battlyworlds_guest_connected_simple">Avage mitmikmäng ja liituge BattlyWorlds serveriga.</string>
     <string name="battlyworlds_guest_hint_simple">Kui serverit ei kuvata, oodake mõni sekund ja värskendage Multiplayer.</string>
     <string name="battlyworlds_guest_url">Varuaadress: %1$s</string>
     <string name="battlyworlds_host">Host</string>
@@ -619,7 +625,7 @@
     <string name="battlyworlds_join">Liitu</string>
     <string name="battlyworlds_join_hint">Kutse kood</string>
     <string name="battlyworlds_join_status_preparing">Privaatse LAN ühenduse ettevalmistamine...</string>
-    <string name="battlyworlds_join_status_ready">Ühendatud. Mitme mängijaga mängus liituge BattlyWorlds Lobby LAN serveriga.</string>
+    <string name="battlyworlds_join_status_ready">Ühendatud. Mitme mängijaga mängus liituge BattlyWorlds LAN serveriga.</string>
     <string name="battlyworlds_join_status_title">Liitumine BattlyWorlds-ga</string>
     <string name="battlyworlds_lan_prompt_action">Kutsu</string>
     <string name="battlyworlds_lan_prompt_message">Kasutage BattlyWorlds, et kutsuda sõpru ilma võrku jagamata.</string>
@@ -629,8 +635,8 @@
     <string name="battlyworlds_logs_live">Live logid</string>
     <string name="battlyworlds_logs_saved">Salvestatud kui %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Otsi logisid</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta metaandmed pole saadaval</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN metaandmed pole saadaval</string>
     <string name="battlyworlds_mode_guest">Külaline</string>
     <string name="battlyworlds_mode_host">Host</string>
     <string name="battlyworlds_nothing_to_copy">Kopeerimiseks pole veel kutsekoodi ega aadressi.</string>
@@ -649,7 +655,7 @@
     <string name="battlyworlds_short_code_failed">Lühikest kutsekoodi ei saanud luua.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds vea tüüp %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Ühenduse loomine kutsega…</string>
-    <string name="battlyworlds_state_guest_ok">Ühendatud. Kasutage mitmikmängu ja liituge Terracotta fuajeega. Varundus: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Ühendatud. Kasutage mitmikmängu ja liituge BattlyWorlds serveriga. Varundus: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Virtuaalse LAN käivitamine…</string>
     <string name="battlyworlds_state_host_ok">Valmis. Kutse kood: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Otsin LAN maailma. Avage oma maailm LAN-le Minecraft-s.</string>
@@ -662,7 +668,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds jääb keelatuks, kuni Google annab VPNService juurdepääsu. Kood on endiselt kaasas, kuid funktsioon ei saa praegu käivituda.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds on ajutiselt keelatud.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds ajutiselt keelatud</string>
-    <string name="battlyworlds_tip">Esmalt hostige, seejärel avage maailm LAN-le. Külalised peaksid liituma mitme mängijaga fuajeeserveriga Terracotta.</string>
+    <string name="battlyworlds_tip">Esmalt hostige, seejärel avage maailm LAN-le. Külalised peaksid liituma mitme mängijaga serveriga BattlyWorlds.</string>
     <string name="battlyworlds_tip_simple">Korraldage tuba või liituge koodiga. Battly tegeleb taustal virtuaalse LAN-ga.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds vajab virtuaalse LAN loomiseks VPN-i luba.</string>
     <string name="content_download_downloading">%1$s (%2$.2f MB / %3$.2f MB) allalaadimine</string>
@@ -828,7 +834,7 @@
     <string name="installer_internal_fallback">Toetamata installiprogramm avab pärandkasutajaliidese Java</string>
     <string name="installer_internal_running">Installeri analüüsimine…</string>
     <string name="installer_internal_success">%1$s, mis on paigaldatud otse Battly sisse</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Käivitusprogramm, mis põhineb PojavLauncheril ja Boardwalkil.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Krediidid&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1109,11 +1115,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Pärast LAN-le maailma avamist soovitage majutamist teenusega Battly Worlds</string>
     <string name="battlyworlds_auto_lan_title">Tuvastage LAN maailmad automaatselt</string>
-    <string name="battlyworlds_close_on_exit_summary">Ühendage Terracotta lahti ja aeguge aktiivne ruum, kui mäng sulgub</string>
+    <string name="battlyworlds_close_on_exit_summary">Ühendage Battly Worlds lahti ja aeguge aktiivne ruum, kui mäng sulgub</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft-st lahkudes sulgege ruum</string>
     <string name="battlyworlds_connection_alerts_summary">Kuva teatised, kui virtuaalne LAN ühendus muutub</string>
     <string name="battlyworlds_connection_alerts_title">Ühenduse märguanded</string>
-    <string name="battlyworlds_connection_status_summary">Sõlm: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Sõlm: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Ühenduse olek</string>
     <string name="battlyworlds_connection_test_failed">Ei saanud ühendust numbriga %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Sõlm: %1$s\nLaitentsus: %2$d ms\n%3$s</string>
@@ -1123,7 +1129,7 @@
     <string name="battlyworlds_default_visibility_summary">Valige, kas uued ruumid on privaatsed või avalikud</string>
     <string name="battlyworlds_default_visibility_title">Vaikimisi tuba</string>
     <string name="battlyworlds_diagnostics_empty">Ühtegi Battly Worldsi logi pole veel saadaval.</string>
-    <string name="battlyworlds_diagnostics_summary">Avage, otsige ja jagage Terracotta logisid</string>
+    <string name="battlyworlds_diagnostics_summary">Avage, otsige ja jagage Battly Worlds logisid</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds diagnostika</string>
     <string name="battlyworlds_duration_hours">%1$d tundi</string>
     <string name="battlyworlds_duration_summary">Valitud on %1$d tundi · konto limiit: %2$d tundi</string>
@@ -1188,7 +1194,7 @@
     <string name="customctrl_voice_microphone_off">MIC VÄLJAS</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO VÄLJAS</string>
-    <string name="battlyworlds_member_joined">Liitus Battly Worldsi ruumiga</string>
+    <string name="battlyworlds_member_joined">Liitus toaga</string>
     <string name="battlyworlds_voice_title">Häälvestlus</string>
     <string name="battlyworlds_voice_description">Rääkige inimestega selles Battly Worldsi ruumis. Heli saadetakse otse osalejate vahel.</string>
     <string name="battlyworlds_voice_join">Liituge häälega</string>
@@ -1266,7 +1272,7 @@
     <string name="world_install_button">Installimaailm</string>
     <string name="world_install_success">Sellesse eksemplari installitud %1$s</string>
 
-    <string name="battly_whats_new_transition_desc">Teie eksemplarid jäävad paika. Enne nende kasutamist lubage usaldusväärsed välised pistikprogrammid seadetes.</string>
+    <string name="battly_whats_new_transition_desc">Teie eksemplarid ja seaded jäävad paika.</string>
     <string name="download_action_import_mods_title">Importige väliseid modifikatsioone</string>
     <string name="download_action_import_mods_subtitle">Valige üks või mitu ".jar" faili ja lisage need valitud eksemplari.</string>
     <string name="library_installed_show_more">Kuva %1$d rohkem</string>
@@ -1276,20 +1282,20 @@
     <string name="library_import_mods_success">Imporditud %1$d modifikatsioonid seadmesse %2$s.</string>
     <string name="library_import_mods_partial">Kaubasse %2$s imporditud %1$d modifikatsioonid · %3$d faile ei saanud importida.</string>
     <string name="library_import_mods_error">Valitud modifikatsioone ei saanud importida.</string>
-    <string name="battly_whats_new_action_start">Uurige 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Sisselogimisvastused peavad vastama ootel olevale päringule, aeguma lühikese aja pärast ja neid saab vastu võtta ainult üks kord.</string>
-    <string name="battly_whats_new_compatibility_title">Turvalisem Discord sisselogimine</string>
-    <string name="battly_whats_new_controllers_desc">Ühe kausta jagamine ei võimalda enam juurdepääsu teistele kaustadele väljaspool teie antud luba.</string>
-    <string name="battly_whats_new_controllers_title">Kaitstud failide jagamine</string>
-    <string name="battly_whats_new_desc">Ohutum modpacki installimine, failide jagamine ja välise pistikprogrammi autoriseerimine.</string>
-    <string name="battly_whats_new_instances_desc">Arhiivi sisu ja allalaaditud failid jäävad neile määratud eksemplaridesse ilma teisi eksemplare muutmata.</string>
-    <string name="battly_whats_new_instances_title">Kaitstud modpacki paigaldamine</string>
-    <string name="battly_whats_new_recovery_desc">Kasutusanalüütika aktiveeritakse Battly käivitumisel, välja arvatud võrguühenduseta režiimis. Väljalaskemärkmed ja pistikprogrammide teated on tõlgitud.</string>
-    <string name="battly_whats_new_recovery_title">Statistika ja tõlked</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 on valmis</string>
-    <string name="battly_whats_new_worlds_desc">Välised pistikprogrammid vajavad enne kasutamist autoriseerimist. Varem installitud pistikprogrammid tuleb üks kord uuesti volitada.</string>
-    <string name="battly_whats_new_worlds_title">Teie pistikprogrammi load</string>
+    <string name="battly_whats_new_action_start">Uurige värskendust</string>
+    <string name="battly_whats_new_workspace_desc">Filtreeri versiooni ja modilaaduri järgi või impordi mode, maailmu, varjutajaid, tekstuure ja andmepakke. Battly+ võimaldab paigaldusi järjekorda panna.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Vaata Marketplace’is nuppude paigutust ja vaheta mängu ajal PvP-profiili. Täiustasime klaviatuuri, hiire ja mängupuldi tuge ning Horizoni puutejuhtimist.</string>
+    <string name="battly_whats_new_controllers_title">Juhtimine igaks mänguks</string>
+    <string name="battly_whats_new_desc">Tutvu uue avakuva ja menüüdega. Vali Marketplace’ist välimus, säti 3D-poos ja otsi seadeid nime järgi.</string>
+    <string name="battly_whats_new_replay_desc">Salvesta külgmenüüst mängu viimased sekundid videoklipina. Poseeri Studios koos sõbraga ja tee teist ühine foto.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Poseeri Studios koos sõbraga ja tee teist ühine foto.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 on valmis</string>
+    <string name="battly_whats_new_worlds_desc">Jaga oma maailma modifikatsioone ja tekstuure sõprade mänguinstallatsioone muutmata. Mängid Microsofti kontoga? Seo oma Battly konto.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly nahad ja keebid</string>
     <string name="battly_appearance_subtitle">Vaadake ja hallake oma täielikku Minecraft välimust mobiilist.</string>
     <string name="battly_capes_title">Battly keebid</string>
@@ -1315,8 +1321,8 @@
     <string name="native_plugins_bundled_category">Android sõltuvused on kaasas Battly-ga</string>
     <string name="native_plugins_bundled_ready">Versioon %1$s · Valmis</string>
 
-    <string name="battly_whats_new_native_title">Natiivsed sõltuvused jäävad kättesaadavaks</string>
-    <string name="battly_whats_new_native_desc">Sisseehitatud teegid töötavad automaatselt. Väliste pistikprogrammide load on lingitud APK allkirjastamise identiteediga.</string>
+    <string name="battly_whats_new_native_title">Rohkem ühilduvaid modipakke</string>
+    <string name="battly_whats_new_native_desc">Parandasime vead, mis tekkisid Pixelmoni paigaldamisel, Better MC laadimisel ja Horror OneBlocki maailmadesse sisenemisel.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Igapäevane tegevus · Mobiilne</string>

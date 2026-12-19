@@ -55,6 +55,8 @@ public class MinecraftTextInputAgentTest {
                 String classConstants = new String(output.toByteArray(), StandardCharsets.ISO_8859_1);
                 assertTrue(classConstants.contains("onTextFocusChanged"));
                 assertTrue(classConstants.contains("setAndroidTextInputActive"));
+                assertTrue(classConstants.contains("pojavexec"));
+                assertTrue(!classConstants.contains("org/lwjgl/glfw/GLFW"));
             }
         }
     }

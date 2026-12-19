@@ -18,9 +18,11 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.FitCenter;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.customcontrols.gamepad.ControllerArtwork;
 import net.kdt.pojavlaunch.customcontrols.gamepad.ControllerTypeResolver;
 
 import java.io.File;
@@ -122,9 +124,10 @@ public final class ControlDeviceImageManager {
             }
             return;
         }
+        String asset = assetName(source);
         Glide.with(view)
-                .load("file:///android_asset/controller3d/" + assetName(source))
-                .fitCenter()
+                .load("file:///android_asset/controller3d/" + asset)
+                .transform(new ControllerArtwork(asset), new FitCenter())
                 .into(view);
     }
 

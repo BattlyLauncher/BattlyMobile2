@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">适用于旧版 Minecraft 的模组</string>
+    <string name="workspace_search_id_hint">按名称、项目链接或 ID 搜索</string>
+    <string name="game_guest_directory_error">无法创建 Battly Worlds 访客文件夹。</string>
+    <string name="game_settings_handle">游戏内设置按钮</string>
+    <string name="game_settings_handle_show">显示悬浮按钮</string>
+    <string name="game_settings_handle_hide">隐藏悬浮按钮</string>
+    <string name="game_settings_handle_reset">重置位置</string>
+    <string name="game_settings_handle_recover">从屏幕右边缘向内滑动即可打开设置。</string>
+    <string name="mouse_menu_speed">菜单中的鼠标速度</string>
+    <string name="mouse_menu_speed_summary">设为 0 时，鼠标的操作方式保持不变。设为其他值时，菜单会使用游戏内的光标，不会影响视角灵敏度。</string>
+    <string name="community_whats_new_intro">本次更新改进了 Battly Worlds、内容搜索和游戏内操作。</string>
+    <string name="community_whats_new_worlds">从启动器打开邀请时，Minecraft 会使用单独的访客文件夹。当前选中的实例不受影响。</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">输入项目 ID 或粘贴 Modrinth 或 CurseForge 链接即可查找项目。</string>
+    <string name="community_whats_new_controls_title">键盘和鼠标</string>
+    <string name="community_whats_new_controls">输入时，文字会显示在键盘上方。你可以移动或隐藏设置按钮，也可以单独调整菜单中的鼠标速度。</string>
+    <string name="community_whats_new_ornithe">你可以在版本页面为旧版 Minecraft 安装 Ornithe 加载器。</string>
+    <string name="community_whats_new_java_title">Java 下载</string>
+    <string name="community_whats_new_java">无法访问 GitHub 时，Battly 可以从自己的服务器下载 Java。</string>
+    <string name="community_whats_new_start">查看更新内容</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Yerel motor · Deneysel</string>
+    <string name="horizon_compatibility">Deneysel Android motor. Fabric ve Forge modları desteklenmez. Gamepad desteği eksik.</string>
+    <string name="horizon_unavailable">Bu yapı veya Android aygıtı Horizon\'yi çalıştıramaz.</string>
+</resources>

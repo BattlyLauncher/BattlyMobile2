@@ -1,0 +1,19 @@
+<resources>
+    <string name="launcher_last_played_now">Ahora mismo</string>
+    <string name="launcher_wait_to_install">Espera a que Battly termine antes de iniciar otra instalación.</string>
+
+    <string name="launcher_game_open">Minecraft está abierto</string>
+    <string name="launcher_game_return">Toca para volver al juego.</string>
+    <string name="launcher_game_close">Cerrar Minecraft</string>
+
+    <string name="launcher_progress_java">Preparando Java</string>
+    <string name="launcher_progress_versions">Buscando versiones de Minecraft</string>
+    <string name="launcher_progress_sign_in">Iniciando sesión en Microsoft</string>
+    <string name="launcher_progress_files">Preparando los archivos de Battly</string>
+    <string name="launcher_progress_finished">No quedan tareas pendientes</string>
+    <plurals name="launcher_progress_close_warning">
+        <item quantity="one">Espera a que termine antes de cerrar Battly.</item>
+        <item quantity="other">Si cierras Battly, se detendrán las %1$d tareas.</item>
+    </plurals>
+    <string name="launcher_progress_close">Cerrar Battly</string>
+</resources>

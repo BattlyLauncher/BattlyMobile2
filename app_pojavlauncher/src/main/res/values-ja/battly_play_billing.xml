@@ -1,0 +1,31 @@
+<resources>
+    <string name="battly_play_open">Google Play の Battly+</string>
+    <string name="battly_play_subscribe">プランを選ぶ</string>
+    <string name="battly_play_manage">Google Play で管理</string>
+    <string name="battly_play_restore">購入を復元</string>
+    <string name="battly_play_loading">Google Play の定期購入を確認しています…</string>
+    <string name="battly_play_unavailable">現在、Google Play の定期購入はご利用いただけません。</string>
+    <string name="battly_play_pending">お支払いは保留中です。Google Play でお支払いが確認されると、Battly+ が有効になります。</string>
+    <string name="battly_play_verify_error">この Battly アカウントでは購入を確認できませんでした。アカウントを確認してから「購入を復元」をお試しください。</string>
+    <string name="battly_play_already_plus">この Battly アカウントではすでに Battly+ を利用できます。</string>
+    <string name="battly_play_no_purchase">この Google Play アカウントに Battly+ の購入履歴が見つかりません。</string>
+    <string name="battly_play_restored">Battly+ の購入を復元しました。</string>
+    <string name="battly_play_shared_access">モバイルと PC の両方で同じ Battly アカウントにログインすると、どちらでも Battly+ を利用できます。Google Play の定期購入は Battly Mobile で管理できます。</string>
+    <string name="battly_play_monthly">月額 %1$s</string>
+    <string name="battly_play_yearly">年額 %1$s</string>
+    <string name="battly_play_tagline">友だちと一緒に遊ぼう。</string>
+    <string name="battly_play_pick">プランを選択してください</string>
+    <string name="battly_play_membership">ご利用中の定期購入</string>
+    <string name="battly_play_month">月額プラン</string>
+    <string name="battly_play_year">年額プラン</string>
+    <string name="battly_play_month_note">毎月お支払い</string>
+    <string name="battly_play_year_note">毎年お支払い</string>
+    <string name="battly_play_current_plan">現在のプラン</string>
+    <string name="battly_play_continue_month">月額プランで続ける</string>
+    <string name="battly_play_continue_year">年額プランで続ける</string>
+    <string name="battly_play_invites">部屋ごとに最大 50 件の招待を送れます</string>
+    <string name="battly_play_rooms">部屋を最長 12 時間開けておけます</string>
+    <string name="battly_play_capes">カスタムマント</string>
+    <string name="battly_play_crossplatform">モバイルと PC で同じプランを使えます。</string>
+    <string name="battly_play_terms">定期購入は自動更新されます。解約は Google Play で行えます。</string>
+</resources>

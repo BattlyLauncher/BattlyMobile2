@@ -20,6 +20,8 @@ public final class PerformanceHudStats {
 
     private static volatile int pingMs = -1;
     private static ScheduledExecutorService pingExecutor;
+    private static volatile java.util.function.IntSupplier nativeFpsSource;
+    public static void setNativeFpsSource(java.util.function.IntSupplier source) { nativeFpsSource = source; }
 
     private PerformanceHudStats() {
     }
@@ -38,6 +40,14 @@ public final class PerformanceHudStats {
     }
 
     public static int getFps() {
+        java.util.function.IntSupplier source = nativeFpsSource;
+        if (source != null) return source.getAsInt();
+        try {
+            int gameFps = JREUtils.getGameFps();
+            if (gameFps >= 0) return gameFps;
+        } catch (UnsatisfiedLinkError ignored) {
+            // Older native bridges keep using their renderer counter.
+        }
         if (MinecraftGLSurface.isSdlWindowBridgeEnabled()) {
             try {
                 int sdlFps = SDLActivity.nativeGetRendererFps();

@@ -166,7 +166,7 @@
     <string name="crash_no_findings">Nulla nota ruinae exemplum in recentissimis lignis inventum est.</string>
     <string name="crash_recovery_applied">Recuperatio actio perficitur</string>
     <string name="crash_recovery_manual">Hic exitus manuali indiget mutatione. Aperi trabem in details.</string>
-    <string name="credits_version">Version 2.2.9</string>
+    <string name="credits_version">Version 2.4.0</string>
     <string name="ctrl_like_btn">sicut</string>
     <string name="ctrl_liked_added">Adiecit dominans probaverunt.</string>
     <string name="ctrl_liked_btn">probaverunt</string>
@@ -227,8 +227,8 @@
     <string name="java_runtime_download_progress">Downloading Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Installing Java 8</string>
     <string name="java_runtime_download_waiting">Praeparans Java 8 download...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobile 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobile 2.4.0</string>
     <string name="launcher_status_battly">Battly propter</string>
     <string name="launcher_status_battly_plus">Battly+ propter</string>
     <string name="library_analyze_mods">Analyse</string>
@@ -383,12 +383,18 @@
     <string name="battly_plus_app_icon_title">App icon</string>
     <string name="battly_plus_app_icon_desc">Battly+ permittit tibi tollere iconem in Launtore Android monstratam. Mutatio statim adhibetur.</string>
     <string name="battly_plus_app_icon_default">Classic Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly icon 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly icon 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly icon 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly icon 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly icon 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly icon 6</string>
+    <string name="battly_plus_app_icon_custom_1">Corallium</string>
+    <string name="battly_plus_app_icon_custom_2">Mentha</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Margarita</string>
+    <string name="battly_plus_app_icon_custom_6">Cobaltum</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Adamas</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Amethystus</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Battly denuo incipe ut linguam mutes.</string>
     <string name="battly_plus_app_icon_selected">electus</string>
     <string name="battly_plus_app_icon_choose">Utere icon</string>
     <string name="battly_plus_app_icon_applied">Battly icon renovata est.</string>
@@ -477,7 +483,7 @@
     <string name="battlyworlds_friend_request_message">Amicum petentibus %1$s mittere?</string>
     <string name="battlyworlds_friend_request_sent">Amice rogatu %1$s misit.</string>
     <string name="battlyworlds_friend_request_title">Amicus petitionem mittere</string>
-    <string name="battlyworlds_guest_connected_simple">Multiplayer aperi et BattlyWorlds iungere VESTIBULUM.</string>
+    <string name="battlyworlds_guest_connected_simple">Multiplayer aperi et BattlyWorlds iungere.</string>
     <string name="battlyworlds_guest_hint_simple">Si servo non comparuerit, brevi tempore manere et lusoribus multis recrea.</string>
     <string name="battlyworlds_guest_url">Tergum inscriptio: %1$s</string>
     <string name="battlyworlds_host">Host</string>
@@ -502,7 +508,7 @@
     <string name="battlyworlds_join">Join</string>
     <string name="battlyworlds_join_hint">codice invitare</string>
     <string name="battlyworlds_join_status_preparing">Praeparans nexum privatum LAN ...</string>
-    <string name="battlyworlds_join_status_ready">Coniuncta. In Multi lusoribus, coniunge cum servo BattlyWorlds VESTIBULUM LAN.</string>
+    <string name="battlyworlds_join_status_ready">Coniuncta. In Multi lusoribus, coniunge cum servo BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">Coniungens BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">invitare</string>
     <string name="battlyworlds_lan_prompt_message">Utere BattlyWorlds ad invitandos amicos sine aeneis communicandis.</string>
@@ -512,8 +518,8 @@
     <string name="battlyworlds_logs_live">Vivamus acta</string>
     <string name="battlyworlds_logs_saved">Servata est %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Quaerere acta</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta metadata unavailable</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN metadata unavailable</string>
     <string name="battlyworlds_mode_guest">Hospes</string>
     <string name="battlyworlds_mode_host">Host</string>
     <string name="battlyworlds_nothing_to_copy">Nulla invitare codicem vel electronicam ad effingendum adhuc.</string>
@@ -532,7 +538,7 @@
     <string name="battlyworlds_short_code_failed">Non potuit creare brevem codicem invitare.</string>
     <string name="battlyworlds_state_exception">Error generis BattlyWorlds %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Connectens invitare…</string>
-    <string name="battlyworlds_state_guest_ok">Coniuncta. Multiplayer utere et iungere Terracotta VESTIBULUM. Tergum: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Coniuncta. Multiplayer utere et iungere BattlyWorlds. Tergum: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Satus virtualis LAN…</string>
     <string name="battlyworlds_state_host_ok">Paratus. Invita codicem: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Exspecto mundum LAN. Aperi mundum tuum LAN in Minecraft.</string>
@@ -545,7 +551,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds remanebit debilis donec Google accessum concedit VPNService. Codex inclusus adhuc est, sed pluma iam incipere non potest.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds temporaliter erret.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds ad tempus erret</string>
-    <string name="battlyworlds_tip">Exercitum primum, deinde mundum aperire LAN. Hospites debent cum servo Terracotta VESTIBULUM iungere in Multiplayer.</string>
+    <string name="battlyworlds_tip">Exercitum primum, deinde mundum aperire LAN. Hospites debent cum servo BattlyWorlds iungere in Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Hospes in cubiculum vel cum codice coniunge. Battly tractat virtualem LAN in curriculo.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds indiget VPN licentia virtualis LAN creandi.</string>
     <string name="content_download_downloading">Downloading %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -712,7 +718,7 @@
     <string name="installer_internal_fallback">Installer destitutus aperiens legatum Java UI</string>
     <string name="installer_internal_running">Analyzing installer…</string>
     <string name="installer_internal_success">%1$s directe intus inauguratus Battly</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launchere secundum PojavLauncher et Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Promeritum&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -995,11 +1001,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Suggest hosting with Battly Mundus postquam aperiens mundum ad LAN</string>
     <string name="battlyworlds_auto_lan_title">Deprehendere LAN mundos automatice</string>
-    <string name="battlyworlds_close_on_exit_summary">Disiungo Terracotta et exspirare cubiculum activum cum ludum claudit</string>
+    <string name="battlyworlds_close_on_exit_summary">Disiungo Battly Worlds et exspirare cubiculum activum cum ludum claudit</string>
     <string name="battlyworlds_close_on_exit_title">Conclave cum relinquens Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Monstra notificationes cum nexus mutationes virtualis LAN</string>
     <string name="battlyworlds_connection_alerts_title">Connection summis</string>
-    <string name="battlyworlds_connection_status_summary">Node: %1$s nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Node: %1$s nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Connection status</string>
     <string name="battlyworlds_connection_test_failed">Poterat pervenire %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Node: %1$s\nLatency: %2$d ms\n%3$s</string>
@@ -1009,7 +1015,7 @@
     <string name="battlyworlds_default_visibility_summary">Elige utrum secreta an publica conclavia committitur</string>
     <string name="battlyworlds_default_visibility_title">Default locus</string>
     <string name="battlyworlds_diagnostics_empty">Nulla Battly mundorum tigna adhuc in promptu sunt.</string>
-    <string name="battlyworlds_diagnostics_summary">Aperi, scrutare et communica Terracotta acta</string>
+    <string name="battlyworlds_diagnostics_summary">Aperi, scrutare et communica Battly Worlds acta</string>
     <string name="battlyworlds_diagnostics_title">Battly Diagnostics mundi</string>
     <string name="battlyworlds_duration_hours">%1$d horis</string>
     <string name="battlyworlds_duration_summary">%1$d horae selectae · ratio limitis: horae %2$d</string>
@@ -1074,7 +1080,7 @@
     <string name="customctrl_voice_microphone_off">MIC OFF</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO OFF</string>
-    <string name="battlyworlds_member_joined">Coniuncta Battly mundi cubiculum</string>
+    <string name="battlyworlds_member_joined">Cubiculum intravit</string>
     <string name="battlyworlds_voice_title">Curabitur magna</string>
     <string name="battlyworlds_voice_description">Loqui hominibus in hoc Battly Mundi cubiculum. Audio protinus inter participes mittitur.</string>
     <string name="battlyworlds_voice_join">Iungere vocem</string>
@@ -1152,7 +1158,7 @@
     <string name="world_install_button">Install mundi</string>
     <string name="world_install_success">%1$s installed in hoc casu</string>
 
-    <string name="battly_whats_new_transition_desc">instantiae tuae loco manent. Auctoritas confidebat plugins externa in Occasus ante utendo.</string>
+    <string name="battly_whats_new_transition_desc">Tuae instantiae et occasus in loco manent.</string>
     <string name="download_action_import_mods_title">Inferre externum mods</string>
     <string name="download_action_import_mods_subtitle">Elige unum vel plures `.jar` files et adde instantia selecta.</string>
     <string name="library_installed_show_more">Monstrare %1$d more</string>
@@ -1162,20 +1168,20 @@
     <string name="library_import_mods_success">Importari %1$d mods in %2$s.</string>
     <string name="library_import_mods_partial">Importari %1$d mods in %2$s · %3$d imagini importari non poterant.</string>
     <string name="library_import_mods_error">Delectus mods importari non potuit.</string>
-    <string name="battly_whats_new_action_start">Explore 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Responsiones emissae respondere debent petitioni pendenti, post breve tempus exspirare et nonnisi semel recipi.</string>
-    <string name="battly_whats_new_compatibility_title">Tutius Discord sign-in</string>
-    <string name="battly_whats_new_controllers_desc">Socius unus folder non amplius permittit accessum ad alios folders extra licentiam concessae.</string>
-    <string name="battly_whats_new_controllers_title">Tutus file sharing</string>
-    <string name="battly_whats_new_desc">Tutius modpack institutionem, lima communicatio et auctoritas plugin externa.</string>
-    <string name="battly_whats_new_instances_desc">Archive contenta et imagini receptae intra instantiam assignatam manent, sine immutatione aliarum instantiarum.</string>
-    <string name="battly_whats_new_instances_title">Modpack installation protecta</string>
-    <string name="battly_whats_new_recovery_desc">Usum analyticorum excitant cum Battly incipit, excepto in offline modo. Dimittis notas et mandata plugin translata sunt.</string>
-    <string name="battly_whats_new_recovery_title">Statistics et translationes</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 paratum est</string>
-    <string name="battly_whats_new_worlds_desc">Externum tincidunt ante usum eget licentia. Prius inauguratus plugins iterum semel auctoritate debet.</string>
-    <string name="battly_whats_new_worlds_title">Your plugin permissions</string>
+    <string name="battly_whats_new_action_start">Explorarent renovatio</string>
+    <string name="battly_whats_new_workspace_desc">Secundum versionem et oneratorem elige vel importa modificationes, mundos, shaders, texturas et fasciculos datorum. Cum Battly+ plures institutiones ordine dispone.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Dispositiones in Marketplace inspice et inter formas PvP ludendo transi. Claviaturam, murem, moderatrum et moderamina tactilia in Horizon emendavimus.</string>
+    <string name="battly_whats_new_controllers_title">Moderamina cuique ludo</string>
+    <string name="battly_whats_new_desc">Paginam primam et indices renovavimus. Elige speciem in Marketplace, compone corporis habitum in tribus dimensionibus et quaere optiones nomine.</string>
+    <string name="battly_whats_new_replay_desc">In indice laterali postrema ludi momenta in pellicula brevi serva. In Studio cum amico consiste et imaginem vestram cape.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">In Studio cum amico consiste et imaginem vestram cape.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 paratum est</string>
+    <string name="battly_whats_new_worlds_desc">Modificationes et texturas mundi tui communica sine mutatione exemplarium amicorum. Per Microsoft ludis? Rationem tuam Battly coniunge.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly pellibus et palliis</string>
     <string name="battly_appearance_subtitle">Praemonstrare et regere Minecraft integram speciem e Mobile.</string>
     <string name="battly_capes_title">Battly cappis</string>
@@ -1201,8 +1207,8 @@
     <string name="native_plugins_bundled_category">Vincula Android inclusa cum Battly</string>
     <string name="native_plugins_bundled_ready">Versione %1$s · Paratus</string>
 
-    <string name="battly_whats_new_native_title">Patria clientelae manent praesto</string>
-    <string name="battly_whats_new_native_desc">Instructa in bibliothecis automatice operantur. Permissiones plugins externae cum APK signandi identitatis coniunguntur.</string>
+    <string name="battly_whats_new_native_title">Plures fasciculi nunc operantur</string>
+    <string name="battly_whats_new_native_desc">Errores correximus qui accidebant cum Pixelmon instituebatur, Better MC onerabatur aut mundi Horror OneBlock intrabantur.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Cotidiana actio · Mobile</string>

@@ -1,0 +1,11 @@
+<resources>
+    <string name="download_queue_game">Minecraft %1$s · 文件 %2$d/%3$d</string>
+    <string name="download_queue_pending">排队中：%1$d · 下一个：%2$s</string>
+    <string name="download_queue_speed">%1$s/秒</string>
+    <string name="download_queue_eta">%1$s · 预计剩余 %2$s</string>
+    <string name="download_queue_content">正在下载 %1$s</string>
+    <string name="download_queue_metadata">正在下载整合包元数据</string>
+    <string name="download_queue_mods">正在下载模组</string>
+    <string name="download_queue_amount">%1$s / %2$s</string>
+    <string name="download_queue_metrics">%1$s · %2$s</string>
+</resources>

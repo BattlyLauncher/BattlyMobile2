@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="performance_center_title">Centro de rendimiento</string>
+    <string name="performance_center_collapse">Mostrar solo los FPS</string>
+    <string name="performance_center_expand">Mostrar todas las lecturas</string>
+    <string name="performance_center_close">Cerrar el centro de rendimiento</string>
+    <string name="performance_center_fps">%1$s FPS</string>
+    <string name="performance_center_summary">%1$d s · Mín. %2$s · Mediana %3$s</string>
+    <string name="performance_center_stability">Estabilidad (±%1$d %% de la mediana)</string>
+    <string name="performance_center_ram">RAM del juego (RSS)</string>
+    <string name="performance_center_battery">Batería</string>
+    <string name="performance_center_level">%1$d %% · %2$s</string>
+    <string name="performance_center_drain">Consumo del dispositivo</string>
+    <string name="performance_center_plugged">Enchufado</string>
+    <string name="performance_center_unavailable">Sin datos</string>
+    <string name="performance_center_percent">%1$d %%</string>
+    <string name="performance_center_mb">%1$d MB</string>
+    <string name="performance_center_ma">%1$d mA</string>
+    <string name="performance_center_celsius">%1$.1f °C</string>
+    <string name="performance_center_hot">Android avisa de que el dispositivo se calienta demasiado. Prueba a bajar el límite de FPS.</string>
+    <string name="performance_center_low_memory">Android tiene poca RAM disponible. Cierra otras apps antes de cargar más chunks.</string>
+    <string name="performance_center_low_battery">Queda un %1$d %% de batería o menos. Baja el límite de FPS para ahorrar batería.</string>
+    <string name="performance_center_no_fps">El juego aún no indica los FPS.</string>
+    <string name="performance_center_wait">Midiendo la estabilidad…</string>
+    <string name="performance_center_slow">La mediana está por debajo de 30 FPS. Prueba a reducir la distancia de renderizado en dos chunks.</string>
+    <string name="performance_center_variable">Los FPS varían a menudo. Prueba a fijar el límite de FPS cerca de la mediana.</string>
+    <string name="performance_center_steady">Los FPS son estables. Puedes mantener los ajustes actuales.</string>
+</resources>

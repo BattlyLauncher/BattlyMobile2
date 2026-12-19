@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">スタイル</string>
+    <string name="control_style_all">すべてに適用</string>
+    <string name="control_style_accent">アクセントカラー</string>
+</resources>

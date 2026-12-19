@@ -15,6 +15,9 @@ public class SearchFilters {
     public static final int TYPE_WORLD = 5;
     public static final String LOADER_ANY = "";
 
+    public static final int RELEVANCE = 0, DOWNLOADS = 1, RECENT = 2;
+    public int order = RELEVANCE;
+    @Nullable public String targetProfile;
     public int contentType = TYPE_MODPACK;
     public int source = SOURCE_ANY;
     public String name;

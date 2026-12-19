@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Бер-берсенә туры килми торган күрсәтү режимнары</string>
+    <string name="render_mod_conflict_message">Sodium һәм VulkanMod бер үк Minecraft күрсәтү кодын алыштыралар һәм бергә эшли алмыйлар. Sodium һәм аның өстәмәләрен саклау өчен VulkanMod сүндерегез. Аның файллары сакланыр, сез аны соңрак яңадан эшли аласыз. Бу эшләтеп җибәрүче Vulkan рендереры түгел.</string>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">होम पर मेरी 3D स्किन दिखाएँ</string>
+    <string name="home_pose_title">पोज़ बदलें</string>
+    <string name="home_pose_classic">क्लासिक</string>
+    <string name="home_pose_wave">अभिवादन</string>
+    <string name="home_pose_ready">तैयार</string>
+    <string name="home_pose_victory">जीत</string>
+    <string name="home_pose_flight">उड़ान</string>
+    <string name="home_pose_turn">घुमाव</string>
+    <string name="home_pose_head">सिर का झुकाव</string>
+    <string name="home_pose_right">दायाँ हाथ</string>
+    <string name="home_pose_left">बायाँ हाथ</string>
+    <string name="home_pose_prev">पिछला पोज़</string>
+    <string name="home_pose_next">अगला पोज़</string>
+    <string name="home_skin_random">होम खोलते समय कोई भी पोज़ चुनें</string>
+    <string name="home_skin_animate">होम पर मेरी स्किन को ऐनिमेट करें</string>
+</resources>

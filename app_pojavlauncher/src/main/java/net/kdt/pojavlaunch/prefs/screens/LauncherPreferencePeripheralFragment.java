@@ -38,6 +38,7 @@ public class LauncherPreferencePeripheralFragment extends LauncherPreferenceFrag
         }
         boolean captureAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
         requirePreference("peripheralMouseTest").setEnabled(captureAvailable);
+        requirePreference("physicalMouseMenuSpeed").setEnabled(captureAvailable);
         requirePreference("physicalMousePcMode").setEnabled(captureAvailable);
         requirePreference("peripheralPcPreset").setEnabled(captureAvailable);
         requirePreference("peripheralPcPreset").setOnPreferenceClickListener(p -> {

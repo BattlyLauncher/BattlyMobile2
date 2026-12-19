@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Chạy nước rút ở cạnh cần điều khiển</string>
+    <string name="joystick_sprint_threshold">Ngưỡng chạy nước rút: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Ngưỡng chạy nước rút</string>
+</resources>

@@ -208,7 +208,7 @@
     <string name="crash_no_findings">Сүүлийн логуудаас ямар ч мэдэгдэж буй гэмтлийн загвар олдсонгүй.</string>
     <string name="crash_recovery_applied">Сэргээх үйлдэл дууссан</string>
     <string name="crash_recovery_manual">Энэ асуудлыг гараар өөрчлөх шаардлагатай. Бүртгэлийг нээнэ үү.</string>
-    <string name="credits_version">Хувилбар 2.2.9</string>
+    <string name="credits_version">Хувилбар 2.4.0</string>
     <string name="ctrl_like_btn">Дуртай</string>
     <string name="ctrl_liked_added">Таалагдсан удирдлагад нэмсэн.</string>
     <string name="ctrl_liked_btn">Таалагдсан</string>
@@ -269,8 +269,8 @@
     <string name="java_runtime_download_progress">Татаж авч байна Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Java 8 суулгаж байна</string>
     <string name="java_runtime_download_waiting">Java 8 татаж авахыг бэлтгэж байна...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Гар утас 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Гар утас 2.4.0</string>
     <string name="launcher_status_battly">Battly данс</string>
     <string name="launcher_status_battly_plus">Battly+ бүртгэл</string>
     <string name="library_analyze_mods">Шинжилгээ хийх</string>
@@ -424,12 +424,18 @@
     <string name="battly_plus_app_icon_title">Аппын дүрс</string>
     <string name="battly_plus_app_icon_desc">Battly+ нь Android эхлүүлэгч дээр харуулсан дүрсийг сонгох боломжийг танд олгоно. Өөрчлөлтийг нэн даруй хэрэгжүүлнэ.</string>
     <string name="battly_plus_app_icon_default">Сонгодог Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly дүрс 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly дүрс 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly дүрс 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly дүрс 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly дүрс 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly дүрс 6</string>
+    <string name="battly_plus_app_icon_custom_1">Шүр</string>
+    <string name="battly_plus_app_icon_custom_2">Гаа</string>
+    <string name="battly_plus_app_icon_custom_3">Манго</string>
+    <string name="battly_plus_app_icon_custom_4">Цахилдаг</string>
+    <string name="battly_plus_app_icon_custom_5">Сувд</string>
+    <string name="battly_plus_app_icon_custom_6">Кобальт</string>
+    <string name="battly_plus_app_icon_custom_7">Крипер</string>
+    <string name="battly_plus_app_icon_custom_8">Алмаз</string>
+    <string name="battly_plus_app_icon_custom_9">Магма</string>
+    <string name="battly_plus_app_icon_custom_10">Аметист</string>
+    <string name="battly_plus_app_icon_custom_11">Сакура</string>
+    <string name="battly_language_restart">Хэлний өөрчлөлтийг хэрэгжүүлэхийн тулд Battly-г дахин эхлүүлнэ үү.</string>
     <string name="battly_plus_app_icon_selected">Сонгосон</string>
     <string name="battly_plus_app_icon_choose">Дүрс ашиглах</string>
     <string name="battly_plus_app_icon_applied">Battly дүрсийг шинэчилсэн.</string>
@@ -518,7 +524,7 @@
     <string name="battlyworlds_friend_request_message">%1$s руу найзын хүсэлт илгээх үү?</string>
     <string name="battlyworlds_friend_request_sent">%1$s руу найзын хүсэлт илгээсэн.</string>
     <string name="battlyworlds_friend_request_title">Найзын хүсэлт илгээх</string>
-    <string name="battlyworlds_guest_connected_simple">Multiplayer нээгээд BattlyWorlds Лоббид нэгдээрэй.</string>
+    <string name="battlyworlds_guest_connected_simple">Multiplayer нээгээд BattlyWorlds-д нэгдээрэй.</string>
     <string name="battlyworlds_guest_hint_simple">Хэрэв сервер гарч ирэхгүй бол хэдэн секунд хүлээгээд Multiplayer-г сэргээнэ үү.</string>
     <string name="battlyworlds_guest_url">Нөөц хаяг: %1$s</string>
     <string name="battlyworlds_host">Хөтлөгч</string>
@@ -543,7 +549,7 @@
     <string name="battlyworlds_join">Нэгдэх</string>
     <string name="battlyworlds_join_hint">Урилгын код</string>
     <string name="battlyworlds_join_status_preparing">Хувийн LAN холболтыг бэлтгэж байна...</string>
-    <string name="battlyworlds_join_status_ready">Холбогдсон. Multiplayer-д BattlyWorlds Lobby LAN серверт нэгдээрэй.</string>
+    <string name="battlyworlds_join_status_ready">Холбогдсон. Multiplayer-д BattlyWorlds LAN серверт нэгдээрэй.</string>
     <string name="battlyworlds_join_status_title">BattlyWorlds-д нэгдэж байна</string>
     <string name="battlyworlds_lan_prompt_action">Урих</string>
     <string name="battlyworlds_lan_prompt_message">BattlyWorlds ашиглан сүлжээгээ хуваалцахгүйгээр найзуудаа урих боломжтой.</string>
@@ -553,8 +559,8 @@
     <string name="battlyworlds_logs_live">Амьд бүртгэлүүд</string>
     <string name="battlyworlds_logs_saved">%1$s нэрээр хадгалагдсан.</string>
     <string name="battlyworlds_logs_search_hint">Лог хайх</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta мета өгөгдөл боломжгүй байна</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN мета өгөгдөл боломжгүй байна</string>
     <string name="battlyworlds_mode_guest">Зочин</string>
     <string name="battlyworlds_mode_host">Хөтлөгч</string>
     <string name="battlyworlds_nothing_to_copy">Одоогоор хуулах урилгын код эсвэл хаяг алга.</string>
@@ -573,7 +579,7 @@
     <string name="battlyworlds_short_code_failed">Богино урих кодыг үүсгэж чадсангүй.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds алдааны төрөл %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Урилгатай холбогдож байна...</string>
-    <string name="battlyworlds_state_guest_ok">Холбогдсон. Multiplayer ашиглаад Terracotta Lobby-д нэгдээрэй. Нөөц: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Холбогдсон. Multiplayer ашиглаад BattlyWorlds-д нэгдээрэй. Нөөц: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Виртуал LAN эхлүүлж байна...</string>
     <string name="battlyworlds_state_host_ok">Бэлэн. Урилгын код: %1$s</string>
     <string name="battlyworlds_state_host_scanning">LAN ертөнцийг хайж байна. Minecraft дээр LAN-д ертөнцөө нээ.</string>
@@ -586,7 +592,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds нь Google VPNService-д хандах эрх олгох хүртэл идэвхгүй хэвээр байх болно. Код орсон хэвээр байгаа ч функцийг яг одоо эхлүүлэх боломжгүй байна.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds түр идэвхгүй болсон.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds түр идэвхгүй болсон</string>
-    <string name="battlyworlds_tip">Эхлээд хост, дараа нь LAN руу ертөнцийг нээнэ үү. Зочид олон тоглогчийн Terracotta Лобби серверт нэгдэх ёстой.</string>
+    <string name="battlyworlds_tip">Эхлээд хост, дараа нь LAN руу ертөнцийг нээнэ үү. Зочид олон тоглогчийн BattlyWorlds серверт нэгдэх ёстой.</string>
     <string name="battlyworlds_tip_simple">Өрөө байршуулах эсвэл кодтой нэгдээрэй. Battly нь арын дэвсгэр дээр виртуал LAN-г зохицуулдаг.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds виртуал LAN үүсгэхийн тулд VPN зөвшөөрөл авах шаардлагатай.</string>
     <string name="content_download_downloading">%1$s татаж байна (%2$.2f MB / %3$.2f MB)</string>
@@ -754,7 +760,7 @@
     <string name="installer_internal_fallback">Дэмжигдээгүй суулгагч, хуучин Java UI-г нээж байна</string>
     <string name="installer_internal_running">Суулгагчийг шинжилж байна...</string>
     <string name="installer_internal_success">%1$s шууд Battly дотор суулгасан</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         PojavLauncher болон Boardwalk дээр суурилсан эхлүүлэгч.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Зээл&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1037,11 +1043,11 @@
 
     <string name="battlyworlds_auto_lan_summary">LAN-д ертөнцийг нээсний дараа Battly Worlds-д байршуулахыг санал болгох</string>
     <string name="battlyworlds_auto_lan_title">LAN ертөнцийг автоматаар илрүүлэх</string>
-    <string name="battlyworlds_close_on_exit_summary">Terracotta-г салгаад, тоглоом хаагдах үед идэвхтэй өрөөний хугацаа дуусна</string>
+    <string name="battlyworlds_close_on_exit_summary">Battly Worlds-г салгаад, тоглоом хаагдах үед идэвхтэй өрөөний хугацаа дуусна</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft-ээс гарахдаа өрөөг хаа</string>
     <string name="battlyworlds_connection_alerts_summary">Виртуал LAN холболт өөрчлөгдөх үед мэдэгдлийг харуулах</string>
     <string name="battlyworlds_connection_alerts_title">Холболтын анхааруулга</string>
-    <string name="battlyworlds_connection_status_summary">Зангилаа: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Зангилаа: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Холболтын төлөв</string>
     <string name="battlyworlds_connection_test_failed">%1$s\n%2$s-д хүрч чадсангүй</string>
     <string name="battlyworlds_connection_test_ok">Зангилаа: %1$s\nХоцролт: %2$d ms\n%3$s</string>
@@ -1051,7 +1057,7 @@
     <string name="battlyworlds_default_visibility_summary">Шинэ өрөөнүүд хувийн эсвэл нийтийн аль нь болохыг сонгоно уу</string>
     <string name="battlyworlds_default_visibility_title">Өгөгдмөл өрөө</string>
     <string name="battlyworlds_diagnostics_empty">Одоогоор ямар ч Battly Worlds бүртгэл байхгүй байна.</string>
-    <string name="battlyworlds_diagnostics_summary">Terracotta бүртгэлийг нээж, хайж, хуваалцаарай</string>
+    <string name="battlyworlds_diagnostics_summary">Battly Worlds бүртгэлийг нээж, хайж, хуваалцаарай</string>
     <string name="battlyworlds_diagnostics_title">Battly Дэлхийн оношлогоо</string>
     <string name="battlyworlds_duration_hours">%1$d цаг</string>
     <string name="battlyworlds_duration_summary">%1$d цаг сонгосон · дансны хязгаар: %2$d цаг</string>
@@ -1116,7 +1122,7 @@
     <string name="customctrl_voice_microphone_off">MIC унтарсан</string>
     <string name="customctrl_voice_audio_on">АУДИО</string>
     <string name="customctrl_voice_audio_off">Аудио унтарсан</string>
-    <string name="battlyworlds_member_joined">Battly Worlds өрөөнд нэгдсэн</string>
+    <string name="battlyworlds_member_joined">Өрөөнд нэгдлээ</string>
     <string name="battlyworlds_voice_title">Дуут чат</string>
     <string name="battlyworlds_voice_description">Энэ Battly Worlds өрөөнд байгаа хүмүүстэй ярилц. Аудио оролцогчдын хооронд шууд илгээгддэг.</string>
     <string name="battlyworlds_voice_join">Дуу хоолойд нэгдээрэй</string>
@@ -1194,7 +1200,7 @@
     <string name="world_install_button">Дэлхийг суулгах</string>
     <string name="world_install_success">Энэ жишээнд %1$s суулгасан</string>
 
-    <string name="battly_whats_new_transition_desc">Таны жишээнүүд хэвээр байна. Итгэмжлэгдсэн гадаад залгаасуудыг ашиглахаасаа өмнө "Тохиргоо" хэсэгт зөвшөөрөл олго.</string>
+    <string name="battly_whats_new_transition_desc">Таны инстанцууд болон тохиргоонууд хэвээр үлдэнэ.</string>
     <string name="download_action_import_mods_title">Гадаад горимуудыг импортлох</string>
     <string name="download_action_import_mods_subtitle">Нэг буюу хэд хэдэн `.jar` файлыг сонгоод сонгосон жишээнд нэмнэ үү.</string>
     <string name="library_installed_show_more">%1$d илүү харуулах</string>
@@ -1204,20 +1210,20 @@
     <string name="library_import_mods_success">%1$d загваруудыг %2$s руу импортолсон.</string>
     <string name="library_import_mods_partial">Импортолсон %1$d горимуудыг %2$s руу оруулах · %3$d файлуудыг импортлох боломжгүй.</string>
     <string name="library_import_mods_error">Сонгосон горимуудыг импортлох боломжгүй.</string>
-    <string name="battly_whats_new_action_start">2.2.9-г судлах</string>
-    <string name="battly_whats_new_compatibility_desc">Нэвтрэх хариулт нь хүлээгдэж буй хүсэлттэй тохирч байх ёстой, богино хугацааны дараа хугацаа нь дуусах бөгөөд зөвхөн нэг удаа хүлээн авах боломжтой.</string>
-    <string name="battly_whats_new_compatibility_title">Илүү аюулгүй Discord нэвтрэлт</string>
-    <string name="battly_whats_new_controllers_desc">Нэг фолдерыг хуваалцах нь таны олгосон зөвшөөрлөөс гадуур бусад фолдерт хандах эрхгүй болсон.</string>
-    <string name="battly_whats_new_controllers_title">Хамгаалагдсан файл хуваалцах</string>
-    <string name="battly_whats_new_desc">Аюулгүй modpack суулгах, файл хуваалцах, гадаад залгаасын зөвшөөрөл.</string>
-    <string name="battly_whats_new_instances_desc">Архивын агуулга болон татаж авсан файлууд нь бусад тохиолдлуудад өөрчлөлт оруулахгүйгээр хуваарилагдсан инстанц дотор үлдэнэ.</string>
-    <string name="battly_whats_new_instances_title">Хамгаалагдсан modpack суулгац</string>
-    <string name="battly_whats_new_recovery_desc">Офлайн горимоос бусад тохиолдолд Battly эхлэх үед ашиглалтын аналитик идэвхждэг. Хувилбарын тэмдэглэл болон залгаасын мессежүүдийг орчуулсан.</string>
-    <string name="battly_whats_new_recovery_title">Статистик ба орчуулга</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 бэлэн боллоо</string>
-    <string name="battly_whats_new_worlds_desc">Гадаад залгаасуудыг ашиглахын өмнө зөвшөөрөл авах шаардлагатай. Өмнө нь суулгасан нэмэлт өргөтгөлүүдийг дахин нэг удаа зөвшөөрөх ёстой.</string>
-    <string name="battly_whats_new_worlds_title">Таны залгаасын зөвшөөрөл</string>
+    <string name="battly_whats_new_action_start">Шинэчлэлттэй танилцана уу</string>
+    <string name="battly_whats_new_workspace_desc">Хувилбар, мод ачаалагчаар шүүх эсвэл мод, ертөнц, шейдер, текстур, өгөгдлийн багц оруулаарай. Battly+ ашиглан суулгалтыг дараалалд оруулж болно.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Marketplace дээр товчлуурын байрлалыг үзэж, тоглож байхдаа PvP профайлаа солиорой. Гар, хулгана, удирдлага болон Horizon-ы мэдрэгчтэй удирдлагыг сайжрууллаа.</string>
+    <string name="battly_whats_new_controllers_title">Тоглолт бүрд тохирох удирдлага</string>
+    <string name="battly_whats_new_desc">Шинэ нүүр дэлгэц, цэстэй танилцаарай. Marketplace-ээс дүрийн төрхөө сонгож, 3D байрлалыг нь тохируулаад тохиргоог нэрээр нь хайгаарай.</string>
+    <string name="battly_whats_new_replay_desc">Хажуугийн цэснээс тоглолтын сүүлийн хэдэн секундийг бичлэг болгож хадгалаарай. Studio-д найзтайгаа хамт поз авч зургаа даруулаарай.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Studio-д найзтайгаа хамт поз авч зургаа даруулаарай.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 бэлэн боллоо</string>
+    <string name="battly_whats_new_worlds_desc">Найзуудынхаа тоглоомын хувилбарыг өөрчлөхгүйгээр ертөнцийнхөө мод, текстурыг хуваалцаарай. Microsoft-оор тоглодог бол Battly бүртгэлээ холбоорой.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly арьс, хошуу</string>
     <string name="battly_appearance_subtitle">Мобайл төхөөрөмжөөс өөрийн бүрэн Minecraft төрхийг урьдчилан харж, удирд.</string>
     <string name="battly_capes_title">Battly малгай</string>
@@ -1243,8 +1249,8 @@
     <string name="native_plugins_bundled_category">Android хамаарал нь Battly-д багтсан</string>
     <string name="native_plugins_bundled_ready">%1$s хувилбар · Бэлэн</string>
 
-    <string name="battly_whats_new_native_title">Төрөлхийн хамаарал боломжтой хэвээр байна</string>
-    <string name="battly_whats_new_native_desc">Суурилуулсан номын сангууд автоматаар ажилладаг. Гадаад залгаасуудын зөвшөөрлийг APK гарын үсэг зурах таниулбартай холбосон.</string>
+    <string name="battly_whats_new_native_title">Илүү олон модын багц дэмжинэ</string>
+    <string name="battly_whats_new_native_desc">Pixelmon суулгах, Better MC ачаалах, Horror OneBlock ертөнцөд орох үед гардаг алдааг заслаа.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Өдөр тутмын үйл ажиллагаа · Гар утас</string>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX nemohl přijmout aktivitu. Zkontroluj propojení v PresenceX.</string>
+    <string name="presencex_link">Propojit PresenceX</string>
+    <string name="presencex_enabled">Sdílet aktivitu Battly</string>
+    <string name="presencex_world">Sdílet názvy světů</string>
+    <string name="presencex_server">Sdílet adresy serverů</string>
+    <string name="presencex_open">Otevřít PresenceX</string>
+    <string name="presencex_unlink">Odpojit PresenceX</string>
+    <string name="presencex_linked">Propojeno</string>
+    <string name="presencex_not_linked">Nepropojeno</string>
+    <string name="presencex_unavailable">PresenceX není nainstalovaný, není dostupný nebo není kompatibilní</string>
+    <string name="presencex_intro_title">Přenes svou hru na Discord</string>
+    <string name="presencex_intro_body">Ukaž kamarádům, že hraješ Minecraft, i když hraješ z mobilu. Propoj Battly s PresenceX a tvůj profil na Discordu bude během hraní zobrazovat tvou hru.\n\nObě aplikace jsou od TECNO BROS Studios a teď spolupracují. Sám si vybereš, jestli budeš sdílet i název světa nebo server.</string>
+    <string name="presencex_install">Nainstalovat PresenceX</string>
+    <string name="presencex_later">Teď ne</string>
+    <string name="presencex_description">Nainstaluj PresenceX, přihlas se v něm k Discordu a pak se sem vrať a propoj Battly. Tvoje přihlašovací údaje k Discordu zůstanou v PresenceX.</string>
+    <string name="presencex_enabled_summary">Aktualizuje tvou aktivitu na Discordu během hraní a po opuštění Minecraftu obnoví tvůj předchozí stav.</string>
+    <string name="presencex_world_summary">Ve výchozím nastavení vypnuto. Povol zobrazení názvů světů na Discordu.</string>
+    <string name="presencex_server_summary">Ve výchozím nastavení vypnuto. Povol zobrazení adres serverů na Discordu.</string>
+    <string name="presencex_unlink_confirm">Odpojit Battly od PresenceX? Battly přestane aktualizovat tvou aktivitu na Discordu. Kdykoli je můžeš znovu propojit.</string>
+</resources>

@@ -17,9 +17,7 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -65,15 +63,20 @@ public final class MclogsUploader {
         connection.setRequestProperty("Accept", "application/json");
         connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         connection.setRequestProperty("User-Agent", "Battly-Mobile/" + BuildConfig.VERSION_NAME);
-        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(
-                connection.getOutputStream(), StandardCharsets.UTF_8))) {
-            writer.write(payload.toString());
-        }
+        int status;
+        String response;
+        try {
+            try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(
+                    connection.getOutputStream(), StandardCharsets.UTF_8))) {
+                writer.write(payload.toString());
+            }
 
-        int status = connection.getResponseCode();
-        String response = readResponse(status >= 200 && status < 300
-                ? connection.getInputStream() : connection.getErrorStream());
-        connection.disconnect();
+            status = connection.getResponseCode();
+            response = readResponse(status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream());
+        } finally {
+            connection.disconnect();
+        }
         JSONObject body = new JSONObject(response);
         if (status < 200 || status >= 300 || !body.optBoolean("success")) {
             throw new IOException(body.optString("error", "mclo.gs returned HTTP " + status));
@@ -89,41 +92,28 @@ public final class MclogsUploader {
         redacted = SECRET_FIELD.matcher(redacted).replaceAll("$1[REDACTED]");
         redacted = JWT_TOKEN.matcher(redacted).replaceAll("[REDACTED_JWT]");
         redacted = LONG_HEX_TOKEN.matcher(redacted).replaceAll("[REDACTED_TOKEN]");
-        String[] lines = redacted.split("\\R", -1);
-        int start = Math.max(0, lines.length - MAX_LINES);
-        StringBuilder output = new StringBuilder(Math.min(redacted.length(), MAX_SOURCE_BYTES));
-        if (start > 0) output.append("[Battly: earlier log lines were truncated]\\n");
-        for (int i = start; i < lines.length; i++) {
-            if (output.length() + lines[i].length() + 1 > MAX_SOURCE_BYTES) {
-                output.delete(0, Math.min(output.length(), output.length() / 4));
-                output.insert(0, "[Battly: earlier log content was truncated]\\n");
+        // Keep the most recent lines without allocating a String per log line.
+        int lines = 1;
+        int start = 0;
+        for (int i = redacted.length() - 1; i >= 0; i--) {
+            char c = redacted.charAt(i);
+            if (c != '\n' && c != '\r') continue;
+            if (++lines == MAX_LINES) start = i + 1;
+            if (lines > MAX_LINES) {
+                return "[Battly: earlier log lines were truncated]\n" + redacted.substring(start);
             }
-            output.append(lines[i]);
-            if (i + 1 < lines.length) output.append('\n');
+            if (c == '\n' && i > 0 && redacted.charAt(i - 1) == '\r') i--;
         }
-        return output.toString();
+        return redacted;
     }
 
     private static String readTail(File file) throws IOException {
-        long offset = Math.max(0L, file.length() - MAX_SOURCE_BYTES);
-        try (FileInputStream input = new FileInputStream(file)) {
-            long skipped = 0L;
-            while (skipped < offset) {
-                long amount = input.skip(offset - skipped);
-                if (amount <= 0L) break;
-                skipped += amount;
-            }
-            ByteArrayOutputStream output = new ByteArrayOutputStream((int) Math.min(file.length(), MAX_SOURCE_BYTES));
-            byte[] buffer = new byte[16 * 1024];
-            int count;
-            while ((count = input.read(buffer)) >= 0) output.write(buffer, 0, count);
-            String value = output.toString(StandardCharsets.UTF_8.name());
-            if (offset > 0) {
-                int firstLine = value.indexOf('\n');
-                if (firstLine >= 0) value = value.substring(firstLine + 1);
-            }
-            return value;
-        }
+        boolean truncated = file.length() > MAX_SOURCE_BYTES;
+        String value = LogTailReader.readUtf8Tail(file, MAX_SOURCE_BYTES);
+        if (!truncated) return value;
+        int firstLine = value.indexOf('\n');
+        return "[Battly: earlier log content was truncated]\n"
+                + (firstLine < 0 ? value : value.substring(firstLine + 1));
     }
 
     private static JSONArray buildMetadata() throws JSONException {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">原生引擎 · 實驗性</string>
+    <string name="horizon_compatibility">實驗型 Android 引擎。不支援 Fabric 和 Forge 模組。遊戲手把支援不完整。</string>
+    <string name="horizon_unavailable">此版本或 Android 裝置無法運作 Horizon。</string>
+</resources>

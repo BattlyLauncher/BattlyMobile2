@@ -1,72 +1,55 @@
 package net.kdt.pojavlaunch.profiles;
 
+import android.content.Context;
 import android.graphics.Color;
-import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.BaseAdapter;
-import android.widget.ImageButton;
-
-import androidx.core.view.ViewCompat;
-import androidx.core.graphics.ColorUtils;
-import android.content.res.ColorStateList;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import net.kdt.pojavlaunch.R;
-import net.kdt.pojavlaunch.Tools;
-import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.horizon.HorizonRuntime;
+import net.kdt.pojavlaunch.utils.InstanceSummary;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import fr.spse.extended_view.ExtendedTextView;
-
-/*
- * Adapter for listing launcher profiles in a Spinner
- */
+/** Only real profile keys occupy positions. Creation lives in the picker header. */
 public class ProfileAdapter extends BaseAdapter {
+    private static final Pattern FABRIC_LIKE = Pattern.compile(
+            "^(?:fabric|quilt|ornithe)-loader-([^-]+)-(.+)$", Pattern.CASE_INSENSITIVE);
     private Map<String, MinecraftProfile> mProfiles;
-    private final MinecraftProfile dummy = new MinecraftProfile();
     private List<String> mProfileList;
-    private ProfileAdapterExtra[] mExtraEntires;
-    private OnProfileDeleteListener mDeleteListener;
-    private OnProfileClickListener mClickListener;
+    private String mSelectedKey;
+    private final View.OnClickListener mEditListener;
+    private final OnProfileDeleteListener mDeleteListener;
 
-    public ProfileAdapter(ProfileAdapterExtra[] extraEntries) {
-        reloadProfiles(extraEntries);
+    public ProfileAdapter(View.OnClickListener edit, OnProfileDeleteListener delete) {
+        mEditListener = edit;
+        mDeleteListener = delete;
+        reloadProfiles();
     }
-    /*
-     * Gets how much profiles are loaded in the adapter right now
-     * @returns loaded profile count
-     */
+
     @Override
     public int getCount() {
-        return mProfileList.size() + mExtraEntires.length;
+        return mProfileList.size();
     }
-    /*
-     * Gets the profile at a given index
-     * @param position index to retreive
-     * @returns MinecraftProfile name or null
-     */
+
     @Override
-    public Object getItem(int position) {
-        int profileListSize = mProfileList.size();
-        int extraPosition = position - profileListSize;
-        if(position < profileListSize){
-            String profileName = mProfileList.get(position);
-            if(mProfiles.containsKey(profileName)) return profileName;
-        }else if(extraPosition >= 0 && extraPosition < mExtraEntires.length) {
-            return mExtraEntires[extraPosition];
-        }
-        return null;
+    public String getItem(int position) {
+        return position >= 0 && position < getCount() ? mProfileList.get(position) : null;
     }
-
-
 
     public int resolveProfileIndex(String name) {
         return mProfileList.indexOf(name);
@@ -77,126 +60,139 @@ public class ProfileAdapter extends BaseAdapter {
         return position;
     }
 
-    @Override
-    public void notifyDataSetChanged() {
-        ensureProfilesLoaded();
-        mProfiles = new HashMap<>(LauncherProfiles.mainProfileJson.profiles);
-        mProfileList = new ArrayList<>(Arrays.asList(mProfiles.keySet().toArray(new String[0])));
-        super.notifyDataSetChanged();
+    public void setSelectedKey(String key) {
+        if (key.equals(mSelectedKey)) return;
+        mSelectedKey = key;
+        notifyDataSetChanged();
     }
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
-        View v = convertView;
-        if (v == null) v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_version_profile_layout,parent,false);
-        Object item = getItem(position);
-        setView(v, item, true);
-        v.setOnClickListener(item != null && mClickListener != null
-                ? clicked -> mClickListener.onClick(position, item)
-                : null);
-        ImageButton delete = v.findViewById(R.id.profile_item_delete);
-        if (delete != null) {
-            boolean canDelete = item instanceof String && mProfileList.size() > 1;
-            delete.setVisibility(canDelete ? View.VISIBLE : View.GONE);
-            delete.setFocusable(false);
-            delete.setFocusableInTouchMode(false);
-            delete.setOnClickListener(canDelete && mDeleteListener != null
-                    ? clicked -> mDeleteListener.onDelete((String) item)
-                    : null);
+        View row = convertView;
+        if (row == null) {
+            row = LayoutInflater.from(parent.getContext()).inflate(
+                    R.layout.item_version_profile_layout, parent, false);
         }
-        return v;
+        String key = getItem(position);
+        MinecraftProfile profile = mProfiles.get(key);
+        if (profile == null) profile = new MinecraftProfile();
+        boolean selected = key.equals(mSelectedKey);
+        // GridView can skip item clicks on rows with actionable descendants.
+        // Keep edit/delete independent and dispatch the current (recycled) row.
+        row.setOnClickListener(v -> {
+            AdapterView<?> grid = (AdapterView<?>) parent;
+            int current = grid.getPositionForView(v);
+            if (current != AdapterView.INVALID_POSITION && key.equals(getItem(current))) {
+                grid.performItemClick(v, current, getItemId(current));
+            }
+        });
+        row.setBackgroundResource(selected ? R.drawable.bui_selected : R.drawable.bui_surface);
+        row.findViewById(R.id.profile_item_check).setVisibility(selected ? View.VISIBLE : View.GONE);
+        TextView title = row.findViewById(R.id.profile_item_label);
+        TextView subtitle = row.findViewById(R.id.profile_item_details);
+        title.setTextColor(selected ? LauncherUi.MINT : Color.WHITE);
+        bindProfile(row, key, profile, title, subtitle);
+
+        // ProfileEditorFragment edits the active key, never a position from the grid.
+        View edit = row.findViewById(R.id.profile_item_edit);
+        edit.setVisibility(selected ? View.VISIBLE : View.GONE);
+        edit.setOnClickListener(selected ? mEditListener : null);
+        View delete = row.findViewById(R.id.profile_item_delete);
+        boolean canDelete = getCount() > 1;
+        delete.setVisibility(canDelete ? View.VISIBLE : View.GONE);
+        delete.setOnClickListener(canDelete ? clicked -> mDeleteListener.onDelete(key,
+                title.getText() + "\n" + subtitle.getText()) : null);
+        return row;
     }
 
-    public void setViewProfile(View v, String nm, boolean displaySelection) {
-        ExtendedTextView extendedTextView = textView(v);
-
-        MinecraftProfile minecraftProfile = mProfiles.get(nm);
-        if(minecraftProfile == null) minecraftProfile = dummy;
-        Drawable cachedIcon = ProfileIconCache.fetchIcon(v.getResources(), nm, minecraftProfile.icon);
-        extendedTextView.setCompoundDrawablesRelative(cachedIcon, null, extendedTextView.getCompoundsDrawables()[2], null);
-
-        // Historically, the profile name "New" was hardcoded as the default profile name
-        // We consider "New" the same as putting no name at all
-        String profileName = (Tools.isValidString(minecraftProfile.name) && !"New".equalsIgnoreCase(minecraftProfile.name)) ? minecraftProfile.name : null;
-        String versionName = minecraftProfile.lastVersionId;
-
-        if (MinecraftProfile.LATEST_RELEASE.equalsIgnoreCase(versionName))
-            versionName = v.getContext().getString(R.string.profiles_latest_release);
-        else if (MinecraftProfile.LATEST_SNAPSHOT.equalsIgnoreCase(versionName))
-            versionName = v.getContext().getString(R.string.profiles_latest_snapshot);
-
-        if (versionName == null && profileName != null)
-            extendedTextView.setText(profileName);
-        else if (versionName != null && profileName == null)
-            extendedTextView.setText(versionName);
-        else extendedTextView.setText(String.format("%s - %s", profileName, versionName));
-
-        // Keep the custom card background and only tint it when selected
-        if(displaySelection){
-            String selectedProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,"");
-            ViewCompat.setBackgroundTintList(extendedTextView, selectedProfile.equals(nm)
-                    ? ColorStateList.valueOf(ColorUtils.setAlphaComponent(Color.WHITE, 22))
-                    : null);
-        }else ViewCompat.setBackgroundTintList(extendedTextView, null);
-    }
-
-    public void setViewExtra(View v, ProfileAdapterExtra extra) {
-        ExtendedTextView extendedTextView = textView(v);
-        extendedTextView.setCompoundDrawablesRelative(extra.icon, null, extendedTextView.getCompoundsDrawables()[2], null);
-        extendedTextView.setText(extra.name);
-        ViewCompat.setBackgroundTintList(extendedTextView, null);
-    }
-
-    public void setView(View v, Object object, boolean displaySelection) {
-        if(object instanceof String) {
-            setViewProfile(v, (String) object, displaySelection);
-        }else if(object instanceof ProfileAdapterExtra) {
-            setViewExtra(v, (ProfileAdapterExtra) object);
+    private static void bindProfile(View row, String key, MinecraftProfile profile,
+                                    TextView title, TextView subtitle) {
+        Context context = row.getContext();
+        InstanceSummary summary = new InstanceSummary(profile);
+        String id = profile.lastVersionId == null ? "" : profile.lastVersionId.trim();
+        String name = profile.name == null ? "" : profile.name.trim();
+        String version = summary.version == null ? id : summary.version;
+        String loader = summary.loader;
+        String build = profile.loaderVersion == null ? "" : profile.loaderVersion.trim();
+        Matcher fabric = FABRIC_LIKE.matcher(id);
+        if (fabric.matches()) {
+            if (id.regionMatches(true, 0, "ornithe-", 0, 8)) loader = "Ornithe";
+            build = fabric.group(1);
+            version = fabric.group(2);
+        } else if (HorizonRuntime.isHorizon(profile)) {
+            loader = "Horizon";
+        } else if (id.toLowerCase(Locale.ROOT).contains("optifine")) {
+            loader = "OptiFine";
+        } else if (id.regionMatches(true, 0, "neoforge-", 0, 9)) {
+            // This ID contains a loader build, not a Minecraft version.
+            version = "";
+            build = id.substring(9);
+        } else if (MinecraftProfile.LATEST_RELEASE.equalsIgnoreCase(id)) {
+            version = context.getString(R.string.profiles_latest_release);
+        } else if (MinecraftProfile.LATEST_SNAPSHOT.equalsIgnoreCase(id)) {
+            version = context.getString(R.string.profiles_latest_snapshot);
         }
+
+        ImageView icon = row.findViewById(R.id.profile_item_icon);
+        if (profile.icon != null && profile.icon.startsWith("data:")) {
+            icon.setImageDrawable(ProfileIconCache.fetchIcon(row.getResources(), key, profile.icon));
+        } else {
+            icon.setImageResource(ProfileIconCache.loaderIcon(profile,
+                    iconFor(loader.isEmpty() ? profile.icon : loader)));
+        }
+
+        if (id.isEmpty()) {
+            title.setText(name.isEmpty() ? context.getString(R.string.bui_empty) : name);
+            subtitle.setText(R.string.launcher_version_unknown);
+            return;
+        }
+
+        String game = version.isEmpty() ? "" : "Minecraft " + version;
+        String kind = loader.isEmpty() ? context.getString(R.string.create_profile_vanilla) : loader;
+        String engine = build.isEmpty() ? kind : kind + " " + build;
+        if (name.isEmpty() || "New".equalsIgnoreCase(name) || "Default".equalsIgnoreCase(name)
+                || "(Default)".equalsIgnoreCase(name) || name.equalsIgnoreCase(id)
+                || name.equalsIgnoreCase(version)) {
+            name = game.isEmpty() ? kind : game;
+        }
+        if (name.equalsIgnoreCase(kind + " " + version)) name = kind;
+        String details;
+        if (name.equalsIgnoreCase(kind) || name.equalsIgnoreCase(engine)) {
+            details = game.isEmpty() ? build : game;
+            if (!game.isEmpty()) name = engine;
+        } else if (game.isEmpty() || name.equalsIgnoreCase(game) || name.endsWith(" " + version)) {
+            details = engine;
+        } else {
+            details = game + " \u00b7 " + engine;
+        }
+        title.setText(name);
+        subtitle.setText(details.isEmpty() ? context.getString(R.string.launcher_version_unknown) : details);
     }
 
-    private ExtendedTextView textView(View view) {
-        if (view instanceof ExtendedTextView) return (ExtendedTextView) view;
-        return view.findViewById(R.id.profile_item_label);
-    }
-
-    public void setOnProfileDeleteListener(OnProfileDeleteListener listener) {
-        mDeleteListener = listener;
-    }
-
-    public void setOnProfileClickListener(OnProfileClickListener listener) {
-        mClickListener = listener;
-    }
-
-    public interface OnProfileClickListener {
-        void onClick(int position, Object item);
+    private static int iconFor(String loader) {
+        switch (loader == null ? "" : loader.toLowerCase(Locale.ROOT)) {
+            case "fabric": return R.drawable.ic_fabric;
+            case "quilt": return R.drawable.ic_quilt;
+            case "forge": return R.drawable.ic_loader_forge;
+            case "neoforge": return R.drawable.ic_loader_neoforge;
+            case "optifine": return R.drawable.ic_loader_optifine;
+            default: return R.drawable.minecraft_grass_block;
+        }
     }
 
     public interface OnProfileDeleteListener {
-        void onDelete(String profileKey);
+        void onDelete(String profileKey, CharSequence label);
     }
 
-    /** Reload profiles from the file */
-    public void reloadProfiles(){
-        ensureProfilesLoaded();
-        mProfiles = new HashMap<>(LauncherProfiles.mainProfileJson.profiles);
-        mProfileList = new ArrayList<>(Arrays.asList(mProfiles.keySet().toArray(new String[0])));
-        super.notifyDataSetChanged();
-    }
-
-    private static void ensureProfilesLoaded() {
+    public void reloadProfiles() {
         try {
             LauncherProfiles.load();
         } catch (RuntimeException loadFailure) {
             android.util.Log.e("ProfileAdapter", "Unable to load launcher profiles; using a recoverable default", loadFailure);
             LauncherProfiles.createRecoverableDefault();
         }
-    }
-
-    /** Reload profiles from the file, with additional extra entries */
-    public void reloadProfiles(ProfileAdapterExtra[] extraEntries) {
-        if(extraEntries == null) mExtraEntires = new ProfileAdapterExtra[0];
-        else mExtraEntires = extraEntries;
-        this.reloadProfiles();
+        mProfiles = new HashMap<>(LauncherProfiles.mainProfileJson.profiles);
+        mProfileList = new ArrayList<>(mProfiles.keySet());
+        notifyDataSetChanged();
     }
 }

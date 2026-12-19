@@ -1218,20 +1218,15 @@ public class GLFW
 
     public static void glfwWaitEvents() {}
 
-    public static void glfwWaitEventsTimeout(double timeout) {
-        // Boardwalk: this isn't how you do a frame limiter, but oh well
-        // System.out.println("Frame limiter");
-    /*
-        try {
-            Thread.sleep((long)(timeout * 1000));
-        } catch (InterruptedException ie) {
-        }
-    */
-        // System.out.println("Out of the frame limiter");
+    private static final FrameDeadlineWait EVENT_WAIT = new FrameDeadlineWait();
 
+    public static void glfwWaitEventsTimeout(double timeout) {
+        EVENT_WAIT.waitFor(timeout);
     }
 
-    public static void glfwPostEmptyEvent() {}
+    public static void glfwPostEmptyEvent() {
+        EVENT_WAIT.wake();
+    }
 
     public static int glfwGetInputMode(@NativeType("GLFWwindow *") long window, int mode) {
         Integer value = internalGetWindow(window).inputModes.get(mode);

@@ -1,17 +1,77 @@
-<GridView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/list_view"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_battly_popup"
-    android:scrollbars="vertical"
-    android:fadeScrollbars="false"
-    android:scrollbarThumbVertical="@color/minebutton_color"
-    android:padding="12dp"
-    android:numColumns="2"
-    android:horizontalSpacing="8dp"
-    android:verticalSpacing="8dp"
-    android:stretchMode="columnWidth"
-    android:scrollbarSize="@dimen/padding_medium"
-    android:listSelector="@android:color/transparent" />
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="58dp"
+        android:gravity="center_vertical"
+        android:baselineAligned="false">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BuiPageTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="46dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="6dp"
+            android:drawablePadding="8dp"
+            android:text="@string/bui_instances"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:drawableStartCompat="@drawable/bui_layers"
+            app:drawableTint="#92EFD2"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="12sp"
+            app:autoSizeMaxTextSize="18sp"
+            app:autoSizeStepGranularity="1sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/profile_picker_create"
+            style="@style/BuiAction.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:maxWidth="144dp"
+            android:drawablePadding="2dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/folder_dialog_create"
+            android:contentDescription="@string/create_profile"
+            app:drawableStartCompat="@drawable/ic_add"
+            app:drawableTint="#0B2021" />
+
+        <ImageButton
+            android:id="@+id/profile_picker_close"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:stateListAnimator="@animator/bui_press"
+            android:contentDescription="@string/mod_detail_close"
+            android:src="@drawable/ic_close_white"
+            app:tint="#C4CFD5" />
+    </LinearLayout>
+
+    <GridView
+        android:id="@+id/profile_picker_grid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingEnd="6dp"
+        android:horizontalSpacing="8dp"
+        android:verticalSpacing="6dp"
+        android:stretchMode="columnWidth"
+        android:scrollbars="vertical"
+        android:scrollbarSize="2dp"
+        android:scrollbarThumbVertical="@color/secondary_text"
+        android:fadeScrollbars="true"
+        android:overScrollMode="ifContentScrolls"
+        android:listSelector="@android:color/transparent" />
+</LinearLayout>

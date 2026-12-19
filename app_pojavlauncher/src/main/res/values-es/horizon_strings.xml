@@ -1,0 +1,5 @@
+<resources>
+    <string name="horizon_desc">Motor nativo · Experimental</string>
+    <string name="horizon_compatibility">Motor experimental para Android. No admite mods de Fabric o Forge. El soporte para mandos está incompleto.</string>
+    <string name="horizon_unavailable">Esta compilación o este dispositivo Android no pueden ejecutar Horizon.</string>
+</resources>

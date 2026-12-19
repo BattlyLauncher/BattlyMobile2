@@ -1,0 +1,88 @@
+{
+  "version": "2.4.0",
+  "version_code": 10000037,
+  "previous_version": "2.3.2",
+  "id": "31",
+  "publish_date": "2026-12-19 00:00:00",
+  "required_native_terms": [
+    "Pixelmon",
+    "Better MC",
+    "Horror OneBlock"
+  ],
+  "required_news_terms": [
+    "Battly Replay",
+    "Studio",
+    "Battly Worlds",
+    "Microsoft",
+    "Battly Workspace",
+    "Battly+",
+    "Horizon",
+    "PvP",
+    "Better MC",
+    "Horror OneBlock",
+    "Pixelmon"
+  ],
+  "localized_resource_files": [],
+  "en": {
+    "title": "Battly Mobile 2.4.0",
+    "intro": "Explore the new home screen and menus. Pick a skin from the Marketplace, pose it in 3D and search for settings by name.",
+    "bullets": [
+      "Battly Replay + Studio: Save a clip of the last few seconds from the in-game side menu. In Studio, strike a pose with a friend and take a photo together.",
+      "Battly Worlds: Share your world’s mods and textures without changing your friends’ instances. Playing with Microsoft? Link your Battly account.",
+      "Battly Workspace: Filter by version and mod loader or import mods, worlds, shaders, textures and data packs. Battly+ lets you queue installs.",
+      "Preview Marketplace layouts and switch PvP profiles mid-game. Keyboard, mouse and controller input have improved, as have touch controls in Horizon.",
+      "We fixed issues with installing Pixelmon, loading Better MC and joining worlds in Horror OneBlock."
+    ],
+    "thanks": "Thanks for telling us how you play and what you’d like to change.",
+    "panel": {
+      "battly_whats_new_title": "Battly Mobile 2.4.0",
+      "battly_whats_new_desc": "Explore the new home screen and menus. Pick a skin from the Marketplace, pose it in 3D and search for settings by name.",
+      "battly_whats_new_replay_title": "Battly Replay + Studio",
+      "battly_whats_new_replay_desc": "Save a clip of the last few seconds from the in-game side menu. In Studio, strike a pose with a friend and take a photo together.",
+      "battly_whats_new_studio_title": "Battly Studio",
+      "battly_whats_new_studio_desc": "In Studio, strike a pose with a friend and take a photo together.",
+      "battly_whats_new_worlds_title": "Battly Worlds",
+      "battly_whats_new_worlds_desc": "Share your world’s mods and textures without changing your friends’ instances. Playing with Microsoft? Link your Battly account.",
+      "battly_whats_new_workspace_title": "Battly Workspace",
+      "battly_whats_new_workspace_desc": "Filter by version and mod loader or import mods, worlds, shaders, textures and data packs. Battly+ lets you queue installs.",
+      "battly_whats_new_controllers_title": "Controls for every game",
+      "battly_whats_new_controllers_desc": "Preview Marketplace layouts and switch PvP profiles mid-game. Keyboard, mouse and controller input have improved, as have touch controls in Horizon.",
+      "battly_whats_new_native_title": "More compatible modpacks",
+      "battly_whats_new_native_desc": "We fixed issues with installing Pixelmon, loading Better MC and joining worlds in Horror OneBlock.",
+      "battly_whats_new_action_start": "Explore the update",
+      "battly_whats_new_transition_title": "Battly 2.4.0 is ready",
+      "battly_whats_new_transition_desc": "Your instances and settings stay in place."
+    }
+  },
+  "es": {
+    "title": "Battly Mobile 2.4.0",
+    "intro": "Estrenamos Inicio y menús. Elige una skin del Marketplace, dale una pose en 3D y busca cualquier ajuste por su nombre.",
+    "bullets": [
+      "Battly Replay + Studio: Guarda un clip de los últimos segundos de partida desde el menú lateral. En Studio, posa con un amigo y saca una foto de los dos.",
+      "Battly Worlds: Comparte los mods y las texturas de tu mundo sin cambiar las instancias de tus amigos. ¿Juegas con Microsoft? Vincula tu cuenta de Battly.",
+      "Battly Workspace: Filtra por versión y loader o importa mods, mundos, shaders, texturas y datapacks. Con Battly+ puedes poner varias instalaciones en cola.",
+      "Previsualiza diseños del Marketplace y cambia de perfil PvP en plena partida. Hemos mejorado el teclado, el ratón, el mando y los controles táctiles de Horizon.",
+      "Hemos corregido fallos al instalar Pixelmon, al cargar Better MC y al entrar en mundos de Horror OneBlock."
+    ],
+    "thanks": "Gracias por contarnos cómo juegas y qué te gustaría cambiar.",
+    "panel": {
+      "battly_whats_new_title": "Battly Mobile 2.4.0",
+      "battly_whats_new_desc": "Estrenamos Inicio y menús. Elige una skin del Marketplace, dale una pose en 3D y busca cualquier ajuste por su nombre.",
+      "battly_whats_new_replay_title": "Battly Replay + Studio",
+      "battly_whats_new_replay_desc": "Guarda un clip de los últimos segundos de partida desde el menú lateral. En Studio, posa con un amigo y saca una foto de los dos.",
+      "battly_whats_new_studio_title": "Battly Studio",
+      "battly_whats_new_studio_desc": "En Studio, posa con un amigo y saca una foto de los dos.",
+      "battly_whats_new_worlds_title": "Battly Worlds",
+      "battly_whats_new_worlds_desc": "Comparte los mods y las texturas de tu mundo sin cambiar las instancias de tus amigos. ¿Juegas con Microsoft? Vincula tu cuenta de Battly.",
+      "battly_whats_new_workspace_title": "Battly Workspace",
+      "battly_whats_new_workspace_desc": "Filtra por versión y loader o importa mods, mundos, shaders, texturas y datapacks. Con Battly+ puedes poner varias instalaciones en cola.",
+      "battly_whats_new_controllers_title": "Controles para cada partida",
+      "battly_whats_new_controllers_desc": "Previsualiza diseños del Marketplace y cambia de perfil PvP en plena partida. Hemos mejorado el teclado, el ratón, el mando y los controles táctiles de Horizon.",
+      "battly_whats_new_native_title": "Más modpacks compatibles",
+      "battly_whats_new_native_desc": "Hemos corregido fallos al instalar Pixelmon, al cargar Better MC y al entrar en mundos de Horror OneBlock.",
+      "battly_whats_new_action_start": "Ver novedades",
+      "battly_whats_new_transition_title": "Battly 2.4.0 está listo",
+      "battly_whats_new_transition_desc": "Tus instancias y ajustes se quedan como estaban."
+    }
+  }
+}

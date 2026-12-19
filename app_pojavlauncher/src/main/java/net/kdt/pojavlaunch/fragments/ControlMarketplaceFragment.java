@@ -6,9 +6,13 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import android.text.TextWatcher;
+import android.text.Editable;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ListView;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
@@ -17,7 +21,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,8 +28,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.customcontrols.ControlDialog;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.BattlyPlusManager;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -58,14 +64,16 @@ public class ControlMarketplaceFragment extends Fragment {
     private ProgressBar mProgressBar;
     private View mEmptyView;
     private EditText mSearchInput;
-    private Button mSearchBtn;
+    private ImageButton mSearchBtn;
+    private TextView mStateLabel;
+    private View mRetry;
     private Button mUploadBtn;
     private TextView mPageInfo;
     private ImageButton mPrevBtn;
     private ImageButton mNextBtn;
-    private Button mSortNewest;
-    private Button mSortPopular;
-    private Button mSortLiked;
+    private TextView mSortNewest;
+    private TextView mSortPopular;
+    private TextView mSortLiked;
 
     private int mCurrentPage = 1;
     private int mTotalPages = 1;
@@ -83,6 +91,21 @@ public class ControlMarketplaceFragment extends Fragment {
         mSearchInput = view.findViewById(R.id.ctrl_search_input);
         mSearchBtn = view.findViewById(R.id.ctrl_search_btn);
         mUploadBtn = view.findViewById(R.id.ctrl_upload_btn);
+        mStateLabel = view.findViewById(R.id.ctrl_empty_label);
+        mRetry = view.findViewById(R.id.ctrl_retry);
+        mRetry.setOnClickListener(v -> loadControls());
+        View clear = view.findViewById(R.id.ctrl_search_clear);
+        clear.setOnClickListener(v -> {
+            mSearchInput.setText("");
+            mSearchBtn.performClick();
+        });
+        mSearchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                clear.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
         mPageInfo = view.findViewById(R.id.ctrl_page_info);
         mPrevBtn = view.findViewById(R.id.ctrl_prev_btn);
         mNextBtn = view.findViewById(R.id.ctrl_next_btn);
@@ -93,9 +116,11 @@ public class ControlMarketplaceFragment extends Fragment {
         ImageButton backBtn = view.findViewById(R.id.ctrl_back_btn);
         backBtn.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
 
-        GridLayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
+        int width = getResources().getConfiguration().screenWidthDp;
+        int columns = Math.max(1, Math.min(4, (width - 20) / 244));
+        GridLayoutManager layoutManager = new GridLayoutManager(requireContext(), columns);
         mRecyclerView.setLayoutManager(layoutManager);
-        mAdapter = new ControlMarketplaceAdapter(new ControlMarketplaceAdapter.OnApplyListener() {
+        mAdapter = new ControlMarketplaceAdapter(columns, new ControlMarketplaceAdapter.OnApplyListener() {
             @Override
             public void onApply(JSONObject item) {
                 onApplyControl(item);
@@ -129,7 +154,7 @@ public class ControlMarketplaceFragment extends Fragment {
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int position) {
-                return mAdapter.isFullSpanPosition(position) ? 2 : 1;
+                return mAdapter.isFullSpanPosition(position) ? columns : 1;
             }
         });
         mRecyclerView.setAdapter(mAdapter);
@@ -164,25 +189,29 @@ public class ControlMarketplaceFragment extends Fragment {
             }
         });
 
-        view.findViewById(R.id.ctrl_sort_newest).setOnClickListener(v -> {
-            mCurrentSort = "newest";
-            mCurrentPage = 1;
-            updateSortChips();
-            loadControls();
-        });
-        view.findViewById(R.id.ctrl_sort_popular).setOnClickListener(v -> {
-            mCurrentSort = "popular";
-            mCurrentPage = 1;
-            updateSortChips();
-            loadControls();
-        });
-        view.findViewById(R.id.ctrl_sort_liked).setOnClickListener(v -> {
-            mCurrentSort = "liked";
-            mCurrentPage = 1;
-            updateSortChips();
-            loadControls();
-        });
+        mSortNewest.setOnClickListener(v -> sort("newest"));
+        mSortPopular.setOnClickListener(v -> sort("popular"));
+        mSortLiked.setOnClickListener(v -> sort("liked"));
+    }
 
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("marketSort", mCurrentSort);
+        outState.putInt("marketPage", mCurrentPage);
+        outState.putInt("marketPages", mTotalPages);
+    }
+
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (savedInstanceState != null) {
+            mCurrentSort = savedInstanceState.getString("marketSort", "newest");
+            mCurrentPage = savedInstanceState.getInt("marketPage", 1);
+            mTotalPages = savedInstanceState.getInt("marketPages", 1);
+        }
+        // Wait for the search field to restore its text before requesting the page.
+        updateSortChips();
         loadControls();
     }
 
@@ -211,25 +240,67 @@ public class ControlMarketplaceFragment extends Fragment {
         return prefs.getStringSet(key, new HashSet<>()).contains(id);
     }
 
-    private void updateSortChips() {
-        int active = R.drawable.bg_ctrl_sort_active;
-        int inactive = R.drawable.bg_battly_version_option;
-        mSortNewest.setBackgroundResource("newest".equals(mCurrentSort) ? active : inactive);
-        mSortPopular.setBackgroundResource("popular".equals(mCurrentSort) ? active : inactive);
-        mSortLiked.setBackgroundResource("liked".equals(mCurrentSort) ? active : inactive);
+    private void sort(String sort) {
+        Tools.hideKeyboard(mSearchInput);
+        mCurrentSort = sort;
+        mCurrentPage = 1;
+        updateSortChips();
+        loadControls();
     }
 
+    private void updateSortChips() {
+        sortTab(mSortNewest, "newest", R.drawable.bui_history);
+        sortTab(mSortPopular, "popular", R.drawable.bui_download);
+        sortTab(mSortLiked, "liked", R.drawable.bui_heart);
+    }
+
+    private void sortTab(TextView tab, String key, int icon) {
+        boolean selected = key.equals(mCurrentSort);
+        int color = selected ? LauncherUi.MINT : LauncherUi.MUTED;
+        tab.setSelected(selected);
+        tab.setBackgroundResource(selected ? R.drawable.bui_selected : 0);
+        tab.setTextColor(color);
+        tab.setCompoundDrawablesRelative(getResources().getConfiguration().screenWidthDp < 730
+                ? null : LauncherUi.icon(requireContext(), icon, 16, color), null, null, null);
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(tab, tab.getText());
+        if (selected) LauncherMotion.select(tab);
+    }
+
+    private void pageButton(ImageButton button, boolean enabled) {
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1f : .35f);
+    }
+
+    private void showState(int message, boolean retry) {
+        mProgressBar.setVisibility(View.GONE);
+        mRecyclerView.setVisibility(View.GONE);
+        mStateLabel.setText(message);
+        mRetry.setVisibility(retry ? View.VISIBLE : View.GONE);
+        mEmptyView.setVisibility(View.VISIBLE);
+    }
+
+    private int loadGeneration;
+
     private void loadControls() {
-        setLoading(true);
+        Activity activity = getActivity();
+        if (activity == null || getView() == null) return;
+        int generation = ++loadGeneration;
+        String q = mSearchInput.getText().toString().trim();
+        int page = mCurrentPage;
+        String sort = mCurrentSort;
+        mProgressBar.setVisibility(View.VISIBLE);
+        mRecyclerView.setVisibility(View.INVISIBLE);
+        pageButton(mPrevBtn, false);
+        pageButton(mNextBtn, false);
+        mPageInfo.setText(getString(R.string.ctrl_page_info, page, mTotalPages));
         mEmptyView.setVisibility(View.GONE);
 
         new Thread(() -> {
             try {
-                String q = mSearchInput.getText().toString().trim();
                 StringBuilder urlStr = new StringBuilder(API_BASE)
-                        .append("?page=").append(mCurrentPage)
+                        .append("?page=").append(page)
                         .append("&limit=20")
-                        .append("&sort=").append(URLEncoder.encode(mCurrentSort, "UTF-8"));
+                        .append("&sort=").append(URLEncoder.encode(sort, "UTF-8"));
                 if (!q.isEmpty()) {
                     urlStr.append("&q=").append(URLEncoder.encode(q, "UTF-8"));
                 }
@@ -241,61 +312,66 @@ public class ControlMarketplaceFragment extends Fragment {
                 conn.setReadTimeout(10000);
 
                 int code = conn.getResponseCode();
-                Log.d(TAG, "loadControls HTTP " + code + " url=" + urlStr);
                 if (code == 200) {
                     String body = readStream(conn.getInputStream());
-                    Log.d(TAG, "loadControls body=" + body);
                     JSONObject resp = new JSONObject(body);
                     final JSONArray items = resp.optJSONArray("items") != null
                             ? resp.optJSONArray("items") : new JSONArray();
                     final int pages = resp.optInt("pages", 1);
-                    final int total = resp.optInt("total", 0);
-                    mTotalPages = pages;
-
-                    Activity activity = getActivity();
-                    if (activity == null) return;
                     activity.runOnUiThread(() -> {
-                        if (!isAdded() || mAdapter == null) return;
-                        setLoading(false);
+                        if (generation != loadGeneration || !isAdded() || mAdapter == null) return;
+                        mTotalPages = Math.max(1, pages);
+                        mProgressBar.setVisibility(View.GONE);
                         mAdapter.setItems(items);
+                        mPageInfo.setText(getString(R.string.ctrl_page_info, page, mTotalPages));
+                        pageButton(mPrevBtn, page > 1);
+                        pageButton(mNextBtn, page < mTotalPages);
+                        if (mAdapter.getItemCount() == 0) {
+                            showState(R.string.ctrl_empty, false);
+                            return;
+                        }
+                        mRecyclerView.setVisibility(View.VISIBLE);
+                        mRecyclerView.scrollToPosition(0);
+                        LauncherMotion.results(mRecyclerView);
                         mAdapter.loadNativeAds(activity,
                                 getString(R.string.battly_controls_native_ad_unit_id));
-                        mPageInfo.setText(getString(R.string.ctrl_page_info, mCurrentPage, mTotalPages));
-                        mPrevBtn.setEnabled(mCurrentPage > 1);
-                        mNextBtn.setEnabled(mCurrentPage < mTotalPages);
-                        if (total == 0) {
-                            mEmptyView.setVisibility(View.VISIBLE);
-                        }
                     });
                 } else {
-                    String errBody = readStream(conn.getErrorStream());
-                    Log.e(TAG, "loadControls non-200: code=" + code + " body=" + errBody);
-                    showErrorOnUi(getString(R.string.ctrl_error_load));
+                    Log.e(TAG, "loadControls HTTP " + code);
+                    activity.runOnUiThread(() -> {
+                        if (generation == loadGeneration && isAdded()) showState(R.string.ctrl_error_load, true);
+                    });
                 }
             } catch (Exception e) {
                 Log.e(TAG, "loadControls exception", e);
-                showErrorOnUi(getString(R.string.ctrl_error_network));
+                activity.runOnUiThread(() -> {
+                    if (generation == loadGeneration && isAdded()) showState(R.string.ctrl_error_network, true);
+                });
             }
         }).start();
     }
 
     @Override
     public void onDestroyView() {
+        loadGeneration++;
         if (mAdapter != null) mAdapter.clearNativeAds();
+        mRecyclerView.setAdapter(null);
+        mAdapter = null;
         super.onDestroyView();
     }
 
     private void onApplyControl(JSONObject item) {
         String id = item.optString("_id", "");
-        String name = item.optString("name", "control");
+        String name = item.optString("name", getString(R.string.customctrl_preview_fallback_name));
         if (id.isEmpty()) return;
 
-        new AlertDialog.Builder(requireContext(), R.style.BattlyDialog)
-                .setTitle(R.string.ctrl_apply_title)
-                .setMessage(getString(R.string.ctrl_apply_msg, name))
-                .setPositiveButton(android.R.string.ok, (d, w) -> downloadAndApply(id, name))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        ControlDialog dialog = new ControlDialog(requireContext(), R.string.ctrl_apply_title, R.drawable.bui_cloud_download);
+        dialog.message(getString(R.string.ctrl_apply_msg, name));
+        dialog.primary(R.string.launcher_download, R.drawable.bui_download, v -> {
+            dialog.dismiss();
+            downloadAndApply(id, name);
+        });
+        dialog.show();
     }
 
     private void onPreviewControl(JSONObject item) {
@@ -303,19 +379,21 @@ public class ControlMarketplaceFragment extends Fragment {
         String name = item.optString("name", getString(R.string.customctrl_preview_fallback_name));
         if (id.isEmpty()) return;
 
+        Activity host = requireActivity();
+        View root = requireView();
         mProgressBar.setVisibility(View.VISIBLE);
         new Thread(() -> {
             try {
                 String body = downloadControlJson(id);
-                File previewDir = new File(requireContext().getCacheDir(), "control-previews");
+                File previewDir = new File(host.getCacheDir(), "control-previews");
                 if (!previewDir.exists()) previewDir.mkdirs();
                 File previewFile = new File(previewDir, safeFileName(name) + ".json");
                 try (FileWriter fw = new FileWriter(previewFile)) {
                     fw.write(body);
                 }
 
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
+                host.runOnUiThread(() -> {
+                    if (getView() != root || getActivity() != host) return;
                     mProgressBar.setVisibility(View.GONE);
                     Intent intent = new Intent(requireContext(), CustomControlsActivity.class);
                     intent.putExtra(CustomControlsActivity.EXTRA_PREVIEW_CONTROL_PATH,
@@ -324,12 +402,14 @@ public class ControlMarketplaceFragment extends Fragment {
                     startActivity(intent);
                 });
             } catch (Exception e) {
-                showErrorOnUi(getString(R.string.ctrl_error_preview));
+                showErrorOnUi(host, root, host.getString(R.string.ctrl_error_preview));
             }
         }).start();
     }
 
     private void downloadAndApply(String id, String name) {
+        Activity host = requireActivity();
+        View root = requireView();
         mProgressBar.setVisibility(View.VISIBLE);
         new Thread(() -> {
             try {
@@ -343,30 +423,26 @@ public class ControlMarketplaceFragment extends Fragment {
                     fw.write(body);
                 }
 
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
+                host.runOnUiThread(() -> {
+                    if (getView() != root || getActivity() != host) return;
                     mProgressBar.setVisibility(View.GONE);
-                    new AlertDialog.Builder(requireContext(), R.style.BattlyDialog)
-                            .setTitle(R.string.ctrl_set_default_title)
-                            .setMessage(getString(R.string.ctrl_set_default_msg, safeName))
-                            .setPositiveButton(R.string.ctrl_set_default_yes, (d, w) -> {
-                                String path = outFile.getAbsolutePath();
-                                LauncherPreferences.PREF_DEFAULTCTRL_PATH = path;
-                                LauncherPreferences.DEFAULT_PREF.edit()
-                                        .putString("defaultCtrl", path)
-                                        .apply();
-                                Toast.makeText(requireContext(),
-                                        getString(R.string.ctrl_applied_success, safeName),
-                                        Toast.LENGTH_LONG).show();
-                            })
-                            .setNegativeButton(R.string.ctrl_set_default_no, (d, w) ->
-                                    Toast.makeText(requireContext(),
-                                            getString(R.string.ctrl_applied_success, safeName),
-                                            Toast.LENGTH_LONG).show())
-                            .show();
+                    ControlDialog dialog = new ControlDialog(requireContext(),
+                            R.string.ctrl_set_default_title, R.drawable.bui_check);
+                    dialog.message(getString(R.string.ctrl_set_default_msg, safeName));
+                    Runnable success = () -> Toast.makeText(requireContext(),
+                            getString(R.string.ctrl_applied_success, safeName), Toast.LENGTH_LONG).show();
+                    dialog.primary(R.string.ctrl_set_default_yes, R.drawable.bui_check, v -> {
+                        dialog.dismiss();
+                        String path = outFile.getAbsolutePath();
+                        LauncherPreferences.PREF_DEFAULTCTRL_PATH = path;
+                        LauncherPreferences.DEFAULT_PREF.edit().putString("defaultCtrl", path).apply();
+                        success.run();
+                    });
+                    dialog.secondary(R.string.ctrl_set_default_no, success);
+                    dialog.show();
                 });
             } catch (Exception e) {
-                showErrorOnUi(getString(R.string.ctrl_error_download));
+                showErrorOnUi(host, root, host.getString(R.string.ctrl_error_download));
             }
         }).start();
     }
@@ -401,11 +477,11 @@ public class ControlMarketplaceFragment extends Fragment {
         String token = BattlyPlusManager.getToken(ctx);
 
         if (token.isEmpty()) {
-            new AlertDialog.Builder(ctx, R.style.BattlyDialog)
-                    .setTitle(R.string.ctrl_upload_auth_title)
-                    .setMessage(R.string.ctrl_upload_auth_msg)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+            ControlDialog dialog = new ControlDialog(ctx, R.string.ctrl_upload_auth_title, R.drawable.bui_users_round);
+            dialog.message(getString(R.string.ctrl_upload_auth_msg));
+            dialog.hideCancel();
+            dialog.primary(android.R.string.ok, R.drawable.bui_check, v -> dialog.dismiss());
+            dialog.show();
             return;
         }
 
@@ -422,12 +498,16 @@ public class ControlMarketplaceFragment extends Fragment {
             fileNames[i] = files[i].getName().replace(".json", "");
         }
 
-        File[] finalFiles = files;
-        new AlertDialog.Builder(ctx, R.style.BattlyDialog)
-                .setTitle(R.string.ctrl_upload_select)
-                .setItems(fileNames, (d, which) -> showUploadDetailsDialog(finalFiles[which], token))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        ControlDialog dialog = new ControlDialog(ctx, R.string.ctrl_upload_select, R.drawable.bui_folder_open);
+        ListView list = new ListView(dialog.getContext());
+        list.setDivider(null);
+        list.setAdapter(new ArrayAdapter<>(dialog.getContext(), R.layout.item_ctrl_upload_file, fileNames));
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            dialog.dismiss();
+            showUploadDetailsDialog(files[position], token);
+        });
+        dialog.body(list);
+        dialog.show();
     }
 
     private void showUploadDetailsDialog(File controlFile, String token) {
@@ -439,24 +519,26 @@ public class ControlMarketplaceFragment extends Fragment {
         String defaultName = controlFile.getName().replace(".json", "");
         nameEdit.setText(defaultName);
 
-        new AlertDialog.Builder(requireContext(), R.style.BattlyDialog)
-                .setTitle(R.string.ctrl_upload_details)
-                .setView(v)
-                .setPositiveButton(R.string.ctrl_upload_publish, (d, w) -> {
-                    String name = nameEdit.getText().toString().trim();
-                    String desc = descEdit.getText().toString().trim();
-                    String tagsRaw = tagsEdit.getText().toString().trim();
-                    if (name.isEmpty()) {
-                        Toast.makeText(requireContext(), R.string.ctrl_upload_name_required, Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    uploadControl(controlFile, name, desc, tagsRaw, token);
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        ControlDialog dialog = new ControlDialog(requireContext(), R.string.ctrl_upload_details, R.drawable.bui_cloud_upload);
+        dialog.body(v);
+        dialog.primary(R.string.ctrl_upload_publish, R.drawable.bui_cloud_upload, button -> {
+            String name = nameEdit.getText().toString().trim();
+            if (name.isEmpty()) {
+                nameEdit.setError(getString(R.string.ctrl_upload_name_required));
+                nameEdit.requestFocus();
+                return;
+            }
+            String desc = descEdit.getText().toString().trim();
+            String tagsRaw = tagsEdit.getText().toString().trim();
+            dialog.dismiss();
+            uploadControl(controlFile, name, desc, tagsRaw, token);
+        });
+        dialog.show();
     }
 
     private void uploadControl(File controlFile, String name, String desc, String tagsRaw, String token) {
+        Activity host = requireActivity();
+        View root = requireView();
         mProgressBar.setVisibility(View.VISIBLE);
         new Thread(() -> {
             try {
@@ -485,7 +567,7 @@ public class ControlMarketplaceFragment extends Fragment {
                 byte[] bodyBytes = body.toString().getBytes(StandardCharsets.UTF_8);
                 int code = 0;
                 String respBody = "";
-                List<String> tokens = BattlyPlusManager.getTokenCandidates(requireContext());
+                List<String> tokens = BattlyPlusManager.getTokenCandidates(host);
                 for (String candidate : tokens) {
                     URL url = new URL(API_BASE + "/upload");
                     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -508,8 +590,8 @@ public class ControlMarketplaceFragment extends Fragment {
                 }
 
                 if (code == 200 || code == 201) {
-                    if (!isAdded()) return;
-                    requireActivity().runOnUiThread(() -> {
+                    host.runOnUiThread(() -> {
+                        if (getView() != root || getActivity() != host) return;
                         mProgressBar.setVisibility(View.GONE);
                         Toast.makeText(requireContext(),
                                 R.string.ctrl_upload_pending_review,
@@ -518,26 +600,18 @@ public class ControlMarketplaceFragment extends Fragment {
                     });
                 } else {
                     JSONObject errResp = new JSONObject(respBody);
-                    String errMsg = errResp.optString("error", getString(R.string.ctrl_error_upload));
-                    showErrorOnUi(errMsg);
+                    String errMsg = errResp.optString("error", host.getString(R.string.ctrl_error_upload));
+                    showErrorOnUi(host, root, errMsg);
                 }
             } catch (Exception e) {
-                showErrorOnUi(getString(R.string.ctrl_error_upload));
+                showErrorOnUi(host, root, host.getString(R.string.ctrl_error_upload));
             }
         }).start();
     }
 
-    private void setLoading(boolean loading) {
-        if (getActivity() == null) return;
-        requireActivity().runOnUiThread(() -> {
-            mProgressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
-            mRecyclerView.setVisibility(loading ? View.GONE : View.VISIBLE);
-        });
-    }
-
-    private void showErrorOnUi(String msg) {
-        if (getActivity() == null) return;
-        requireActivity().runOnUiThread(() -> {
+    private void showErrorOnUi(Activity host, View root, String msg) {
+        host.runOnUiThread(() -> {
+            if (getActivity() != host || getView() != root) return;
             mProgressBar.setVisibility(View.GONE);
             mRecyclerView.setVisibility(View.VISIBLE);
             Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();

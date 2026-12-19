@@ -1,0 +1,103 @@
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+// Resolve native code at build time only. Never fetch it on the player's device.
+def release = 'v1.0.1'
+def checksums = rootProject.file("gradle/physx-${release}.sha256")
+def cacheDir = rootProject.file("build/physx-releases/${release}")
+def modernBuilder = rootProject.file('tools/android/build-physx-16kb.py')
+def ndkHome = new File(android.sdkDirectory, "ndk/${android.ndkVersion}")
+
+abstract class PrepareBattlyPhysx extends DefaultTask {
+    @OutputDirectory abstract DirectoryProperty getJniDirectory()
+    @OutputDirectory abstract DirectoryProperty getAssetsDirectory()
+}
+
+def preparePhysx = tasks.register('prepareBattlyPhysx', PrepareBattlyPhysx) { task ->
+    group = 'build'
+    description = 'Fetch pinned PhysX-Android release JARs and package their native libraries.'
+    inputs.file(checksums)
+    inputs.file(modernBuilder)
+    inputs.file(new File(ndkHome, 'source.properties'))
+    inputs.property('release', release)
+    doLast {
+        def digest = { File f ->
+            def hash = MessageDigest.getInstance('SHA-256')
+            f.eachByte(65536) { bytes, count -> hash.update(bytes, 0, count) }
+            hash.digest().encodeHex().toString()
+        }
+        def jni = task.jniDirectory.get().asFile
+        def assets = task.assetsDirectory.get().asFile
+        def expected = ['0.4.15', '1.1.0', '2.3.2', '2.5.1'] as Set
+        cacheDir.mkdirs()
+        checksums.eachLine('UTF-8') { line ->
+            def match = line =~ /^([a-f0-9]{64})  (physx-android-(\d+\.\d+\.\d+)\.jar)$/
+            if (!match.matches() || !expected.remove(match.group(3))) {
+                throw new GradleException("Invalid PhysX-Android lock entry: ${line}")
+            }
+            String sha = match.group(1), name = match.group(2), version = match.group(3)
+            File jar = new File(cacheDir, name)
+            if (!jar.isFile() || digest(jar) != sha) {
+                if (gradle.startParameter.offline) throw new GradleException("Missing or corrupt offline PhysX archive: ${jar}")
+                def url = "https://github.com/BattlyLauncher/PhysX-Android/releases/download/${release}/${name}"
+                def connection = new URL(url).openConnection()
+                connection.connectTimeout = 15000
+                connection.readTimeout = 60000
+                File part = File.createTempFile(name, '.part', cacheDir)
+                try {
+                    connection.inputStream.withCloseable { input ->
+                        part.withOutputStream { out -> input.transferTo(out) }
+                    }
+                    if (digest(part) != sha) throw new GradleException("Invalid SHA-256 for ${url}")
+                    Files.move(part.toPath(), jar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                } finally {
+                    part.delete()
+                }
+            }
+            new ZipFile(jar).withCloseable { zip ->
+                def extract = { String path, File dest ->
+                    def entry = zip.getEntry(path)
+                    if (entry == null || entry.size <= 0) throw new GradleException("Missing ${path} in ${jar}")
+                    dest.parentFile.mkdirs()
+                    zip.getInputStream(entry).withCloseable { input ->
+                        dest.withOutputStream { out -> input.transferTo(out) }
+                    }
+                }
+                if (!version.startsWith('2.')) {
+                    def lib = "libbattly_physx_${version.replace('.', '_')}.so"
+                    extract("jni/arm64-v8a/${lib}", new File(jni, "arm64-v8a/${lib}"))
+                }
+                def notices = version.startsWith('2.') ? ['physx-jni/LICENSE', 'physx-jni/NOTICE.md', 'physx-sdk/LICENSE.md']
+                        : ['LICENSE', 'NOTICE.md', 'LICENSE.md', 'NDK-NOTICE.txt']
+                (notices + 'PhysX-Android.txt').each { notice ->
+                    extract("META-INF/licenses/${notice}", new File(assets, "licenses/physx/${version}/${notice}"))
+                }
+            }
+            logger.lifecycle("Verified PhysX-Android ${release}: ${name}")
+        }
+        if (!expected.empty) throw new GradleException("Missing PhysX versions: ${expected}")
+        // The v1.0.1 modern binaries are linked for 4 KB. Use them as JNI references
+        // and link the matching SDK sources for both page sizes instead.
+        project.exec {
+            workingDir rootProject.projectDir
+            commandLine(System.getenv('PYTHON') ?: 'python', modernBuilder, '--ndk', ndkHome)
+            if (gradle.startParameter.offline) args '--offline'
+        }
+        ['2_3_2', '2_5_1', 'scene_2_5_1'].each { id ->
+            String lib = "libbattly_physx_${id}.so"
+            Files.copy(rootProject.file("build/px16/libs/${lib}").toPath(),
+                    new File(jni, "arm64-v8a/${lib}").toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
+android.packaging.jniLibs.keepDebugSymbols.add('**/libbattly_physx_*.so')
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def abis = android.buildTypes.getByName(variant.buildType).ndk.abiFilters
+    if (abis.empty || abis.contains('arm64-v8a')) {
+        variant.sources.jniLibs.addGeneratedSourceDirectory(preparePhysx) { it.jniDirectory }
+        variant.sources.assets.addGeneratedSourceDirectory(preparePhysx) { it.assetsDirectory }
+    }
+}

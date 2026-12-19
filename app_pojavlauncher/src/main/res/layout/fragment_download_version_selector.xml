@@ -15,7 +15,7 @@
         android:padding="0dp">
 
         <!-- Grid of version loaders -->
-        <GridLayout
+        <GridLayout android:id="@+id/bui_action_cards"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:columnCount="@integer/version_grid_columns"
@@ -24,20 +24,20 @@
 
             <!-- Vanilla -->
             <LinearLayout
-                android:id="@+id/download_version_vanilla"
+                android:id="@+id/download_version_vanilla" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
 
                 <View
                     android:layout_width="38dp"
@@ -55,7 +55,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/create_profile_vanilla"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -66,22 +66,65 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Forge -->
             <LinearLayout
-                android:id="@+id/download_version_forge"
+                android:id="@+id/download_version_horizon" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_loader_horizon"
+                    android:contentDescription="@null" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/horizon_title"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/horizon_desc"
+                        android:textColor="#D3E0E7"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Forge -->
+            <LinearLayout
+                android:id="@+id/download_version_forge" android:stateListAnimator="@animator/bui_press"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_rowWeight="1"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bui_surface"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp">
 
                 <ImageView
                     android:layout_width="38dp"
@@ -100,7 +143,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/download_version_forge"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -113,20 +156,20 @@
 
             <!-- NeoForge -->
             <LinearLayout
-                android:id="@+id/download_version_neoforge"
+                android:id="@+id/download_version_neoforge" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
 
                 <ImageView
                     android:layout_width="38dp"
@@ -145,7 +188,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/download_version_neoforge"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -158,20 +201,20 @@
 
             <!-- Fabric -->
             <LinearLayout
-                android:id="@+id/download_version_fabric"
+                android:id="@+id/download_version_fabric" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
 
                 <ImageView
                     android:layout_width="38dp"
@@ -189,7 +232,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/download_version_fabric"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -202,20 +245,20 @@
 
             <!-- Quilt -->
             <LinearLayout
-                android:id="@+id/download_version_quilt"
+                android:id="@+id/download_version_quilt" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
 
                 <ImageView
                     android:layout_width="38dp"
@@ -233,7 +276,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/download_version_quilt"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -246,20 +289,20 @@
 
             <!-- OptiFine -->
             <LinearLayout
-                android:id="@+id/download_version_optifine"
+                android:id="@+id/download_version_optifine" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
 
                 <ImageView
                     android:layout_width="38dp"
@@ -278,7 +321,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/download_version_optifine"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -291,20 +334,20 @@
 
             <!-- LegacyFabric -->
             <LinearLayout
-                android:id="@+id/download_version_legacyfabric"
+                android:id="@+id/download_version_legacyfabric" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
 
                 <ImageView
                     android:layout_width="38dp"
@@ -323,7 +366,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/download_version_legacyfabric"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -334,22 +377,65 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Clients -->
             <LinearLayout
-                android:id="@+id/download_version_clients"
+                android:id="@+id/download_version_ornithe" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_battly_download_card"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="9dp">
+                android:paddingVertical="12dp">
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:scaleType="centerInside"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_loader_ornithe" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/download_version_ornithe"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/download_version_ornithe_desc"
+                        android:textColor="#D3E0E7"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Clients -->
+            <LinearLayout
+                android:id="@+id/download_version_clients" android:stateListAnimator="@animator/bui_press"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_rowWeight="1"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bui_surface"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp">
 
                 <ImageView
                     android:layout_width="38dp"
@@ -368,7 +454,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/download_version_clients"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"

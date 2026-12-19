@@ -54,6 +54,12 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
         try {
             JSONObject fabricJsonObject = new JSONObject(fabricJson);
             versionId = fabricJsonObject.getString("id");
+            if (mUtils == FabriclikeUtils.ORNITHE_UTILS
+                    && (!versionId.equals("ornithe-loader-" + mLoaderVersion + "-" + mGameVersion)
+                    || !versionId.matches("[0-9A-Za-z._+-]+")
+                    || !mGameVersion.equals(fabricJsonObject.optString("inheritsFrom")))) {
+                throw new IOException("Unexpected Ornithe profile");
+            }
         }catch (JSONException e) {
             e.printStackTrace();
             return false;

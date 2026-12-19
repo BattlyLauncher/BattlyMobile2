@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Στυλ</string>
+    <string name="control_style_all">Εφαρμογή σε όλα</string>
+    <string name="control_style_accent">Χρώμα έμφασης</string>
+</resources>

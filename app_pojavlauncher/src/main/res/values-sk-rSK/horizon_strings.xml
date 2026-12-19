@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Natívny motor · Experimentálny</string>
+    <string name="horizon_compatibility">Experimentálny motor Android. Mody Fabric a Forge nie sú podporované. Podpora gamepadu je neúplná.</string>
+    <string name="horizon_unavailable">Táto zostava alebo zariadenie Android nemôže spustiť Horizon.</string>
+</resources>

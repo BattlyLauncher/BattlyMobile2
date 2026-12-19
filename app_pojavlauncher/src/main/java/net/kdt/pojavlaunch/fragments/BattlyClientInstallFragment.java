@@ -164,7 +164,7 @@ public class BattlyClientInstallFragment extends Fragment {
         row.setOrientation(LinearLayout.VERTICAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(16), dp(14), dp(16), dp(14));
-        row.setBackgroundResource(R.drawable.bg_battly_version_option);
+        row.setBackgroundResource(R.drawable.bui_surface);
         row.setClickable(true);
         row.setFocusable(true);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -220,7 +220,7 @@ public class BattlyClientInstallFragment extends Fragment {
                 }
                 File versionJson = new File(Tools.DIR_HOME_VERSION, client.folderName + "/" + client.folderName + ".json");
                 if (!versionJson.isFile()) {
-                    throw new IllegalStateException("El cliente no incluye " + client.folderName + ".json");
+                    throw new IllegalStateException(appContext.getString(R.string.client_missing_json, client.folderName));
                 }
                 LauncherProfiles.load();
                 MinecraftProfile profile = MinecraftProfile.createTemplate();

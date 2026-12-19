@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX үйл ажиллагааг хүлээн авч чадсангүй. PresenceX доторх холболтыг шалгана уу.</string>
+    <string name="presencex_link">PresenceX холбох</string>
+    <string name="presencex_enabled">Battly үйл ажиллагааг хуваалцах</string>
+    <string name="presencex_world">Ертөнцийн нэрийг хуваалцах</string>
+    <string name="presencex_server">Серверийн хаягийг хуваалцах</string>
+    <string name="presencex_open">PresenceX нээх</string>
+    <string name="presencex_unlink">PresenceX холболтыг салгах</string>
+    <string name="presencex_linked">Холбогдсон</string>
+    <string name="presencex_not_linked">Холбогдоогүй</string>
+    <string name="presencex_unavailable">PresenceX суулгаагүй, ашиглах боломжгүй эсвэл нийцгүй байна</string>
+    <string name="presencex_intro_title">Тоглоомоо Discord-д харуулаарай</string>
+    <string name="presencex_intro_body">Утаснаасаа тоглож байсан ч Minecraft тоглож байгааг чинь найзууд чинь хараг. Battly-г PresenceX-тэй холбоход тоглож байх үед Discord профайл дээр чинь тоглоом харагдана.\n\nХоёр аппыг хоёуланг нь TECNO BROS Studios бүтээсэн бөгөөд одоо хамтран ажилладаг. Ертөнцийн нэр эсвэл серверийг мөн хуваалцах эсэхээ чи өөрөө сонгоно.</string>
+    <string name="presencex_install">PresenceX суулгах</string>
+    <string name="presencex_later">Одоо биш</string>
+    <string name="presencex_description">PresenceX суулгаж, дотор нь Discord-д нэвтрээд Battly-г холбохын тулд энд буцаж ирнэ үү. Таны Discord нэвтрэх мэдээлэл PresenceX дотор үлдэнэ.</string>
+    <string name="presencex_enabled_summary">Тоглож байх үед таны Discord үйл ажиллагааг шинэчилж, Minecraft-аас гарахад өмнөх төлөвийг сэргээнэ.</string>
+    <string name="presencex_world_summary">Анхдагчаар унтраалттай. Discord дээр ертөнцийн нэрийг харуулахыг зөвшөөрнө үү.</string>
+    <string name="presencex_server_summary">Анхдагчаар унтраалттай. Discord дээр серверийн хаягийг харуулахыг зөвшөөрнө үү.</string>
+    <string name="presencex_unlink_confirm">Battly-г PresenceX-ээс салгах уу? Battly таны Discord үйл ажиллагааг шинэчлэхээ болино. Та хүссэн үедээ дахин холбож болно.</string>
+</resources>

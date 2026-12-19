@@ -1,0 +1,11 @@
+<resources>
+    <string name="download_queue_game">Minecraft %1$s · %2$d/%3$d फ़ाइलें</string>
+    <string name="download_queue_pending">कतार में: %1$d · अगली फ़ाइल: %2$s</string>
+    <string name="download_queue_speed">%1$s/सेकंड</string>
+    <string name="download_queue_eta">%1$s · लगभग %2$s बाकी</string>
+    <string name="download_queue_content">%1$s डाउनलोड हो रहा है</string>
+    <string name="download_queue_metadata">मॉडपैक का मेटाडेटा डाउनलोड हो रहा है</string>
+    <string name="download_queue_mods">मॉड डाउनलोड हो रहे हैं</string>
+    <string name="download_queue_amount">%1$s / %2$s</string>
+    <string name="download_queue_metrics">%1$s · %2$s</string>
+</resources>

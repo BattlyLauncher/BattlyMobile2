@@ -14,7 +14,6 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.ProgressDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -79,13 +78,18 @@ import net.kdt.pojavlaunch.utils.FragmentNavigationPolicy;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.AndroidNativeModDetector;
 import net.kdt.pojavlaunch.utils.JavaAgentValidator;
+import net.kdt.pojavlaunch.utils.MobileGluesVersionPolicy;
 import net.kdt.pojavlaunch.utils.JSONUtils;
 import net.kdt.pojavlaunch.utils.LegacyShaderpackCompat;
+import net.kdt.pojavlaunch.utils.LwjglComponentIntegrity;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
 import net.kdt.pojavlaunch.utils.MinecraftCompatibilityEngine;
 import net.kdt.pojavlaunch.utils.OfflineSkinManager;
 import net.kdt.pojavlaunch.utils.PromotedServersManager;
 import net.kdt.pojavlaunch.utils.BattlyOfflineMode;
+import net.kdt.pojavlaunch.utils.ModArchiveValidation;
+import net.kdt.pojavlaunch.utils.PhysicsModSupport;
+import net.kdt.pojavlaunch.utils.PhysicsModPerformance;
 import net.kdt.pojavlaunch.utils.OldVersionsUtils;
 import net.kdt.pojavlaunch.utils.BattlyNotify;
 import net.kdt.pojavlaunch.utils.RendererPluginRegistry;
@@ -339,7 +343,17 @@ public final class Tools {
 
     public static List<File> getAndroidIncompatibleNativeMods(@Nullable Context context,
                                                                @Nullable String minecraftVersion) {
-        File modsDir = new File(getGameDir(), "mods");
+        return getAndroidIncompatibleNativeMods(context, minecraftVersion, getGameDir());
+    }
+
+    public static List<File> getAndroidIncompatibleNativeMods(@Nullable Context context,
+                                                              @Nullable String minecraftVersion, File gameDir) {
+        return getAndroidIncompatibleNativeMods(context, minecraftVersion, gameDir, null);
+    }
+
+    static List<File> getAndroidIncompatibleNativeMods(@Nullable Context context, @Nullable String minecraftVersion,
+            File gameDir, @Nullable java.util.function.Consumer<java.util.jar.JarFile> inspect) {
+        File modsDir = new File(gameDir, "mods");
         File[] mods = modsDir.listFiles(file -> file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".jar"));
         List<File> incompatibleMods = new ArrayList<>();
         if (mods == null) {
@@ -349,7 +363,7 @@ public final class Tools {
                 ? java.util.Collections.emptySet()
                 : NativeLibraryPluginManager.availableCapabilities(context, minecraftVersion);
         for (File file : mods) {
-            if (AndroidNativeModDetector.isIncompatible(file, availableNativeCapabilities)) {
+            if (!availableNativeCapabilities.containsAll(AndroidNativeModDetector.inspectCapabilities(file, inspect))) {
                 incompatibleMods.add(file);
             }
         }
@@ -362,7 +376,12 @@ public final class Tools {
 
     public static void disableAndroidIncompatibleNativeMods(@Nullable Context context,
                                                              @Nullable String minecraftVersion) {
-        for (File file : getAndroidIncompatibleNativeMods(context, minecraftVersion)) {
+        disableAndroidIncompatibleNativeMods(context, minecraftVersion, getGameDir());
+    }
+
+    public static void disableAndroidIncompatibleNativeMods(@Nullable Context context,
+                                                            @Nullable String minecraftVersion, File gameDir) {
+        for (File file : getAndroidIncompatibleNativeMods(context, minecraftVersion, gameDir)) {
             File disabledFile = new File(file.getParentFile(), file.getName() + ".disabled");
             if (disabledFile.exists() && !disabledFile.delete()) {
                 throw new RuntimeException("Failed to replace disabled mod: " + file.getName());
@@ -493,7 +512,9 @@ public final class Tools {
                     activity.getString(R.string.sodium_compatibility_notice_message)
             );
         }
-        LauncherProfiles.load();
+        if (!activity.getIntent().getBooleanExtra(MainActivity.INTENT_WORLDS_GUEST, false)) {
+            LauncherProfiles.load();
+        }
         File gamedir = Tools.getGameDirPath(minecraftProfile);
         startControllableMitigation(activity, gamedir);
         startOldLegacy4JMitigation(activity, gamedir);
@@ -519,7 +540,18 @@ public final class Tools {
         String pluginMinecraftVersion = versionInfo != null && isValidString(versionInfo.inheritsFrom)
                 ? versionInfo.inheritsFrom
                 : versionInfo != null && isValidString(versionInfo.id) ? versionInfo.id : versionId;
-        NativeLibraryPluginManager.prepareForLaunch(activity, pluginMinecraftVersion, gamedir);
+        PhysicsModSupport physics = null;
+        if (ModArchiveValidation.usesMods(versionInfo.mainClass)) {
+            if (runtime.javaVersion >= 8) physics = physicsSupport(activity);
+            NativeLibraryPluginManager.prepareForCapabilities(activity, pluginMinecraftVersion,
+                    ModArchiveValidation.checkEnabledMods(gamedir, physics));
+        } else if (ModArchiveValidation.isVanilla(
+                versionInfo.mainClass, versionId, versionInfo.inheritsFrom)) {
+            NativeLibraryPluginManager.prepareForCapabilities(activity, pluginMinecraftVersion,
+                    java.util.Collections.emptySet());
+        } else {
+            NativeLibraryPluginManager.prepareForLaunch(activity, pluginMinecraftVersion, gamedir);
+        }
 
 
         // Pre-process specific files
@@ -534,6 +566,8 @@ public final class Tools {
         LegacyShaderpackCompat.applyIfNeeded(gamedir, versionInfo);
         List<String> launchArgs = new ArrayList<>(Arrays.asList(getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir)));
         augmentCustomClientLaunchArgs(versionInfo, launchArgs);
+        net.kdt.pojavlaunch.utils.BattlyQuickPlay.prepare(activity, minecraftProfile, minecraftAccount,
+                versionId, versionInfo, launchArgs);
         ensureLegacyMixinProvider(activity, gamedir, versionInfo);
 
         // Select the appropriate openGL version
@@ -574,14 +608,42 @@ public final class Tools {
         // Attach the LWJGL patch agent so GL.initCapabilities() is injected into
         // org.lwjgl.opengl.GL at class-load time, regardless of which JAR LabyMod
         // (or any other mod loader) loads GL from.
-        File lwjglPatchAgent = runtime.javaVersion >= 17
+        File physx = physics == null ? null : physics.library();
+        File lwjglPatchAgent = runtime.javaVersion >= 17 || physx != null
                 ? preparePackagedJavaAgent(activity, runtime,
                         "components/lwjgl3/lwjgl-patch-agent.jar",
                         "lwjgl-patch-agent.jar",
                         "net/kdt/patch/LwjglPatchAgent.class")
                 : null;
         if (lwjglPatchAgent != null) {
-            javaArgList.add("-javaagent:" + lwjglPatchAgent.getAbsolutePath());
+            javaArgList.add("-javaagent:" + lwjglPatchAgent.getAbsolutePath()
+                    + (runtime.javaVersion < 17 ? "=physx-only" : ""));
+            if (physx != null) {
+                javaArgList.add("-Dbattly.physx.path=" + physx.getAbsolutePath());
+                javaArgList.add("-Dbattly.physx.binding=" + physics.binding());
+                Logger.appendToLog("Info: Physics Mod JNI " + physics.binding() + " selected " + physx.getName());
+                if (Build.VERSION.SDK_INT >= 26 && "1.1.0".equals(physics.binding())
+                        && PhysicsModPerformance.seedVanillaCape(gamedir, physics.legacyModFile())) {
+                    Logger.appendToLog("Info: Restored the bundled Physics Mod cape model");
+                }
+                if (Build.VERSION.SDK_INT >= 26 && physics.hasKnownConfig()
+                        && PhysicsModPerformance.applyDefaults(gamedir, getTotalDeviceMemory(activity))) {
+                    Logger.appendToLog("Info: Applied Physics Mod's mobile settings for the first launch");
+                }
+            }
+            if (net.kdt.pojavlaunch.utils.MinecraftGraphicsBackendPolicy.requiresExplicitOpenGl(
+                    MinecraftCompatibilityEngine.VersionFamily.parse(versionId, versionInfo.inheritsFrom),
+                    LOCAL_RENDERER)) {
+                javaArgList.add("-Dbattly.graphics.preserveOpenGl=true");
+            }
+            if (MobileGluesVersionPolicy.preloadLargeAtlas(versionId, LOCAL_RENDERER, GLInfoUtils.getGlInfo().renderer)) {
+                javaArgList.add("-Dbattly.graphics.preloadLargeAtlas=true");
+            }
+            if (MobileGluesVersionPolicy.requiresSodiumStagingFallback(
+                    MobileGluesVersionPolicy.resolveMinecraftVersion(versionId, versionInfo.inheritsFrom),
+                    LOCAL_RENDERER, GLInfoUtils.getGlInfo().renderer)) {
+                javaArgList.add("-Dbattly.sodium.safeStaging=true");
+            }
         }
 
         if (minecraftAccount.isBattly()) {
@@ -616,7 +678,7 @@ public final class Tools {
         // JavaSound discovers MixerProvider implementations from the initial
         // application classpath. Pojav's embedded JVM executes javaagents but
         // does not expose their service resources to Forge's class loader.
-        if (lwjglPatchAgent != null) {
+        if (lwjglPatchAgent != null && runtime.javaVersion >= 17) {
             lwjglClassPath = lwjglPatchAgent.getAbsolutePath() + ":" + lwjglClassPath;
         }
         // Resolving the classpath also selects the exact bundled native directory.
@@ -817,6 +879,14 @@ public final class Tools {
         return new File(Tools.DIR_GAME_NEW);
     }
 
+    @Nullable
+    static PhysicsModSupport physicsSupport(Context context) {
+        File nativeDir = Architecture.getDeviceArchitecture() == Architecture.ARCH_ARM64
+                ? new File(context.getApplicationInfo().nativeLibraryDir) : null;
+        return new PhysicsModSupport(nativeDir, Build.VERSION.SDK_INT,
+                android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE));
+    }
+
     private static boolean canAttachJavaAgentForRuntime(net.kdt.pojavlaunch.multirt.Runtime runtime, File agentFile, String classEntry) {
         return runtime != null && JavaAgentValidator.isUsable(agentFile, runtime.javaVersion, classEntry);
     }
@@ -826,8 +896,7 @@ public final class Tools {
                                                  String assetPath,
                                                  String outputName,
                                                  String classEntry) {
-        File processDirectory = new File(Tools.DIR_CACHE,
-                "javaagents/" + android.os.Process.myPid());
+        File processDirectory = getRuntimeComponentDirectory(activity);
         File agentFile = new File(processDirectory, outputName);
         try {
             Tools.copyAssetFile(activity, assetPath, processDirectory.getAbsolutePath(), outputName, true);
@@ -880,6 +949,13 @@ public final class Tools {
     }
 
     public static void getCacioJavaArgs(List<String> javaArgList, boolean isJava8, Activity activity, boolean headless) {
+        File cacioDir;
+        try {
+            cacioDir = isJava8 ? new File(DIR_GAME_HOME, "caciocavallo")
+                    : prepareCacioDirectory(activity);
+        } catch (IOException exception) {
+            throw new RuntimeException("Could not prepare the packaged Java desktop adapter", exception);
+        }
         // headless=true makes Toolkit.loadLibraries() use libawt_headless.so instead of libawt_xawt.so.
         // libawt_xawt.so is the X11 library — absent/non-functional on Android and broken in JRE 25.
         // The cacio agent (CTCPreloadAgent/CTCToolkit) installs itself after Toolkit init, so rendering
@@ -893,7 +969,7 @@ public final class Tools {
             javaArgList.add("-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit");
             javaArgList.add("-Djava.awt.graphicsenv=net.java.openjdk.cacio.ctc.CTCGraphicsEnvironment");
         } else {
-            File caciocavavallo17Dir = new File(Tools.DIR_GAME_HOME, "caciocavallo17");
+            File caciocavavallo17Dir = cacioDir;
             File[] caciocavallo17Jars = caciocavavallo17Dir.listFiles((f, s) ->s.contains("cacio-tta"));
             if(caciocavallo17Jars == null || caciocavallo17Jars.length < 1) {
             // We wanna avoid the launch being interrupted so we extract again if it isn't found
@@ -929,7 +1005,6 @@ public final class Tools {
 
         StringBuilder cacioClasspath = new StringBuilder();
         cacioClasspath.append("-Xbootclasspath/").append(isJava8 ? "p" : "a");
-        File cacioDir = new File(DIR_GAME_HOME + "/caciocavallo" + (isJava8 ? "" : "17"));
         File[] cacioFiles = cacioDir.listFiles();
         if (cacioFiles != null) {
             for (File file : cacioFiles) {
@@ -939,6 +1014,65 @@ public final class Tools {
             }
         }
         javaArgList.add(cacioClasspath.toString());
+    }
+
+    static File prepareCacioDirectory(Context context) throws IOException {
+        // Do not execute stale or externally replaced Cacio JARs from shared storage.
+        File directory = new File(getRuntimeComponentDirectory(context), "caciocavallo17");
+        String[] assets = context.getAssets().list("components/caciocavallo17");
+        if (assets == null || assets.length == 0) throw new IOException("Missing Cacio assets");
+        boolean foundAgent = false;
+        boolean foundShared = false;
+        for (String name : assets) {
+            if (!name.endsWith(".jar")) continue;
+            copyAssetFile(context, "components/caciocavallo17/" + name,
+                    directory.getAbsolutePath(), name, true);
+            File snapshot = new File(directory, name);
+            if (name.startsWith("cacio-tta-")) {
+                if (!JavaAgentValidator.isUsable(snapshot, 17,
+                        "com/github/caciocavallosilano/cacio/ctc/CTCPreloadAgent.class")) {
+                    throw new IOException("Invalid packaged Cacio agent");
+                }
+                foundAgent = true;
+            } else if (name.startsWith("cacio-shared-")) {
+                try (java.util.jar.JarFile jar = new java.util.jar.JarFile(snapshot)) {
+                    if (!jar.entries().hasMoreElements()) throw new IOException("Empty Cacio shared JAR");
+                }
+                foundShared = true;
+            }
+        }
+        if (!foundAgent || !foundShared) throw new IOException("Incomplete packaged Cacio adapter");
+        return directory;
+    }
+
+    private static File runtimeComponentDirectory;
+
+    public static synchronized File getRuntimeComponentDirectory(Context context) {
+        // These JARs remain on the live JVM classpath. Android may evict cache
+        // files during a game, causing lazy class loads to fail much later.
+        if (runtimeComponentDirectory != null) return runtimeComponentDirectory;
+        File root = new File(context.getNoBackupFilesDir(), "runtime-components");
+        try {
+            root = root.getCanonicalFile();
+        } catch (IOException failure) {
+            Log.w("JavaAgent", "Could not resolve the private component store", failure);
+        }
+        File[] previous = root.listFiles();
+        if (previous != null) for (File directory : previous) {
+            // Preserve every live process, including installers running alongside
+            // Minecraft. Never follow a link out of our private component store.
+            if (!directory.getName().matches("[0-9]+")
+                    || new File("/proc", directory.getName()).exists()) continue;
+            try {
+                if (directory.isDirectory() && directory.getCanonicalFile().equals(directory.getAbsoluteFile())) {
+                    org.apache.commons.io.FileUtils.deleteDirectory(directory);
+                }
+            } catch (IOException failure) {
+                Log.w("JavaAgent", "Could not clean an inactive component snapshot", failure);
+            }
+        }
+        runtimeComponentDirectory = new File(root, Integer.toString(android.os.Process.myPid()));
+        return runtimeComponentDirectory;
     }
 
     private static void addNativeLibraryPathOverrides(List<String> javaArgList, String versionId) {
@@ -1334,44 +1468,39 @@ public final class Tools {
     /**
      * Creates or updates lwjgl-android-natives.jar in the lwjgl3 directory.
      * This JAR places Android-compatible LWJGL natives at the paths LWJGL 3 expects
-     * (linux/x64/org/lwjgl/<module>/<lib>.so). Because getLWJGL3ClassPath() is
+     * (linux/<arch>/org/lwjgl/<module>/<lib>.so). Because getLWJGL3ClassPath() is
      * prepended to the JVM -cp before LabyMod's tweaker adds its native JARs via
      * addURL(), Library.findResource() will find these Android-compatible natives first,
      * preventing the libdl.so.2 UnsatisfiedLinkError that desktop Linux natives cause.
      *
-     * @return true if the JAR was newly created or updated (stale LWJGL cache should be cleared)
      */
-    private static boolean ensureAndroidNativesJar(File lwjgl3Folder) {
-        // Map: path inside JAR  →  filename in NATIVE_LIB_DIR
+    private static void ensureAndroidNativesJar(File lwjgl3Folder, String abi, Map<String, Long> checksums)
+            throws IOException {
+        String root = LwjglComponentIntegrity.resourceRoot(abi);
         String[][] libEntries = {
-            {"linux/x64/org/lwjgl/liblwjgl.so",               "liblwjgl.so"},
-            {"linux/x64/org/lwjgl/opengl/liblwjgl_opengl.so", "liblwjgl_opengl.so"},
-            {"linux/x64/org/lwjgl/stb/liblwjgl_stb.so",       "liblwjgl_stb.so"},
-            {"linux/x64/org/lwjgl/nanovg/liblwjgl_nanovg.so", "liblwjgl_nanovg.so"},
-            {"linux/x64/org/lwjgl/tinyfd/liblwjgl_tinyfd.so", "liblwjgl_tinyfd.so"},
-            {"linux/x64/org/lwjgl/openal/libopenal.so",        "libopenal.so"},
-            {"linux/x64/org/lwjgl/shaderc/libshaderc.so",      "libshaderc.so"},
-            {"linux/x64/org/lwjgl/vma/liblwjgl_vma.so",        "liblwjgl_vma.so"},
+            {root + "liblwjgl.so", "liblwjgl.so"},
+            {root + "opengl/liblwjgl_opengl.so", "liblwjgl_opengl.so"},
+            {root + "stb/liblwjgl_stb.so", "liblwjgl_stb.so"},
+            {root + "nanovg/liblwjgl_nanovg.so", "liblwjgl_nanovg.so"},
+            {root + "tinyfd/liblwjgl_tinyfd.so", "liblwjgl_tinyfd.so"},
+            {root + "openal/libopenal.so", "libopenal.so"},
+            {root + "shaderc/libshaderc.so", "libshaderc.so"},
+            {root + "vma/liblwjgl_vma.so", "liblwjgl_vma.so"},
         };
         File outJar = new File(lwjgl3Folder, "lwjgl-android-natives.jar");
         File selectedNativeDir = new File(resolveLwjglNativesDir(sLwjglVersion));
-        File refLib = new File(selectedNativeDir, "liblwjgl.so");
-        if (!refLib.exists()) return false;
         if (!hasRequiredLwjglNatives(selectedNativeDir)) {
             throw new IllegalStateException("Incomplete LWJGL " + sLwjglVersion
                     + " native component: " + selectedNativeDir);
         }
-        if (isAndroidNativesJarCurrent(outJar, libEntries, selectedNativeDir, refLib)) return false;
+        if (isAndroidNativesJarCurrent(outJar, libEntries, checksums)) return;
 
         lwjgl3Folder.mkdirs();
         File tmpJar = new File(lwjgl3Folder, "lwjgl-android-natives.jar.tmp");
         try (JarOutputStream jos = new JarOutputStream(new FileOutputStream(tmpJar))) {
             for (String[] entry : libEntries) {
                 File soFile = new File(selectedNativeDir, entry[1]);
-                if (!soFile.exists()) {
-                    Log.w(APP_NAME, "Android LWJGL native not found, skipping: " + entry[1]);
-                    continue;
-                }
+                if (!checksums.containsKey(entry[1])) continue;
                 jos.putNextEntry(new JarEntry(entry[0]));
                 try (FileInputStream fis = new FileInputStream(soFile)) {
                     byte[] buf = new byte[8192];
@@ -1383,42 +1512,31 @@ public final class Tools {
         } catch (IOException e) {
             Log.e(APP_NAME, "Failed to create Android LWJGL natives JAR", e);
             tmpJar.delete();
-            return false;
+            throw e;
         }
-        outJar.delete();
-        if (!tmpJar.renameTo(outJar)) {
-            Log.e(APP_NAME, "Failed to rename Android LWJGL natives JAR");
+        try {
+            FileUtils.replaceFile(tmpJar, outJar);
+        } finally {
             tmpJar.delete();
-            return false;
         }
         Log.d(APP_NAME, "Created Android LWJGL natives JAR: " + outJar);
-        // Clear stale LWJGL cache so desktop-extracted libs are not reused.
-        // LWJGL will re-extract from our Android natives JAR on next launch.
-        File[] cacheDirs = DIR_CACHE.listFiles(f -> f.isDirectory() && f.getName().startsWith("lwjgl_"));
-        if (cacheDirs != null) {
-            for (File d : cacheDirs) {
-                try { org.apache.commons.io.FileUtils.deleteDirectory(d); }
-                catch (IOException ignored) {}
-            }
-        }
-        return true;
     }
 
     private static boolean isAndroidNativesJarCurrent(File jarFile,
                                                       String[][] requiredEntries,
-                                                      File selectedNativeDir,
-                                                      File refLib) {
-        if (!jarFile.exists() || jarFile.lastModified() < refLib.lastModified()) {
-            return false;
-        }
+                                                      Map<String, Long> checksums) {
+        if (!jarFile.isFile()) return false;
         try (JarFile jar = new JarFile(jarFile)) {
+            int count = 0;
             for (String[] entry : requiredEntries) {
-                File soFile = new File(selectedNativeDir, entry[1]);
-                if (soFile.exists() && jar.getJarEntry(entry[0]) == null) {
-                    return false;
-                }
+                Long crc = checksums.get(entry[1]);
+                if (crc == null) continue;
+                JarEntry stored = jar.getJarEntry(entry[0]);
+                if (stored == null || stored.getCrc() != crc
+                        || LwjglComponentIntegrity.checksum(jar.getInputStream(stored)) != crc) return false;
+                count++;
             }
-            return true;
+            return count == jar.size() && count > 0;
         } catch (IOException exception) {
             Log.w(APP_NAME, "Invalid Android LWJGL natives JAR, regenerating: " + jarFile, exception);
             return false;
@@ -1448,7 +1566,21 @@ public final class Tools {
         }
 
         File lwjgl3Folder = new File(Tools.DIR_GAME_HOME, "lwjgl3/" + internalLwjglVersion);
-        ensureAndroidNativesJar(lwjgl3Folder);
+        if (iLwjglVersion == 343) {
+            try {
+                AsyncAssetManager.unpackLwjgl343(activity);
+            } catch (IOException exception) {
+                throw new IllegalStateException("Unable to repair LWJGL 3.4.3 Java modules", exception);
+            }
+        }
+        try {
+            String abi = archAsStringAndroid(getDeviceArchitecture());
+            Map<String, Long> checksums = LwjglComponentIntegrity.verify(activity, internalLwjglVersion,
+                    abi, lwjgl3Folder, new File(lwjglNativesDir));
+            ensureAndroidNativesJar(lwjgl3Folder, abi, checksums);
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot verify LWJGL " + internalLwjglVersion, e);
+        }
         appendClasspathFile(libStr, new File(lwjgl3Folder, "lwjgl.jar"));
         appendClasspathFile(libStr, new File(lwjgl3Folder,
                 "lwjgl-" + internalLwjglVersion + "-merged-modules.jar"));
@@ -1463,19 +1595,16 @@ public final class Tools {
                     new File(Tools.DIR_GAME_HOME, "lwjgl3/android-text2speech-stub.jar"));
         }
 
-        File[] lwjgl3Files = lwjgl3Folder.listFiles();
-        if (lwjgl3Files != null) {
-            for (File file: lwjgl3Files) {
-                String fileName = file.getName();
-                if (fileName.endsWith(".jar")
-                        && !fileName.equals("lwjgl.jar")
-                        && !fileName.equals("lwjgl-" + internalLwjglVersion + "-merged-modules.jar")
-                        && !fileName.equals("lwjgl-sdl.jar")
-                        && !fileName.equals("lwjgl-android-natives.jar")
-                        && !fileName.endsWith("lwjglx.jar")) {
-                    appendClasspathFile(libStr, file);
-                }
+        try {
+            String[] packaged = activity.getAssets().list("components/lwjgl3/" + internalLwjglVersion);
+            if (packaged == null || packaged.length == 0) throw new IOException("Missing LWJGL component manifest");
+            // Old components can remain in shared storage after an update. Do not
+            // discover modules from that directory: duplicate exports abort Forge.
+            for (String fileName : net.kdt.pojavlaunch.utils.LwjglComponentClasspath.supplementaryJars(packaged)) {
+                appendClasspathFile(libStr, new File(lwjgl3Folder, fileName));
             }
+        } catch (IOException error) {
+            throw new IllegalStateException("Unable to enumerate packaged LWJGL components", error);
         }
         if (iLwjglVersion <= 299 || requiresLwjgl2Compatibility(launchClassPath)) {
             File lwjgl2Compatibility = new File(lwjgl3Folder, "lwjgl-lwjglx.jar");
@@ -1842,24 +1971,38 @@ public final class Tools {
         if (dialog == null) {
             return;
         }
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(R.drawable.bg_battly_popup);
-        }
-        Runnable colorizeButtons = () -> {
-            if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(0xFFFFFFFF);
+        android.view.Window window = dialog.getWindow();
+        if (window == null) return;
+        window.setBackgroundDrawableResource(R.drawable.bui_alert_window);
+        // The caller owns onShow (validation, IME handling, custom sizing).
+        androidx.core.view.OneShotPreDrawListener.add(window.getDecorView(), () -> {
+            // Some themes reapply their accent to the label when the button bar attaches.
+            android.widget.Button primary = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (primary != null && primary.getVisibility() == View.VISIBLE) {
+                androidx.core.view.ViewCompat.setBackgroundTintList(primary, null);
+                primary.setBackgroundResource(R.drawable.bui_play);
+                android.content.res.ColorStateList label = androidx.appcompat.content.res.AppCompatResources
+                        .getColorStateList(primary.getContext(), R.color.bui_action_text);
+                primary.setTextColor(label);
+                // Dialog posts onShow, which can run after the first pre-draw.
+                primary.post(() -> {
+                    if (primary.isAttachedToWindow() && primary.getTextColors() != label) {
+                        primary.setTextColor(label);
+                    }
+                });
             }
-            if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
-                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(0xFFC7D4DF);
+            TextView title = dialog.findViewById(androidx.appcompat.R.id.alertTitle);
+            if (title != null) {
+                net.kdt.pojavlaunch.utils.LauncherUi.title(title);
+                title.setTextSize(17);
+                title.setMaxLines(2);
             }
-            if (dialog.getButton(AlertDialog.BUTTON_NEUTRAL) != null) {
-                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(0xFF8FD4B3);
+            TextView message = dialog.findViewById(android.R.id.message);
+            if (message != null) {
+                message.setTextColor(0xffc7d4df);
+                message.setTextSize(14);
             }
-        };
-        dialog.setOnShowListener(d -> colorizeButtons.run());
-        if (dialog.isShowing()) {
-            colorizeButtons.run();
-        }
+        });
     }
 
     public static void openURL(Activity act, String url) {
@@ -1953,7 +2096,9 @@ public final class Tools {
             iLwjglVersion = 333;
         }
         String compatibilityChannel = MinecraftCompatibilityEngine.resolveLwjglChannel(info.id, info);
-        if ("3.4.2".equals(compatibilityChannel)) {
+        if ("3.4.3".equals(compatibilityChannel)) {
+            iLwjglVersion = 343;
+        } else if ("3.4.2".equals(compatibilityChannel)) {
             iLwjglVersion = 342;
         } else if ("3.4.1".equals(compatibilityChannel)) {
             iLwjglVersion = 341;
@@ -1969,7 +2114,9 @@ public final class Tools {
         File versionedDir = new File(DIR_DATA, "lwjgl-" + lwjglVersion + "-natives/"
                 + archAsStringAndroid(getDeviceArchitecture()));
         File versionMarker = new File(versionedDir, ".version");
-        if (versionMarker.isFile() && hasRequiredLwjglNatives(versionedDir)) {
+        if (versionMarker.isFile() && hasRequiredLwjglNatives(versionedDir)
+                && (!"3.4.3".equals(lwjglVersion)
+                || new File(versionedDir, "libspirv-cross-c-shared.so").length() > 0)) {
             return versionedDir.getAbsolutePath();
         }
         Log.w(APP_NAME, "LWJGL " + lwjglVersion
@@ -1997,6 +2144,7 @@ public final class Tools {
     }
 
     private static String getInternalLwjglVersion(int version) {
+        if (version >= 343) return "3.4.3";
         if (version >= 342) return "3.4.2";
         if (version >= 341) return "3.4.1";
         return "3.3.3";
@@ -2179,6 +2327,7 @@ public final class Tools {
     }
 
     public static void fullyExit() {
+        net.kdt.pojavlaunch.presencex.PresenceX.stopGame(PojavApplication.getAppContext());
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 
@@ -2210,8 +2359,8 @@ public final class Tools {
                 return true; // fake match
             }
         }catch (IOException e) {
-            Log.i("SHA1","Fake-matching a hash due to a read error",e);
-            return true;
+            Log.w("SHA1", "Cannot verify " + f.getName(), e);
+            return false;
         }
     }
 
@@ -2367,7 +2516,7 @@ public final class Tools {
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.BattlyDialog)
                 .setTitle(R.string.alerttitle_installmod)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setView(editText)
+                .setView(net.kdt.pojavlaunch.utils.LauncherUi.dialogField(editText))
                 .setPositiveButton(android.R.string.ok, (di, i) -> {
                     Intent intent = new Intent(activity, JavaGUILauncherActivity.class);
                     intent.putExtra("javaArgs", editText.getText().toString());
@@ -2377,14 +2526,11 @@ public final class Tools {
     }
 
     /** Display and return a progress dialog, instructing to wait */
-    public static ProgressDialog getWaitingDialog(Context ctx, int message){
-        final ProgressDialog barrier = new ProgressDialog(ctx);
-        barrier.setMessage(ctx.getString(message));
-        barrier.setProgressStyle(ProgressDialog.STYLE_SPINNER);
-        barrier.setCancelable(false);
-        barrier.show();
-
-        return barrier;
+    public static AlertDialog getWaitingDialog(Context ctx, int message) {
+        return showStyledDialog(createStyledDialogBuilder(ctx)
+                .setMessage(message)
+                .setView(R.layout.view_loading)
+                .setCancelable(false));
     }
 
     /** Launch the mod installer activity. The Uri must be from our own content provider or
@@ -2459,12 +2605,10 @@ public final class Tools {
 
     public static @NonNull String pickRuntime(MinecraftProfile minecraftProfile, int targetJavaVersion) {
         String runtime = getSelectedRuntime(minecraftProfile);
-        String profileRuntime = getRuntimeName(minecraftProfile.javaDir);
-        Runtime pickedRuntime = MultiRTUtils.read(runtime);
-        if(runtime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+        Runtime pickedRuntime = MultiRTUtils.forceReread(runtime);
+        if (!MultiRTUtils.isUsableForLaunch(pickedRuntime) || pickedRuntime.javaVersion != targetJavaVersion) {
             String preferredRuntime = MultiRTUtils.getNearestJreName(targetJavaVersion);
             if(preferredRuntime == null) throw new RuntimeException("Failed to autopick runtime!");
-            if(profileRuntime != null) minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX+preferredRuntime;
             runtime = preferredRuntime;
         }
         return runtime;
@@ -2842,6 +2986,8 @@ public final class Tools {
     }
 
     static class SDL {
+        static native void markMainReady();
+
         /**
          * Initializes gamepad, joystick, and event subsystems.
          * This triggers {@link SDLControllerManager#pollInputDevices()} and subsequently disables

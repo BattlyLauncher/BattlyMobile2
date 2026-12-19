@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Міндетті</string>
+    <string name="workspace_dep_optional">Қосымша</string>
+    <string name="workspace_dep_missing">Үйлесімді нұсқа жоқ</string>
+    <string name="workspace_dep_warning">Кейбір тәуелділіктер жоқ. Мод жұмыс істемеуі мүмкін.</string>
+</resources>

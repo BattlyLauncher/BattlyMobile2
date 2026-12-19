@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">· Эксперименталь</string>
+    <string name="horizon_compatibility">Эксперименталь Android двигателе. Fabric һәм Forge модтары ярҙам итмәй. Геймпад ярҙамы тулы түгел.</string>
+    <string name="horizon_unavailable">Был төҙөү йәки Android ҡоролма Horizon эшләй алмай.</string>
+</resources>

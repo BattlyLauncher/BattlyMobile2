@@ -12,29 +12,26 @@ public final class BattlyAppIconManager {
     public static final String PREF_APP_ICON = "battly_plus_app_icon";
 
     public static final String ICON_DEFAULT = "default";
-    public static final String ICON_CUSTOM_1 = "custom_1";
-    public static final String ICON_CUSTOM_2 = "custom_2";
-    public static final String ICON_CUSTOM_3 = "custom_3";
-    public static final String ICON_CUSTOM_4 = "custom_4";
-    public static final String ICON_CUSTOM_5 = "custom_5";
-    public static final String ICON_CUSTOM_6 = "custom_6";
 
-    private static final IconOption[] OPTIONS = new IconOption[]{
+    private static final IconOption[] OPTIONS = {
             new IconOption(ICON_DEFAULT, R.string.battly_plus_app_icon_default,
                     R.drawable.logo, "LauncherDefaultAlias"),
-            new IconOption(ICON_CUSTOM_1, R.string.battly_plus_app_icon_custom_1,
-                    R.drawable.ic_launcher_battly_custom_1, "LauncherCustom1Alias"),
-            new IconOption(ICON_CUSTOM_2, R.string.battly_plus_app_icon_custom_2,
-                    R.drawable.ic_launcher_battly_custom_2, "LauncherCustom2Alias"),
-            new IconOption(ICON_CUSTOM_3, R.string.battly_plus_app_icon_custom_3,
-                    R.drawable.ic_launcher_battly_custom_3, "LauncherCustom3Alias"),
-            new IconOption(ICON_CUSTOM_4, R.string.battly_plus_app_icon_custom_4,
-                    R.drawable.ic_launcher_battly_custom_4, "LauncherCustom4Alias"),
-            new IconOption(ICON_CUSTOM_5, R.string.battly_plus_app_icon_custom_5,
-                    R.drawable.ic_launcher_battly_custom_5, "LauncherCustom5Alias"),
-            new IconOption(ICON_CUSTOM_6, R.string.battly_plus_app_icon_custom_6,
-                    R.drawable.ic_launcher_battly_custom_6, "LauncherCustom6Alias")
+            custom(7, R.string.battly_plus_app_icon_custom_7, R.drawable.ic_launcher_battly_custom_7),
+            custom(8, R.string.battly_plus_app_icon_custom_8, R.drawable.ic_launcher_battly_custom_8),
+            custom(9, R.string.battly_plus_app_icon_custom_9, R.drawable.ic_launcher_battly_custom_9),
+            custom(10, R.string.battly_plus_app_icon_custom_10, R.drawable.ic_launcher_battly_custom_10),
+            custom(11, R.string.battly_plus_app_icon_custom_11, R.drawable.ic_launcher_battly_custom_11),
+            custom(1, R.string.battly_plus_app_icon_custom_1, R.drawable.ic_launcher_battly_custom_1),
+            custom(2, R.string.battly_plus_app_icon_custom_2, R.drawable.ic_launcher_battly_custom_2),
+            custom(3, R.string.battly_plus_app_icon_custom_3, R.drawable.ic_launcher_battly_custom_3),
+            custom(4, R.string.battly_plus_app_icon_custom_4, R.drawable.ic_launcher_battly_custom_4),
+            custom(5, R.string.battly_plus_app_icon_custom_5, R.drawable.ic_launcher_battly_custom_5),
+            custom(6, R.string.battly_plus_app_icon_custom_6, R.drawable.ic_launcher_battly_custom_6)
     };
+
+    private static IconOption custom(int number, int title, int icon) {
+        return new IconOption("custom_" + number, title, icon, "LauncherCustom" + number + "Alias");
+    }
 
     private BattlyAppIconManager() {
     }
@@ -48,34 +45,35 @@ public final class BattlyAppIconManager {
         return findOption(iconId) == null ? ICON_DEFAULT : iconId;
     }
 
-    public static void applyIcon(Context context, String selectedId) {
-        if (context == null || selectedId == null) {
-            return;
-        }
-        if (findOption(selectedId) == null) {
-            selectedId = ICON_DEFAULT;
-        }
-        Context appContext = context.getApplicationContext();
-        PackageManager packageManager = appContext.getPackageManager();
-        for (IconOption option : OPTIONS) {
-            ComponentName component = resolveAliasComponent(appContext, packageManager, option.aliasName);
-            if (component == null) {
-                continue;
+    public static boolean applyIcon(Context context, String selectedId) {
+        IconOption selected = findOption(selectedId);
+        if (context == null || selected == null) return false;
+        Context app = context.getApplicationContext();
+        PackageManager pm = app.getPackageManager();
+        ComponentName target = resolveAliasComponent(app, pm, selected.aliasName);
+        if (target == null) return false;
+
+        // Keep a working launcher entry even if a device refuses the new alias.
+        try {
+            pm.setComponentEnabledSetting(target, PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP);
+            for (IconOption option : OPTIONS) {
+                if (option == selected) continue;
+                ComponentName component = resolveAliasComponent(app, pm, option.aliasName);
+                if (component == null) continue;
+                int state = pm.getComponentEnabledSetting(component);
+                if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                        (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && ICON_DEFAULT.equals(option.id))) {
+                    pm.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            PackageManager.DONT_KILL_APP);
+                }
             }
-            int state = option.id.equals(selectedId)
-                    ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-            try {
-                packageManager.setComponentEnabledSetting(
-                        component,
-                        state,
-                        PackageManager.DONT_KILL_APP);
-            } catch (IllegalArgumentException ignored) {
-                // Component aliases are declared in the manifest and can be package-renamed by
-                // Gradle variants. Never crash the UI if a stale install exposes a different set.
-            }
+        } catch (IllegalArgumentException | SecurityException e) {
+            android.util.Log.w("BattlyIcon", "Cannot change launcher icon", e);
+            return false;
         }
-        prefs(appContext).edit().putString(PREF_APP_ICON, selectedId).apply();
+        prefs(app).edit().putString(PREF_APP_ICON, selected.id).apply();
+        return true;
     }
 
     private static ComponentName resolveAliasComponent(Context context, PackageManager packageManager, String aliasName) {

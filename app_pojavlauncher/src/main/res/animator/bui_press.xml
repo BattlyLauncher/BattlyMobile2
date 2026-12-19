@@ -1,0 +1,22 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="true" android:state_pressed="true">
+        <set android:ordering="together">
+            <objectAnimator android:propertyName="scaleX" android:valueTo="0.966"
+                android:valueType="floatType" android:duration="75"
+                android:interpolator="@android:interpolator/fast_out_linear_in" />
+            <objectAnimator android:propertyName="scaleY" android:valueTo="0.966"
+                android:valueType="floatType" android:duration="75"
+                android:interpolator="@android:interpolator/fast_out_linear_in" />
+        </set>
+    </item>
+    <item>
+        <set android:ordering="together">
+            <objectAnimator android:propertyName="scaleX" android:valueTo="1.0"
+                android:valueType="floatType" android:duration="155"
+                android:interpolator="@android:interpolator/linear_out_slow_in" />
+            <objectAnimator android:propertyName="scaleY" android:valueTo="1.0"
+                android:valueType="floatType" android:duration="155"
+                android:interpolator="@android:interpolator/linear_out_slow_in" />
+        </set>
+    </item>
+</selector>

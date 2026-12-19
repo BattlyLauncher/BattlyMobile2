@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">odběratelů</string>
+    <string name="creator_approx">Přibližný počet %1$s</string>
+    <string name="creator_youtube_update">YouTube · Přibližný počet · %1$s</string>
+    <string name="creator_unavailable">Na tomto zařízení nelze otevřít YouTube.</string>
+</resources>

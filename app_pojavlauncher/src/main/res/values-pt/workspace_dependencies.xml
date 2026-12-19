@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Obrigatório</string>
+    <string name="workspace_dep_optional">Opcional</string>
+    <string name="workspace_dep_missing">Nenhuma versão compatível</string>
+    <string name="workspace_dep_warning">Algumas dependências estão faltando. O mod pode não funcionar.</string>
+</resources>

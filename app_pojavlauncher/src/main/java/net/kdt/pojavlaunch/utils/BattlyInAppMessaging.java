@@ -153,6 +153,6 @@ public final class BattlyInAppMessaging {
     }
 
     private static String value(String value, String fallback) {
-        return Tools.isValidString(value) ? value : fallback;
+        return value == null || value.trim().isEmpty() ? fallback : value;
     }
 }

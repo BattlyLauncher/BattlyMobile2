@@ -1,17 +1,17 @@
 package net.kdt.pojavlaunch.fragments;
 
+import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
-import android.database.Cursor;
 import android.graphics.Typeface;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.OpenableColumns;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+import net.kdt.pojavlaunch.utils.InstanceSummary;
 import android.widget.LinearLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -23,11 +23,15 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.modloaders.modpacks.api.WorkspaceImport;
+import net.kdt.pojavlaunch.modloaders.modpacks.api.WorkspaceWorldTarget;
+import net.kdt.pojavlaunch.utils.WorldManager;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
 import net.kdt.pojavlaunch.utils.ContentDependencyAnalyzer;
 import net.kdt.pojavlaunch.utils.InstalledContentIconLoader;
@@ -59,20 +63,31 @@ import java.util.zip.ZipFile;
 public class LibraryCenterFragment extends Fragment {
     public static final String TAG = "LibraryCenterFragment";
     private static final String STATE_SELECTED_PROFILE_KEY = "selected_profile_key";
-    private static final String STATE_PENDING_MOD_IMPORT_PROFILE_KEY = "pending_mod_import_profile_key";
+    private static final String STATE_IMPORT_TARGET = "workspace_import_target";
     private static final Pattern JSON_NAME = Pattern.compile("\"(?:name|modid|id|title)\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern JSON_VERSION = Pattern.compile("\"(?:version|mod_version)\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern TOML_NAME = Pattern.compile("displayName\\s*=\\s*\"([^\"]+)\"");
     private static final Pattern TOML_VERSION = Pattern.compile("version\\s*=\\s*\"([^\"]+)\"");
     private static final Pattern TOML_ICON = Pattern.compile("logoFile\\s*=\\s*\"([^\"]+)\"");
     private LinearLayout mInstalledContentContainer;
-    private Button mInstanceSelector;
+    private TextView mInstanceSelector;
+    private static final int[] LABELS = {R.string.bui_modpacks, R.string.library_installed_mods, R.string.bui_textures,
+            R.string.library_installed_shaders, R.string.library_installed_datapacks, R.string.world_manager_title};
+    private static final int[] ART = {R.drawable.minecraft_chest, R.drawable.minecraft_diamond_pickaxe,
+            R.drawable.minecraft_chiseled_bookshelf, R.drawable.minecraft_nether_star, R.drawable.minecraft_grass_block,
+            R.drawable.minecraft_book};
+    private int contentType = SearchFilters.TYPE_MOD;
+    private boolean installed;
+    private final Set<String> installedNames = new HashSet<>();
     private MinecraftProfile mSelectedProfile;
     private String mSelectedProfileKey;
-    private String mPendingModImportProfileKey;
+    private Bundle mImportTarget;
+    private WorkspaceImportModel mImports;
+    private AlertDialog mImportDialog;
+    private WorkspaceModUpdateDialog mUpdates;
     private int mInstalledContentRequestId;
-    private final ActivityResultLauncher<String[]> mExternalModsPicker = registerForActivityResult(
-            new ActivityResultContracts.OpenMultipleDocuments(), this::onExternalModsPicked);
+    private final ActivityResultLauncher<String[]> mDocumentPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenMultipleDocuments(), this::onDocumentsPicked);
 
     public LibraryCenterFragment() {
         super(R.layout.fragment_library_center);
@@ -82,38 +97,60 @@ public class LibraryCenterFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         mInstalledContentContainer = view.findViewById(R.id.library_installed_content_container);
         mInstanceSelector = view.findViewById(R.id.library_instance_selector);
-        selectInitialProfile();
+        mImports = new ViewModelProvider(this).get(WorkspaceImportModel.class);
+        String selection = savedInstanceState == null ? mSelectedProfileKey
+                : savedInstanceState.getString(STATE_SELECTED_PROFILE_KEY);
+        mSelectedProfile = null;
+        selectProfile(selection);
+        if (mSelectedProfile == null) selectInitialProfile();
         if (savedInstanceState != null) {
-            selectProfile(savedInstanceState.getString(STATE_SELECTED_PROFILE_KEY));
-            mPendingModImportProfileKey = savedInstanceState.getString(
-                    STATE_PENDING_MOD_IMPORT_PROFILE_KEY);
+            mImportTarget = savedInstanceState.getBundle(STATE_IMPORT_TARGET);
+            contentType = savedInstanceState.getInt("section", SearchFilters.TYPE_MOD);
+            installed = savedInstanceState.getBoolean("installed");
         }
         mInstanceSelector.setOnClickListener(v -> showInstanceSelector());
-        view.findViewById(R.id.download_panel_import_modpack)
-                .setOnClickListener(v -> ((LauncherActivity) requireActivity()).modpackImportLauncher.launch(null));
-        view.findViewById(R.id.download_panel_browse_modpacks).setOnClickListener(v -> openSearch(SearchFilters.TYPE_MODPACK));
-        view.findViewById(R.id.download_panel_browse_mods).setOnClickListener(v -> openSearch(SearchFilters.TYPE_MOD));
-        view.findViewById(R.id.download_panel_import_mods).setOnClickListener(v -> openExternalModsPicker());
-        view.findViewById(R.id.download_panel_browse_resourcepacks).setOnClickListener(v -> openSearch(SearchFilters.TYPE_RESOURCEPACK));
-        view.findViewById(R.id.download_panel_browse_shaders).setOnClickListener(v -> openSearch(SearchFilters.TYPE_SHADER));
-        view.findViewById(R.id.download_panel_browse_datapacks).setOnClickListener(v -> openSearch(SearchFilters.TYPE_DATAPACK));
-        view.findViewById(R.id.download_panel_browse_worlds).setOnClickListener(v -> openSearch(SearchFilters.TYPE_WORLD));
-        view.findViewById(R.id.download_panel_battly_skins).setOnClickListener(v ->
-                Tools.swapFragment(requireActivity(), BattlySkinManagerFragment.class, BattlySkinManagerFragment.TAG, null));
-        view.findViewById(R.id.download_panel_instances).setOnClickListener(v ->
-                Tools.swapFragment(requireActivity(), InstanceManagerFragment.class, InstanceManagerFragment.TAG, null));
-        view.findViewById(R.id.download_panel_file_manager).setOnClickListener(v ->
-                Tools.swapFragment(requireActivity(), BattlyFileManagerFragment.class,
-                        BattlyFileManagerFragment.TAG,
+        com.bumptech.glide.Glide.with(this).load(R.drawable.battly_valley)
+                .into((ImageView) view.findViewById(R.id.bui_instance_image));
+        LinearLayout sidebar = view.findViewById(R.id.bui_sidebar);
+        for (int type : new int[]{SearchFilters.TYPE_MOD, SearchFilters.TYPE_MODPACK, SearchFilters.TYPE_SHADER,
+                SearchFilters.TYPE_RESOURCEPACK, SearchFilters.TYPE_WORLD, SearchFilters.TYPE_DATAPACK}) {
+            TextView tab = LauncherUi.rail(sidebar, LABELS[type], ART[type], true);
+            tab.setTag(type);
+            tab.setOnClickListener(v -> {
+                if (contentType == type) return;
+                contentType = type;
+                installed = false;
+                displaySection();
+                net.kdt.pojavlaunch.utils.LauncherMotion.section(view.findViewById(R.id.bui_content));
+            });
+        }
+        LauncherUi.rail(sidebar, R.string.bui_files, R.drawable.bui_folder_open, false).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), BattlyFileManagerFragment.class, BattlyFileManagerFragment.TAG,
                         BattlyFileManagerFragment.createArguments(new File(Tools.DIR_GAME_HOME))));
-        bindInstalledContent();
+        LauncherUi.rail(sidebar, R.string.bui_appearance, R.drawable.bui_shirt, false).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), BattlySkinManagerFragment.class, BattlySkinManagerFragment.TAG, null));
+        TextView action = view.findViewById(R.id.bui_import);
+        action.setOnClickListener(v -> openImportPicker());
+        action.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (r - l != oldR - oldL) updateImportLabel(action);
+        });
+        mImports.phase.observe(getViewLifecycleOwner(), this::showImportState);
+        view.findViewById(R.id.bui_browse).setOnClickListener(v -> showLibrary(false));
+        view.findViewById(R.id.bui_installed).setOnClickListener(v -> {
+            if (contentType == SearchFilters.TYPE_MODPACK) {
+                Tools.swapFragment(requireActivity(), InstanceManagerFragment.class, InstanceManagerFragment.TAG, null);
+            } else showLibrary(true);
+        });
+        displaySection();
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putInt("section", contentType);
+        outState.putBoolean("installed", installed);
         outState.putString(STATE_SELECTED_PROFILE_KEY, mSelectedProfileKey);
-        outState.putString(STATE_PENDING_MOD_IMPORT_PROFILE_KEY, mPendingModImportProfileKey);
+        outState.putBundle(STATE_IMPORT_TARGET, mImportTarget);
     }
 
     @Override
@@ -124,198 +161,250 @@ public class LibraryCenterFragment extends Fragment {
         }
     }
 
-    private void openSearch(int contentType) {
-        Tools.swapFragment(
-                requireActivity(),
-                SearchModFragment.class,
-                SearchModFragment.TAG,
-                SearchModFragment.createArguments(contentType)
-        );
+    private void displaySection() {
+        View view = requireView();
+        LinearLayout sidebar = view.findViewById(R.id.bui_sidebar);
+        for (int i = 1; i < sidebar.getChildCount(); i++) {
+            TextView tab = (TextView) sidebar.getChildAt(i);
+            LauncherUi.mark(tab, Integer.valueOf(contentType).equals(tab.getTag()));
+        }
+        ((TextView) view.findViewById(R.id.bui_heading)).setText(LABELS[contentType]);
+        updateImportLabel(view.findViewById(R.id.bui_import));
+        ((TextView) view.findViewById(R.id.bui_installed)).setText(R.string.bui_installed);
+        installedNames.clear();
+        Bundle args = SearchModFragment.createArguments(contentType);
+        args.putString(SearchModFragment.PROFILE, mSelectedProfileKey);
+        androidx.fragment.app.FragmentManager manager = getChildFragmentManager();
+        androidx.fragment.app.Fragment existing = manager.findFragmentById(R.id.bui_content);
+        if (!manager.isStateSaved() && (existing == null || !existing.requireArguments().keySet().containsAll(args.keySet())
+                || existing.requireArguments().getInt(SearchModFragment.ARG_CONTENT_TYPE) != contentType
+                || !android.text.TextUtils.equals(existing.requireArguments().getString(SearchModFragment.PROFILE), mSelectedProfileKey))) {
+            manager.beginTransaction().replace(R.id.bui_content, SearchModFragment.class, args).commit();
+        }
+        showLibrary(installed);
+        if (!installed && isResumed()) bindInstalledContent();
     }
 
-    private void openExternalModsPicker() {
-        if (mSelectedProfile == null) selectInitialProfile();
-        if (mSelectedProfile == null) {
-            Toast.makeText(requireContext(), R.string.library_import_mods_error, Toast.LENGTH_LONG).show();
-            return;
-        }
-        mPendingModImportProfileKey = mSelectedProfileKey;
-        // Some Android document providers report JAR files as generic binary data.
-        // Use the broad picker and enforce the .jar extension and ZIP validation ourselves.
-        mExternalModsPicker.launch(new String[]{"*/*"});
+    private void showLibrary(boolean show) {
+        boolean changed = installed != show;
+        installed = show;
+        View view = requireView();
+        LauncherUi.mark(view.findViewById(R.id.bui_browse), !show);
+        LauncherUi.mark(view.findViewById(R.id.bui_installed), show);
+        view.findViewById(R.id.bui_content).setVisibility(show ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.bui_library).setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show && isResumed()) bindInstalledContent();
+        if (changed) net.kdt.pojavlaunch.utils.LauncherMotion.section(
+                view.findViewById(show ? R.id.bui_library : R.id.bui_content));
     }
 
-    private void onExternalModsPicked(List<Uri> uris) {
-        MinecraftProfile targetProfile = resolveProfile(mPendingModImportProfileKey);
-        mPendingModImportProfileKey = null;
-        if (targetProfile == null || uris == null || uris.isEmpty() || !isAdded()) {
-            Log.w(TAG, "External mod selection returned without a valid target profile");
-            return;
-        }
-
-        File targetDirectory = new File(Tools.getGameDirPath(targetProfile), "mods");
-        List<PendingModImport> pendingImports = buildPendingModImports(uris, targetDirectory);
-        if (pendingImports.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.library_import_mods_invalid, Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        int replacements = 0;
-        for (PendingModImport pendingImport : pendingImports) {
-            if (pendingImport.targetFile.isFile()) replacements++;
-        }
-        if (replacements == 0) {
-            importExternalMods(targetProfile, targetDirectory, pendingImports);
-            return;
-        }
-
-        int replacementCount = replacements;
-        AlertDialog dialog = Tools.createStyledDialogBuilder(requireContext())
-                .setTitle(R.string.library_import_mods_replace_title)
-                .setMessage(getString(R.string.library_import_mods_replace_message,
-                        replacementCount, profileLabel(targetProfile)))
-                .setPositiveButton(android.R.string.ok,
-                        (d, which) -> importExternalMods(targetProfile, targetDirectory, pendingImports))
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        Tools.styleDialog(dialog);
-        dialog.show();
+    boolean isInstalled(String title) {
+        return title != null && installedNames.contains(title.trim().toLowerCase(Locale.ROOT));
     }
 
-    private List<PendingModImport> buildPendingModImports(List<Uri> uris, File targetDirectory) {
-        List<PendingModImport> pendingImports = new ArrayList<>();
-        Set<String> selectedNames = new HashSet<>();
-        for (Uri uri : uris) {
-            String sourceName = queryDisplayName(uri);
-            String fileName = LibraryContentRules.sanitizeImportedModName(sourceName);
-            if (!LibraryContentRules.isSupportedModFile(fileName)) {
-                Log.w(TAG, "Ignoring unsupported external mod: " + sourceName);
-                continue;
+    @Override public void onDestroyView() {
+        mInstalledContentRequestId++;
+        if (mUpdates != null) {
+            mUpdates.close();
+            mUpdates = null;
+        }
+        if (mImportDialog != null) {
+            mImportDialog.dismiss();
+            mImportDialog = null;
+        }
+        mInstalledContentContainer = null;
+        mInstanceSelector = null;
+        super.onDestroyView();
+    }
+
+    private void updateImportLabel(TextView action) {
+        String label = getString(importLabel(contentType));
+        action.setContentDescription(label);
+        int width = action.getWidth() - action.getCompoundPaddingLeft() - action.getCompoundPaddingRight();
+        if (width > 0 && action.getPaint().measureText(label) > width) {
+            label = getString(R.string.instance_import);
+            if (action.getPaint().measureText(label) > width) label = "";
+        }
+        if (!label.contentEquals(action.getText())) action.setText(label);
+    }
+
+    private static int importLabel(int type) {
+        switch (type) {
+            case SearchFilters.TYPE_MOD: return R.string.bui_import;
+            case SearchFilters.TYPE_RESOURCEPACK: return R.string.workspace_import_textures;
+            case SearchFilters.TYPE_SHADER: return R.string.workspace_import_shaders;
+            case SearchFilters.TYPE_DATAPACK: return R.string.workspace_import_datapacks;
+            case SearchFilters.TYPE_WORLD: return R.string.workspace_import_worlds;
+            default: return R.string.instance_import;
+        }
+    }
+
+    private void openImportPicker() {
+        if (mImportTarget != null || mImports.phase.getValue() != WorkspaceImportModel.Phase.IDLE) return;
+        if (contentType == SearchFilters.TYPE_MODPACK) {
+            try {
+                ((LauncherActivity) requireActivity()).modpackImportLauncher.launch(null);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Toast.makeText(requireContext(), R.string.workspace_import_picker_error, Toast.LENGTH_LONG).show();
             }
-            if (!selectedNames.add(fileName.toLowerCase(Locale.ROOT))) continue;
-            pendingImports.add(new PendingModImport(uri, new File(targetDirectory, fileName)));
+            return;
         }
-        return pendingImports;
-    }
-
-    private String queryDisplayName(Uri uri) {
-        ContentResolver resolver = requireContext().getContentResolver();
-        try (Cursor cursor = resolver.query(uri, new String[]{OpenableColumns.DISPLAY_NAME},
-                null, null, null)) {
-            if (cursor != null && cursor.moveToFirst()) {
-                int nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                if (nameColumn >= 0) return cursor.getString(nameColumn);
-            }
-        } catch (Exception exception) {
-            Log.w(TAG, "Unable to read the selected document name", exception);
+        if (mSelectedProfile == null || !Tools.isValidString(mSelectedProfileKey)) {
+            Toast.makeText(requireContext(), R.string.workspace_import_instance_missing, Toast.LENGTH_LONG).show();
+            return;
         }
-        return uri.getLastPathSegment();
+        Bundle target = WorkspaceImportModel.target(mSelectedProfileKey, mSelectedProfile,
+                profileLabel(mSelectedProfile), contentType);
+        if (contentType == SearchFilters.TYPE_DATAPACK) mImports.findWorlds(target);
+        else launchImportPicker(target);
     }
 
-    private void importExternalMods(MinecraftProfile targetProfile, File targetDirectory,
-                                    List<PendingModImport> pendingImports) {
-        Toast.makeText(requireContext(), R.string.global_wait, Toast.LENGTH_SHORT).show();
-        ContentResolver resolver = requireContext().getContentResolver();
-        PojavApplication.sExecutorService.execute(() -> {
-            int imported = 0;
-            int failed = 0;
-            if (!targetDirectory.exists() && !targetDirectory.mkdirs()) {
-                Log.e(TAG, "Unable to create external mod directory: " + targetDirectory);
-                failed = pendingImports.size();
-            } else {
-                for (PendingModImport pendingImport : pendingImports) {
-                    try {
-                        importExternalMod(resolver, pendingImport);
-                        imported++;
-                    } catch (Exception exception) {
-                        Log.e(TAG, "Unable to import external mod into "
-                                + pendingImport.targetFile, exception);
-                        failed++;
-                    }
-                }
-            }
-            int importedCount = imported;
-            int failedCount = failed;
-            Tools.runOnUiThread(() -> {
-                if (!isAdded()) return;
-                String profileName = profileLabel(targetProfile);
-                int message = importedCount == 0
-                        ? R.string.library_import_mods_error
-                        : failedCount == 0
-                        ? R.string.library_import_mods_success
-                        : R.string.library_import_mods_partial;
-                String text = message == R.string.library_import_mods_error
-                        ? getString(message)
-                        : message == R.string.library_import_mods_success
-                        ? getString(message, importedCount, profileName)
-                        : getString(message, importedCount, profileName, failedCount);
-                Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show();
-                bindInstalledContent();
-            });
-        });
-    }
-
-    private void importExternalMod(ContentResolver resolver, PendingModImport pendingImport) throws IOException {
-        File parent = pendingImport.targetFile.getParentFile();
-        if (parent == null) throw new IOException("Missing mod directory");
-        File temporary = File.createTempFile(".battly-mod-", ".jar", parent);
-        File backup = new File(parent, "." + pendingImport.targetFile.getName() + ".battly-backup");
+    private void launchImportPicker(@NonNull Bundle target) {
         try {
-            try (InputStream input = resolver.openInputStream(pendingImport.uri);
-                 FileOutputStream output = new FileOutputStream(temporary)) {
-                if (input == null) throw new IOException("Unable to open selected mod");
-                byte[] buffer = new byte[32 * 1024];
-                int read;
-                while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
-                output.getFD().sync();
-            }
-            validateJar(temporary);
-
-            if (backup.exists() && !backup.delete()) throw new IOException("Unable to clear backup");
-            if (pendingImport.targetFile.exists()
-                    && !pendingImport.targetFile.renameTo(backup)) {
-                throw new IOException("Unable to back up existing mod");
-            }
-            if (!temporary.renameTo(pendingImport.targetFile)) {
-                if (backup.exists()) backup.renameTo(pendingImport.targetFile);
-                throw new IOException("Unable to install selected mod");
-            }
-            if (backup.exists()) backup.delete();
-        } finally {
-            if (temporary.exists()) temporary.delete();
-            if (backup.exists() && !pendingImport.targetFile.exists()) {
-                backup.renameTo(pendingImport.targetFile);
-            }
+            mImportTarget = target;
+            // Providers often use application/octet-stream for both JAR and ZIP files.
+            mDocumentPicker.launch(new String[]{"*/*"});
+        } catch (ActivityNotFoundException | SecurityException e) {
+            mImportTarget = null;
+            Toast.makeText(requireContext(), R.string.workspace_import_picker_error, Toast.LENGTH_LONG).show();
         }
     }
 
-    private void validateJar(File file) throws IOException {
-        if (!file.isFile() || file.length() == 0L) throw new IOException("Empty mod file");
-        try (ZipFile zipFile = new ZipFile(file)) {
-            if (!zipFile.entries().hasMoreElements()) throw new IOException("Empty mod archive");
+    private void onDocumentsPicked(List<Uri> uris) {
+        Bundle target = mImportTarget;
+        mImportTarget = null;
+        if (uris == null || uris.isEmpty() || !isAdded()) return;
+        if (target == null) {
+            Toast.makeText(requireContext(), R.string.workspace_import_instance_missing, Toast.LENGTH_LONG).show();
+            return;
         }
+        target.setClassLoader(WorkspaceImportModel.class.getClassLoader());
+        mImports.start(requireContext().getApplicationContext().getContentResolver(), target, uris);
+    }
+
+    private void showImportState(WorkspaceImportModel.Phase phase) {
+        View view = requireView();
+        boolean busy = phase != WorkspaceImportModel.Phase.IDLE;
+        View action = view.findViewById(R.id.bui_import);
+        action.setEnabled(!busy);
+        action.setAlpha(busy ? 0.55f : 1f);
+        view.findViewById(R.id.workspace_import_progress).setVisibility(
+                phase == WorkspaceImportModel.Phase.WORKING ? View.VISIBLE : View.GONE);
+        if (phase == WorkspaceImportModel.Phase.CHOOSE_WORLD) {
+            showWorldTargets();
+        } else if (phase == WorkspaceImportModel.Phase.CONFIRM) {
+            showReplacementDialog();
+        } else if (phase == WorkspaceImportModel.Phase.FINISHED) {
+            String message;
+            if (mImports.missingInstance) {
+                message = getString(R.string.workspace_import_instance_missing);
+            } else if (mImports.missingWorld && mImports.imported == 0) {
+                message = getString(R.string.workspace_world_target_unavailable);
+            } else if (mImports.imported == 0 && mImports.ioError) {
+                message = getString(R.string.workspace_import_error, mImports.label);
+            } else if (mImports.imported == 0) {
+                message = getString(importFailure(mImports.type));
+            } else {
+                message = mImports.skipped == 0
+                        ? getString(R.string.workspace_import_success, mImports.imported, mImports.label)
+                        : getString(R.string.workspace_import_partial, mImports.imported, mImports.label, mImports.skipped);
+                bindInstalledContent();
+            }
+            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            mImports.reset();
+        }
+    }
+
+    private static int importFailure(int type) {
+        switch (type) {
+            case SearchFilters.TYPE_RESOURCEPACK: return R.string.workspace_import_invalid_textures;
+            case SearchFilters.TYPE_SHADER: return R.string.workspace_import_invalid_shaders;
+            case SearchFilters.TYPE_DATAPACK: return R.string.workspace_import_invalid_datapacks;
+            case SearchFilters.TYPE_WORLD: return R.string.workspace_import_invalid_worlds;
+            default: return R.string.library_import_mods_invalid;
+        }
+    }
+
+    private void showWorldTargets() {
+        if (mImports.worldLabels.isEmpty()) {
+            selectDatapackTarget(0);
+            return;
+        }
+        if (mImportDialog != null && mImportDialog.isShowing()) return;
+        String[] labels = new String[mImports.worldLabels.size() + 1];
+        labels[0] = getString(R.string.workspace_world_target_general);
+        for (int i = 1; i < labels.length; i++) labels[i] = mImports.worldLabels.get(i - 1);
+        mImportDialog = Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
+                .setTitle(R.string.workspace_world_target_title)
+                .setItems(labels, (d, which) -> selectDatapackTarget(which))
+                .setNegativeButton(android.R.string.cancel, (d, which) -> mImports.reset())
+                .setOnCancelListener(d -> mImports.reset()));
+    }
+
+    private void selectDatapackTarget(int which) {
+        if (mImports.phase.getValue() != WorkspaceImportModel.Phase.CHOOSE_WORLD || getView() == null) return;
+        launchImportPicker(mImports.chooseWorld(which));
+    }
+
+    private void showReplacementDialog() {
+        if (mImportDialog != null && mImportDialog.isShowing()) return;
+        ContentResolver resolver = requireContext().getApplicationContext().getContentResolver();
+        AlertDialog.Builder builder = Tools.createStyledDialogBuilder(requireContext())
+                .setTitle(R.string.workspace_import_replace_title)
+                .setMessage(getString(R.string.workspace_import_replace_message, mImports.label,
+                        android.text.TextUtils.join("\n", mImports.replacements)))
+                .setPositiveButton(R.string.workspace_import_replace, (d, w) -> mImports.confirm(resolver, true))
+                .setNegativeButton(android.R.string.cancel, (d, w) -> mImports.reset())
+                .setOnCancelListener(d -> mImports.reset());
+        if (mImports.hasNewFiles()) {
+            builder.setNeutralButton(R.string.workspace_import_skip, (d, w) -> mImports.confirm(resolver, false));
+        }
+        mImportDialog = Tools.showStyledDialog(builder);
     }
 
     private void bindInstalledContent() {
+        if (mInstalledContentContainer == null) return;
         mInstalledContentContainer.removeAllViews();
-        if (mSelectedProfile == null) selectInitialProfile();
-        File gameDir = Tools.getGameDirPath(mSelectedProfile);
         int requestId = ++mInstalledContentRequestId;
+        if (contentType == SearchFilters.TYPE_MODPACK) return;
+        if (mSelectedProfile == null) selectInitialProfile();
+        if (mSelectedProfile == null) return;
+        int title = contentType == SearchFilters.TYPE_RESOURCEPACK ? R.string.library_installed_resourcepacks : LABELS[contentType];
+        File directory = getSectionDirectory(mSelectedProfile, title);
         PojavApplication.sExecutorService.execute(() -> {
-            List<InstalledSection> sections = new ArrayList<>();
-            sections.add(scanInstalledSection(R.string.library_installed_mods, new File(gameDir, "mods")));
-            sections.add(scanInstalledSection(R.string.library_installed_resourcepacks, new File(gameDir, "resourcepacks")));
-            sections.add(scanInstalledSection(R.string.library_installed_shaders, new File(gameDir, "shaderpacks")));
-            sections.add(scanInstalledSection(R.string.library_installed_datapacks, new File(gameDir, "datapacks")));
-            sections.add(scanInstalledSection(R.string.world_manager_title, new File(gameDir, "saves")));
+            InstalledSection section = scanInstalledSection(title, directory);
+            List<InstalledSection> saves = new ArrayList<>();
+            if (title == R.string.library_installed_datapacks) {
+                try {
+                    for (WorkspaceWorldTarget target : WorkspaceWorldTarget.list(directory.getParentFile())) {
+                        File packs = WorkspaceImport.directory(target.world, SearchFilters.TYPE_DATAPACK);
+                        if (!packs.isDirectory()) continue;
+                        InstalledSection local = scanInstalledSection(title, packs);
+                        if (local.fileCount == 0) continue;
+                        local.worldLabel = target.label(WorldManager.displayName(target.world));
+                        saves.add(local);
+                    }
+                } catch (IOException e) {
+                    android.util.Log.w(TAG, "Cannot list world datapacks", e);
+                }
+            }
             Tools.runOnUiThread(() -> {
-                if (!isAdded() || mInstalledContentContainer == null || requestId != mInstalledContentRequestId) {
-                    return;
+                if (getView() == null || requestId != mInstalledContentRequestId) return;
+                installedNames.clear();
+                // A pack in one save is not installed for the entire instance.
+                for (ContentInfo info : section.entries) {
+                    if (info.enabled && info.name != null) installedNames.add(info.name.trim().toLowerCase(Locale.ROOT));
                 }
-                mInstalledContentContainer.removeAllViews();
-                for (InstalledSection section : sections) {
-                    addInstalledSection(section);
+                int count = section.fileCount;
+                for (InstalledSection save : saves) count += save.fileCount;
+                ((TextView) requireView().findViewById(R.id.bui_installed))
+                        .setText(getString(R.string.bui_installed) + "  " + count);
+                if (installed) {
+                    if (saves.isEmpty() || section.fileCount > 0) addInstalledSection(section);
+                    for (InstalledSection save : saves) addInstalledSection(save);
                 }
+                androidx.fragment.app.Fragment child = getChildFragmentManager().findFragmentById(R.id.bui_content);
+                if (child instanceof SearchModFragment) ((SearchModFragment) child).refreshInstalled();
             });
         });
     }
@@ -360,7 +449,9 @@ public class LibraryCenterFragment extends Fragment {
         header.setOrientation(LinearLayout.HORIZONTAL);
 
         TextView title = new TextView(requireContext());
-        title.setText(section.titleRes);
+        if (section.worldLabel != null) title.setText(section.worldLabel);
+        else title.setText(section.titleRes == R.string.library_installed_datapacks
+                ? R.string.workspace_world_target_general : section.titleRes);
         title.setTextColor(0xFFFFFFFF);
         title.setTextSize(15);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -390,6 +481,19 @@ public class LibraryCenterFragment extends Fragment {
         detail.setTextSize(12);
         detail.setPadding(0, dp(8), 0, 0);
         card.addView(detail);
+
+        if (section.titleRes == R.string.library_installed_mods && section.fileCount > 0) {
+            Button updates = actionButton(R.string.workspace_updates_check, android.R.drawable.ic_popup_sync, v -> {
+                mUpdates = new WorkspaceModUpdateDialog(requireContext(), mSelectedProfileKey,
+                        mSelectedProfile, section.directory, this::bindInstalledContent);
+                mUpdates.check();
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.topMargin = dp(8);
+            updates.setMinimumHeight(dp(44));
+            card.addView(updates, params);
+        }
 
         if (section.entries.isEmpty()) {
             TextView empty = new TextView(requireContext());
@@ -533,7 +637,8 @@ public class LibraryCenterFragment extends Fragment {
         details.addView(top);
 
         TextView meta = new TextView(requireContext());
-        meta.setText(info.metaLine());
+        meta.setText(info.metaLine(getString(info.enabled
+                ? R.string.workspace_import_active : R.string.workspace_import_inactive)));
         meta.setTextColor(0xFF9FB8C5);
         meta.setTextSize(11);
         meta.setPadding(0, dp(2), 0, 0);
@@ -632,7 +737,7 @@ public class LibraryCenterFragment extends Fragment {
                     mSelectedProfileKey = entry.getKey();
                     mSelectedProfile = entry.getValue();
                     updateInstanceSelectorLabel();
-                    bindInstalledContent();
+                    displaySection();
                     d.dismiss();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -643,8 +748,12 @@ public class LibraryCenterFragment extends Fragment {
 
     private void updateInstanceSelectorLabel() {
         if (mInstanceSelector == null || mSelectedProfile == null) return;
-        mInstanceSelector.setText(getString(
-                R.string.library_instance_selector_value, profileLabel(mSelectedProfile)));
+        InstanceSummary summary = new InstanceSummary(mSelectedProfile);
+        String version = summary.version == null ? mSelectedProfile.lastVersionId : summary.version;
+        String loader = summary.loader.isEmpty() ? "" : summary.loader + " · ";
+        mInstanceSelector.setText((Tools.isValidString(mSelectedProfile.name) && !"(Default)".equalsIgnoreCase(mSelectedProfile.name)
+                ? mSelectedProfile.name : getString(R.string.global_default))
+                + "\n" + loader + (version == null ? "-" : version));
     }
 
     private String profileLabel(MinecraftProfile profile) {
@@ -688,7 +797,9 @@ public class LibraryCenterFragment extends Fragment {
         info.file = file;
         info.sectionTitleRes = titleRes;
         info.supportsToggle = titleRes != R.string.world_manager_title;
-        info.enabled = !file.getName().toLowerCase(Locale.ROOT).endsWith(".disabledmod");
+        String lowerName = file.getName().toLowerCase(Locale.ROOT);
+        info.enabled = !lowerName.endsWith(".disabledmod") && !lowerName.endsWith(".disabledshader")
+                && !lowerName.endsWith(".disableddatapack");
         if (titleRes == R.string.library_installed_resourcepacks) {
             info.enabled = isResourcePackEnabled(file);
         }
@@ -697,7 +808,6 @@ public class LibraryCenterFragment extends Fragment {
                 : titleRes == R.string.library_installed_shaders ? "SHADER"
                 : titleRes == R.string.world_manager_title ? "WORLD" : "DATA";
 
-        String lowerName = file.getName().toLowerCase(Locale.ROOT);
         if (titleRes == R.string.library_installed_mods && lowerName.endsWith(".jar")) {
             applyModJson(info, readZipEntry(file, "fabric.mod.json"), "Fabric");
             applyModJson(info, readZipEntry(file, "quilt.mod.json"), "Quilt");
@@ -836,7 +946,7 @@ public class LibraryCenterFragment extends Fragment {
     private String readZipEntry(File file, String entryName) {
         try (ZipFile zipFile = new ZipFile(file)) {
             ZipEntry entry = zipFile.getEntry(entryName);
-            if (entry == null) return null;
+            if (entry == null || entry.getSize() > 1024 * 1024) return null;
             try (InputStream inputStream = zipFile.getInputStream(entry)) {
                 return Tools.read(inputStream);
             }
@@ -861,16 +971,19 @@ public class LibraryCenterFragment extends Fragment {
                     setResourcePackEnabled(info.file, !info.enabled);
                 } else {
                     File target = getToggleTarget(info.file, info.sectionTitleRes, !info.enabled);
-                    if (target == null || !info.file.renameTo(target)) {
-                        throw new IllegalStateException("No se pudo renombrar el archivo");
+                    if (target == null || target.exists() || !info.file.renameTo(target)) {
+                        throw new IllegalStateException();
                     }
                 }
                 Tools.runOnUiThread(() -> {
+                    if (getView() == null) return;
                     Toast.makeText(requireContext(), R.string.library_content_updated, Toast.LENGTH_SHORT).show();
                     bindInstalledContent();
                 });
             } catch (Exception e) {
-                Tools.runOnUiThread(() -> Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show());
+                Tools.runOnUiThread(() -> {
+                    if (getView() != null) Toast.makeText(requireContext(), R.string.global_error, Toast.LENGTH_LONG).show();
+                });
             }
         });
     }
@@ -899,7 +1012,7 @@ public class LibraryCenterFragment extends Fragment {
 
     private boolean isResourcePackEnabled(File file) {
         try {
-            File options = new File(Tools.getGameDirPath(LauncherProfiles.getCurrentProfile()), "options.txt");
+            File options = new File(file.getParentFile().getParentFile(), "options.txt");
             if (!options.isFile()) return false;
             String text = Tools.read(options.getAbsolutePath());
             String name = file.getName();
@@ -910,7 +1023,7 @@ public class LibraryCenterFragment extends Fragment {
     }
 
     private void setResourcePackEnabled(File file, boolean enabled) throws Exception {
-        File options = new File(Tools.getGameDirPath(LauncherProfiles.getCurrentProfile()), "options.txt");
+        File options = new File(file.getParentFile().getParentFile(), "options.txt");
         String text = options.isFile() ? Tools.read(options.getAbsolutePath()) : "";
         String name = file.getName();
         text = text.replace("\"file/" + name + "\",", "")
@@ -922,7 +1035,7 @@ public class LibraryCenterFragment extends Fragment {
         if (enabled) {
             String entry = "\"file/" + name + "\"";
             if (text.contains("resourcePacks:[")) {
-                text = text.replaceFirst("resourcePacks:\\[", "resourcePacks:[" + entry + ",");
+                text = text.replaceFirst("resourcePacks:\\[", Matcher.quoteReplacement("resourcePacks:[" + entry + ","));
                 text = text.replace("resourcePacks:[" + entry + ",]", "resourcePacks:[" + entry + "]");
             } else {
                 text += (text.endsWith("\n") || text.isEmpty() ? "" : "\n") + "resourcePacks:[" + entry + "]\n";
@@ -986,7 +1099,7 @@ public class LibraryCenterFragment extends Fragment {
             try {
                 File targetDir = getSectionDirectory(targetProfile, info.sectionTitleRes);
                 if (!targetDir.exists() && !targetDir.mkdirs()) {
-                    throw new IllegalStateException("No se pudo crear la carpeta destino");
+                    throw new IllegalStateException(PojavApplication.getAppContext().getString(R.string.library_move_create_failed));
                 }
                 File target = new File(targetDir, info.file.getName());
                 copyRecursive(info.file, target);
@@ -1002,17 +1115,17 @@ public class LibraryCenterFragment extends Fragment {
     }
 
     private File getSectionDirectory(MinecraftProfile profile, int sectionTitleRes) {
-        File gameDir = Tools.getGameDirPath(profile);
-        if (sectionTitleRes == R.string.library_installed_mods) return new File(gameDir, "mods");
-        if (sectionTitleRes == R.string.library_installed_resourcepacks) return new File(gameDir, "resourcepacks");
-        if (sectionTitleRes == R.string.library_installed_shaders) return new File(gameDir, "shaderpacks");
-        if (sectionTitleRes == R.string.world_manager_title) return new File(gameDir, "saves");
-        return new File(gameDir, "datapacks");
+        int type = sectionTitleRes == R.string.library_installed_mods ? SearchFilters.TYPE_MOD
+                : sectionTitleRes == R.string.library_installed_resourcepacks ? SearchFilters.TYPE_RESOURCEPACK
+                : sectionTitleRes == R.string.library_installed_shaders ? SearchFilters.TYPE_SHADER
+                : sectionTitleRes == R.string.world_manager_title ? SearchFilters.TYPE_WORLD
+                : SearchFilters.TYPE_DATAPACK;
+        return WorkspaceImport.directory(Tools.getGameDirPath(profile), type);
     }
 
     private void copyRecursive(File source, File target) throws Exception {
         if (source.isDirectory()) {
-            if (!target.exists() && !target.mkdirs()) throw new IllegalStateException("No se pudo copiar la carpeta");
+            if (!target.exists() && !target.mkdirs()) throw new IllegalStateException(PojavApplication.getAppContext().getString(R.string.library_move_copy_failed));
             File[] children = source.listFiles();
             if (children != null) {
                 for (File child : children) copyRecursive(child, new File(target, child.getName()));
@@ -1071,13 +1184,13 @@ public class LibraryCenterFragment extends Fragment {
         boolean enabled;
         boolean supportsToggle;
 
-        String metaLine() {
+        String metaLine(String status) {
             StringBuilder builder = new StringBuilder();
             if (Tools.isValidString(version)) builder.append(version);
             if (Tools.isValidString(loader)) append(builder, loader);
             if (Tools.isValidString(minecraft)) append(builder, "MC " + minecraft);
             append(builder, size);
-            if (supportsToggle) append(builder, enabled ? "Activo" : "Desactivado");
+            if (supportsToggle) append(builder, status);
             return builder.toString();
         }
 
@@ -1095,6 +1208,7 @@ public class LibraryCenterFragment extends Fragment {
         final int folderCount;
         final long totalBytes;
         final List<ContentInfo> entries;
+        String worldLabel;
 
         InstalledSection(int titleRes, File directory, int fileCount, int folderCount, long totalBytes, List<ContentInfo> entries) {
             this.titleRes = titleRes;
@@ -1106,13 +1220,4 @@ public class LibraryCenterFragment extends Fragment {
         }
     }
 
-    private static class PendingModImport {
-        final Uri uri;
-        final File targetFile;
-
-        PendingModImport(Uri uri, File targetFile) {
-            this.uri = uri;
-            this.targetFile = targetFile;
-        }
-    }
 }

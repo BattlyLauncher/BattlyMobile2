@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Стил</string>
+    <string name="control_style_all">Примени на све</string>
+    <string name="control_style_accent">Боја истицања</string>
+</resources>

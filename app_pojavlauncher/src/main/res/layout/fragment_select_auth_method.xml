@@ -1,116 +1,34 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_battly_form_panel"
-    android:orientation="vertical"
-    android:paddingStart="32dp"
-    android:paddingTop="20dp"
-    android:paddingEnd="32dp"
-    android:paddingBottom="32dp">
-
-    <!-- Standalone back arrow -->
-    <ImageButton
-        android:id="@+id/auth_back_button"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:background="@android:color/transparent"
-        android:contentDescription="@string/launcher_nav_back"
-        android:padding="10dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_arrow_back_white"
-        app:tint="#FFFFFFFF" />
-
-    <!-- Centered content -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
-
-        <ImageView
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_battly_profile_icon"
-            android:contentDescription="@null"
-            android:padding="11dp"
-            android:src="@drawable/logo" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/noto_sans_bold"
-            android:text="@string/account_manager_title"
-            android:textColor="#FFFFFFFF"
-            android:textSize="22sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="@string/account_manager_subtitle"
-            android:textColor="#C7D4DF"
-            android:textSize="13sp" />
-
-        <!-- Battly + Microsoft side by side -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/button_battly_authentication"
-                android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_battly_button_primary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:text="@string/auth_method_battly"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF"
-                android:textSize="13sp" />
-
-            <Button
-                android:id="@+id/button_microsoft_authentication"
-                android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:text="@string/auth_method_microsoft"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF"
-                android:textSize="13sp" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#EF0D151A" android:baselineAligned="false">
+    <FrameLayout android:layout_width="0dp" android:layout_weight="42" android:layout_height="match_parent">
+        <ImageView android:id="@+id/bui_account_cover" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="centerCrop" />
+        <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bui_shade_1"/>
+        <ImageView android:id="@+id/bui_account_skins" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="fitEnd"/>
+        <ImageButton android:id="@+id/auth_back_button" android:layout_width="44dp"
+            android:layout_height="44dp" android:layout_margin="12dp" android:background="@drawable/bui_surface"
+            android:contentDescription="@string/launcher_nav_back" android:padding="11dp" android:scaleType="centerInside" android:src="@drawable/ic_arrow_back_white"/>
+    </FrameLayout>
+    <ScrollView android:layout_width="0dp" android:layout_weight="58" android:layout_height="match_parent"
+        android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="vertical" android:padding="24dp">
+            <TextView style="@style/BuiPageTitle" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/account_manager_title" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp" android:text="@string/account_manager_subtitle"
+                android:textColor="#C4CFD5" android:textSize="13sp" />
+            <Button style="@style/BuiAction.Primary" android:id="@+id/button_battly_authentication"
+                android:layout_width="match_parent" android:minHeight="48dp" android:gravity="start|center_vertical"
+                android:layout_marginTop="8dp" android:text="@string/auth_method_battly" />
+            <Button style="@style/BuiAction" android:id="@+id/button_microsoft_authentication"
+                android:layout_width="match_parent" android:minHeight="48dp" android:gravity="start|center_vertical"
+                android:layout_marginTop="8dp" android:text="@string/auth_method_microsoft" />
+            <Button style="@style/BuiAction" android:id="@+id/button_local_authentication"
+                android:layout_width="match_parent" android:minHeight="48dp" android:gravity="start|center_vertical"
+                android:layout_marginTop="8dp" android:text="@string/auth_method_local" />
         </LinearLayout>
-
-        <Button
-            android:id="@+id/button_local_authentication"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_battly_button_secondary"
-            android:fontFamily="@font/noto_sans_bold"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:text="@string/auth_method_local"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
-            android:textSize="14sp" />
-
-    </LinearLayout>
-
+    </ScrollView>
 </LinearLayout>

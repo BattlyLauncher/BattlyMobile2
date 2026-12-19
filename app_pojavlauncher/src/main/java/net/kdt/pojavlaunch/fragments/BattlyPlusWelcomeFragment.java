@@ -266,7 +266,7 @@ public class BattlyPlusWelcomeFragment extends Fragment {
         if (openPlusPanel) {
             Tools.removeCurrentFragment(activity);
             activity.getSupportFragmentManager().executePendingTransactions();
-            Tools.swapFragment(activity, BattlyPlusFragment.class, BattlyPlusFragment.TAG, null);
+            SettingsHubFragment.openBattlyPlus(activity);
         } else {
             Tools.removeCurrentFragment(activity);
         }

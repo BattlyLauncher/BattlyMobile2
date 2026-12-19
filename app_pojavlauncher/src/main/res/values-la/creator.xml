@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">Signatores</string>
+    <string name="creator_approx">Numerus aestimatus · %1$s</string>
+    <string name="creator_youtube_update">YouTube · Numerus aestimatus · %1$s</string>
+    <string name="creator_unavailable">Non potuit aperire YouTube in hac fabrica.</string>
+</resources>

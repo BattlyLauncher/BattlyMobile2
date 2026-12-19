@@ -28,7 +28,7 @@ public class LauncherProfiles {
 
     /** Reload the profile from the file, creating a default one if necessary */
     public static synchronized void load(){
-        boolean recoveredCorruptFile = false;
+        boolean recoveredProfiles = false;
         if (launcherProfilesFile.exists()) {
             try {
                 mainProfileJson = parseProfiles(Tools.read(launcherProfilesAtomicFile.openRead()));
@@ -36,7 +36,16 @@ public class LauncherProfiles {
                 Log.e(LauncherProfiles.class.toString(), "Failed to load launcher profiles; preserving the corrupt file", e);
                 preserveCorruptFile();
                 mainProfileJson = recoverLatestValidProfiles();
-                recoveredCorruptFile = true;
+                recoveredProfiles = true;
+            }
+        }
+
+        if (!recoveredProfiles && (mainProfileJson == null || mainProfileJson.profiles == null
+                || mainProfileJson.profiles.isEmpty() || isGeneratedDefaultOnly(mainProfileJson))) {
+            MinecraftLauncherProfiles previousProfiles = recoverLatestValidProfiles();
+            if (shouldPreferRecoveredProfiles(mainProfileJson, previousProfiles)) {
+                mainProfileJson = previousProfiles;
+                recoveredProfiles = true;
             }
         }
 
@@ -48,16 +57,10 @@ public class LauncherProfiles {
             putNewProfile(key, MinecraftProfile.getDefaultProfile());
         }
 
-        MinecraftLauncherProfiles previousProfiles = recoverLatestValidProfiles();
-        if (shouldPreferRecoveredProfiles(mainProfileJson, previousProfiles)) {
-            mainProfileJson = previousProfiles;
-            recoveredCorruptFile = true;
-        }
-
         boolean changed = normalizeProfileIds(mainProfileJson)
                 | ensureBattlyInstanceMetadata(mainProfileJson)
                 | !lastGoodProfilesFile.isFile();
-        if (recoveredCorruptFile || changed) {
+        if (recoveredProfiles || changed) {
             try {
                 write();
             } catch (RuntimeException writeFailure) {

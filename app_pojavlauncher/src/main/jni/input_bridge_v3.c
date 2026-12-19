@@ -14,9 +14,11 @@
 #include <dlfcn.h>
 #include <jni.h>
 #include <libgen.h>
+#include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdatomic.h>
+#include <pthread.h>
 #include <math.h>
 
 #define TAG __FILE_NAME__
@@ -44,6 +46,7 @@ do {                                                                       \
 } while(0)
 
 static void registerFunctions(JNIEnv *env);
+void register_game_fps(JNIEnv *env);
 static void ensureRuntimeGlfwBridge(JNIEnv *env, jclass glfwClass);
 
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeListAndroidAudioInputs(
@@ -94,6 +97,7 @@ jint JNI_OnLoad(JavaVM* vm, __attribute__((unused)) void* reserved) {
         hookExec(vmEnv);
         installLwjglDlopenHook(vmEnv);
         installEMUIIteratorMititgation(vmEnv);
+        register_game_fps(vmEnv);
         jclass runtimeBridge = (*vmEnv)->FindClass(vmEnv, "org/lwjgl/glfw/CallbackBridge");
         if (runtimeBridge != NULL) {
             (*vmEnv)->RegisterNatives(vmEnv, runtimeBridge, runtime_audio_fcns,
@@ -187,11 +191,13 @@ void pojavPumpEvents(void* window) {
     }
 
     size_t index = pojav_environ->outEventIndex;
-    size_t targetIndex = pojav_environ->outTargetIndex;
-
-    while (targetIndex != index) {
+    // A full ring wraps back to the same index. Consume only this pump's snapshot.
+    for (size_t left = pojav_environ->inEventCount; left != 0; --left) {
         GLFWInputEvent event = pojav_environ->events[index];
         switch (event.type) {
+            case EVENT_TYPE_CURSOR_ENTER:
+                if (pojav_environ->GLFW_invoke_CursorEnter) pojav_environ->GLFW_invoke_CursorEnter(window, event.i1);
+                break;
             case EVENT_TYPE_CHAR:
                 if(pojav_environ->GLFW_invoke_Char) pojav_environ->GLFW_invoke_Char(window, event.i1);
                 break;
@@ -204,9 +210,13 @@ void pojavPumpEvents(void* window) {
             case EVENT_TYPE_MOUSE_BUTTON:
                 if(pojav_environ->GLFW_invoke_MouseButton) pojav_environ->GLFW_invoke_MouseButton(window, event.i1, event.i2, event.i3);
                 break;
-            case EVENT_TYPE_SCROLL:
-                if(pojav_environ->GLFW_invoke_Scroll) pojav_environ->GLFW_invoke_Scroll(window, event.i1, event.i2);
+            case EVENT_TYPE_SCROLL: {
+                int words[] = {event.i1, event.i2, event.i3, event.i4};
+                double offsets[2];
+                memcpy(offsets, words, sizeof(offsets));
+                if(pojav_environ->GLFW_invoke_Scroll) pojav_environ->GLFW_invoke_Scroll(window, offsets[0], offsets[1]);
                 break;
+            }
         }
 
         index++;
@@ -249,7 +259,7 @@ void pojavStopPumping() {
     pojav_environ->outEventIndex = pojav_environ->outTargetIndex;
 
     // New events may have arrived while pumping, so remove only the difference before the start and end of execution
-    atomic_fetch_sub_explicit(&pojav_environ->eventCounter, pojav_environ->inEventCount, memory_order_acquire);
+    atomic_fetch_sub_explicit(&pojav_environ->eventCounter, pojav_environ->inEventCount, memory_order_release);
     // Make sure the next frame won't send mouse or monitor updates if it's unnecessary
     pojav_environ->shouldUpdateMouse = false;
     // Only reset the update flag if the monitor size was consumed by pojavStartPumping. This
@@ -296,6 +306,14 @@ Java_org_lwjgl_glfw_GLFW_glfwSetCursorPos(__attribute__((unused)) JNIEnv *env, _
 
 
 void sendData(int type, int i1, int i2, int i3, int i4) {
+    // Different Android input sources may write concurrently. The game never
+    // takes this lock and no JVM callback is made while the lock is held.
+    static pthread_mutex_t writers = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&writers);
+    if (atomic_load_explicit(&pojav_environ->eventCounter, memory_order_acquire) >= EVENT_WINDOW_SIZE) {
+        pthread_mutex_unlock(&writers);
+        return;
+    }
     GLFWInputEvent *event = &pojav_environ->events[pojav_environ->inEventIndex];
     event->type = type;
     event->i1 = i1;
@@ -306,7 +324,8 @@ void sendData(int type, int i1, int i2, int i3, int i4) {
     if (++pojav_environ->inEventIndex >= EVENT_WINDOW_SIZE)
         pojav_environ->inEventIndex -= EVENT_WINDOW_SIZE;
 
-    atomic_fetch_add_explicit(&pojav_environ->eventCounter, 1, memory_order_acquire);
+    atomic_fetch_add_explicit(&pojav_environ->eventCounter, 1, memory_order_release);
+    pthread_mutex_unlock(&writers);
 }
 
 void critical_set_stackqueue(jboolean use_input_stack_queue) {
@@ -397,26 +416,62 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_GLFW_nativeSetAndroidTextInputActive(
     (*pojav_environ->dalvikJavaVMPtr)->DetachCurrentThread(pojav_environ->dalvikJavaVMPtr);
 }
 
+JNIEXPORT void JNICALL Java_net_kdt_patch_TextInputBridge_setAndroidTextInputActive(
+        JNIEnv *env, jclass clazz, jboolean active) {
+    Java_org_lwjgl_glfw_GLFW_nativeSetAndroidTextInputActive(env, clazz, active);
+}
+
 JNIEXPORT jstring JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_nativeListAndroidAudioInputs(JNIEnv *env, jclass clazz) {
-    TRY_ATTACH_ENV(dvm_env, pojav_environ->dalvikJavaVMPtr,
-                   "nativeListAndroidAudioInputs failed!\n", return NULL;);
+    JavaVM *vm = pojav_environ->dalvikJavaVMPtr;
+    JNIEnv *dvm_env = NULL;
+    if (vm == NULL) return NULL;
+    jboolean attached = (*vm)->GetEnv(vm, (void **) &dvm_env, JNI_VERSION_1_4) == JNI_EDETACHED;
+    if (attached && (*vm)->AttachCurrentThread(vm, &dvm_env, NULL) != JNI_OK) return NULL;
+    if (dvm_env == NULL) return NULL;
     jobject value = (*dvm_env)->CallStaticObjectMethod(dvm_env, pojav_environ->bridgeClazz,
                                                         pojav_environ->method_listAndroidAudioInputs);
     if ((*dvm_env)->ExceptionCheck(dvm_env)) {
         (*dvm_env)->ExceptionDescribe(dvm_env);
         (*dvm_env)->ExceptionClear(dvm_env);
+        if (attached) (*vm)->DetachCurrentThread(vm);
         return NULL;
     }
-    return value == NULL ? NULL : convertStringJVM(dvm_env, env, (jstring) value);
+    jstring result = value == NULL ? NULL : convertStringJVM(dvm_env, env, (jstring) value);
+    if (value != NULL) (*dvm_env)->DeleteLocalRef(dvm_env, value);
+    if (attached) (*vm)->DetachCurrentThread(vm);
+    return result;
+}
+
+typedef struct { JavaVM *vm; JNIEnv *env; jboolean attached; } AudioEnv;
+
+static AudioEnv acquire_audio_env(void) {
+    AudioEnv scope = { .vm = pojav_environ->dalvikJavaVMPtr };
+    if (scope.vm == NULL) return scope;
+    jint status = (*scope.vm)->GetEnv(scope.vm, (void **) &scope.env, JNI_VERSION_1_4);
+    if (status == JNI_EDETACHED) {
+        scope.attached = (*scope.vm)->AttachCurrentThread(scope.vm, &scope.env, NULL) == JNI_OK;
+        if (!scope.attached) scope.env = NULL;
+    } else if (status != JNI_OK) scope.env = NULL;
+    return scope;
+}
+
+// A JVM audio worker must not stay attached to ART after returning to Java.
+static void release_audio_env(AudioEnv *scope) {
+    if (scope->env != NULL && (*scope->env)->ExceptionCheck(scope->env)) {
+        (*scope->env)->ExceptionDescribe(scope->env);
+        (*scope->env)->ExceptionClear(scope->env);
+    }
+    if (scope->attached) (*scope->vm)->DetachCurrentThread(scope->vm);
 }
 
 JNIEXPORT jint JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_nativeOpenAndroidAudioInput(JNIEnv *env, jclass clazz,
                                                                jint device_id, jint sample_rate,
                                                                jint channels, jint buffer_size) {
-    TRY_ATTACH_ENV(dvm_env, pojav_environ->dalvikJavaVMPtr,
-                   "nativeOpenAndroidAudioInput failed!\n", return -1;);
+    AudioEnv scope __attribute__((cleanup(release_audio_env))) = acquire_audio_env();
+    JNIEnv *dvm_env = scope.env;
+    if (dvm_env == NULL) return -1;
     jint handle = (*dvm_env)->CallStaticIntMethod(dvm_env, pojav_environ->bridgeClazz,
                                                   pojav_environ->method_openAndroidAudioInput,
                                                   device_id, sample_rate, channels, buffer_size);
@@ -431,8 +486,9 @@ Java_org_lwjgl_glfw_CallbackBridge_nativeOpenAndroidAudioInput(JNIEnv *env, jcla
 JNIEXPORT jboolean JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_nativeStartAndroidAudioInput(JNIEnv *env, jclass clazz,
                                                                 jint handle) {
-    TRY_ATTACH_ENV(dvm_env, pojav_environ->dalvikJavaVMPtr,
-                   "nativeStartAndroidAudioInput failed!\n", return JNI_FALSE;);
+    AudioEnv scope __attribute__((cleanup(release_audio_env))) = acquire_audio_env();
+    JNIEnv *dvm_env = scope.env;
+    if (dvm_env == NULL) return JNI_FALSE;
     return (*dvm_env)->CallStaticBooleanMethod(dvm_env, pojav_environ->bridgeClazz,
                                                pojav_environ->method_startAndroidAudioInput,
                                                handle);
@@ -443,8 +499,9 @@ Java_org_lwjgl_glfw_CallbackBridge_nativeReadAndroidAudioInput(JNIEnv *env, jcla
                                                                jint handle, jbyteArray target,
                                                                jint offset, jint length) {
     if (target == NULL || offset < 0 || length <= 0) return 0;
-    TRY_ATTACH_ENV(dvm_env, pojav_environ->dalvikJavaVMPtr,
-                   "nativeReadAndroidAudioInput failed!\n", return -1;);
+    AudioEnv scope __attribute__((cleanup(release_audio_env))) = acquire_audio_env();
+    JNIEnv *dvm_env = scope.env;
+    if (dvm_env == NULL) return -1;
     jbyteArray source = (jbyteArray) (*dvm_env)->CallStaticObjectMethod(
             dvm_env, pojav_environ->bridgeClazz, pojav_environ->method_readAndroidAudioInput,
             handle, length);
@@ -468,8 +525,9 @@ Java_org_lwjgl_glfw_CallbackBridge_nativeReadAndroidAudioInput(JNIEnv *env, jcla
 JNIEXPORT void JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_nativeStopAndroidAudioInput(JNIEnv *env, jclass clazz,
                                                                jint handle) {
-    TRY_ATTACH_ENV(dvm_env, pojav_environ->dalvikJavaVMPtr,
-                   "nativeStopAndroidAudioInput failed!\n", return;);
+    AudioEnv scope __attribute__((cleanup(release_audio_env))) = acquire_audio_env();
+    JNIEnv *dvm_env = scope.env;
+    if (dvm_env == NULL) return;
     (*dvm_env)->CallStaticVoidMethod(dvm_env, pojav_environ->bridgeClazz,
                                      pojav_environ->method_stopAndroidAudioInput, handle);
 }
@@ -477,8 +535,9 @@ Java_org_lwjgl_glfw_CallbackBridge_nativeStopAndroidAudioInput(JNIEnv *env, jcla
 JNIEXPORT void JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_nativeCloseAndroidAudioInput(JNIEnv *env, jclass clazz,
                                                                 jint handle) {
-    TRY_ATTACH_ENV(dvm_env, pojav_environ->dalvikJavaVMPtr,
-                   "nativeCloseAndroidAudioInput failed!\n", return;);
+    AudioEnv scope __attribute__((cleanup(release_audio_env))) = acquire_audio_env();
+    JNIEnv *dvm_env = scope.env;
+    if (dvm_env == NULL) return;
     (*dvm_env)->CallStaticVoidMethod(dvm_env, pojav_environ->bridgeClazz,
                                      pojav_environ->method_closeAndroidAudioInput, handle);
 }
@@ -619,7 +678,12 @@ void noncritical_send_screen_size(__attribute__((unused)) JNIEnv* env, __attribu
 void critical_send_scroll(jdouble xoffset, jdouble yoffset) {
     if (pojav_environ->GLFW_invoke_Scroll && pojav_environ->isInputReady) {
         if (pojav_environ->isUseStackQueueCall) {
-            sendData(EVENT_TYPE_SCROLL, (int)xoffset, (int)yoffset, 0, 0);
+            // Preserve fractional scrolling without changing the shared event ABI.
+            double offsets[] = {xoffset, yoffset};
+            int words[4];
+            _Static_assert(sizeof(words) == sizeof(offsets), "Unexpected scroll event size");
+            memcpy(words, offsets, sizeof(words));
+            sendData(EVENT_TYPE_SCROLL, words[0], words[1], words[2], words[3]);
         } else {
             pojav_environ->GLFW_invoke_Scroll((void*) pojav_environ->showingWindow, (double) xoffset, (double) yoffset);
         }
@@ -642,14 +706,6 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(
         return;
     }
 
-    // We cannot use pojav_environ->runtimeJNIEnvPtr_JRE here because that environment is attached
-    // on the thread that loaded pojavexec (which is the thread that first references the GLFW class)
-    // But this method is only called from the Android UI thread
-
-    // Technically the better solution would be to have a permanently attached env pointer stored
-    // in environ for the Android UI thread but this is the only place that uses it
-    // (very rarely, only in lifecycle callbacks) so i dont care
-
     TRY_ATTACH_ENV(jvm_env, pojav_environ->runtimeJavaVMPtr, "nativeSetWindowAttrib failed", return;);
 
     (*jvm_env)->CallStaticVoidMethod(
@@ -658,8 +714,37 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(
             (jlong) pojav_environ->showingWindow, attrib, value
     );
 
-    // Attaching every time is annoying, so stick the attachment to the Android GUI thread around
 }
+// Android's System.gc() targets ART, not the embedded Minecraft VM. Only
+// request a concurrent cycle from the background game-health worker.
+static bool collect_game_heap(JavaVM *vm) {
+    if (!vm) return false;
+    JNIEnv *env = NULL;
+    jint status = (*vm)->GetEnv(vm, (void **)&env, JNI_VERSION_1_6);
+    bool attach = status == JNI_EDETACHED;
+    if (attach) status = (*vm)->AttachCurrentThreadAsDaemon(vm, &env, NULL);
+    if (status != JNI_OK || !env) return false;
+    jclass system = (*env)->FindClass(env, "java/lang/System");
+    jmethodID gc = system ? (*env)->GetStaticMethodID(env, system, "gc", "()V") : NULL;
+    if (gc) (*env)->CallStaticVoidMethod(env, system, gc);
+    bool ok = gc && !(*env)->ExceptionCheck(env);
+    if (!ok) (*env)->ExceptionClear(env);
+    if (system) (*env)->DeleteLocalRef(env, system);
+    if (attach) (*vm)->DetachCurrentThread(vm);
+    return ok;
+}
+
+JNIEXPORT jboolean JNICALL Java_net_kdt_pojavlaunch_utils_JREUtils_nativeTrimHiddenGame(
+        JNIEnv *env, jclass clazz, jboolean collect, jboolean purge) {
+    bool collected = collect && pojav_environ && collect_game_heap(pojav_environ->runtimeJavaVMPtr);
+    if (purge) {
+        // Keep the shared library loadable on devices predating mallopt.
+        int (*trim)(int, int) = (int (*)(int, int))dlsym(RTLD_DEFAULT, "mallopt");
+        if (trim) trim(M_PURGE, 0);
+    }
+    return collected;
+}
+
 const static JNINativeMethod critical_fcns[] = {
         {"nativeSetUseInputStackQueue", "(Z)V", critical_set_stackqueue},
         {"nativeSendChar", "(C)Z", critical_send_char},
@@ -743,7 +828,15 @@ Java_org_lwjgl_glfw_CallbackBridge_nativeCreateGamepadAxisBuffer(JNIEnv *env, jc
 
 // HACK: Legacy4J has faulty detection that hardwires us to GLFW unless we init SDL ourselves.
 // This is a horribly made function that should really have more checks around it but meh.
+#define SDL_MAIN_HANDLED
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+
+JNIEXPORT void JNICALL
+Java_net_kdt_pojavlaunch_Tools_00024SDL_markMainReady(JNIEnv *env, jclass clazz) {
+    // Battly enters the JVM directly instead of running SDLActivity.nativeRunMain().
+    SDL_SetMainReady();
+}
 
 static inline void initSubsystem(void) {
     SDL_Init(SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK | SDL_INIT_EVENTS);

@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
+import java.util.zip.CRC32;
 
 public final class JavaAgentValidator {
     private JavaAgentValidator() {
@@ -25,7 +26,7 @@ public final class JavaAgentValidator {
             if (!expectedPremain.equals(premain)) return false;
 
             JarEntry entry = jar.getJarEntry(classEntry);
-            if (entry == null) return false;
+            if (entry == null || entry.getSize() < 24) return false;
             try (InputStream inputStream = jar.getInputStream(entry)) {
                 byte[] header = new byte[8];
                 int offset = 0;
@@ -39,7 +40,17 @@ public final class JavaAgentValidator {
                     return false;
                 }
                 int classMajor = ((header[6] & 0xff) << 8) | (header[7] & 0xff);
-                return classMajor <= maxClassMajor(javaVersion);
+                if (classMajor > maxClassMajor(javaVersion)) return false;
+
+                // A valid header alone does not catch an incomplete class in a damaged JAR.
+                CRC32 checksum = new CRC32();
+                checksum.update(header);
+                byte[] buffer = new byte[8192];
+                for (int count; (count = inputStream.read(buffer)) != -1; ) {
+                    checksum.update(buffer, 0, count);
+                    offset += count;
+                }
+                return offset == entry.getSize() && checksum.getValue() == entry.getCrc();
             }
         } catch (IOException | RuntimeException exception) {
             return false;

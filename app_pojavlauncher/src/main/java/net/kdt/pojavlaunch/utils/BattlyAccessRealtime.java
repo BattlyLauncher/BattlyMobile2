@@ -21,7 +21,7 @@ final class BattlyAccessRealtime {
     static void start(Activity activity) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         if (BattlyOfflineMode.isOffline(activity)) { stop(activity); return; }
-        MinecraftAccount account = PojavProfile.getCurrentProfileContent(activity, null);
+        MinecraftAccount account = PojavProfile.serviceProfile(activity);
         String token = BattlyAccessManager.tokenFor(account);
         Session previous = SESSIONS.get(activity);
         if (previous != null && previous.token.equals(token)) {

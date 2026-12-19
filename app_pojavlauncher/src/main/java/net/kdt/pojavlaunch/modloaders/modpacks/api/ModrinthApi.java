@@ -66,7 +66,8 @@ public class ModrinthApi implements ModpackApi{
         params.put("facets", facetString.toString());
         params.put("query", searchFilters.name);
         params.put("limit", 50);
-        params.put("index", "relevance");
+        params.put("index", searchFilters.order == SearchFilters.DOWNLOADS ? "downloads" :
+                searchFilters.order == SearchFilters.RECENT ? "newest" : "relevance");
         if(modrinthSearchResult != null)
             params.put("offset", modrinthSearchResult.previousOffset);
 
@@ -113,6 +114,7 @@ public class ModrinthApi implements ModpackApi{
         JsonArray response = mApiHandler.get(String.format("project/%s/version", item.id), JsonArray.class);
         if(response == null) return null;
         String[] names = new String[response.size()];
+        String[] ids = new String[response.size()];
         String[] mcNames = new String[response.size()];
         String[][] gameVersions = new String[response.size()][];
         String[] urls = new String[response.size()];
@@ -124,6 +126,7 @@ public class ModrinthApi implements ModpackApi{
         for (int i=0; i<response.size(); ++i) {
             JsonObject version = response.get(i).getAsJsonObject();
             names[i] = version.get("name").getAsString();
+            ids[i] = version.has("id") ? version.get("id").getAsString() : null;
             JsonArray versionGameVersions = version.get("game_versions").getAsJsonArray();
             gameVersions[i] = jsonArrayToStrings(versionGameVersions);
             mcNames[i] = pickMinecraftVersion(versionGameVersions);
@@ -142,14 +145,31 @@ public class ModrinthApi implements ModpackApi{
             hashes[i] = hashesMap.get("sha1").getAsString();
         }
 
-        return new ModDetail(item, names, mcNames, gameVersions, urls, fileNames, hashes,
+        ModDetail result = new ModDetail(item, names, mcNames, gameVersions, urls, fileNames, hashes,
                 versionLoaders, versionDependencies);
+        result.versionIds = ids;
+        return result;
     }
 
     @Override
     public ModItem getModById(int contentType, String projectId) {
+        return getProject(contentType, projectId, false);
+    }
+
+    ModItem getWorkspaceModById(int contentType, String projectId) {
+        return getProject(contentType, projectId, true);
+    }
+
+    private ModItem getProject(int contentType, String projectId, boolean verifyType) {
         JsonObject response = mApiHandler.get(String.format("project/%s", projectId), JsonObject.class);
         if (response == null) return null;
+        if (verifyType) {
+            JsonElement projectType = response.get("project_type");
+            SearchFilters filter = new SearchFilters();
+            filter.contentType = contentType;
+            if (contentType == SearchFilters.TYPE_WORLD || projectType == null || projectType.isJsonNull()
+                    || !getProjectType(filter).equals(projectType.getAsString())) return null;
+        }
         long downloads = response.has("downloads") && !response.get("downloads").isJsonNull() ? response.get("downloads").getAsLong() : 0;
         long follows = response.has("followers") && !response.get("followers").isJsonNull() ? response.get("followers").getAsLong() : 0;
         return new ModItem(
@@ -364,9 +384,12 @@ public class ModrinthApi implements ModpackApi{
                 continue;
             }
             String projectId = dependency.get("project_id").getAsString();
-            boolean required = dependency.has("dependency_type")
-                    && "required".equalsIgnoreCase(dependency.get("dependency_type").getAsString());
-            dependencies.add(new ModDependency(projectId, projectId, required));
+            if (!dependency.has("dependency_type") || dependency.get("dependency_type").isJsonNull()) continue;
+            String type = dependency.get("dependency_type").getAsString();
+            if (!"required".equals(type) && !"optional".equals(type)) continue;
+            String pin = dependency.has("version_id") && !dependency.get("version_id").isJsonNull()
+                    ? dependency.get("version_id").getAsString() : null;
+            dependencies.add(new ModDependency(projectId, projectId, "required".equals(type), pin));
         }
         return dependencies.toArray(new ModDependency[0]);
     }
@@ -390,8 +413,7 @@ public class ModrinthApi implements ModpackApi{
             ModDownloader modDownloader = new ModDownloader(instanceDestination);
             for(ModrinthIndex.ModrinthIndexFile indexFile : modrinthIndex.files) {
                 if (indexFile.env != null && "unsupported".equals(indexFile.env.client)) continue;
-                String sha1 = indexFile.hashes != null ? indexFile.hashes.sha1 : null;
-                modDownloader.submitDownload(indexFile.fileSize, indexFile.path, sha1, indexFile.downloads);
+                modDownloader.submitDownload(indexFile);
             }
             modDownloader.awaitFinish(new DownloaderProgressWrapper(R.string.modpack_download_downloading_mods, ProgressLayout.INSTALL_MODPACK));
             ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.modpack_download_applying_overrides, 1, 2);

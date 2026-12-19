@@ -94,6 +94,12 @@ public interface ModpackApi {
                                     int selectedVersion,
                                     MinecraftProfile targetProfile,
                                     @Nullable Runnable onOpenInstalledModpack) {
+        handleInstallation(context, modDetail, selectedVersion, targetProfile, onOpenInstalledModpack, null);
+    }
+
+    default void handleInstallation(Context context, ModDetail modDetail, int selectedVersion,
+                                    MinecraftProfile targetProfile, Runnable onOpenInstalledModpack,
+                                    DependencyPlan plan) {
         // Doing this here since when starting installation, the progress does not start immediately
         // which may lead to two concurrent installations (very bad)
         boolean plusQueue = BattlyPlusCloud.canUsePremiumQueue(context);
@@ -106,7 +112,8 @@ public interface ModpackApi {
             String completedProfileKey = null;
             try {
                 if (!modDetail.isModpack && modDetail.contentType != SearchFilters.TYPE_MODPACK) {
-                    installDependencies(context, modDetail, selectedVersion, targetProfile);
+                    if (plan != null) installPlan(context, targetProfile, plan);
+                    else installDependencies(context, modDetail, selectedVersion, targetProfile);
                 }
                 Set<String> previousProfiles = isModpack && LauncherProfiles.mainProfileJson != null
                         ? new HashSet<>(LauncherProfiles.mainProfileJson.profiles.keySet())
@@ -211,13 +218,19 @@ public interface ModpackApi {
                                                 ModDetail modDetail,
                                                 int selectedVersion,
                                                 MinecraftProfile targetProfile) {
+        handleDependenciesInstallation(context, modDetail, selectedVersion, targetProfile, null);
+    }
+
+    default void handleDependenciesInstallation(Context context, ModDetail modDetail, int selectedVersion,
+                                                MinecraftProfile targetProfile, DependencyPlan plan) {
         boolean plusQueue = BattlyPlusCloud.canUsePremiumQueue(context);
         InstallProgressDialogController blocker = showInstallGate(context, plusQueue, false);
         ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0,
                 plusQueue ? R.string.battly_plus_install_queue_message : R.string.global_waiting);
         PojavApplication.sExecutorService.execute(() -> {
             try {
-                installDependencies(context, modDetail, selectedVersion, targetProfile);
+                if (plan != null) installPlan(context, targetProfile, plan);
+                else installDependencies(context, modDetail, selectedVersion, targetProfile);
                 ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
             } catch (Exception e) {
                 ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
@@ -285,6 +298,20 @@ public interface ModpackApi {
                     Toast.LENGTH_LONG
             ).show());
         }
+    }
+
+    default void installPlan(Context context, MinecraftProfile profile, DependencyPlan plan) throws IOException {
+        int count = 0;
+        for (DependencyPlan.Entry entry : plan.entries) {
+            if (!entry.selected) continue;
+            ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0,
+                    R.string.mod_dependency_installing_progress, entry.detail.title);
+            installMod(context, entry.detail, entry.index, profile);
+            count++;
+        }
+        int installed = count;
+        if (installed > 0) Tools.runOnUiThread(() -> Toast.makeText(context,
+                context.getString(R.string.mod_dependency_install_success, installed), Toast.LENGTH_LONG).show());
     }
 
     default int installDependenciesRecursive(Context context,
@@ -362,7 +389,7 @@ public interface ModpackApi {
                 return i;
             }
         }
-        return dependencyDetail.versionNames.length == 0 ? -1 : 0;
+        return -1;
     }
 
     default boolean minecraftVersionsOverlap(String[] expectedVersions, String[] actualVersions) {

@@ -16,20 +16,35 @@ import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutorTask;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
+import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
 import net.kdt.pojavlaunch.utils.NotificationUtils;
 
 public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneListener, ContextExecutorTask {
     private final String mErrorString;
     private final String mNormalizedVersionid;
+    private final boolean mWorldsGuest;
+    private final String mWorldsContent;
 
     public ContextAwareDoneListener(Context baseContext, String versionId) {
+        this(baseContext, versionId, false);
+    }
+
+    public ContextAwareDoneListener(Context baseContext, String versionId, boolean worldsGuest) {
+        this(baseContext, versionId, worldsGuest ? "" : null);
+    }
+
+    public ContextAwareDoneListener(Context baseContext, String versionId, String guestContent) {
         this.mErrorString = baseContext.getString(R.string.mc_download_failed);
         this.mNormalizedVersionid = versionId;
+        this.mWorldsGuest = guestContent != null;
+        this.mWorldsContent = guestContent;
     }
 
     private Intent createGameStartIntent(Context context) {
         Intent mainIntent = new Intent(context, MainActivity.class);
         mainIntent.putExtra(INTENT_MINECRAFT_VERSION, mNormalizedVersionid);
+        mainIntent.putExtra(MainActivity.INTENT_WORLDS_GUEST, mWorldsGuest);
+        mainIntent.putExtra(MainActivity.INTENT_WORLDS_CONTENT, mWorldsContent);
         mainIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return mainIntent;
     }
@@ -42,7 +57,11 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
     @Override
     public void onDownloadFailed(Throwable throwable) {
         ExtraCore.setValue(ExtraConstants.LAUNCH_GAME_UI_RESET, true);
-        Tools.showErrorRemote(mErrorString, throwable);
+        if (throwable instanceof MinecraftDownloader.OfflineVersionUnavailable) {
+            Tools.showErrorRemote(throwable);
+        } else {
+            Tools.showErrorRemote(mErrorString, throwable);
+        }
     }
 
     @Override

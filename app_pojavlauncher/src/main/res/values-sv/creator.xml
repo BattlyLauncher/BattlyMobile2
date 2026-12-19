@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">abonnenter</string>
+    <string name="creator_approx">Räkna ungefär på %1$s</string>
+    <string name="creator_youtube_update">YouTube · Ungefärligt antal · %1$s</string>
+    <string name="creator_unavailable">Det gick inte att öppna YouTube på den här enheten.</string>
+</resources>

@@ -244,17 +244,15 @@ public class Gamepad implements GrabListener, GamepadHandler {
             deltaX *= deltaTimeScale;
             deltaY *= deltaTimeScale;
 
-            CallbackBridge.mouseX += deltaX;
-            CallbackBridge.mouseY -= deltaY;
-
-            if(!isGrabbing){
-                CallbackBridge.mouseX = MathUtils.clamp(CallbackBridge.mouseX, 0, CallbackBridge.windowWidth);
-                CallbackBridge.mouseY = MathUtils.clamp(CallbackBridge.mouseY, 0, CallbackBridge.windowHeight);
-                placePointerView((int) (CallbackBridge.mouseX / PREF_SCALE_FACTOR), (int) (CallbackBridge.mouseY/ PREF_SCALE_FACTOR));
+            if (isGrabbing) {
+                // SDL and Horizon need relative motion while the camera owns the pointer.
+                CallbackBridge.sendCursorDelta(deltaX, -deltaY);
+            } else {
+                float x = MathUtils.clamp(CallbackBridge.mouseX + deltaX, 0, CallbackBridge.windowWidth);
+                float y = MathUtils.clamp(CallbackBridge.mouseY - deltaY, 0, CallbackBridge.windowHeight);
+                placePointerView((int) (x / PREF_SCALE_FACTOR), (int) (y / PREF_SCALE_FACTOR));
+                CallbackBridge.sendCursorPos(x, y);
             }
-
-            //Send the mouse to the game
-            CallbackBridge.sendCursorPos(CallbackBridge.mouseX, CallbackBridge.mouseY);
         }
 
         // Update last nano time
@@ -266,7 +264,8 @@ public class Gamepad implements GrabListener, GamepadHandler {
         float horizontalValue = currentJoystick.getHorizontalAxis();
         float verticalValue = currentJoystick.getVerticalAxis();
         if (isGrabbing) {
-            int sensitivity = Math.round(PREF_GAMEPAD_CAMERA_SENSITIVITY * 100f);
+            int sensitivity = net.kdt.pojavlaunch.customcontrols.SmartInputProfiles.gamepad(
+                    Math.round(PREF_GAMEPAD_CAMERA_SENSITIVITY * 100f));
             horizontalValue = ControllerInputSettings.applyCameraAxis(
                     horizontalValue, sensitivity, PREF_GAMEPAD_CAMERA_INVERT_X);
             verticalValue = ControllerInputSettings.applyCameraAxis(

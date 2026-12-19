@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">tellijad</string>
+    <string name="creator_approx">Ligikaudne arv %1$s</string>
+    <string name="creator_youtube_update">YouTube · Ligikaudne arv · %1$s</string>
+    <string name="creator_unavailable">Selles seadmes ei saanud YouTube-d avada.</string>
+</resources>

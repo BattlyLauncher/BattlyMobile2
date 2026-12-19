@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memories_title">Battly Memories</string>
+    <string name="memories_default">Instancia predeterminada</string>
+    <string name="memories_shared">Instancia compartida</string>
+    <string name="memories_loading">Cargando capturas…</string>
+    <string name="memories_empty">Aún no tienes capturas de Minecraft.</string>
+    <string name="memories_failed">No se ha podido abrir esta captura.</string>
+    <string name="memories_scan_failed">No se han podido cargar tus capturas.</string>
+    <string name="memories_apply">Usar como fondo · Battly+</string>
+    <string name="memories_saving">Aplicando fondo…</string>
+    <string name="memories_close">Cerrar</string>
+</resources>

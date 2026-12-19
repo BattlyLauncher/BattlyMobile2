@@ -1,0 +1,33 @@
+<resources>
+    <string name="studio_plus_reactions">Interactive skin on Home</string>
+    <string name="studio_plus_duo">Photo with a friend</string>
+    <string name="studio_plus_remove">Back to solo</string>
+    <string name="studio_plus_change">Change friend</string>
+    <string name="studio_plus_loading">Loading…</string>
+    <string name="studio_plus_choose">Choose a friend</string>
+    <string name="studio_plus_self">You</string>
+    <string name="studio_plus_offline">Connect to the internet to take a photo together.</string>
+    <string name="studio_plus_login">Use your Battly account to see your friends.</string>
+    <string name="studio_plus_empty">You have no friends on Battly yet.</string>
+    <string name="studio_plus_friends_failed">Couldn\'t load your friends. Try again.</string>
+    <string name="studio_plus_skin_failed">Couldn\'t load this skin. Try another friend.</string>
+    <string name="studio_plus_pose_high_five">High five</string>
+    <string name="studio_plus_pose_dance">Dance</string>
+    <string name="studio_plus_pose_selfie">Selfie</string>
+    <string name="studio_plus_item">Held item</string>
+    <string name="studio_plus_none">None</string>
+    <string name="studio_plus_flower">Sunflower</string>
+    <string name="studio_plus_star">Nether star</string>
+    <string name="studio_plus_book">Book</string>
+    <string name="studio_plus_grass">Grass block</string>
+    <string name="studio_plus_expression">Expression</string>
+    <string name="studio_plus_original">Original</string>
+    <string name="studio_plus_smile">Smile</string>
+    <string name="studio_plus_surprise">Surprise</string>
+    <string name="studio_plus_hearts">Heart eyes</string>
+    <string name="studio_plus_light">Lighting</string>
+    <string name="studio_plus_natural">Natural</string>
+    <string name="studio_plus_sunset">Sunset</string>
+    <string name="studio_plus_moon">Moonlight</string>
+    <string name="studio_plus_mint">Mint</string>
+</resources>

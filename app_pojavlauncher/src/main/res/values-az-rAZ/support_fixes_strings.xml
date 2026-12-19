@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Uyğun olmayan render modları</string>
+    <string name="render_mod_conflict_message">Sodium və VulkanMod eyni Minecraft göstərmə kodunu əvəz edir və birlikdə işləyə bilməz. Sodium və onun əlavələrini saxlamaq üçün VulkanMod-u deaktiv edin. Onun faylı saxlanılacaq ki, daha sonra onu yenidən aktiv edə biləsiniz. Bu başlatma qurğusunun Vulkan rendereri deyil.</string>
+</resources>

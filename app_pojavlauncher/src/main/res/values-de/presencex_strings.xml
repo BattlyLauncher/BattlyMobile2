@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX konnte die Aktivität nicht annehmen. Prüfe die Verbindung in PresenceX.</string>
+    <string name="presencex_link">PresenceX verbinden</string>
+    <string name="presencex_enabled">Battly-Aktivität teilen</string>
+    <string name="presencex_world">Weltnamen teilen</string>
+    <string name="presencex_server">Serveradressen teilen</string>
+    <string name="presencex_open">PresenceX öffnen</string>
+    <string name="presencex_unlink">PresenceX trennen</string>
+    <string name="presencex_linked">Verbunden</string>
+    <string name="presencex_not_linked">Nicht verbunden</string>
+    <string name="presencex_unavailable">PresenceX fehlt, ist nicht verfügbar oder inkompatibel</string>
+    <string name="presencex_intro_title">Bring dein Spiel auf Discord</string>
+    <string name="presencex_intro_body">Lass deine Freunde sehen, dass du Minecraft spielst, auch vom Handy aus. Verbinde Battly mit PresenceX und dein Discord-Profil zeigt dein Spiel, während du spielst.\n\nBeide Apps sind von TECNO BROS Studios und arbeiten jetzt zusammen. Du entscheidest, ob du auch den Weltnamen oder den Server teilst.</string>
+    <string name="presencex_install">PresenceX installieren</string>
+    <string name="presencex_later">Nicht jetzt</string>
+    <string name="presencex_description">Installiere PresenceX, melde dich dort bei Discord an und kehre dann hierher zurück, um Battly zu verbinden. Deine Discord-Zugangsdaten bleiben in PresenceX.</string>
+    <string name="presencex_enabled_summary">Aktualisiert deine Discord-Aktivität beim Spielen und stellt deinen vorherigen Status wieder her, wenn du Minecraft verlässt.</string>
+    <string name="presencex_world_summary">Standardmäßig deaktiviert. Erlaube, dass Weltnamen auf Discord angezeigt werden.</string>
+    <string name="presencex_server_summary">Standardmäßig deaktiviert. Erlaube, dass Serveradressen auf Discord angezeigt werden.</string>
+    <string name="presencex_unlink_confirm">Battly von PresenceX trennen? Battly wird deine Discord-Aktivität nicht mehr aktualisieren. Du kannst sie jederzeit erneut verbinden.</string>
+</resources>

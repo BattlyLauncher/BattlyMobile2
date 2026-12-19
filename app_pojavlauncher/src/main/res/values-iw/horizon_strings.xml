@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">מנוע מקורי · ניסיוני</string>
+    <string name="horizon_compatibility">מנוע Android ניסיוני. אין תמיכה באופנים Fabric ו-Forge. התמיכה ב-Gamepad אינה שלמה.</string>
+    <string name="horizon_unavailable">התקן מבנה זה או Android אינו יכול להריץ את Horizon.</string>
+</resources>

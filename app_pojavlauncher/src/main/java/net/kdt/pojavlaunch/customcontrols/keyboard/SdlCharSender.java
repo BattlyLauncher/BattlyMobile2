@@ -20,12 +20,12 @@ public final class SdlCharSender implements CharacterSenderStrategy {
 
         @Override
         public void keyDown(int androidKeyCode) {
-            SDLActivity.onNativeKeyDown(androidKeyCode);
+            SDLActivity.dispatchKeyboardEvent(() -> SDLActivity.onNativeKeyDown(androidKeyCode));
         }
 
         @Override
         public void keyUp(int androidKeyCode) {
-            SDLActivity.onNativeKeyUp(androidKeyCode);
+            SDLActivity.dispatchKeyboardEvent(() -> SDLActivity.onNativeKeyUp(androidKeyCode));
         }
     };
 

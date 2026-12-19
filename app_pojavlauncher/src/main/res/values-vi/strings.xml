@@ -565,7 +565,7 @@
     <string name="crash_no_findings">Không tìm thấy mẫu sự cố nào trong các nhật ký mới nhất.</string>
     <string name="crash_recovery_applied">Hành động khôi phục đã hoàn tất</string>
     <string name="crash_recovery_manual">Vấn đề này cần phải thay đổi thủ công. Mở nhật ký để biết chi tiết.</string>
-    <string name="credits_version">Phiên bản 2.2.9</string>
+    <string name="credits_version">Phiên bản 2.4.0</string>
     <string name="ctrl_like_btn">Thích</string>
     <string name="ctrl_liked_added">Đã thêm vào các điều khiển đã thích.</string>
     <string name="ctrl_liked_btn">Đã thích</string>
@@ -626,8 +626,8 @@
     <string name="java_runtime_download_progress">Đang tải xuống Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Cài đặt Java 8</string>
     <string name="java_runtime_download_waiting">Đang chuẩn bị tải xuống Java 8...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Di động 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Di động 2.4.0</string>
     <string name="launcher_status_battly">Tài khoản Battly</string>
     <string name="launcher_status_battly_plus">Tài khoản Battly+</string>
     <string name="library_analyze_mods">Phân tích</string>
@@ -773,12 +773,18 @@
     <string name="battly_plus_app_icon_title">Biểu tượng ứng dụng</string>
     <string name="battly_plus_app_icon_desc">Battly+ cho phép bạn chọn biểu tượng hiển thị trong trình khởi chạy Android. Thay đổi được áp dụng ngay lập tức.</string>
     <string name="battly_plus_app_icon_default">Battly cổ điển</string>
-    <string name="battly_plus_app_icon_custom_1">Biểu tượng Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">Biểu tượng Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">Biểu tượng Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">Biểu tượng Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">Biểu tượng Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">Biểu tượng Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">San hô</string>
+    <string name="battly_plus_app_icon_custom_2">Bạc hà</string>
+    <string name="battly_plus_app_icon_custom_3">Xoài</string>
+    <string name="battly_plus_app_icon_custom_4">Diên vĩ</string>
+    <string name="battly_plus_app_icon_custom_5">Ngọc trai</string>
+    <string name="battly_plus_app_icon_custom_6">Coban</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Kim cương</string>
+    <string name="battly_plus_app_icon_custom_9">Dung nham</string>
+    <string name="battly_plus_app_icon_custom_10">Thạch anh</string>
+    <string name="battly_plus_app_icon_custom_11">Anh đào</string>
+    <string name="battly_language_restart">Khởi động lại Battly để áp dụng thay đổi ngôn ngữ.</string>
     <string name="battly_plus_app_icon_selected">Đã chọn</string>
     <string name="battly_plus_app_icon_choose">Sử dụng biểu tượng</string>
     <string name="battly_plus_app_icon_applied">Đã cập nhật biểu tượng Battly.</string>
@@ -865,7 +871,7 @@
     <string name="battlyworlds_friend_request_message">Gửi yêu cầu kết bạn tới %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Yêu cầu kết bạn đã được gửi tới %1$s.</string>
     <string name="battlyworlds_friend_request_title">Gửi yêu cầu kết bạn</string>
-    <string name="battlyworlds_guest_connected_simple">Mở Nhiều người chơi và tham gia Sảnh BattlyWorlds.</string>
+    <string name="battlyworlds_guest_connected_simple">Mở Nhiều người chơi và tham gia BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Nếu máy chủ không xuất hiện, hãy đợi vài giây và làm mới Nhiều người chơi.</string>
     <string name="battlyworlds_guest_url">Địa chỉ dự phòng: %1$s</string>
     <string name="battlyworlds_host">Máy chủ</string>
@@ -890,7 +896,7 @@
     <string name="battlyworlds_join">Tham gia</string>
     <string name="battlyworlds_join_hint">Mã mời</string>
     <string name="battlyworlds_join_status_preparing">Đang chuẩn bị kết nối LAN riêng tư...</string>
-    <string name="battlyworlds_join_status_ready">Đã kết nối. Trong chế độ Nhiều người chơi, hãy tham gia máy chủ BattlyWorlds Lobby LAN.</string>
+    <string name="battlyworlds_join_status_ready">Đã kết nối. Trong chế độ Nhiều người chơi, hãy tham gia máy chủ BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">Tham gia BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Mời</string>
     <string name="battlyworlds_lan_prompt_message">Sử dụng BattlyWorlds để mời bạn bè mà không cần chia sẻ mạng của bạn.</string>
@@ -900,8 +906,8 @@
     <string name="battlyworlds_logs_live">Nhật ký trực tiếp</string>
     <string name="battlyworlds_logs_saved">Được lưu dưới dạng %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Nhật ký tìm kiếm</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Siêu dữ liệu Terracotta không có sẵn</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Siêu dữ liệu LAN không có sẵn</string>
     <string name="battlyworlds_mode_guest">khách</string>
     <string name="battlyworlds_mode_host">Máy chủ</string>
     <string name="battlyworlds_nothing_to_copy">Chưa có mã mời hoặc địa chỉ để sao chép.</string>
@@ -920,7 +926,7 @@
     <string name="battlyworlds_short_code_failed">Không thể tạo mã mời ngắn.</string>
     <string name="battlyworlds_state_exception">Loại lỗi BattlyWorlds %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Đang kết nối để mời…</string>
-    <string name="battlyworlds_state_guest_ok">Đã kết nối. Sử dụng Nhiều người chơi và tham gia Sảnh Terracotta. Sao lưu: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Đã kết nối. Sử dụng Nhiều người chơi và tham gia BattlyWorlds. Sao lưu: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Đang khởi động LAN ảo…</string>
     <string name="battlyworlds_state_host_ok">Sẵn sàng. Mã mời: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Đi tìm thế giới LAN. Mở thế giới của bạn tới LAN trong Minecraft.</string>
@@ -933,7 +939,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds sẽ vẫn bị vô hiệu hóa cho đến khi Google cấp quyền truy cập VPNService. Mã vẫn được bao gồm nhưng tính năng này không thể bắt đầu ngay bây giờ.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds tạm thời bị vô hiệu hóa.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds tạm thời bị vô hiệu hóa</string>
-    <string name="battlyworlds_tip">Lưu trữ trước, sau đó mở thế giới tới LAN. Khách nên tham gia máy chủ Sảnh Terracotta trong Nhiều người chơi.</string>
+    <string name="battlyworlds_tip">Lưu trữ trước, sau đó mở thế giới tới LAN. Khách nên tham gia máy chủ BattlyWorlds trong Nhiều người chơi.</string>
     <string name="battlyworlds_tip_simple">Tổ chức một phòng hoặc tham gia bằng mã. Battly xử lý LAN ảo ở chế độ nền.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds cần có quyền VPN để tạo LAN ảo.</string>
     <string name="content_download_downloading">Đang tải xuống %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -1097,7 +1103,7 @@
     <string name="installer_internal_fallback">Trình cài đặt không được hỗ trợ, mở giao diện người dùng Java cũ</string>
     <string name="installer_internal_running">Đang phân tích trình cài đặt…</string>
     <string name="installer_internal_success">%1$s được cài đặt trực tiếp bên trong Battly</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Trình khởi chạy dựa trên PojavLauncher và Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Tín dụng&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1350,11 +1356,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Đề xuất lưu trữ với Battly Worlds sau khi mở thế giới cho LAN</string>
     <string name="battlyworlds_auto_lan_title">Tự động phát hiện thế giới LAN</string>
-    <string name="battlyworlds_close_on_exit_summary">Ngắt kết nối Terracotta và hết phòng hoạt động khi trò chơi đóng</string>
+    <string name="battlyworlds_close_on_exit_summary">Ngắt kết nối Battly Worlds và hết phòng hoạt động khi trò chơi đóng</string>
     <string name="battlyworlds_close_on_exit_title">Đóng phòng khi rời khỏi Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Hiển thị thông báo khi kết nối LAN ảo thay đổi</string>
     <string name="battlyworlds_connection_alerts_title">Cảnh báo kết nối</string>
-    <string name="battlyworlds_connection_status_summary">Nút: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Nút: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Trạng thái kết nối</string>
     <string name="battlyworlds_connection_test_failed">Không thể truy cập %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Nút: %1$s\nĐộ trễ: %2$d ms\n%3$s</string>
@@ -1364,7 +1370,7 @@
     <string name="battlyworlds_default_visibility_summary">Chọn xem phòng mới bắt đầu ở chế độ riêng tư hay công khai</string>
     <string name="battlyworlds_default_visibility_title">Phòng mặc định</string>
     <string name="battlyworlds_diagnostics_empty">Chưa có nhật ký Thế giới Battly nào.</string>
-    <string name="battlyworlds_diagnostics_summary">Mở, tìm kiếm và chia sẻ nhật ký Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Mở, tìm kiếm và chia sẻ nhật ký Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">Chẩn đoán thế giới Battly</string>
     <string name="battlyworlds_duration_hours">%1$d giờ</string>
     <string name="battlyworlds_duration_summary">Đã chọn số giờ %1$d · giới hạn tài khoản: số giờ %2$d</string>
@@ -1429,7 +1435,7 @@
     <string name="customctrl_voice_microphone_off">TẮT MIC</string>
     <string name="customctrl_voice_audio_on">ÂM THANH</string>
     <string name="customctrl_voice_audio_off">TẮT ÂM THANH</string>
-    <string name="battlyworlds_member_joined">Đã tham gia phòng Thế giới Battly</string>
+    <string name="battlyworlds_member_joined">Đã vào phòng</string>
     <string name="battlyworlds_voice_title">Trò chuyện bằng giọng nói</string>
     <string name="battlyworlds_voice_description">Nói chuyện với mọi người trong phòng Thế giới Battly này. Âm thanh được gửi trực tiếp giữa những người tham gia.</string>
     <string name="battlyworlds_voice_join">Tham gia bằng giọng nói</string>
@@ -1507,7 +1513,7 @@
     <string name="world_install_button">Thế giới cài đặt</string>
     <string name="world_install_success">%1$s được cài đặt vào phiên bản này</string>
 
-    <string name="battly_whats_new_transition_desc">Phiên bản của bạn vẫn được giữ nguyên. Cho phép các plugin bên ngoài đáng tin cậy trong Cài đặt trước khi sử dụng chúng.</string>
+    <string name="battly_whats_new_transition_desc">Các phiên bản và cài đặt của bạn vẫn được giữ nguyên.</string>
     <string name="download_action_import_mods_title">Nhập mod bên ngoài</string>
     <string name="download_action_import_mods_subtitle">Chọn một hoặc nhiều tệp `.jar` và thêm chúng vào phiên bản đã chọn.</string>
     <string name="library_installed_show_more">Hiển thị thêm %1$d</string>
@@ -1517,20 +1523,20 @@
     <string name="library_import_mods_success">Đã nhập mod %1$d vào %2$s.</string>
     <string name="library_import_mods_partial">Đã nhập mod %1$d vào %2$s · Không thể nhập tệp %3$d.</string>
     <string name="library_import_mods_error">Không thể nhập các mod đã chọn.</string>
-    <string name="battly_whats_new_action_start">Khám phá 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Phản hồi đăng nhập phải khớp với yêu cầu đang chờ xử lý, hết hạn sau một thời gian ngắn và chỉ có thể được chấp nhận một lần.</string>
-    <string name="battly_whats_new_compatibility_title">Đăng nhập Discord an toàn hơn</string>
-    <string name="battly_whats_new_controllers_desc">Chia sẻ một thư mục không còn cho phép truy cập vào các thư mục khác ngoài quyền bạn đã cấp.</string>
-    <string name="battly_whats_new_controllers_title">Chia sẻ tập tin được bảo vệ</string>
-    <string name="battly_whats_new_desc">Cài đặt modpack, chia sẻ tệp và ủy quyền plugin bên ngoài an toàn hơn.</string>
-    <string name="battly_whats_new_instances_desc">Nội dung lưu trữ và tệp đã tải xuống vẫn nằm trong phiên bản được chỉ định mà không sửa đổi các phiên bản khác.</string>
-    <string name="battly_whats_new_instances_title">Cài đặt modpack được bảo vệ</string>
-    <string name="battly_whats_new_recovery_desc">Phân tích sử dụng kích hoạt khi Battly khởi động, ngoại trừ ở chế độ ngoại tuyến. Ghi chú phát hành và thông báo plugin đã được dịch.</string>
-    <string name="battly_whats_new_recovery_title">Thống kê và dịch thuật</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 đã sẵn sàng</string>
-    <string name="battly_whats_new_worlds_desc">Các plugin bên ngoài cần có sự cho phép trước khi sử dụng. Các plugin đã cài đặt trước đó phải được cấp phép lại một lần.</string>
-    <string name="battly_whats_new_worlds_title">Quyền plugin của bạn</string>
+    <string name="battly_whats_new_action_start">Khám phá bản cập nhật</string>
+    <string name="battly_whats_new_workspace_desc">Lọc theo phiên bản và trình tải mod hoặc nhập mod, thế giới, shader, gói kết cấu và gói dữ liệu. Battly+ cho phép xếp hàng nhiều lượt cài đặt.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Xem trước bố cục nút trên Marketplace và đổi hồ sơ PvP ngay khi chơi. Bàn phím, chuột, tay cầm và điều khiển cảm ứng của Horizon đã được cải thiện.</string>
+    <string name="battly_whats_new_controllers_title">Điều khiển cho từng trận</string>
+    <string name="battly_whats_new_desc">Khám phá màn hình chính và menu mới. Chọn skin từ Marketplace, tạo dáng 3D và tìm cài đặt theo tên.</string>
+    <string name="battly_whats_new_replay_desc">Lưu vài giây vừa chơi thành clip từ menu bên trong trò chơi. Vào Studio để tạo dáng và chụp ảnh cùng bạn bè.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Vào Studio để tạo dáng và chụp ảnh cùng bạn bè.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 đã sẵn sàng</string>
+    <string name="battly_whats_new_worlds_desc">Chia sẻ mod và gói kết cấu của thế giới mà không thay đổi bản cài của bạn bè. Chơi bằng Microsoft? Hãy liên kết tài khoản Battly.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Da và áo choàng Battly</string>
     <string name="battly_appearance_subtitle">Xem trước và quản lý giao diện Minecraft hoàn chỉnh của bạn từ Thiết bị di động.</string>
     <string name="battly_capes_title">Áo choàng Battly</string>
@@ -1556,8 +1562,8 @@
     <string name="native_plugins_bundled_category">Các phần phụ thuộc Android đi kèm với Battly</string>
     <string name="native_plugins_bundled_ready">Phiên bản %1$s · Sẵn sàng</string>
 
-    <string name="battly_whats_new_native_title">Các phần phụ thuộc gốc vẫn có sẵn</string>
-    <string name="battly_whats_new_native_desc">Thư viện tích hợp hoạt động tự động. Quyền của các plugin bên ngoài được liên kết với danh tính ký APK.</string>
+    <string name="battly_whats_new_native_title">Hỗ trợ thêm nhiều modpack</string>
+    <string name="battly_whats_new_native_desc">Đã sửa lỗi khi cài Pixelmon, tải Better MC và vào thế giới trong Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Hoạt động hàng ngày · Di động</string>

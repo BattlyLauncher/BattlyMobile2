@@ -1,0 +1,6 @@
+<!-- Lucide settings; see assets/Lucide-LICENSE.txt -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp" android:height="18dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M12.22 2h -0.44a 2 2 0 0 0 -2 2v 0.18a 2 2 0 0 1 -1 1.73l -0.43 0.25a 2 2 0 0 1 -2 0l -0.15 -0.08a 2 2 0 0 0 -2.73 0.73l -0.22 0.38a 2 2 0 0 0 0.73 2.73l 0.15 0.1a 2 2 0 0 1 1 1.72v 0.51a 2 2 0 0 1 -1 1.74l -0.15 0.09a 2 2 0 0 0 -0.73 2.73l 0.22 0.38a 2 2 0 0 0 2.73 0.73l 0.15 -0.08a 2 2 0 0 1 2 0l 0.43 0.25a 2 2 0 0 1 1 1.73V 20a 2 2 0 0 0 2 2h 0.44a 2 2 0 0 0 2 -2v -0.18a 2 2 0 0 1 1 -1.73l 0.43 -0.25a 2 2 0 0 1 2 0l 0.15 0.08a 2 2 0 0 0 2.73 -0.73l 0.22 -0.39a 2 2 0 0 0 -0.73 -2.73l -0.15 -0.08a 2 2 0 0 1 -1 -1.74v -0.5a 2 2 0 0 1 1 -1.74l 0.15 -0.09a 2 2 0 0 0 0.73 -2.73l -0.22 -0.38a 2 2 0 0 0 -2.73 -0.73l -0.15 0.08a 2 2 0 0 1 -2 0l -0.43 -0.25a 2 2 0 0 1 -1 -1.73V 4a 2 2 0 0 0 -2 -2zM 9 12a 3 3 0 1 1 6 0a 3 3 0 1 1 -6 0Z" />
+</vector>

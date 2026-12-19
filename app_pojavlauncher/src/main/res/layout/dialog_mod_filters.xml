@@ -1,154 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:fillViewport="true"
-    android:scrollbars="none">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_battly_form_panel"
-        android:orientation="vertical"
-        android:padding="22dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/search_filter_title"
-            android:textColor="#FFFFFFFF"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/search_filter_subtitle"
-            android:textColor="#C7D4DF"
-            android:textSize="13sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/search_filter_source_label"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/search_mod_source_spinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_battly_form_field"
-            android:minHeight="48dp"
-            android:paddingHorizontal="14dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/search_filter_loader_label"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/search_mod_loader_spinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_battly_form_field"
-            android:minHeight="48dp"
-            android:paddingHorizontal="14dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/search_filter_category_label"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/search_mod_category_spinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_battly_form_field"
-            android:minHeight="48dp"
-            android:paddingHorizontal="14dp" />
-
-        <TextView
-            android:id="@+id/search_mod_mc_version_textview"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/profiles_profile_version"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/search_mod_selected_mc_version_textview"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_battly_form_field"
-                android:gravity="center_vertical"
-                android:hint="@string/version_select_hint"
-                android:paddingHorizontal="14dp"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#B5C7D4DF"
-                android:textSize="14sp" />
-
-            <Button
-                android:id="@+id/search_mod_mc_version_button"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginStart="12dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:paddingHorizontal="18dp"
-                android:text="@string/global_select"
-                android:textColor="#FFFFFFFF" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/search_mod_reset_filters"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:text="@string/search_filter_reset"
-                android:textColor="#FFFFFFFF" />
-
-            <Button
-                android:id="@+id/search_mod_apply_filters"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_primary"
-                android:text="@string/generic_apply"
-                android:textColor="#FFFFFFFF" />
-        </LinearLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingStart="18dp" android:paddingEnd="18dp" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingTop="5dp" android:paddingBottom="4dp">
+        <net.kdt.pojavlaunch.utils.NewFeatureLabel style="@style/BuiPageTitle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textSize="18sp" android:drawablePadding="9dp" android:text="@string/search_filter_title"
+            app:drawableStartCompat="@drawable/bui_sliders_horizontal" app:drawableTint="#92EFD2" />
+        <ImageButton android:id="@+id/filter_close" android:layout_width="42dp" android:layout_height="42dp"
+            android:src="@drawable/ic_close_white" app:tint="#C4CFD5" android:contentDescription="@string/mod_detail_close"
+            android:background="?attr/selectableItemBackgroundBorderless" android:stateListAnimator="@animator/bui_press" />
     </LinearLayout>
-</ScrollView>
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_weight="1" android:overScrollMode="ifContentScrolls">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingBottom="12dp" android:orientation="vertical">
+            <TextView style="@style/WorkspaceFilterHeading" android:text="@string/search_filter_source_label" />
+            <LinearLayout android:id="@+id/filter_sources" android:layout_width="match_parent" android:orientation="horizontal"
+                android:layout_height="wrap_content" android:baselineAligned="false" />
+            <TextView android:id="@+id/filter_loaders_label" style="@style/WorkspaceFilterHeading"
+                android:layout_marginTop="10dp" android:text="@string/search_filter_loader_label" />
+            <LinearLayout android:id="@+id/filter_loaders" android:layout_width="match_parent" android:orientation="horizontal"
+                android:layout_height="wrap_content" android:baselineAligned="false" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:baselineAligned="false" android:layout_marginTop="10dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/WorkspaceFilterHeading" android:text="@string/vanilla_install_version_label" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:background="@drawable/bui_surface" android:gravity="center_vertical">
+                        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/search_mod_mc_version_button"
+                            style="@style/WorkspaceFilterValue" android:layout_width="0dp" android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground" />
+                        <ImageButton android:id="@+id/filter_clear_version" android:layout_width="40dp"
+                            android:layout_height="40dp" android:contentDescription="@string/search_filter_reset"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_close_white" app:tint="#C4CFD5" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                    <TextView style="@style/WorkspaceFilterHeading" android:text="@string/search_filter_category_label" />
+                    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/filter_category"
+                        style="@style/WorkspaceFilterValue" app:drawableStartCompat="@drawable/bui_layers"
+                        app:drawableEndCompat="@drawable/bui_chevron_down" app:drawableTint="#92EFD2" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2D3C44" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="14dp">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/search_mod_reset_filters"
+            style="@style/BuiAction" android:text="@string/search_filter_reset"
+            android:background="?attr/selectableItemBackground" android:textColor="#D0DBDE"
+            app:drawableStartCompat="@drawable/bui_rotate_ccw" app:drawableTint="#C4CFD5" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/search_mod_apply_filters"
+            style="@style/BuiAction.Primary" android:text="@string/generic_apply" android:paddingStart="20dp" android:paddingEnd="20dp"
+            app:drawableStartCompat="@drawable/bui_check" app:drawableTint="#0B2021" />
+    </LinearLayout>
+</LinearLayout>

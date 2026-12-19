@@ -29,6 +29,11 @@ public final class BattlyControlLayouts {
         return layout.equals(getSelectedLayout());
     }
 
+    public static void ensureDefault(Context context) throws IOException {
+        String asset = CLASSIC.equals(getSelectedLayout()) ? "default.json" : "default_new.json";
+        Tools.copyAssetFile(context, asset, Tools.CTRLMAP_PATH, "default.json", false);
+    }
+
     public static void apply(Context context, String layout) throws IOException {
         String assetName = MODERN.equals(layout) ? "default_new.json" : "default.json";
         Tools.copyAssetFile(context, assetName, Tools.CTRLMAP_PATH, "default.json", true);

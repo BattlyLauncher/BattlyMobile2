@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX nemohol prijať aktivitu. Skontroluj prepojenie v PresenceX.</string>
+    <string name="presencex_link">Prepojiť PresenceX</string>
+    <string name="presencex_enabled">Zdieľať aktivitu Battly</string>
+    <string name="presencex_world">Zdieľať názvy svetov</string>
+    <string name="presencex_server">Zdieľať adresy serverov</string>
+    <string name="presencex_open">Otvoriť PresenceX</string>
+    <string name="presencex_unlink">Odpojiť PresenceX</string>
+    <string name="presencex_linked">Prepojené</string>
+    <string name="presencex_not_linked">Neprepojené</string>
+    <string name="presencex_unavailable">PresenceX nie je nainštalovaný, dostupný alebo kompatibilný</string>
+    <string name="presencex_intro_title">Prenes svoju hru na Discord</string>
+    <string name="presencex_intro_body">Ukáž kamarátom, že hráš Minecraft, aj keď hráš z mobilu. Prepoj Battly s PresenceX a tvoj profil na Discorde bude počas hrania zobrazovať tvoju hru.\n\nObe aplikácie sú od TECNO BROS Studios a teraz spolupracujú. Sám si vyberieš, či budeš zdieľať aj názov sveta alebo server.</string>
+    <string name="presencex_install">Nainštalovať PresenceX</string>
+    <string name="presencex_later">Teraz nie</string>
+    <string name="presencex_description">Nainštaluj PresenceX, prihlás sa v ňom do Discordu a vráť sa sem prepojiť Battly. Tvoje prihlasovacie údaje do Discordu zostanú v PresenceX.</string>
+    <string name="presencex_enabled_summary">Aktualizuje tvoju aktivitu na Discorde počas hrania a po opustení Minecraftu obnoví tvoj predchádzajúci stav.</string>
+    <string name="presencex_world_summary">Predvolene vypnuté. Povoľ zobrazenie názvov svetov na Discorde.</string>
+    <string name="presencex_server_summary">Predvolene vypnuté. Povoľ zobrazenie adries serverov na Discorde.</string>
+    <string name="presencex_unlink_confirm">Odpojiť Battly od PresenceX? Battly prestane aktualizovať tvoju aktivitu na Discorde. Kedykoľvek ich môžeš znova prepojiť.</string>
+</resources>

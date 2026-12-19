@@ -1,0 +1,19 @@
+{
+  "version": "0.7.7",
+  "minecraft": "26.3",
+  "source_git": "https://github.com/Vasysik/horizon-android.git",
+  "source_revision": "150a414b09a18c900489d9462a7fc035dae744b7",
+  "source": "https://github.com/Vasysik/horizon-android/tree/v0.7.7",
+  "release": "https://github.com/Vasysik/horizon-android/releases/download/v0.7.7",
+  "release_api": "https://api.github.com/repos/Vasysik/horizon-android/releases/assets",
+  "asset_ids": {
+    "arm64-v8a": 703442515,
+    "x86_64": 703443059
+  },
+  "sha256": {
+    "arm64-v8a": "f4e180bb8b48f7a5af309ab16becb7c733c8c5d8282f4946f2c5ad5cbce81133",
+    "armeabi-v7a": "99c504d39d589c480816c90e70b126e198c10e6ad1fca2a57cf0de2d433a15b1",
+    "x86": "ac367c62cfa3631369f45a250633c520177af44e1c3efc3cec6bed5ee708ce6b",
+    "x86_64": "364140a4f55626473a7388c41ce6e9469977aedd8000d205cbe8a76d0043f9e8"
+  }
+}

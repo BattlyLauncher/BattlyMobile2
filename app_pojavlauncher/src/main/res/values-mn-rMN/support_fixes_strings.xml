@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Тохиромжгүй дүрслэх горимууд</string>
+    <string name="render_mod_conflict_message">Sodium болон VulkanMod нь ижил Minecraft дүрслэх кодыг орлуулж байгаа бөгөөд хамтдаа ажиллах боломжгүй. Sodium болон түүний нэмэлтүүдийг хадгалахын тулд VulkanMod-г идэвхгүй болго. Үүний файл хадгалагдах тул та дараа дахин идэвхжүүлэх боломжтой. Энэ нь эхлүүлэгчийн Vulkan renderer биш юм.</string>
+</resources>

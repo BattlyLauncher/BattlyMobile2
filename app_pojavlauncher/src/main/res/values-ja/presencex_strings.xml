@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX がアクティビティを受信できませんでした。PresenceX の連携を確認してください。</string>
+    <string name="presencex_link">PresenceX を連携</string>
+    <string name="presencex_enabled">Battly のアクティビティを共有</string>
+    <string name="presencex_world">ワールド名を共有</string>
+    <string name="presencex_server">サーバーアドレスを共有</string>
+    <string name="presencex_open">PresenceX を開く</string>
+    <string name="presencex_unlink">PresenceX の連携を解除</string>
+    <string name="presencex_linked">連携済み</string>
+    <string name="presencex_not_linked">未連携</string>
+    <string name="presencex_unavailable">PresenceX が未インストール、応答なし、または非対応です</string>
+    <string name="presencex_intro_title">プレイ中のゲームを Discord に</string>
+    <string name="presencex_intro_body">スマートフォンで遊んでいるときも、Minecraft をプレイ中だと友達に知らせよう。Battly と PresenceX を連携すると、プレイ中のゲームが Discord のプロフィールに表示されます。\n\nどちらのアプリも TECNO BROS Studios が開発しており、このたび連携できるようになりました。ワールド名やサーバーも共有するかどうかは自分で選べます。</string>
+    <string name="presencex_install">PresenceX をインストール</string>
+    <string name="presencex_later">今はしない</string>
+    <string name="presencex_description">PresenceX をインストールし、そのアプリで Discord にログインしてから、ここに戻って Battly を連携してください。Discord の認証情報は PresenceX 内に保持されます。</string>
+    <string name="presencex_enabled_summary">プレイ中に Discord のアクティビティを更新し、Minecraft を終了すると以前のプレゼンスに戻します。</string>
+    <string name="presencex_world_summary">初期設定ではオフです。ワールド名を Discord に表示することを許可します。</string>
+    <string name="presencex_server_summary">初期設定ではオフです。サーバーアドレスを Discord に表示することを許可します。</string>
+    <string name="presencex_unlink_confirm">Battly と PresenceX の連携を解除しますか？Battly は Discord のアクティビティを更新しなくなります。いつでも再び連携できます。</string>
+</resources>

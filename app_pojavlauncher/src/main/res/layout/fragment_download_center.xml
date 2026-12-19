@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:fillViewport="true"
-    android:paddingHorizontal="24dp"
+    android:paddingHorizontal="20dp"
     android:paddingTop="16dp"
-    android:paddingBottom="32dp"
+    android:paddingBottom="24dp"
     android:scrollbars="none">
 
     <LinearLayout
@@ -15,76 +15,61 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Primary Action -->
-        <LinearLayout
-            android:id="@+id/download_panel_minecraft_versions"
+        <FrameLayout
+            android:id="@+id/download_panel_minecraft_versions" android:stateListAnimator="@animator/bui_press"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_battly_form_panel"
-            android:clickable="true"
+            android:clipToOutline="true"
+            android:background="@drawable/bui_surface"
             android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="18dp">
-
+            android:foreground="?attr/selectableItemBackground">
             <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_battly_profile_icon"
-                android:padding="10dp"
-                android:src="@drawable/minecraft_book" />
-
+                android:id="@+id/bui_action_cover"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop" />
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:minHeight="128dp"
+                android:padding="16dp"
+                android:background="@drawable/bui_hero">
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/BuiAction.Primary.Label"
+                    android:gravity="center"
                     android:text="@string/download_action_versions_title"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
+                    app:drawableStartCompat="@drawable/bui_download"
+                    app:drawableTint="#0B2021" />
                 <TextView
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="8dp"
                     android:text="@string/download_action_versions_subtitle"
-                    android:textColor="#C7D4DF"
+                    android:textColor="#FFFFFF"
                     android:textSize="13sp" />
             </LinearLayout>
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_battly_chevron"
-                app:tint="#4DFFFFFF" />
-        </LinearLayout>
+        </FrameLayout>
 
         <!-- Secondary Actions Grid -->
-        <GridLayout
+        <GridLayout android:id="@+id/bui_action_cards"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="9dp"
             android:columnCount="3"
             android:rowCount="1"
             android:useDefaultMargins="true"
             android:alignmentMode="alignMargins">
 
             <LinearLayout
-                android:id="@+id/download_panel_install_jar"
+                android:id="@+id/download_panel_install_jar" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_marginEnd="7dp"
-                android:background="@drawable/bg_battly_form_panel"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -92,10 +77,10 @@
                 android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_menu_install_jar"
-                    app:tint="#FFFFFFFF" />
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/bui_box"
+                    app:tint="#92EFD2" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -116,14 +101,14 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/download_panel_open_directory"
+                android:id="@+id/download_panel_open_directory" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_marginStart="7dp"
                 android:layout_marginEnd="7dp"
-                android:background="@drawable/bg_battly_form_panel"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -131,10 +116,10 @@
                 android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_folder"
-                    app:tint="#FFFFFFFF" />
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/bui_folder_open"
+                    app:tint="#92EFD2" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -155,13 +140,13 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/download_panel_share_logs"
+                android:id="@+id/download_panel_share_logs" android:stateListAnimator="@animator/bui_press"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_rowWeight="1"
                 android:layout_columnWeight="1"
                 android:layout_marginStart="7dp"
-                android:background="@drawable/bg_battly_form_panel"
+                android:background="@drawable/bui_surface"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -169,10 +154,10 @@
                 android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_setting_misc"
-                    app:tint="#FFFFFFFF" />
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/bui_history"
+                    app:tint="#92EFD2" />
 
                 <TextView
                     android:layout_width="match_parent"

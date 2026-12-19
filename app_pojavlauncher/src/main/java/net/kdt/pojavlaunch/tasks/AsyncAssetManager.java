@@ -79,7 +79,7 @@ public class AsyncAssetManager {
         sExecutorService.execute(() -> {
             try {
                 Tools.copyAssetFile(ctx, "options.txt", Tools.DIR_GAME_NEW, false);
-                Tools.copyAssetFile(ctx, "default_new.json", Tools.CTRLMAP_PATH, "default.json", false);
+                net.kdt.pojavlaunch.utils.BattlyControlLayouts.ensureDefault(ctx);
 
                 Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                 Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);
@@ -127,6 +127,7 @@ public class AsyncAssetManager {
         unpackComponent(ctx, "lwjgl3/3.3.3", false);
         unpackComponent(ctx, "lwjgl3/3.4.1", false);
         unpackComponent(ctx, "lwjgl3/3.4.2", false);
+        unpackLwjgl343(ctx);
         unpackLwjglRootFiles(ctx);
         unpackComponent(ctx, "security", true);
         unpackComponent(ctx, "arc_dns_injector", true);
@@ -134,10 +135,14 @@ public class AsyncAssetManager {
         unpackComponent(ctx, "forge_installer", true);
     }
 
+    public static synchronized void unpackLwjgl343(Context ctx) throws IOException {
+        unpackComponent(ctx, "lwjgl3/3.4.3", false);
+    }
+
     public static synchronized void unpackLwjglNatives(Context ctx) throws IOException {
         AssetManager am = ctx.getAssets();
         String sArch = archAsStringAndroid(getDeviceArchitecture());
-        String[] lwjglVersions = {"3.3.3", "3.4.1", "3.4.2"};
+        String[] lwjglVersions = {"3.3.3", "3.4.1", "3.4.2", "3.4.3"};
         for (String lwjglVersion : lwjglVersions) {
             String component = "lwjgl-" + lwjglVersion + "-natives";
             String componentPath = component + "/" + sArch;

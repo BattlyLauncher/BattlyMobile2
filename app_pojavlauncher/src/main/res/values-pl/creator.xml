@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">subskrybentów</string>
+    <string name="creator_approx">Przybliżona liczba na %1$s</string>
+    <string name="creator_youtube_update">YouTube · Przybliżona liczba · %1$s</string>
+    <string name="creator_unavailable">Nie można otworzyć YouTube na tym urządzeniu.</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX 無法接收活動。請檢查 PresenceX 中的連結。</string>
+    <string name="presencex_link">連結 PresenceX</string>
+    <string name="presencex_enabled">分享 Battly 活動</string>
+    <string name="presencex_world">分享世界名稱</string>
+    <string name="presencex_server">分享伺服器位址</string>
+    <string name="presencex_open">開啟 PresenceX</string>
+    <string name="presencex_unlink">取消連結 PresenceX</string>
+    <string name="presencex_linked">已連結</string>
+    <string name="presencex_not_linked">未連結</string>
+    <string name="presencex_unavailable">PresenceX 尚未安裝、無法使用或不相容</string>
+    <string name="presencex_intro_title">把你的遊戲帶到 Discord</string>
+    <string name="presencex_intro_body">讓朋友看到你正在玩 Minecraft，即使你用的是手機。將 Battly 與 PresenceX 連結，你的 Discord 個人檔案就會在你遊玩時顯示你的遊戲。\n\n這兩個應用程式均由 TECNO BROS Studios 開發，現在可以搭配使用。是否同時分享世界名稱或伺服器，由你決定。</string>
+    <string name="presencex_install">安裝 PresenceX</string>
+    <string name="presencex_later">暫時不要</string>
+    <string name="presencex_description">安裝 PresenceX，在其中登入 Discord，然後返回這裡連結 Battly。你的 Discord 登入資料只會保留在 PresenceX 中。</string>
+    <string name="presencex_enabled_summary">在遊玩時更新你的 Discord 活動，並在離開 Minecraft 後恢復先前的上線狀態。</string>
+    <string name="presencex_world_summary">預設為關閉。允許在 Discord 上顯示世界名稱。</string>
+    <string name="presencex_server_summary">預設為關閉。允許在 Discord 上顯示伺服器位址。</string>
+    <string name="presencex_unlink_confirm">要取消 Battly 與 PresenceX 的連結嗎？Battly 將停止更新你的 Discord 活動。你隨時可以重新連結。</string>
+</resources>

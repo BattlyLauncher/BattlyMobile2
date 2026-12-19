@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp"
+    android:paddingStart="4dp" android:paddingEnd="8dp" android:background="?attr/selectableItemBackground">
+    <ImageView android:id="@+id/control_icon_image" android:layout_width="38dp"
+        android:layout_height="38dp" android:background="@drawable/bui_surface"
+        android:importantForAccessibility="no" android:scaleType="centerInside" android:padding="5dp" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:layout_marginStart="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/control_icon_name" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#FFFFFF"
+            android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+        <TextView android:id="@+id/control_icon_id" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#B6C6CE" android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

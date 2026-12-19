@@ -101,6 +101,7 @@ final class BattlyWorldsVoiceOverlay {
         preview.root.setOnTouchListener((view, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    view.getParent().requestDisallowInterceptTouchEvent(true);
                     view.setTag(new float[]{event.getRawX(), event.getRawY(), view.getX(), view.getY()});
                     view.animate().scaleX(1.04f).scaleY(1.04f).setDuration(90L).start();
                     return true;
@@ -115,6 +116,7 @@ final class BattlyWorldsVoiceOverlay {
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
                     view.animate().scaleX(1f).scaleY(1f).setDuration(90L).start();
+                    view.getParent().requestDisallowInterceptTouchEvent(false);
                     saveEditorPosition(activity, editor, view);
                     return true;
                 default:

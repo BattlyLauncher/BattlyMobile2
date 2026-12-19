@@ -6,6 +6,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class GameSessionExitClassifierTest {
+    @Test public void fatalJvmHeaderIsEnoughEvenWithoutExitCode() {
+        assertTrue(GameSessionExitClassifier.endedUnexpectedly(
+                "# A fatal error has been detected by the Java Runtime Environment:\n# SIGSEGV"));
+        assertTrue(GameSessionExitClassifier.endedUnexpectedly(
+                "FATAL ERROR in native method: processing of -javaagent failed, processJavaStart failed"));
+        assertFalse(GameSessionExitClassifier.endedUnexpectedly("Registered SIGSEGV handler\nStopping!"));
+    }
+
     @Test
     public void cleanExitWinsOverNonFatalErrorsInLog() {
         String log = "NoClassDefFoundError: optional controller backend\n"

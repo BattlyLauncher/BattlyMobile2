@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">控制配置</string>
+    <string name="touch_profiles_desc">选择默认布局或保存副本。</string>
+    <string name="touch_profiles_session">仅在本次游戏中切换布局。</string>
+    <string name="touch_profile_copy">另存为新配置</string>
+    <string name="touch_profile_unsaved">切换配置前保存更改吗？</string>
+    <string name="touch_profile_discard">放弃</string>
+</resources>

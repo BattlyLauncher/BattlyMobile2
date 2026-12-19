@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">ホーム</string>
+    <string name="bui_instances">インスタンス</string>
+    <string name="bui_controls">操作</string>
+    <string name="bui_appearance">外見</string>
+    <string name="bui_skins">スキンとマント</string>
+    <string name="bui_news">ニュース</string>
+    <string name="bui_selected">選択中のインスタンス</string>
+    <string name="bui_installed">導入済み</string>
+    <string name="bui_textures">テクスチャ</string>
+    <string name="bui_filters">フィルター</string>
+    <string name="bui_popular">人気順</string>
+    <string name="bui_recent">新着順</string>
+    <string name="bui_search_settings">設定を検索</string>
+    <string name="bui_video">ビデオ</string>
+    <string name="bui_java">Java とメモリ</string>
+    <string name="bui_general">一般</string>
+    <string name="bui_settings">設定</string>
+    <string name="bui_reset">ビデオ設定をリセットしますか？</string>
+    <string name="bui_files">ファイル</string>
+    <string name="bui_import">Mod をインポート</string>
+    <string name="bui_friends">友達と遊ぶ</string>
+    <string name="bui_resolution">解像度スケール</string>
+    <string name="bui_sustained">持続パフォーマンス</string>
+    <string name="bui_advanced">詳細設定</string>
+    <string name="bui_empty">インスタンス未選択</string>
+    <string name="bui_renderer">レンダラー</string>
+    <string name="bui_search">検索</string>
+    <string name="bui_downloads">ダウンロード</string>
+
+    <string name="bui_maintenance">メンテナンス</string>
+    <string name="bui_no_results">設定が見つかりません</string>
+</resources>

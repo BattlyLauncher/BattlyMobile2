@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">Minecraft के पुराने वर्शन के लिए मॉड</string>
+    <string name="workspace_search_id_hint">नाम, प्रोजेक्ट के लिंक या आईडी से खोजें</string>
+    <string name="game_guest_directory_error">Battly Worlds का गेस्ट फ़ोल्डर नहीं बन सका।</string>
+    <string name="game_settings_handle">गेम में सेटिंग्स का बटन</string>
+    <string name="game_settings_handle_show">फ़्लोटिंग बटन दिखाएँ</string>
+    <string name="game_settings_handle_hide">फ़्लोटिंग बटन छिपाएँ</string>
+    <string name="game_settings_handle_reset">बटन को मूल जगह पर लाएँ</string>
+    <string name="game_settings_handle_recover">सेटिंग्स खोलने के लिए दाएँ किनारे से अंदर की ओर स्वाइप करें।</string>
+    <string name="mouse_menu_speed">मेन्यू में माउस की गति</string>
+    <string name="mouse_menu_speed_summary">0 पर माउस पहले की तरह काम करता है। कोई और मान चुनने पर मेन्यू में गेम का कर्सर दिखता है और कैमरे की संवेदनशीलता नहीं बदलती।</string>
+    <string name="community_whats_new_intro">Battly Worlds, कॉन्टेंट की खोज और गेम के कंट्रोल में बदलाव हुए हैं।</string>
+    <string name="community_whats_new_worlds">लॉन्चर से न्योता खोलने पर Minecraft एक अलग गेस्ट फ़ोल्डर इस्तेमाल करता है। आपके चुने हुए इंस्टेंस में कोई बदलाव नहीं होता।</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">आईडी से प्रोजेक्ट खोजें या Modrinth या CurseForge का लिंक पेस्ट करें।</string>
+    <string name="community_whats_new_controls_title">कीबोर्ड और माउस</string>
+    <string name="community_whats_new_controls">आप जो टाइप करते हैं, वह कीबोर्ड के ऊपर दिखता है। सेटिंग्स का बटन खिसकाएँ या छिपाएँ और मेन्यू में माउस की गति अलग से तय करें।</string>
+    <string name="community_whats_new_ornithe">पुराने Minecraft वर्शन के लिए वर्शन चुनने वाली स्क्रीन से Ornithe लोडर इंस्टॉल करें।</string>
+    <string name="community_whats_new_java_title">Java डाउनलोड</string>
+    <string name="community_whats_new_java">GitHub उपलब्ध न होने पर Battly अपने सर्वर से Java डाउनलोड कर सकता है।</string>
+    <string name="community_whats_new_start">अपडेट देखें</string>
+</resources>

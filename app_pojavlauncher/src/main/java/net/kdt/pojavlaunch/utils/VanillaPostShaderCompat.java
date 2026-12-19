@@ -52,7 +52,7 @@ public final class VanillaPostShaderCompat {
     private static final byte[] DISABLED_ENTITY_OUTLINE = (
             "{\n" +
             "  \"battly_android_disabled\": true,\n" +
-            "  \"targets\": [],\n" +
+            "  \"targets\": [\"final\"],\n" +
             "  \"passes\": []\n" +
             "}\n"
     ).getBytes(StandardCharsets.UTF_8);
@@ -122,7 +122,7 @@ public final class VanillaPostShaderCompat {
                 // Only repair the known poisoned program; do not patch remapped mods wholesale.
                 try (JarFile jar = new JarFile(file)) {
                     JarEntry outline = jar.getJarEntry(ENTITY_OUTLINE_ENTRY);
-                    if ((!modernLayout && jar.getJarEntry(MODERN_POST_EFFECT_ENTRY) == null) || outline == null
+                    if (outline == null
                             || !isDisabledPostShader(readEntry(jar, outline))) continue;
                 } catch (IOException exception) {
                     Log.w(TAG, "Unable to inspect remapped shader cache " + file.getName(), exception);
@@ -149,7 +149,7 @@ public final class VanillaPostShaderCompat {
         String path = jarFile.getAbsolutePath();
         if (!patched.add(path)) return;
 
-        File marker = new File(jarFile.getParentFile(), jarFile.getName() + ".battly-android-postshader-fix6");
+        File marker = new File(jarFile.getParentFile(), jarFile.getName() + ".battly-android-postshader-fix7");
         if (marker.isFile() && marker.lastModified() >= jarFile.lastModified()) return;
 
         File tempJar = new File(jarFile.getParentFile(), jarFile.getName() + ".battly-tmp");
@@ -236,7 +236,8 @@ public final class VanillaPostShaderCompat {
         if (modernPostEffects) {
             return isDisabledPostShader(data) ? RESTORED_OUTLINE_PROGRAM : data;
         }
-        return isDisabledPostShader(data) ? data : DISABLED_ENTITY_OUTLINE;
+        // WorldRenderer and Iris require the "final" target even with no outline passes.
+        return java.util.Arrays.equals(data, DISABLED_ENTITY_OUTLINE) ? data : DISABLED_ENTITY_OUTLINE;
     }
 
     private static byte[] patchOitTransmittance(byte[] data) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">जॉयस्टिक के किनारे पर तेजी से दौड़ें</string>
+    <string name="joystick_sprint_threshold">स्प्रिंट थ्रेशोल्ड: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">स्प्रिंट दहलीज</string>
+</resources>

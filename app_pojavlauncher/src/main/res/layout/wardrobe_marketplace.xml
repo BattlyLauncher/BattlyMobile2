@@ -1,0 +1,57 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/skin_market_panel"
+    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+    android:visibility="gone" android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="38dp"
+        android:layout_marginTop="6dp" android:gravity="center_vertical" android:baselineAligned="false">
+        <EditText android:id="@+id/skin_market_query"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:background="@drawable/bg_battly_popup" android:textColor="#FFFFFF"
+            android:textColorHint="#C4CFD5" android:textSize="13sp"
+            android:paddingStart="10dp" android:paddingEnd="10dp"
+            android:hint="@string/skin_market_search" android:imeOptions="actionSearch|flagNoExtractUi"
+            android:inputType="text" android:singleLine="true" android:maxLength="100" />
+        <ImageButton android:id="@+id/skin_market_model" android:layout_width="40dp"
+            android:layout_height="match_parent" android:layout_marginStart="6dp"
+            android:background="@drawable/bg_battly_popup" android:contentDescription="@string/skin_market_models"
+            app:srcCompat="@drawable/bui_shirt" app:tint="#92EFD2"/>
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/skin_market_sort" style="@style/BuiAction"
+            android:layout_width="0dp" android:layout_weight="0.72" android:layout_height="match_parent"
+            android:layout_marginStart="6dp" android:maxLines="1" android:letterSpacing="0"
+            app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="13sp"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="5dp" android:layout_marginBottom="5dp">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/skin_market_list"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+        <LinearLayout android:id="@+id/skin_market_notice" android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center">
+            <TextView android:id="@+id/skin_market_message" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center" android:textColor="#C4CFD5"
+                android:textSize="13sp" android:accessibilityLiveRegion="polite"/>
+            <Button android:id="@+id/skin_market_retry" style="@style/BuiAction"
+                android:layout_width="wrap_content" android:layout_height="36dp"
+                android:layout_marginTop="4dp" android:text="@string/global_retry" />
+        </LinearLayout>
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp"
+        android:gravity="center_vertical" android:baselineAligned="false">
+        <ImageButton android:id="@+id/skin_market_prev" android:layout_width="40dp"
+            android:layout_height="match_parent" android:background="@drawable/bg_battly_popup"
+            android:rotation="180" android:contentDescription="@string/ctrl_prev"
+            app:srcCompat="@drawable/bui_chevron_right" app:tint="#92EFD2"/>
+        <TextView android:id="@+id/skin_market_page" android:layout_width="wrap_content"
+            android:layout_height="match_parent" android:minWidth="60dp" android:textColor="#C4CFD5"
+            android:gravity="center" android:textSize="12sp" />
+        <ImageButton android:id="@+id/skin_market_next" android:layout_width="40dp"
+            android:layout_height="match_parent" android:background="@drawable/bg_battly_popup"
+            android:contentDescription="@string/ctrl_next" app:srcCompat="@drawable/bui_chevron_right" app:tint="#92EFD2"/>
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/skin_market_apply" style="@style/BuiAction.Primary"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginStart="8dp" android:text="@string/battly_skins_apply" android:maxLines="1"
+            app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp"/>
+    </LinearLayout>
+</LinearLayout>

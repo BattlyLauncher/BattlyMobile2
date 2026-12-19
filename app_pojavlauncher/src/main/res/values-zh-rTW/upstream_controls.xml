@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">在操縱桿邊緣衝刺</string>
+    <string name="joystick_sprint_threshold">衝刺閾值：%1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">衝刺閾值</string>
+</resources>

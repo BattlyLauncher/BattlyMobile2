@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">Inicio</string>
+    <string name="bui_instances">Instancias</string>
+    <string name="bui_controls">Controles</string>
+    <string name="bui_appearance">Apariencia</string>
+    <string name="bui_skins">Skins y capas</string>
+    <string name="bui_news">Novedades</string>
+    <string name="bui_selected">Instancia seleccionada</string>
+    <string name="bui_installed">Instalados</string>
+    <string name="bui_textures">Texturas</string>
+    <string name="bui_filters">Filtros</string>
+    <string name="bui_popular">Populares</string>
+    <string name="bui_recent">Recientes</string>
+    <string name="bui_search_settings">Buscar un ajuste</string>
+    <string name="bui_video">Vídeo</string>
+    <string name="bui_java">Java y memoria</string>
+    <string name="bui_general">General</string>
+    <string name="bui_settings">Ajustes</string>
+    <string name="bui_reset">¿Restablecer los ajustes de vídeo?</string>
+    <string name="bui_files">Archivos</string>
+    <string name="bui_import">Importar mods</string>
+    <string name="bui_friends">Juega con amigos</string>
+    <string name="bui_resolution">Escala de resolución</string>
+    <string name="bui_sustained">Rendimiento sostenido</string>
+    <string name="bui_advanced">Ajustes avanzados</string>
+    <string name="bui_empty">Sin instancia seleccionada</string>
+    <string name="bui_renderer">Renderizador</string>
+    <string name="bui_search">Buscar</string>
+    <string name="bui_downloads">Descargas</string>
+
+    <string name="bui_maintenance">Mantenimiento</string>
+    <string name="bui_no_results">No se encontraron ajustes</string>
+</resources>

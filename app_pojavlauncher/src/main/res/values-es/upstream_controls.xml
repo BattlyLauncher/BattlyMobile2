@@ -1,0 +1,5 @@
+<resources>
+    <string name="joystick_sprint">Esprintar al empujar el joystick</string>
+    <string name="joystick_sprint_threshold">Umbral de sprint: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Umbral de sprint</string>
+</resources>

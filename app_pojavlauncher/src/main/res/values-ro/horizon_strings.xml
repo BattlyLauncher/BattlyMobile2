@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Motor nativ · Experimental</string>
+    <string name="horizon_compatibility">Motor experimental Android. Modurile Fabric și Forge nu sunt acceptate. Suportul pentru gamepad este incomplet.</string>
+    <string name="horizon_unavailable">Această versiune sau dispozitivul Android nu poate rula Horizon.</string>
+</resources>

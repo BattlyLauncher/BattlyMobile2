@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Doğma mühərrik · Eksperimental</string>
+    <string name="horizon_compatibility">Eksperimental Android mühərriki. Fabric və Forge modları dəstəklənmir. Gamepad dəstəyi tam deyil.</string>
+    <string name="horizon_unavailable">Bu qurğu və ya Android cihazı Horizon-ni işlədə bilməz.</string>
+</resources>

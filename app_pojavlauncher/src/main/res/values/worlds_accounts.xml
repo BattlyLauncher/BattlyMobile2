@@ -1,0 +1,16 @@
+<resources>
+    <string name="worlds_view_inventory">View shared mods and resource packs (%1$d)</string>
+    <string name="worlds_catalog_busy">Could not check %1$s. Try again later.</string>
+    <string name="worlds_unavailable_file">No exact download for %1$s on Modrinth or CurseForge. Disable it before hosting.</string>
+    <string name="worlds_content_unsupported">This server cannot share the required files yet.</string>
+    <string name="worlds_shared_files">Required mods and resource packs</string>
+    <string name="worlds_content_confirm">%1$d files (%2$s) for %3$s. Battly will download and verify them in a separate guest folder. Mods run code on your device. Join only if you trust these mods.</string>
+    <string name="worlds_download_join">Download and join</string>
+    <string name="worlds_rejoin_launcher">Join from Battly Worlds in the launcher to load the required files.</string>
+    <string name="worlds_content_scanning">Checking mods and resource packs…</string>
+    <string name="account_link_battly">Link Battly account</string>
+    <string name="account_unlink_battly">Unlink %1$s</string>
+    <string name="account_link_explain">Play Minecraft as %1$s and use %2$s for Battly Worlds, Social, skins and Battly+ on this device?</string>
+    <string name="account_link_none">Sign in to a Battly account first, then select it here.</string>
+    <string name="account_link_failed">Sign in to both accounts again before linking them.</string>
+</resources>

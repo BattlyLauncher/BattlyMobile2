@@ -550,7 +550,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="crash_no_findings">A legújabb naplókban nem található ismert összeomlási minta.</string>
     <string name="crash_recovery_applied">A helyreállítási művelet befejeződött</string>
     <string name="crash_recovery_manual">Ez a probléma manuális módosítást igényel. Nyissa meg a naplót a részletekért.</string>
-    <string name="credits_version">2.2.9-es verzió</string>
+    <string name="credits_version">2.4.0-es verzió</string>
     <string name="ctrl_like_btn">tetszik</string>
     <string name="ctrl_liked_added">Hozzáadva a kedvelt vezérlőkhöz.</string>
     <string name="ctrl_liked_btn">Tetszett</string>
@@ -611,8 +611,8 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="java_runtime_download_progress">A Java %1$d (%2$.1f MB / %3$.1f MB) letöltése</string>
     <string name="java_runtime_download_title">A Java 8 telepítése</string>
     <string name="java_runtime_download_waiting">A Java 8 letöltésének előkészítése...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobil 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobil 2.4.0</string>
     <string name="launcher_status_battly">Battly fiók</string>
     <string name="launcher_status_battly_plus">Battly+ fiók</string>
     <string name="library_analyze_mods">Elemezze</string>
@@ -758,12 +758,18 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="battly_plus_app_icon_title">Alkalmazásikon</string>
     <string name="battly_plus_app_icon_desc">A Battly+ lehetővé teszi a Android indítóban látható ikon kiválasztását. A módosítás azonnal alkalmazásra kerül.</string>
     <string name="battly_plus_app_icon_default">Klasszikus Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly ikon 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly ikon 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly ikon 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly ikon 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly ikon 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly ikon 6</string>
+    <string name="battly_plus_app_icon_custom_1">Korall</string>
+    <string name="battly_plus_app_icon_custom_2">Menta</string>
+    <string name="battly_plus_app_icon_custom_3">Mangó</string>
+    <string name="battly_plus_app_icon_custom_4">Írisz</string>
+    <string name="battly_plus_app_icon_custom_5">Gyöngy</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Gyémánt</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametiszt</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">A nyelvváltáshoz indítsd újra a Battlyt.</string>
     <string name="battly_plus_app_icon_selected">Kiválasztva</string>
     <string name="battly_plus_app_icon_choose">Ikon használata</string>
     <string name="battly_plus_app_icon_applied">A Battly ikon frissítve.</string>
@@ -850,7 +856,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="battlyworlds_friend_request_message">Elküld egy baráti kérést a %1$s címre?</string>
     <string name="battlyworlds_friend_request_sent">Baráti felkérés elküldve a %1$s címre.</string>
     <string name="battlyworlds_friend_request_title">Baráti felkérés küldése</string>
-    <string name="battlyworlds_guest_connected_simple">Nyisd meg a többjátékos módot, és csatlakozz a BattlyWorlds Lobbyhoz.</string>
+    <string name="battlyworlds_guest_connected_simple">Nyisd meg a többjátékos módot, és csatlakozz a BattlyWorlds szerverhez.</string>
     <string name="battlyworlds_guest_hint_simple">Ha a szerver nem jelenik meg, várjon néhány másodpercet, és frissítse a Multiplayer funkciót.</string>
     <string name="battlyworlds_guest_url">Tartalék cím: %1$s</string>
     <string name="battlyworlds_host">Házigazda</string>
@@ -875,7 +881,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="battlyworlds_join">Csatlakozz</string>
     <string name="battlyworlds_join_hint">Meghívó kód</string>
     <string name="battlyworlds_join_status_preparing">A privát LAN kapcsolat előkészítése...</string>
-    <string name="battlyworlds_join_status_ready">Csatlakozva. Többjátékos módban csatlakozz a BattlyWorlds Lobby LAN szerverhez.</string>
+    <string name="battlyworlds_join_status_ready">Csatlakozva. Többjátékos módban csatlakozz a BattlyWorlds LAN szerverhez.</string>
     <string name="battlyworlds_join_status_title">Csatlakozás a BattlyWorlds-hez</string>
     <string name="battlyworlds_lan_prompt_action">Meghívás</string>
     <string name="battlyworlds_lan_prompt_message">A BattlyWorlds használatával hívhat meg barátait a hálózat megosztása nélkül.</string>
@@ -885,8 +891,8 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="battlyworlds_logs_live">Élő naplók</string>
     <string name="battlyworlds_logs_saved">%1$s néven mentve.</string>
     <string name="battlyworlds_logs_search_hint">Keresési naplók</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">A Terracotta metaadatok nem érhetők el</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">A LAN metaadatok nem érhetők el</string>
     <string name="battlyworlds_mode_guest">Vendég</string>
     <string name="battlyworlds_mode_host">Házigazda</string>
     <string name="battlyworlds_nothing_to_copy">Még nincs másolandó meghívókód vagy cím.</string>
@@ -905,7 +911,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="battlyworlds_short_code_failed">Nem sikerült létrehozni a rövid meghívókódot.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds hibatípus: %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Csatlakozás a meghíváshoz…</string>
-    <string name="battlyworlds_state_guest_ok">Csatlakozva. Használd a többjátékos módot, és csatlakozz a Terracotta Lobbyhoz. Tartalék: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Csatlakozva. Használd a többjátékos módot, és csatlakozz a BattlyWorlds szerverhez. Tartalék: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Virtuális LAN indítása…</string>
     <string name="battlyworlds_state_host_ok">Kész. Meghívó kódja: %1$s</string>
     <string name="battlyworlds_state_host_scanning">A LAN világot keresem. Nyissa meg világát a LAN számára a Minecraft-ben.</string>
@@ -918,7 +924,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="battlyworlds_temporarily_disabled_settings">A BattlyWorlds letiltva marad mindaddig, amíg a Google nem ad VPNService hozzáférést. A kód továbbra is benne van, de a funkció jelenleg nem indul el.</string>
     <string name="battlyworlds_temporarily_disabled_short">A BattlyWorlds átmenetileg le van tiltva.</string>
     <string name="battlyworlds_temporarily_disabled_title">A BattlyWorlds ideiglenesen le van tiltva</string>
-    <string name="battlyworlds_tip">Először a házigazda, majd nyisd meg a világot a LAN számára. A vendégeknek csatlakozniuk kell a Terracotta Lobby szerverhez többjátékos módban.</string>
+    <string name="battlyworlds_tip">Először a házigazda, majd nyisd meg a világot a LAN számára. A vendégeknek csatlakozniuk kell a BattlyWorlds szerverhez többjátékos módban.</string>
     <string name="battlyworlds_tip_simple">Hozzon létre egy szobát, vagy csatlakozzon kóddal. A Battly a háttérben kezeli a virtuális LAN fájlt.</string>
     <string name="battlyworlds_vpn_permission_denied">A BattlyWorlds-nek VPN-engedélyre van szüksége a virtuális LAN létrehozásához.</string>
     <string name="content_download_downloading">A %1$s (%2$.2f MB / %3$.2f MB) letöltése</string>
@@ -1082,7 +1088,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="installer_internal_fallback">Nem támogatott telepítő, amely megnyitja a régi Java felhasználói felületet</string>
     <string name="installer_internal_running">Telepítő elemzése…</string>
     <string name="installer_internal_success">A %1$s közvetlenül a Battly belsejébe telepítve</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Indító a PojavLauncher és a Boardwalk alapján.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Jóváírások&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1335,11 +1341,11 @@ mcl_indítás_letöltés_folyamatban"</string>
 
     <string name="battlyworlds_auto_lan_summary">Javasoljon tárhelyet a Battly Worlds segítségével, miután megnyitotta a világot a LAN számára</string>
     <string name="battlyworlds_auto_lan_title">A LAN világok automatikus észlelése</string>
-    <string name="battlyworlds_close_on_exit_summary">Válassza le a Terracotta-t, és zárja le az aktív szobát, amikor a játék bezár</string>
+    <string name="battlyworlds_close_on_exit_summary">Válassza le a Battly Worlds-t, és zárja le az aktív szobát, amikor a játék bezár</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft elhagyásakor zárja be a szobát</string>
     <string name="battlyworlds_connection_alerts_summary">Értesítések megjelenítése, amikor a virtuális LAN kapcsolat megváltozik</string>
     <string name="battlyworlds_connection_alerts_title">Kapcsolódási figyelmeztetések</string>
-    <string name="battlyworlds_connection_status_summary">Csomópont: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Csomópont: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Kapcsolat állapota</string>
     <string name="battlyworlds_connection_test_failed">A %1$s\n%2$s nem érhető el</string>
     <string name="battlyworlds_connection_test_ok">Csomópont: %1$s\nKésés: %2$d ms\n%3$s</string>
@@ -1349,7 +1355,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="battlyworlds_default_visibility_summary">Válassza ki, hogy az új szobák privát vagy nyilvánosak legyenek</string>
     <string name="battlyworlds_default_visibility_title">Alapértelmezett szoba</string>
     <string name="battlyworlds_diagnostics_empty">Még nem állnak rendelkezésre Battly Worlds naplók.</string>
-    <string name="battlyworlds_diagnostics_summary">Nyissa meg, keressen és ossza meg a Terracotta naplókat</string>
+    <string name="battlyworlds_diagnostics_summary">Nyissa meg, keressen és ossza meg a Battly Worlds naplókat</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds diagnosztika</string>
     <string name="battlyworlds_duration_hours">%1$d óra</string>
     <string name="battlyworlds_duration_summary">%1$d óra kiválasztva · számlakorlát: %2$d óra</string>
@@ -1414,7 +1420,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="customctrl_voice_microphone_off">MIC KI</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO KI</string>
-    <string name="battlyworlds_member_joined">Csatlakozott a Battly Worlds szobájához</string>
+    <string name="battlyworlds_member_joined">Csatlakozott a szobához</string>
     <string name="battlyworlds_voice_title">Hangcsevegés</string>
     <string name="battlyworlds_voice_description">Beszélgessen az emberekkel ebben a Battly Worlds szobában. A hang közvetlenül a résztvevők között kerül továbbításra.</string>
     <string name="battlyworlds_voice_join">Csatlakozz a hanghoz</string>
@@ -1492,7 +1498,7 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="world_install_button">Telepítse a világot</string>
     <string name="world_install_success">%1$s ebbe a példányba telepítve</string>
 
-    <string name="battly_whats_new_transition_desc">A példányai a helyükön maradnak. Használat előtt engedélyezze a megbízható külső beépülő modulokat a Beállításokban.</string>
+    <string name="battly_whats_new_transition_desc">A példányok és a beállítások a helyükön maradnak.</string>
     <string name="download_action_import_mods_title">Külső modok importálása</string>
     <string name="download_action_import_mods_subtitle">Válasszon ki egy vagy több ".jar" fájlt, és adja hozzá őket a kiválasztott példányhoz.</string>
     <string name="library_installed_show_more">Mutasd a %1$d többet</string>
@@ -1502,20 +1508,20 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="library_import_mods_success">Importált %1$d modok a %2$s-be.</string>
     <string name="library_import_mods_partial">A %2$s fájlba importált %1$d modok · A %3$d fájlokat nem lehetett importálni.</string>
     <string name="library_import_mods_error">A kiválasztott modokat nem sikerült importálni.</string>
-    <string name="battly_whats_new_action_start">Fedezze fel a 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">A bejelentkezési válaszoknak meg kell egyeznie egy függőben lévő kéréssel, rövid időn belül le kell járniuk, és csak egyszer fogadhatók el.</string>
-    <string name="battly_whats_new_compatibility_title">Biztonságosabb Discord bejelentkezés</string>
-    <string name="battly_whats_new_controllers_desc">Egy mappa megosztása többé nem teszi lehetővé a hozzáférést a megadott engedélyeken kívüli többi mappához.</string>
-    <string name="battly_whats_new_controllers_title">Védett fájlmegosztás</string>
-    <string name="battly_whats_new_desc">Biztonságosabb modpack telepítés, fájlmegosztás és külső beépülő modul engedélyezése.</string>
-    <string name="battly_whats_new_instances_desc">Az archív tartalmak és a letöltött fájlok a hozzárendelt példányon belül maradnak anélkül, hogy más példányokat módosítanának.</string>
-    <string name="battly_whats_new_instances_title">Védett modpack telepítés</string>
-    <string name="battly_whats_new_recovery_desc">A használati elemzés a Battly indításakor aktiválódik, kivéve offline módban. A kiadási megjegyzések és a beépülő modulok üzenetei le lettek fordítva.</string>
-    <string name="battly_whats_new_recovery_title">Statisztikák és fordítások</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">A Battly 2.2.9 készen áll</string>
-    <string name="battly_whats_new_worlds_desc">A külső beépülő modulokat használat előtt engedélyeztetni kell. A korábban telepített bővítményeket ismét engedélyezni kell.</string>
-    <string name="battly_whats_new_worlds_title">Az Ön beépülő moduljának engedélyei</string>
+    <string name="battly_whats_new_action_start">Fedezze fel a frissítést</string>
+    <string name="battly_whats_new_workspace_desc">Szűrj verzió és modbetöltő szerint, vagy importálj modokat, világokat, shadereket, textúrákat és adatcsomagokat. A Battly+ előfizetéssel sorba állíthatod a telepítéseket.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Nézd meg a gombkiosztást a Marketplace felületén, és válts PvP-profilt játék közben. Javítottunk a billentyűzet, az egér és a kontroller kezelésén, valamint a Horizon érintéses vezérlésén.</string>
+    <string name="battly_whats_new_controllers_title">Irányítás minden játékhoz</string>
+    <string name="battly_whats_new_desc">Nézd meg az új kezdőképernyőt és menüket. Válassz skint a Marketplace kínálatából, állítsd be a 3D pózt, és keress név szerint a beállítások között.</string>
+    <string name="battly_whats_new_replay_desc">Az oldalsó menüből klipként mentheted a játék utolsó másodperceit. A Studio segítségével pózolhatsz egy barátoddal, és közös fotót készíthetsz.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">A Studio segítségével pózolhatsz egy barátoddal, és közös fotót készíthetsz.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">A Battly 2.4.0 készen áll</string>
+    <string name="battly_whats_new_worlds_desc">Oszd meg világod modjait és textúráit a barátaid játékpéldányainak módosítása nélkül. Microsoft-fiókkal játszol? Kapcsold hozzá a Battly-fiókodat.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly bőrök és köpenyek</string>
     <string name="battly_appearance_subtitle">Tekintse meg és kezelje a teljes Minecraft megjelenését a mobilról.</string>
     <string name="battly_capes_title">Battly köpenyek</string>
@@ -1541,8 +1547,8 @@ mcl_indítás_letöltés_folyamatban"</string>
     <string name="native_plugins_bundled_category">A Android függőségeket a Battly tartalmazza</string>
     <string name="native_plugins_bundled_ready">%1$s verzió · Kész</string>
 
-    <string name="battly_whats_new_native_title">A natív függőségek továbbra is elérhetők</string>
-    <string name="battly_whats_new_native_desc">A beépített könyvtárak automatikusan működnek. A külső beépülő modulok engedélyei az APK-aláíró identitáshoz vannak kapcsolva.</string>
+    <string name="battly_whats_new_native_title">Még több kompatibilis modcsomag</string>
+    <string name="battly_whats_new_native_desc">Javítottuk a Pixelmon telepítésekor, a Better MC betöltésekor és a Horror OneBlock világaiba belépve jelentkező hibákat.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Napi tevékenység · Mobil</string>

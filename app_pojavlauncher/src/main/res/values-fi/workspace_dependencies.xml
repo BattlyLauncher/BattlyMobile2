@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Pakollinen</string>
+    <string name="workspace_dep_optional">Valinnainen</string>
+    <string name="workspace_dep_missing">Ei yhteensopivaa versiota</string>
+    <string name="workspace_dep_warning">Jotkut riippuvuudet puuttuvat. Modi ei ehkä toimi.</string>
+</resources>

@@ -47,7 +47,7 @@
     <string name="launcher_mobile_badge_dynamic">Mobile %1$s</string>
     <string name="credits_version_dynamic">Versión %1$s</string>
     <string name="launcher_credits_html"><![CDATA[
-        <b>Battly Launcher 2.2.9</b><br/><br/>
+        <b>Battly Launcher 2.4.0</b><br/><br/>
         Launcher basado en PojavLauncher y Boardwalk.<br/><br/>
         <b>Créditos</b><br/>
         &bull; Battly<br/>
@@ -207,7 +207,7 @@
     <string name="mcl_setting_title_ignore_notch">Ignorar notch (Para teléfonos con pantalla irregular)</string>
     <string name="mcl_setting_subtitle_ignore_notch">Ignora el notch y extiende la pantalla debajo de él. \nProporciona una experiencia más inmersiva.</string>
     <string name="mcl_setting_title_resolution_scaler">Escalador de resolución</string>
-    <string name="mcl_setting_subtitle_resolution_scaler" formatted="false">Te deja bajar la resolución del juego. 100% es la resolución máxima.</string>
+    <string name="mcl_setting_subtitle_resolution_scaler" formatted="false">Bájala para ganar FPS o súbela para ver más detalle.</string>
     <string name="mcl_setting_title_longpresstrigger">Retraso de pulsación larga</string>
     <string name="mcl_setting_subtitle_longpresstrigger">Cambia la duración del retraso para romper bloques y tirar objetos.</string>
     <string name="mcl_setting_title_buttonscale">Escala de botones del control</string>
@@ -362,7 +362,7 @@
     <string name="dl_library_sha_pass">La librería %s está en buen estado y se puede utilizar</string>
     <string name="mcl_disable_gestures">Desactivar gestos</string>
     <string name="mcl_disable_gestures_subtitle">Desactiva todos los gestos táctiles, incluido mantener pulsado para romper, tocar para colocar y mantener una casilla de la barra rápida para tirar objetos.</string>
-    <string name="mcl_disable_long_press_drop">Desactivar mantener pulsado para tirar objetos</string>
+    <string name="mcl_disable_long_press_drop">Evitar tirar objetos al mantener pulsado</string>
     <string name="mcl_disable_long_press_drop_subtitle">Evita tirar objetos al mantener pulsada una casilla de la barra rápida. La tecla Q y los controles personalizados seguirán funcionando.</string>
     <string name="mcl_disable_swap_hand">Desactivar doble toque para intercambiar manos</string>
     <string name="mcl_disable_swap_hand_subtitle">Deshabilita el doble toque sobre un item de la hotbar para cambiarlo a la mano secundaria.</string>
@@ -405,11 +405,11 @@
     <string name="preference_misc_description">Lista de versiones, y comprobación de librerías</string>
     <string name="preference_experimental_description">Usa las cosas de aquí con consideración, no habrá soporte</string>
     <string name="preference_sustained_performance_title">Activar el modo de rendimiento sostenido</string>
-    <string name="preference_sustained_performance_description">Limita la regulación térmica limitando el rendimiento máximo.</string>
+    <string name="preference_sustained_performance_description">Limita los picos de FPS para reducir el calor.</string>
     <string name="preference_force_vsync_title">Fuerza el VSync</string>
-    <string name="preference_force_vsync_description">Limita la regulación térmica limitando el rendimiento máximo.</string>
-    <string name="preference_force_english_title">Forzar idioma al Inglés</string>
-    <string name="preference_force_english_description">Le permite ver las cadenas originales, según lo previsto por los desarrolladores. Requiere un reinicio.</string>
+    <string name="preference_force_vsync_description">Sincroniza los FPS con la frecuencia de la pantalla.</string>
+    <string name="preference_force_english_title">Forzar el idioma a inglés</string>
+    <string name="preference_force_english_description">Usa el inglés en lugar del idioma del dispositivo.</string>
     <string name="preference_edit_controls_title">Editar controles personalizados</string>
     <string name="preference_edit_controls_summary">Ajusta la configuración de controles para ajustarla a tus necesidades.</string>
     <string name="preference_category_gyro_controls">Controles del Giroscopio</string>
@@ -528,7 +528,7 @@
     <string name="hint_search_shader">Buscar shaders</string>
     <string name="hint_search_datapack">Buscar datapacks</string>
     <string name="hint_search_modpack">Buscar paquetes de mods</string>
-    <string name="search_filter_title">Filtros de busqueda</string>
+    <string name="search_filter_title">Filtros de búsqueda</string>
     <string name="search_filter_subtitle">Filtra el catálogo por origen, cargador, categoría y versión de Minecraft.</string>
     <string name="search_filter_source_label">Origen</string>
     <string name="search_filter_loader_label">Cargador</string>
@@ -537,8 +537,8 @@
     <string name="search_filter_source_modrinth">Modrinth</string>
     <string name="search_filter_source_curseforge">CurseForge</string>
     <string name="search_filter_loader_any">Cualquier cargador</string>
-    <string name="search_filter_all_categories">Todas las categorias</string>
-    <string name="search_filter_loading_categories">Cargando categorias…</string>
+    <string name="search_filter_all_categories">Todas las categorías</string>
+    <string name="search_filter_loading_categories">Cargando categorías…</string>
     <string name="search_filter_reset">Restablecer</string>
     <string name="search_filter_summary_default">Todos los orígenes · todos los cargadores · resultados compatibles recientes</string>
     <string name="download_version_title">Vamos a descargar una versión de Minecraft</string>
@@ -629,7 +629,7 @@
     <string name="notif_download_finished_desc">¡Haga clic aquí para empezar!</string>
     <string name="preference_category_gestures">Gestos</string>
     <string name="preference_category_buttons">Botones</string>
-    <string name="preference_category_experimental_settings">Basura experimental</string>
+    <string name="preference_category_experimental_settings">Ajustes experimentales</string>
     <string name="preference_category_java_tweaks">Ajustes de Java</string>
     <string name="preference_category_main_categories">Categorías</string>
     <string name="preference_category_miscellaneous">Ajustes varios</string>
@@ -685,7 +685,7 @@
     <string name="local_login_existing_account_text">La cuenta %1$s ya está guardada en este dispositivo. Selecciónala en el gestor de cuentas en lugar de crearla de nuevo.</string>
     <string name="local_login_bad_username_text">El nombre de usuario debe de ser entre 3 a 16 caracteres, y solo contener letras latinas, números de 0 a 9 y guiones bajos.</string>
     <string name="quick_setting_title">Configuraciones rápidas</string>
-    <string name="preference_experimental_title">Cosas Experimentales</string>
+    <string name="preference_experimental_title">Experimental</string>
     <string name="modloader_dl_install_neoforge">Crear perfil de Neoforge</string>
     <string name="neoforge_dl_select_version">Seleccionar versión de NeoForge</string>
     <string name="neoforge_dl_no_installer">Esta versión de NeoForge no dispone de un instalador compatible con Android.</string>
@@ -715,26 +715,26 @@
     <string name="onboarding_show_again">Ver bienvenida de nuevo</string>
     <string name="onboarding_transition_title">Bienvenido a Battly</string>
     <string name="onboarding_transition_desc">Preparando tu launcher...</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_desc">Instalación de modpacks, archivos compartidos y plugins externos más seguros.</string>
-    <string name="battly_whats_new_instances_title">Instalación de modpacks protegida</string>
-    <string name="battly_whats_new_instances_desc">El contenido de los paquetes y los archivos descargados quedan dentro de su instancia, sin modificar otras instancias.</string>
-    <string name="battly_whats_new_worlds_title">Tú autorizas los plugins</string>
-    <string name="battly_whats_new_worlds_desc">Los plugins externos necesitan autorización antes de usarse. Los ya instalados deben autorizarse de nuevo una vez.</string>
-    <string name="battly_whats_new_compatibility_title">Inicio con Discord más seguro</string>
-    <string name="battly_whats_new_native_title">Tus dependencias siguen disponibles</string>
-    <string name="battly_whats_new_native_desc">Las librerías incluidas funcionan automáticamente. Los permisos de los plugins externos quedan vinculados a la firma de la APK.</string>
-    <string name="battly_whats_new_compatibility_desc">Las respuestas deben corresponder a una solicitud pendiente, caducan pasado un breve plazo y solo se aceptan una vez.</string>
-    <string name="battly_whats_new_controllers_title">Archivos compartidos protegidos</string>
-    <string name="battly_whats_new_controllers_desc">Compartir una carpeta ya no permite acceder a otras fuera del permiso que has concedido.</string>
-    <string name="battly_whats_new_recovery_title">Estadísticas y traducciones</string>
-    <string name="battly_whats_new_recovery_desc">Las estadísticas se activan al iniciar Battly, excepto en modo offline. Novedades y mensajes de plugins traducidos.</string>
-    <string name="battly_whats_new_action_start">Explorar la 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 está listo</string>
-    <string name="battly_whats_new_transition_desc">Tus instancias siguen en su sitio. Autoriza los plugins externos de confianza en Ajustes antes de usarlos.</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_desc">Estrenamos Inicio y menús. Elige una skin del Marketplace, dale una pose en 3D y busca cualquier ajuste por su nombre.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_replay_desc">Guarda un clip de los últimos segundos de partida desde el menú lateral. En Studio, posa con un amigo y saca una foto de los dos.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
+    <string name="battly_whats_new_worlds_desc">Comparte los mods y las texturas de tu mundo sin cambiar las instancias de tus amigos. ¿Juegas con Microsoft? Vincula tu cuenta de Battly.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_native_title">Más modpacks compatibles</string>
+    <string name="battly_whats_new_native_desc">Hemos corregido fallos al instalar Pixelmon, al cargar Better MC y al entrar en mundos de Horror OneBlock.</string>
+    <string name="battly_whats_new_workspace_desc">Filtra por versión y loader o importa mods, mundos, shaders, texturas y datapacks. Con Battly+ puedes poner varias instalaciones en cola.</string>
+    <string name="battly_whats_new_controllers_title">Controles para cada partida</string>
+    <string name="battly_whats_new_controllers_desc">Previsualiza diseños del Marketplace y cambia de perfil PvP en plena partida. Hemos mejorado el teclado, el ratón, el mando y los controles táctiles de Horizon.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_studio_desc">En Studio, posa con un amigo y saca una foto de los dos.</string>
+    <string name="battly_whats_new_action_start">Ver novedades</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 está listo</string>
+    <string name="battly_whats_new_transition_desc">Tus instancias y ajustes se quedan como estaban.</string>
 
     <string name="app_name">Battly Launcher</string>
-    <string name="launcher_mobile_badge">Mobile 2.2.9</string>
+    <string name="launcher_mobile_badge">Mobile 2.4.0</string>
     <string name="launcher_versions_button">Versiones</string>
     <string name="library_button_desc">Abrir biblioteca</string>
     <string name="battly_login_error_credentials">Usuario o contraseña incorrectos.</string>
@@ -747,7 +747,7 @@
     <string name="version_not_installed_local">%1$s no está instalada. Ve a Descargas para instalarla primero.</string>
     <string name="launcher_version_format">Versión %1$s</string>
     <string name="launcher_version_fallback">Versión 1.21.9</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_news_title">Últimas novedades de Battly</string>
     <string name="launcher_news_battly">Novedades de Battly</string>
     <string name="launcher_news_minecraft">Novedades de Minecraft</string>
@@ -807,7 +807,7 @@
     <string name="battly_plus_perks_title">Ventajas incluidas</string>
     <string name="battly_plus_perks_subtitle">Mejoras utiles que no molestan mientras juegas.</string>
     <string name="battly_plus_feature_backgrounds_title">Fondos personalizados y animados</string>
-    <string name="battly_plus_feature_backgrounds_desc">Usa tu propia imagen, GIF, vídeo o un fondo animado de Battly detrás de los paneles del launcher.</string>
+    <string name="battly_plus_feature_backgrounds_desc">Elige un fondo animado de Battly o usa tu propia imagen, GIF o vídeo en todas las pantallas del launcher.</string>
     <string name="battly_plus_feature_worlds_title">Prioridad en BattlyWorlds</string>
     <string name="battly_plus_feature_worlds_desc">Nodos prioritarios, salas persistentes y más invitaciones directas al alojar mundos LAN.</string>
     <string name="battly_plus_feature_more_title">Más ventajas Plus</string>
@@ -827,7 +827,7 @@
     <string name="onboarding_controls_selected">%1$s seleccionado</string>
     <string name="onboarding_controls_applied">Controles aplicados</string>
     <string name="microsoft_login_started">Inicio de sesión con Microsoft iniciado</string>
-    <string name="credits_version">Versión 2.2.9</string>
+    <string name="credits_version">Versión 2.4.0</string>
     <string name="credits_based_on">Basado en PojavLauncher y Boardwalk</string>
     <string name="credits_section_title">Créditos</string>
     <string name="credits_primary_development">Desarrollo principal</string>
@@ -1129,8 +1129,8 @@
     <string name="battlyworlds_temporarily_disabled_message">BattlyWorlds está desactivado mientras resolvemos el acceso a VPNService con Google Play. La función volverá cuando se cierre la revisión.</string>
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds permanecerá desactivado hasta que Google conceda acceso a VPNService. El código sigue incluido, pero la función no puede iniciarse ahora mismo.</string>
     <string name="battlyworlds_description">Invita amigos a tu mundo LAN o únete a un amigo con un código de invitación. Después de alojar, abre el mundo en LAN dentro de Minecraft.</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Metadatos de Terracotta no disponibles</string>
+    <string name="battlyworlds_metadata">Motor LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Información de red no disponible</string>
     <string name="battlyworlds_host">Alojar</string>
     <string name="battlyworlds_join">Unirse</string>
     <string name="battlyworlds_invite_friend">Invitar amigo</string>
@@ -1159,7 +1159,7 @@
     <string name="battlyworlds_logs">Registros</string>
     <string name="battlyworlds_join_hint">Código de invitación</string>
     <string name="battlyworlds_invalid_code">Código de invitación no válido.</string>
-    <string name="battlyworlds_tip">Primero aloja y luego abre el mundo en LAN. Los invitados deben entrar al servidor Terracotta Lobby en Multijugador.</string>
+    <string name="battlyworlds_tip">Crea una sala y abre tu mundo en LAN. Tus invitados pueden entrar desde Multijugador seleccionando BattlyWorlds.</string>
     <string name="battlyworlds_host_code">Código de invitación: %1$s</string>
     <string name="battlyworlds_guest_url">Dirección alternativa: %1$s</string>
     <string name="battlyworlds_nothing_to_copy">Aún no hay código ni dirección para copiar.</string>
@@ -1180,7 +1180,7 @@
     <string name="battlyworlds_state_host_ok">Listo. Código de invitación: %1$s</string>
     <string name="battlyworlds_state_guest_connecting">Conectando a la invitación…</string>
     <string name="battlyworlds_state_guest_starting">Iniciando LAN virtual…</string>
-    <string name="battlyworlds_state_guest_ok">Conectado. Usa Multijugador y entra a Terracotta Lobby. Alternativa: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Conectado. En Multijugador, selecciona BattlyWorlds. Dirección alternativa: %1$s</string>
     <string name="battlyworlds_state_exception">Error de BattlyWorlds tipo %1$d</string>
     <string name="battlyworlds_error_ping_host_fail">No se pudo unir: la sala está cerrada o la red es inestable.</string>
     <string name="battlyworlds_error_ping_host_rst">Conexión perdida: el anfitrión cerró la sala o la red es inestable.</string>
@@ -1206,9 +1206,9 @@
     <string name="battlyworlds_share_message">%1$s te ha invitado a una sala de BattlyWorlds.\nCódigo: %2$s</string>
     <string name="battlyworlds_join_status_title">Uniéndote a BattlyWorlds</string>
     <string name="battlyworlds_join_status_preparing">Preparando la conexion LAN privada...</string>
-    <string name="battlyworlds_join_status_ready">Conectado. En Multijugador, entra al servidor LAN BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_join_status_ready">Conectado. En Multijugador, selecciona BattlyWorlds.</string>
     <string name="battlyworlds_host_hint_simple">Abre el mundo en LAN dentro de Minecraft. Tus amigos podrán entrar desde la invitación.</string>
-    <string name="battlyworlds_guest_connected_simple">Abre Multijugador y entra a BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Abre Multijugador y selecciona BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Si el servidor no aparece, espera unos segundos y refresca Multijugador.</string>
     <string name="battlyworlds_tip_simple">Aloja una sala o únete con un código. Battly gestiona la LAN virtual en segundo plano.</string>
     <string name="battlyworlds_free_summary">Sala gratis · %1$d invitaciones directas · código durante %2$d h</string>
@@ -1238,34 +1238,40 @@
     <string name="battly_plus_chip_queue">Cola premium</string>
     <string name="battly_plus_action_cloud_sync">Sincronización en la nube</string>
     <string name="battly_plus_action_cloud_sync_desc">Guarda perfiles, controles y ajustes del launcher en Battly Cloud.</string>
-    <string name="battly_plus_action_cloud_restore">Restaurar Cloud</string>
-    <string name="battly_plus_action_cloud_restore_desc">Recupera la última configuración guardada en Battly Cloud.</string>
+    <string name="battly_plus_action_cloud_restore">Restaurar desde la nube</string>
+    <string name="battly_plus_action_cloud_restore_desc">Recupera la última configuración que guardaste en Battly Cloud.</string>
     <string name="battly_plus_action_boost">Battly Boost</string>
-    <string name="battly_plus_action_boost_desc">Aplica un perfil de rendimiento mobile optimizado para Minecraft.</string>
+    <string name="battly_plus_action_boost_desc">Ajusta la resolución y activa el rendimiento sostenido para jugar con más estabilidad.</string>
     <string name="battly_plus_feature_cloud_sync_title">Sincronización completa en la nube</string>
     <string name="battly_plus_feature_cloud_sync_desc">Perfiles, controles seleccionados, fondos y ajustes del launcher sincronizados con la CDN de Battly.</string>
-    <string name="battly_plus_feature_backups_title">Backups cloud automáticos</string>
-    <string name="battly_plus_feature_backups_desc">Historial premium de backups de Google Drive para mundos y perfiles, gestionado desde Battly Cloud.</string>
-    <string name="battly_plus_feature_shared_installs_title">Instalaciones compartibles</string>
-    <string name="battly_plus_feature_shared_installs_desc">Crea un enlace Battly con los datos de tu instancia actual para que tus amigos la recreen más rápido.</string>
-    <string name="battly_plus_feature_mod_updates_title">One Click Update de mods</string>
-    <string name="battly_plus_feature_mod_updates_desc">Escanea los mods instalados y prepara actualizaciones por proveedor desde la instancia activa.</string>
+    <string name="battly_plus_feature_backups_title">Copias en Google Drive</string>
+    <string name="battly_plus_feature_backups_desc">Guarda una copia de los mundos de todas tus instancias en Google Drive.</string>
+    <string name="battly_plus_feature_shared_installs_title">Compartir una instancia</string>
+    <string name="battly_plus_feature_shared_installs_desc">Crea un enlace para que tus amigos puedan instalar la misma configuración.</string>
+    <string name="battly_plus_feature_mod_updates_title">Buscar actualizaciones de mods</string>
+    <string name="battly_plus_feature_mod_updates_desc">Elige una instancia y comprueba qué mods tienen una versión nueva.</string>
     <string name="battly_plus_feature_boost_title">Battly Boost</string>
     <string name="battly_plus_feature_boost_desc">Activa rendimiento sostenido, menor carga de render y defaults mobile más seguros en un toque.</string>
     <string name="battly_plus_feature_queue_title">Cola de descargas premium</string>
-    <string name="battly_plus_feature_queue_desc_plus">Instala modpacks y contenido en segundo plano mientras sigues usando Battly. Puedes dejar varias instalaciones en cola.</string>
+    <string name="battly_plus_feature_queue_desc_plus">Pon varias instalaciones en cola y sigue usando Battly mientras se descargan.</string>
     <string name="battly_plus_feature_queue_desc_free">Las cuentas gratis esperan en la pantalla de instalación hasta que termine el modpack actual.</string>
     <string name="battly_plus_feature_app_icons_title">Iconos personalizados</string>
     <string name="battly_plus_feature_app_icons_desc">Elige cómo se ve Battly en la pantalla de inicio y la lista de apps de Android.</string>
     <string name="battly_plus_app_icon_title">Icono de la app</string>
-    <string name="battly_plus_app_icon_desc">Battly+ te deja elegir el icono que se muestra en el launcher de Android. El cambio se aplica al instante.</string>
+    <string name="battly_plus_app_icon_desc">Elige el icono de Battly para la pantalla de inicio de Android.</string>
     <string name="battly_plus_app_icon_default">Battly clásico</string>
-    <string name="battly_plus_app_icon_custom_1">Icono Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">Icono Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">Icono Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">Icono Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">Icono Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">Icono Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">Coral</string>
+    <string name="battly_plus_app_icon_custom_2">Menta</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Perla</string>
+    <string name="battly_plus_app_icon_custom_6">Cobalto</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamante</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Amatista</string>
+    <string name="battly_plus_app_icon_custom_11">Cerezo</string>
+    <string name="battly_language_restart">Reinicia Battly para aplicar el cambio de idioma.</string>
     <string name="battly_plus_app_icon_selected">Seleccionado</string>
     <string name="battly_plus_app_icon_choose">Usar icono</string>
     <string name="battly_plus_app_icon_applied">Icono de Battly actualizado.</string>
@@ -1356,7 +1362,7 @@
     <string name="battly_appearance_title">Skins y capas de Battly</string>
     <string name="battly_appearance_subtitle">Previsualiza y gestiona toda tu apariencia de Minecraft desde Mobile.</string>
     <string name="battly_capes_title">Capas de Battly</string>
-    <string name="battly_capes_description">Elige una capa oficial o sube la tuya con Battly+. La capa activa aparece en la preview 3D y dentro de Minecraft.</string>
+    <string name="battly_capes_description">Elige una capa oficial o sube la tuya con Battly+. Podrás verla en 3D antes de jugar.</string>
     <string name="battly_capes_loading">Cargando capas de Battly...</string>
     <string name="battly_capes_active">Capa activa</string>
     <string name="battly_capes_none">Ninguna capa activa</string>
@@ -1762,7 +1768,7 @@
     <string name="battlyworlds_auto_lan_title">Detectar mundos LAN automáticamente</string>
     <string name="battlyworlds_auto_lan_summary">Sugiere alojar con Battly Worlds al abrir un mundo en LAN</string>
     <string name="battlyworlds_close_on_exit_title">Cerrar la sala al salir de Minecraft</string>
-    <string name="battlyworlds_close_on_exit_summary">Desconecta Terracotta y caduca la sala activa cuando se cierra el juego</string>
+    <string name="battlyworlds_close_on_exit_summary">Desconecta Battly Worlds y cierra la sala cuando sales de Minecraft</string>
     <string name="battlyworlds_invitations_title">Invitaciones</string>
     <string name="battlyworlds_invitations_summary">Recibe invitaciones directas de tus amigos de Battly</string>
     <string name="battlyworlds_connection_alerts_title">Avisos de conexión</string>
@@ -1771,7 +1777,7 @@
     <string name="battlyworlds_notifications_enabled">Las notificaciones están activadas</string>
     <string name="battlyworlds_notifications_blocked">Las notificaciones están bloqueadas. Toca para activarlas en Android.</string>
     <string name="battlyworlds_connection_status_title">Estado de conexión</string>
-    <string name="battlyworlds_connection_status_summary">Nodo: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Nodo: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_node_not_selected">Todavía no seleccionado</string>
     <string name="battlyworlds_test_connection_title">Probar conexión</string>
     <string name="battlyworlds_test_connection_summary">Mide la latencia con un nodo disponible de Battly Worlds</string>
@@ -1779,11 +1785,11 @@
     <string name="battlyworlds_connection_test_ok">Nodo: %1$s\nLatencia: %2$d ms\n%3$s</string>
     <string name="battlyworlds_connection_test_failed">No se pudo conectar con %1$s\n%2$s</string>
     <string name="battlyworlds_diagnostics_title">Diagnóstico de Battly Worlds</string>
-    <string name="battlyworlds_diagnostics_summary">Abre, busca y comparte los logs de Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Consulta, busca y comparte los registros de Battly Worlds</string>
     <string name="battlyworlds_diagnostics_empty">Todavía no hay registros de Battly Worlds disponibles.</string>
     <string name="battlyworlds_logs_share">Compartir logs</string>
     <string name="battlyworlds_public_listing_disabled">Las salas públicas están desactivadas en los ajustes de Battly Worlds</string>
-    <string name="battlyworlds_member_joined">Se ha unido a la sala de Battly Worlds</string>
+    <string name="battlyworlds_member_joined">Se ha unido a la sala</string>
     <string name="battlyworlds_voice_title">Chat de voz</string>
     <string name="battlyworlds_voice_description">Habla con las personas de esta sala de Battly Worlds. El audio se envía directamente entre participantes.</string>
     <string name="battlyworlds_voice_join">Unirse al chat</string>

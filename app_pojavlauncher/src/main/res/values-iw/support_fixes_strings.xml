@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">אופני רינדור לא תואמים</string>
+    <string name="render_mod_conflict_message">Sodium ו-VulkanMod מחליפים את אותו קוד עיבוד Minecraft ואינם יכולים לפעול יחד. השבת את VulkanMod כדי לשמור על Sodium והתוספות שלו. הקובץ שלו יישמר כדי שתוכל להפעיל אותו שוב מאוחר יותר. זה לא המעבד Vulkan של המשגר.</string>
+</resources>

@@ -36,11 +36,13 @@ import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.utils.MclogsUploader;
+import net.kdt.pojavlaunch.utils.LogTailReader;
 
 import java.io.File;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
@@ -52,6 +54,9 @@ public class LogViewerFragment extends Fragment {
     public static final String TAG = "LogViewerFragment";
 
     private static final int MAX_VISIBLE_LINES = 5000;
+    private static final int MAX_PREVIEW_BYTES = 2 * 1024 * 1024;
+    private static final int MAX_CLIPBOARD_BYTES = 256 * 1024;
+    private static final int MAX_HIGHLIGHTS = 1500;
     private static final long LIVE_REFRESH_INTERVAL_MS = 1500L;
     private static final int COLOR_ERROR = Color.rgb(255, 142, 154);
     private static final int COLOR_WARNING = Color.rgb(255, 200, 87);
@@ -66,6 +71,7 @@ public class LogViewerFragment extends Fragment {
 
     private final ArrayList<File> mLogFiles = new ArrayList<>();
     private final AtomicInteger mRenderGeneration = new AtomicInteger();
+    private final AtomicInteger mLoadGeneration = new AtomicInteger();
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     private ArrayAdapter<String> mAdapter;
@@ -122,8 +128,8 @@ public class LogViewerFragment extends Fragment {
         mScrollView = view.findViewById(R.id.log_viewer_scroll);
         mScrollView.setKeepFocusing(false);
 
-        mAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_simple_list_1, new ArrayList<>());
-        mAdapter.setDropDownViewResource(R.layout.item_simple_list_1);
+        mAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_bui_selection, new ArrayList<>());
+        mAdapter.setDropDownViewResource(R.layout.item_bui_choice);
         mLogSelector.setAdapter(mAdapter);
         mLogSelector.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
@@ -178,7 +184,9 @@ public class LogViewerFragment extends Fragment {
     @Override
     public void onDestroyView() {
         mHandler.removeCallbacks(mLiveRefreshRunnable);
+        mLoadGeneration.incrementAndGet();
         mRenderGeneration.incrementAndGet();
+        mRawContent = "";
         super.onDestroyView();
     }
 
@@ -235,7 +243,9 @@ public class LogViewerFragment extends Fragment {
             return;
         }
 
-        final int generation = mRenderGeneration.incrementAndGet();
+        final int generation = mLoadGeneration.incrementAndGet();
+        mRenderGeneration.incrementAndGet();
+        mRawContent = "";
         mLogContentView.setText(R.string.log_viewer_loading);
         mLogMetaView.setText(buildMeta(selectedLog));
         mObservedModified = selectedLog.lastModified();
@@ -244,16 +254,16 @@ public class LogViewerFragment extends Fragment {
         PojavApplication.sExecutorService.execute(() -> {
             String content;
             try {
-                content = Tools.read(selectedLog);
+                content = LogTailReader.readUtf8Tail(selectedLog, MAX_PREVIEW_BYTES);
             } catch (IOException exception) {
                 content = getStringSafely(R.string.log_viewer_read_failed, exception);
             }
 
             Activity activity = getActivity();
-            if (activity == null || generation != mRenderGeneration.get()) return;
+            if (activity == null || generation != mLoadGeneration.get()) return;
             String finalContent = content;
             activity.runOnUiThread(() -> {
-                if (!isAdded() || generation != mRenderGeneration.get()) return;
+                if (!isAdded() || generation != mLoadGeneration.get()) return;
                 mRawContent = finalContent == null ? "" : finalContent;
                 renderCurrentLog(getCurrentSearch());
                 if (followLatest && mLiveEnabled) {
@@ -271,6 +281,7 @@ public class LogViewerFragment extends Fragment {
         final LogFilter selectedFilter = mFilter;
 
         PojavApplication.sExecutorService.execute(() -> {
+            if (generation != mRenderGeneration.get()) return;
             RenderResult result = buildRenderResult(content, normalizedQuery, selectedFilter);
             Activity activity = getActivity();
             if (activity == null || generation != mRenderGeneration.get()) return;
@@ -287,66 +298,76 @@ public class LogViewerFragment extends Fragment {
             return new RenderResult(getStringSafely(R.string.log_viewer_empty_file), 0, 0, 0);
         }
 
-        String[] lines = content.split("\\r?\\n", -1);
+        int lines = 0, omitted = 0;
         int errors = 0;
         int warnings = 0;
-        ArrayList<RenderedLine> visibleLines = new ArrayList<>();
+        ArrayDeque<RenderedLine> visibleLines = new ArrayDeque<>();
 
-        for (String line : lines) {
-            int severity = getSeverity(line);
+        for (int start = 0; start <= content.length(); ) {
+            int newline = content.indexOf('\n', start);
+            int end = newline < 0 ? content.length() : newline;
+            if (end > start && content.charAt(end - 1) == '\r') end--;
+            String line = content.substring(start, end);
+            start = (newline < 0 ? content.length() : newline) + 1;
+            lines++;
+            String normalized = line.toLowerCase(Locale.ROOT);
+            int severity = getSeverity(normalized);
             if (severity == 2) errors++;
             if (severity == 1) warnings++;
 
             boolean matchesFilter = filter == LogFilter.ALL
                     || (filter == LogFilter.ERRORS && severity == 2)
                     || (filter == LogFilter.WARNINGS && severity == 1);
-            boolean matchesSearch = query.isEmpty()
-                    || line.toLowerCase(Locale.ROOT).contains(query);
+            boolean matchesSearch = query.isEmpty() || normalized.contains(query);
             if (matchesFilter && matchesSearch) {
+                if (visibleLines.size() == MAX_VISIBLE_LINES) {
+                    visibleLines.removeFirst();
+                    omitted++;
+                }
                 visibleLines.add(new RenderedLine(line, severity));
             }
         }
 
-        int omitted = Math.max(0, visibleLines.size() - MAX_VISIBLE_LINES);
-        int firstVisible = Math.max(0, visibleLines.size() - MAX_VISIBLE_LINES);
         SpannableStringBuilder builder = new SpannableStringBuilder();
         if (omitted > 0) {
             builder.append(getStringSafely(R.string.log_viewer_truncated, omitted)).append("\n\n");
         }
 
-        for (int index = firstVisible; index < visibleLines.size(); index++) {
-            RenderedLine renderedLine = visibleLines.get(index);
+        int highlightsLeft = MAX_HIGHLIGHTS;
+        while (!visibleLines.isEmpty()) {
+            RenderedLine renderedLine = visibleLines.removeFirst();
             int lineStart = builder.length();
             builder.append(renderedLine.text);
             int lineEnd = builder.length();
             builder.setSpan(new ForegroundColorSpan(colorForSeverity(renderedLine.severity)),
                     lineStart, lineEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            if (!query.isEmpty()) {
-                applyQueryHighlights(builder, renderedLine.text, query, lineStart);
+            if (!query.isEmpty() && highlightsLeft > 0) {
+                highlightsLeft = applyQueryHighlights(builder, renderedLine.text, query, lineStart, highlightsLeft);
             }
-            if (index < visibleLines.size() - 1) builder.append('\n');
+            if (!visibleLines.isEmpty()) builder.append('\n');
         }
 
         if (builder.length() == 0) {
             builder.append(getStringSafely(R.string.log_viewer_no_matches));
         }
-        return new RenderResult(builder, lines.length, warnings, errors);
+        return new RenderResult(builder, lines, warnings, errors);
     }
 
-    private void applyQueryHighlights(SpannableStringBuilder builder, String line, String query,
-                                      int offset) {
+    private int applyQueryHighlights(SpannableStringBuilder builder, String line, String query,
+                                     int offset, int remaining) {
         String normalizedLine = line.toLowerCase(Locale.ROOT);
         int match = normalizedLine.indexOf(query);
-        while (match >= 0) {
+        while (match >= 0 && match + query.length() <= line.length() && remaining > 0) {
             builder.setSpan(new BackgroundColorSpan(COLOR_QUERY),
                     offset + match, offset + match + query.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             match = normalizedLine.indexOf(query, match + query.length());
+            remaining--;
         }
+        return remaining;
     }
 
-    private int getSeverity(String line) {
-        String normalized = line.toLowerCase(Locale.ROOT);
+    private int getSeverity(String normalized) {
         if (normalized.contains("error")
                 || normalized.contains("exception")
                 || normalized.contains("fatal")
@@ -406,6 +427,8 @@ public class LogViewerFragment extends Fragment {
     }
 
     private void showEmptyState() {
+        mLoadGeneration.incrementAndGet();
+        mRenderGeneration.incrementAndGet();
         mRawContent = "";
         mLogContentView.setText(R.string.log_viewer_empty);
         mLogMetaView.setText("");
@@ -425,18 +448,29 @@ public class LogViewerFragment extends Fragment {
             Toast.makeText(requireContext(), R.string.log_viewer_no_selection, Toast.LENGTH_SHORT).show();
             return;
         }
-        try {
-            ClipboardManager clipboard = (ClipboardManager) requireContext()
-                    .getSystemService(Context.CLIPBOARD_SERVICE);
-            if (clipboard != null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText(
-                        selectedLog.getName(), Tools.read(selectedLog)));
-                Toast.makeText(requireContext(), R.string.log_viewer_copied, Toast.LENGTH_SHORT).show();
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                if (selectedLog.length() > MAX_CLIPBOARD_BYTES) {
+                    Tools.runOnUiThread(() -> {
+                        if (isResumed()) Toast.makeText(requireContext(), R.string.log_large_copy, Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
+                String text = LogTailReader.readUtf8Tail(selectedLog, MAX_CLIPBOARD_BYTES);
+                Tools.runOnUiThread(() -> {
+                    if (!isResumed() || !selectedLog.equals(getSelectedLogFile())) return;
+                    ClipboardManager clipboard = (ClipboardManager) requireContext()
+                            .getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard == null) return;
+                    clipboard.setPrimaryClip(ClipData.newPlainText(selectedLog.getName(), text));
+                    Toast.makeText(requireContext(), R.string.log_viewer_copied, Toast.LENGTH_SHORT).show();
+                });
+            } catch (IOException exception) {
+                Tools.runOnUiThread(() -> {
+                    if (isResumed()) Tools.showError(requireContext(), getString(R.string.log_viewer_read_failed, exception), exception);
+                });
             }
-        } catch (IOException exception) {
-            Tools.showError(requireContext(), getString(R.string.log_viewer_read_failed, exception),
-                    exception);
-        }
+        });
     }
 
     private void shareSelectedLog() {
@@ -539,9 +573,10 @@ public class LogViewerFragment extends Fragment {
         String modifiedAt = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
                 .format(new Date(logFile.lastModified()));
         long sizeKb = Math.max(1L, (logFile.length() + 1023L) / 1024L);
-        return getString(R.string.log_viewer_meta,
+        String metadata = getString(R.string.log_viewer_meta,
                 logFile.getAbsolutePath(), sizeKb, modifiedAt)
                 .replace('\n', ' ');
+        return logFile.length() > MAX_PREVIEW_BYTES ? getString(R.string.log_large_preview) + " " + metadata : metadata;
     }
 
     private String getStringSafely(int resource, Object... arguments) {

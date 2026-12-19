@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Alkuperäinen moottori · Kokeellinen</string>
+    <string name="horizon_compatibility">Kokeellinen Android moottori. Fabric ja Forge modeja ei tueta. Peliohjaimen tuki on epätäydellinen.</string>
+    <string name="horizon_unavailable">Tämä rakenne tai Android-laite ei voi käyttää Horizon:tä.</string>
+</resources>

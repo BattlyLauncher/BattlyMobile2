@@ -20,12 +20,15 @@ public class NewFeatureBadgeTest {
         instrumentation.runOnMainSync(() -> {
             ContextThemeWrapper context = new ContextThemeWrapper(instrumentation.getTargetContext(),
                     androidx.appcompat.R.style.Theme_AppCompat);
-            assertTrue(NewFeatureBadge.isNewPreference("cursorStyle"));
-            assertTrue(NewFeatureBadge.isNewPreference("bundled_native_dependencies"));
+            assertTrue(NewFeatureBadge.isNewPreference("peripheralKeyboardBindings"));
+            assertTrue(NewFeatureBadge.isNewPreference("peripheralMouseTest"));
+            assertTrue(NewFeatureBadge.isNewPreference("gamepadLinearCamera"));
+            assertFalse(NewFeatureBadge.isNewPreference("cursorStyle"));
+            assertFalse(NewFeatureBadge.isNewPreference("bundled_native_dependencies"));
             assertFalse(NewFeatureBadge.isNewPreference("mousescale"));
             assertFalse(NewFeatureBadge.isNewPreference(null));
             TextView label = new TextView(context);
-            label.setText("Personalizar el cursor del juego");
+            label.setText(R.string.peripheral_bindings);
             label.setTextSize(20);
             NewFeatureBadge.apply(label);
             CharSequence once = label.getText();
@@ -33,7 +36,7 @@ public class NewFeatureBadgeTest {
             assertEquals(once.toString(), label.getText().toString());
             assertTrue(label.getText().toString().endsWith(context.getString(R.string.battly_new_badge)));
             assertEquals(1, ((Spanned) label.getText()).getSpans(0, label.length(), ReplacementSpan.class).length);
-            int width = (int) (180 * context.getResources().getDisplayMetrics().density);
+            int width = (int) Math.ceil(android.text.Layout.getDesiredWidth(once, label.getPaint()) * .8f);
             label.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             label.layout(0, 0, width, label.getMeasuredHeight());
@@ -46,15 +49,21 @@ public class NewFeatureBadgeTest {
             }
             assertTrue("Release badge must actually render", mint > 20);
             bitmap.recycle();
-            View social = LayoutInflater.from(context).inflate(R.layout.fragment_battly_social, null);
-            social.measure(View.MeasureSpec.makeMeasureSpec(width * 3, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(width * 2, View.MeasureSpec.EXACTLY));
-            social.layout(0, 0, social.getMeasuredWidth(), social.getMeasuredHeight());
-            View button = social.findViewById(R.id.social_stats);
-            TextView badge = social.findViewById(R.id.social_stats_new_badge);
-            assertTrue(button.getHeight() > 0);
-            assertTrue("Badge must not obscure button", badge.getTop() >= button.getBottom());
-            assertFalse(badge.isClickable());
+            width = Math.round(180 * context.getResources().getDisplayMetrics().density);
+            View pose = LayoutInflater.from(context).inflate(R.layout.dialog_home_pose, null);
+            View filters = LayoutInflater.from(context).inflate(R.layout.dialog_mod_filters, null);
+            for (View panel : new View[]{pose, filters}) {
+                panel.measure(View.MeasureSpec.makeMeasureSpec(width * 3, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(width * 2, View.MeasureSpec.EXACTLY));
+                panel.layout(0, 0, panel.getMeasuredWidth(), panel.getMeasuredHeight());
+                java.util.ArrayList<View> titles = new java.util.ArrayList<>();
+                panel.findViewsWithText(titles, context.getString(R.string.battly_new_badge), View.FIND_VIEWS_WITH_TEXT);
+                assertEquals(1, titles.size());
+                TextView title = (TextView) titles.get(0);
+                assertTrue(title.getWidth() > 0);
+                assertFalse(title.isClickable());
+                assertEquals(0, title.getLayout().getEllipsisCount(0));
+            }
             View stats = LayoutInflater.from(context).inflate(R.layout.dialog_battly_usage_stats, null);
             assertNotNull(stats.findViewById(R.id.battly_stats_daily_chart));
         });

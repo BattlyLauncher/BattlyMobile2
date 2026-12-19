@@ -1,0 +1,24 @@
+<resources>
+    <string name="crash_mod_details">Details</string>
+    <string name="crash_mod_named">The loader reported an error while loading %1$s. Another mod may also be involved.</string>
+    <string name="crash_mod_missing">%1$s needs %2$s (%3$s). The loader could not find it. Check the version before installing.</string>
+    <string name="crash_mod_search">Search Modrinth for %1$s</string>
+    <string name="crash_mod_scanning">Checking installed mods…</string>
+    <string name="crash_mod_unconfirmed">Battly could not identify a single active file to disable. Check the mods in your library.</string>
+    <string name="crash_mod_try">Try without this mod</string>
+    <string name="crash_mod_confirm">Disable %1$s in %2$s? Battly will rename the file. It stays off until you turn it back on here or in the library. Restart the game to test it. Avoid saving worlds that depend on this mod.</string>
+    <string name="crash_mod_disable">Disable mod</string>
+    <string name="crash_mod_undo">Enable again</string>
+    <string name="crash_mod_disabled">%1$s is off. Launch the game again to test it.</string>
+    <string name="crash_mod_restored">%1$s is back on.</string>
+    <string name="crash_mod_changed">Battly could not complete the action. Check the instance, its files and available storage.</string>
+    <string name="crash_heap_full">Minecraft reached its Java memory limit. Try fewer mods or a shorter render distance. Only increase memory if your device has enough free RAM.</string>
+    <string name="crash_heap_reserve">Java could not reserve the requested memory. Close other apps or reduce the RAM allocated to Minecraft.</string>
+    <string name="crash_memory_other">The game ran out of memory. Close other apps and check the log before adjusting the memory limit.</string>
+    <string name="crash_native_memory">The game could not allocate memory outside Java. Close other apps and lower the game resolution before trying again.</string>
+    <string name="crash_lwjgl_agent">Java could not load Battly’s LWJGL component. Restart Battly to restore it. If this happens again, update Battly and share the log.</string>
+    <string name="crash_spirv">Minecraft could not load the SPIR-V tools it needs. Update Battly and share the log if the crash happens again.</string>
+    <string name="crash_native_arch">A native library is damaged or incompatible with your processor. Check its name in the log and install a compatible build for your device.</string>
+    <string name="log_large_preview">Showing the last 2 MB.</string>
+    <string name="log_large_copy">This log is too large for the clipboard. Use Share to send the full file.</string>
+</resources>

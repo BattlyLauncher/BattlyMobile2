@@ -1,5 +1,12 @@
 [
   {
+    "id": "31",
+    "title": "Battly Mobile 2.4.0",
+    "content": "Découvre le nouvel accueil et les menus. Choisis un skin sur le Marketplace, règle sa pose en 3D et cherche un réglage par son nom.\n\n**Nouveautés:**\n\n- Battly Replay + Studio: Garde un clip des dernières secondes de jeu depuis le menu latéral. Dans Studio, prends la pose avec un ami pour une photo à deux.\n- Battly Worlds: Partage les mods et textures de ton monde sans modifier les instances de tes amis. Tu joues avec Microsoft ? Associe ton compte Battly.\n- Battly Workspace: Filtre par version et chargeur de mods ou importe des mods, mondes, shaders, textures et packs de données. Battly+ permet de mettre les installations en file d’attente.\n- Prévisualise les dispositions du Marketplace et change de profil PvP en jeu. Le clavier, la souris, la manette et les commandes tactiles de Horizon répondent mieux.\n- Nous avons corrigé des erreurs lors de l’installation de Pixelmon, du chargement de Better MC et de l’entrée dans les mondes de Horror OneBlock.\n\nMerci pour vos retours et vos idées !",
+    "author": "Battly Staff - 1ly4s0",
+    "publish_date": "2026-12-19 00:00:00"
+  },
+  {
     "id": "27",
     "title": "Battly Mobile 2.2.9 est maintenant disponible",
     "content": "Cette mise à jour renforce la sécurité des fichiers, des modpacks et des plugins externes.\n\n## Nouveautés\n- Protection renforcée lors de l’installation et de l’importation des modpacks pour empêcher leurs fichiers d’affecter d’autres instances.\n- Autorisations de partage de fichiers corrigées. L’accès à un dossier ne donne plus accès aux autres.\n- Les plugins natifs externes nécessitent désormais une autorisation dans Battly avant leur utilisation.\n- Connexion avec Discord renforcée et meilleure récupération lorsque Android recrée l’écran.\n- Améliorations générales de stabilité et de compatibilité.\n\nLes plugins externes déjà installés devront être autorisés à nouveau une seule fois dans les paramètres.\n\nMerci de continuer à signaler les problèmes et à nous aider à améliorer Battly :heart:",

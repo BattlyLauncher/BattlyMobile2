@@ -36,16 +36,20 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
 
     private boolean mIsDoingInternalChanges = false;
+    private final GameInputPreview mPreview = new GameInputPreview(this);
     private CharacterSenderStrategy mCharacterSender;
 
-    /**
-     * When we change from app to app, the keyboard gets disabled.
-     * So, we disable the object
-     */
+    // Both the SDL editor and the input preview can be siblings of an ancestor.
+    // Removing either during ViewGroup.dispatchWindowFocusChanged breaks its traversal.
+    private final Runnable disableAfterFocusLoss = () -> {
+        if (isAttachedToWindow() && !hasWindowFocus()) disable();
+    };
+
     @Override
     public void onWindowFocusChanged(boolean hasWindowFocus) {
         super.onWindowFocusChanged(hasWindowFocus);
-        if (!hasWindowFocus) disable();
+        removeCallbacks(disableAfterFocusLoss);
+        if (!hasWindowFocus) post(disableAfterFocusLoss);
     }
 
     /**
@@ -54,8 +58,15 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
      */
     @Override
     public boolean onKeyPreIme(final int keyCode, final KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-            disable();
+        if (keyCode == KeyEvent.KEYCODE_BACK && isEnabled()
+                && !event.isFromSource(android.view.InputDevice.SOURCE_MOUSE)
+                && !event.isFromSource(android.view.InputDevice.SOURCE_MOUSE_RELATIVE)) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
+                InputMethodManager imm = (InputMethodManager) getContext().getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) imm.hideSoftInputFromWindow(getWindowToken(), 0);
+                disable();
+            }
+            return true;
         }
         return super.onKeyPreIme(keyCode, event);
     }
@@ -118,6 +129,7 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         editable.append(TEXT_FILLER);
         Selection.setSelection(editable, TEXT_FILLER.length());
         mIsDoingInternalChanges = false;
+        mPreview.close();
     }
 
     /** Regain ability to exist, take focus and have some text being input */
@@ -135,6 +147,7 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
     /** Lose ability to exist, take focus and have some text being input */
     public void disable(){
+        boolean restoreFocus = hasFocus() && hasWindowFocus();
         if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
             SDLActivity.disableSDLEditKeyboard();
         }
@@ -142,7 +155,10 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         setVisibility(GONE);
         clearFocus();
         setEnabled(false);
-        //setFocusable(false);
+        if (restoreFocus) {
+            android.view.View game = getRootView().findViewById(R.id.main_game_render_view);
+            if (game != null) game.requestFocus();
+        }
     }
 
     /** Send the enter key. */
@@ -202,7 +218,20 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
             if(mIsDoingInternalChanges) return;
             // Moved from onTextChanged because "It is an error to attempt to make changes to s from this callback."
             // reference: https://developer.android.com/reference/android/text/TextWatcher#onTextChanged(java.lang.CharSequence,%20int,%20int,%20int)
-            if(editable.length() < 1) clear();
+            if (editable.length() < 1) clear();
+            else {
+                int start = 0;
+                while (start < editable.length() && start < TEXT_FILLER.length()
+                        && editable.charAt(start) == ' ') start++;
+                mPreview.update(editable.subSequence(start, editable.length()));
+            }
         }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(disableAfterFocusLoss);
+        mPreview.close();
+        super.onDetachedFromWindow();
     }
 }

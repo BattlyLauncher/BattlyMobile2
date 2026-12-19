@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="62dp"
     android:layout_margin="4dp"
-    android:background="@drawable/bg_battly_download_card"
+    android:background="@drawable/bui_surface"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"

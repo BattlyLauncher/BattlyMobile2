@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">Mods pour les anciennes versions de Minecraft</string>
+    <string name="workspace_search_id_hint">Rechercher par nom, lien du projet ou identifiant</string>
+    <string name="game_guest_directory_error">Impossible de créer le dossier invité de Battly Worlds.</string>
+    <string name="game_settings_handle">Bouton des réglages en jeu</string>
+    <string name="game_settings_handle_show">Afficher le bouton flottant</string>
+    <string name="game_settings_handle_hide">Masquer le bouton flottant</string>
+    <string name="game_settings_handle_reset">Réinitialiser la position</string>
+    <string name="game_settings_handle_recover">Balayez l\'écran depuis le bord droit vers la gauche pour ouvrir les réglages.</string>
+    <string name="mouse_menu_speed">Vitesse de la souris dans les menus</string>
+    <string name="mouse_menu_speed_summary">La valeur 0 conserve le comportement actuel de la souris. Avec les autres valeurs, les menus utilisent le curseur du jeu sans modifier la sensibilité de la caméra.</string>
+    <string name="community_whats_new_intro">Nouveautés de Battly Worlds, de la recherche de contenu et des commandes en jeu.</string>
+    <string name="community_whats_new_worlds">Quand vous ouvrez une invitation depuis le lanceur, Minecraft utilise un dossier invité distinct. L\'instance sélectionnée reste intacte.</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">Recherchez un projet par son identifiant ou collez un lien Modrinth ou CurseForge.</string>
+    <string name="community_whats_new_controls_title">Clavier et souris</string>
+    <string name="community_whats_new_controls">Le texte que vous saisissez apparaît au-dessus du clavier. Vous pouvez déplacer ou masquer le bouton des réglages et ajuster séparément la vitesse de la souris dans les menus.</string>
+    <string name="community_whats_new_ornithe">Depuis l\'écran des versions, installez le chargeur de mods Ornithe pour les anciennes versions de Minecraft.</string>
+    <string name="community_whats_new_java_title">Téléchargements de Java</string>
+    <string name="community_whats_new_java">Lorsque GitHub est indisponible, Battly peut télécharger Java depuis ses propres serveurs.</string>
+    <string name="community_whats_new_start">Découvrir les nouveautés</string>
+</resources>

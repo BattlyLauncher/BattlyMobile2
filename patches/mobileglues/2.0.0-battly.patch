@@ -2301,7 +2301,7 @@ index c5dc114..6858c91 100644
  }
 +
 diff --git a/MobileGlues-cpp/config/settings.h b/MobileGlues-cpp/config/settings.h
-index 95d70cd..de94c3c 100644
+index 95d70cd..25214d7 100644
 --- a/MobileGlues-cpp/config/settings.h
 +++ b/MobileGlues-cpp/config/settings.h
 @@ -22,13 +22,40 @@ typedef unsigned long size_t;
@@ -2352,7 +2352,15 @@ index 95d70cd..de94c3c 100644
      MaxValue
  };
  
-@@ -157,15 +184,33 @@ typedef enum class FSR1_Quality_Preset : int { // may be useless
+@@ -61,6 +88,7 @@ enum class AngleDepthClearFixMode : int {
+     Disabled = 0,
+     Mode1 = 1,
+     Mode2 = 2,
++    Automatic = 3,
+     MaxValue
+ };
+ 
+@@ -157,15 +185,33 @@ typedef enum class FSR1_Quality_Preset : int { // may be useless
      MaxValue      // 5
  };
  
@@ -2387,7 +2395,7 @@ index 95d70cd..de94c3c 100644
      AngleDepthClearFixMode angle_depth_clear_fix_mode;
      Version custom_gl_version;
      FSR1_Quality_Preset fsr1_setting;
-@@ -179,4 +224,30 @@ void init_settings_post();
+@@ -179,4 +225,29 @@ void init_settings_post();
  std::string dump_settings_string(std::string prefix = "");
  void set_multidraw_setting();
  
@@ -2417,7 +2425,6 @@ index 95d70cd..de94c3c 100644
 +bool mg_multi_draw_elements_basevertex_ext_available();
 +
  #endif // MOBILEGLUES_PLUGIN_SETTINGS_H
-+
 diff --git a/MobileGlues-cpp/config/stats.cpp b/MobileGlues-cpp/config/stats.cpp
 new file mode 100644
 index 0000000..cf842e6
@@ -3054,7 +3061,7 @@ index 0000000..5a8fc4c
 +#endif // MOBILEGLUES_EGL_CONTEXT_H
 +
 diff --git a/MobileGlues-cpp/egl/egl.cpp b/MobileGlues-cpp/egl/egl.cpp
-index c48b07d..1be0a11 100644
+index c48b07d..97ddf0e 100644
 --- a/MobileGlues-cpp/egl/egl.cpp
 +++ b/MobileGlues-cpp/egl/egl.cpp
 @@ -6,6 +6,7 @@
@@ -3065,7 +3072,7 @@ index c48b07d..1be0a11 100644
  #include "../config/settings.h"
  #include "../gl/FSR1/FSR1.h"
  #include "../gl/log.h"
-@@ -13,9 +14,485 @@
+@@ -13,9 +14,492 @@
  #include "../gles/loader.h"
  #include "../glx/lookup.h"
  #include "loader.h"
@@ -3107,6 +3114,13 @@ index c48b07d..1be0a11 100644
 +    void setFrontendError(EGLint error) {
 +        ETRACE("virtual error queued: %s", mg_egl_error_name(error));
 +        frontend_error = error;
++    }
++
++    EGLint rearmBackendError() {
++        LOAD_EGL(eglGetError)
++        const EGLint error = egl_eglGetError ? egl_eglGetError() : EGL_SUCCESS;
++        if (error != EGL_SUCCESS) setFrontendError(error);
++        return error;
 +    }
 +
 +    const char* eglAttributeName(EGLint attribute) {
@@ -3551,7 +3565,7 @@ index c48b07d..1be0a11 100644
  extern "C"
  {
  #define EGL_API __attribute__((visibility("default")))
-@@ -23,31 +500,81 @@ extern "C"
+@@ -23,31 +507,81 @@ extern "C"
          LOG_D("eglGetError");
          LOAD_EGL(eglGetError)
  
@@ -3638,7 +3652,7 @@ index c48b07d..1be0a11 100644
      }
  
      EGL_API EGLBoolean eglGetConfigs(EGLDisplay dpy, EGLConfig* configs, EGLint config_size, EGLint* num_config) {
-@@ -63,13 +590,22 @@ extern "C"
+@@ -63,13 +597,22 @@ extern "C"
                "%d, num_config: %p",
                dpy, attrib_list, configs, config_size, num_config);
          LOAD_EGL(eglChooseConfig)
@@ -3663,7 +3677,7 @@ index c48b07d..1be0a11 100644
      }
  
      EGL_API EGLSurface eglCreateWindowSurface(EGLDisplay dpy, EGLConfig config, EGLNativeWindowType win,
-@@ -109,13 +645,17 @@ extern "C"
+@@ -109,13 +652,17 @@ extern "C"
      EGL_API EGLBoolean eglBindAPI(EGLenum api) {
          LOG_D("eglBindAPI, api: %d", api);
          LOAD_EGL(eglBindAPI)
@@ -3684,7 +3698,7 @@ index c48b07d..1be0a11 100644
      }
  
      EGL_API EGLBoolean eglWaitClient(void) {
-@@ -127,7 +667,19 @@ extern "C"
+@@ -127,7 +674,19 @@ extern "C"
      EGL_API EGLBoolean eglReleaseThread(void) {
          LOG_D("eglReleaseThread");
          LOAD_EGL(eglReleaseThread)
@@ -3705,7 +3719,7 @@ index c48b07d..1be0a11 100644
      }
  
      EGL_API EGLSurface eglCreatePbufferFromClientBuffer(EGLDisplay dpy, EGLenum buftype, EGLClientBuffer buffer,
-@@ -169,19 +721,83 @@ extern "C"
+@@ -169,19 +728,98 @@ extern "C"
                "attrib_list: %p",
                dpy, config, share_context, attrib_list);
          LOAD_EGL(eglCreateContext)
@@ -3724,6 +3738,9 @@ index c48b07d..1be0a11 100644
 +                MGContext* record = mg_context_create(dpy, es_context, share_context, EGL_OPENGL_ES_API,
 +                                                      g_gles_caps.major, g_gles_caps.minor, 0, 0);
 +                ETRACE("  -> MGContext %llu", record ? record->id : 0ULL);
++            } else {
++                LOG_E("eglCreateContext(ES): the backend refused with %s [%s]",
++                      mg_egl_error_name(rearmBackendError()), describeAttributes(attrib_list).c_str())
 +            }
 +            return es_context;
 +        }
@@ -3737,6 +3754,8 @@ index c48b07d..1be0a11 100644
 +                                          &frontend_flags, &context_error)) {
 +            ETRACE("eglCreateContext(desktop, dpy=%p, share=%p) rejected before reaching the backend: %s [%s]", dpy,
 +                   share_context, mg_egl_error_name(context_error), describeAttributes(attrib_list).c_str());
++            LOG_E("eglCreateContext: rejected with %s [%s]", mg_egl_error_name(context_error),
++                  describeAttributes(attrib_list).c_str())
 +            setFrontendError(context_error);
 +            return EGL_NO_CONTEXT;
 +        }
@@ -3744,6 +3763,8 @@ index c48b07d..1be0a11 100644
 +        LOAD_EGL(eglBindAPI)
 +        if (egl_eglBindAPI(EGL_OPENGL_ES_API) != EGL_TRUE) {
 +            ETRACE("eglCreateContext(desktop, dpy=%p): backend eglBindAPI(ES) failed", dpy);
++            LOG_E("eglCreateContext: the backend refused eglBindAPI(ES) with %s",
++                  mg_egl_error_name(rearmBackendError()))
 +            return EGL_NO_CONTEXT;
 +        }
 +
@@ -3755,6 +3776,10 @@ index c48b07d..1be0a11 100644
 +            MGContext* record = mg_context_create(dpy, context, share_context, EGL_OPENGL_API, frontend_major,
 +                                                  frontend_minor, kVirtualDesktopProfileMask, frontend_flags);
 +            ETRACE("  -> MGContext %llu", record ? record->id : 0ULL);
++        } else {
++            LOG_E("eglCreateContext(desktop %d.%d): the backend refused with %s [backend attrs: %s]",
++                  frontend_major, frontend_minor, mg_egl_error_name(rearmBackendError()),
++                  describeAttributes(backend_attributes).c_str())
 +        }
 +        return context;
      }
@@ -3785,6 +3810,10 @@ index c48b07d..1be0a11 100644
 +        const EGLBoolean result = egl_eglMakeCurrent(dpy, draw, read, ctx);
 +        ETRACE("eglMakeCurrent(dpy=%p, draw=%p, read=%p, ctx=%p, MGContext=%llu) -> %s", dpy, draw, read, ctx,
 +               before ? before->id : 0ULL, result == EGL_TRUE ? "ok" : "FAILED");
++        if (result != EGL_TRUE) {
++            LOG_E("eglMakeCurrent(dpy=%p, draw=%p, read=%p, ctx=%p) failed with %s", dpy, draw, read, ctx,
++                  mg_egl_error_name(rearmBackendError()))
++        }
 +        // Only on success: a failed make-current leaves the previous context
 +        // current, so re-pointing the record would describe the wrong one.
 +        if (result == EGL_TRUE) mg_context_make_current(dpy, draw, read, ctx);
@@ -3792,7 +3821,7 @@ index c48b07d..1be0a11 100644
      }
  
      EGL_API EGLContext eglGetCurrentContext(void) {
-@@ -205,7 +821,26 @@ extern "C"
+@@ -205,7 +843,26 @@ extern "C"
      EGL_API EGLBoolean eglQueryContext(EGLDisplay dpy, EGLContext ctx, EGLint attribute, EGLint* value) {
          LOG_D("eglQueryContext, dpy: %p, ctx: %p, attribute: %d, value: %p", dpy, ctx, attribute, value);
          LOAD_EGL(eglQueryContext)
@@ -3820,7 +3849,7 @@ index c48b07d..1be0a11 100644
      }
  
      EGL_API EGLBoolean eglWaitGL(void) {
-@@ -222,16 +857,26 @@ extern "C"
+@@ -222,16 +879,26 @@ extern "C"
  
      EGL_API EGLBoolean eglSwapBuffers(EGLDisplay dpy, EGLSurface surface) {
          LOG_D("eglSwapBuffers, dpy: %p, surface: %p", dpy, surface);
@@ -3857,7 +3886,7 @@ index c48b07d..1be0a11 100644
      }
  
      EGL_API EGLBoolean eglCopyBuffers(EGLDisplay dpy, EGLSurface surface, EGLNativePixmapType target) {
-@@ -244,11 +889,187 @@ extern "C"
+@@ -244,11 +911,187 @@ extern "C"
          LOG_D("eglGetPlatformDisplay, platform: %d, native_display: %p, attrib_list: "
                "%p",
                platform, native_display, attrib_list);
@@ -3904,8 +3933,8 @@ index c48b07d..1be0a11 100644
 +              native_pixmap, attrib_list);
 +        LOAD_EGL_OR(eglCreatePlatformPixmapSurfaceEXT, setFrontendError(EGL_BAD_PARAMETER), EGL_NO_SURFACE)
 +        return egl_eglCreatePlatformPixmapSurfaceEXT(dpy, config, native_pixmap, attrib_list);
-+    }
-+
+     }
+ 
 +    // EGL 1.5 sync and image objects. Straight passthroughs -- there is no
 +    // desktop-versus-ES semantic difference to translate -- but they have to be
 +    // exported so eglGetProcAddress hands back this layer's symbol. Resolving
@@ -3939,8 +3968,8 @@ index c48b07d..1be0a11 100644
 +        LOG_D("eglWaitSync, dpy: %p, sync: %p", dpy, sync);
 +        LOAD_EGL_OR(eglWaitSync, setFrontendError(EGL_BAD_PARAMETER), EGL_FALSE)
 +        return egl_eglWaitSync(dpy, sync, flags);
-     }
- 
++    }
++
 +    EGL_API EGLImage eglCreateImage(EGLDisplay dpy, EGLContext ctx, EGLenum target, EGLClientBuffer buffer,
 +                                    const EGLAttrib* attrib_list) {
 +        LOG_D("eglCreateImage, dpy: %p, ctx: %p, target: %d", dpy, ctx, target);
@@ -8984,10 +9013,10 @@ index dd476c7..9e6e138 100644
      case GL_SETTINGS_MG: {
          if (global_settings.hide_mg_env_level >= HideMGEnvLevel::Level1) return GLES.glGetString(name);
 diff --git a/MobileGlues-cpp/gl/gl.cpp b/MobileGlues-cpp/gl/gl.cpp
-index 6a13885..49b76ca 100644
+index 6a13885..559d7c6 100644
 --- a/MobileGlues-cpp/gl/gl.cpp
 +++ b/MobileGlues-cpp/gl/gl.cpp
-@@ -14,13 +14,16 @@
+@@ -14,24 +14,61 @@
  #include "../config/settings.h"
  #include "mg.h"
  #include "framebuffer.h"
@@ -8998,15 +9027,15 @@ index 6a13885..49b76ca 100644
  
  #define DEBUG 0
  
- static GLclampd currentDepthValue;
- 
+-static GLclampd currentDepthValue;
+-
 -extern GLuint current_draw_fbo;
 -extern std::vector<framebuffer_t> framebuffers;
-+#include "framebuffer.h"
- 
+-
  void glClearDepth(GLclampd depth) {
      LOG()
-@@ -29,9 +32,48 @@ void glClearDepth(GLclampd depth) {
+-    currentDepthValue = depth;
+     GLES.glClearDepthf((float)depth);
      CHECK_GL_ERROR
  }
  
@@ -9058,7 +9087,7 @@ index 6a13885..49b76ca 100644
  
  static const GLfloat kFullScreenTri[3][2] = {{-1.0f, -1.0f}, {3.0f, -1.0f}, {-1.0f, 3.0f}};
  
-@@ -54,7 +96,8 @@ static const char* kDepthClearFS = R"glsl(
+@@ -54,7 +91,8 @@ static const char* kDepthClearFS = R"glsl(
  )glsl";
  
  void InitDepthClearCoreProfile() {
@@ -9068,7 +9097,7 @@ index 6a13885..49b76ca 100644
  
      auto compile = [&](GLenum type, const char* src) {
          GLuint s = GLES.glCreateShader(type);
-@@ -65,18 +108,18 @@ void InitDepthClearCoreProfile() {
+@@ -65,18 +103,18 @@ void InitDepthClearCoreProfile() {
      GLuint vs = compile(GL_VERTEX_SHADER, kDepthClearVS);
      GLuint fs = compile(GL_FRAGMENT_SHADER, kDepthClearFS);
  
@@ -9095,7 +9124,7 @@ index 6a13885..49b76ca 100644
      GLES.glBufferData(GL_ARRAY_BUFFER, sizeof(kFullScreenTri), kFullScreenTri, GL_STATIC_DRAW);
  
      GLES.glEnableVertexAttribArray(0);
-@@ -88,6 +131,7 @@ void InitDepthClearCoreProfile() {
+@@ -88,6 +126,7 @@ void InitDepthClearCoreProfile() {
  
  void DrawDepthClearTri() {
      InitDepthClearCoreProfile();
@@ -9103,7 +9132,7 @@ index 6a13885..49b76ca 100644
  
      GLboolean prevColorMask[4];
      GLES.glGetBooleanv(GL_COLOR_WRITEMASK, prevColorMask);
-@@ -100,8 +144,8 @@ void DrawDepthClearTri() {
+@@ -100,8 +139,8 @@ void DrawDepthClearTri() {
      GLES.glDepthMask(GL_TRUE);
      GLES.glDepthFunc(GL_ALWAYS);
  
@@ -9114,20 +9143,64 @@ index 6a13885..49b76ca 100644
      GLES.glDrawArrays(GL_TRIANGLES, 0, 3);
      GLES.glBindVertexArray(0);
      GLES.glUseProgram(0);
-@@ -120,7 +164,7 @@ void glClear(GLbitfield mask) {
+@@ -111,6 +150,20 @@ void DrawDepthClearTri() {
+     GLES.glColorMask(prevColorMask[0], prevColorMask[1], prevColorMask[2], prevColorMask[3]);
+ }
+ 
++static void commitDepthClear() {
++    // A partial clear makes ANGLE commit the deferred depth clear before
++    // Minecraft detaches the texture and reuses it for the first-person pass.
++    if (!GLES.glIsEnabled(GL_SCISSOR_TEST)) {
++        GLint box[4];
++        GLES.glGetIntegerv(GL_SCISSOR_BOX, box);
++        GLES.glEnable(GL_SCISSOR_TEST);
++        GLES.glScissor(0, 0, 1, 1);
++        GLES.glClear(GL_DEPTH_BUFFER_BIT);
++        GLES.glScissor(box[0], box[1], box[2], box[3]);
++        GLES.glDisable(GL_SCISSOR_TEST);
++    }
++}
++
+ void glClear(GLbitfield mask) {
+     LOG();
+     LOG_D("glClear, mask = 0x%x", mask);
+@@ -119,23 +172,20 @@ void glClear(GLbitfield mask) {
+ 
      CHECK_GL_ERROR_NO_INIT
  
-     if (global_settings.angle == AngleMode::Enabled && mask == GL_DEPTH_BUFFER_BIT &&
+-    if (global_settings.angle == AngleMode::Enabled && mask == GL_DEPTH_BUFFER_BIT &&
 -        std::fabs(currentDepthValue - 1.0f) <= 0.001f && framebuffers[current_draw_fbo].color_attachments_all_none) {
-+        std::fabs(currentDepthValue - 1.0f) <= 0.001f && mg_draw_framebuffer_all_none()) {
-         LOG_D("doing depth workaround")
-         if (global_settings.angle_depth_clear_fix_mode == AngleDepthClearFixMode::Mode1)
-             // Workaround for ANGLE depth-clear bug: if depth≈1.0, draw a fullscreen triangle at z=1.0 to force actual
-@@ -144,3 +188,4 @@ void glHint(GLenum target, GLenum mode) {
-     LOG()
-     LOG_D("glHint, target = %s, mode = %s", glEnumToString(target), glEnumToString(mode))
+-        LOG_D("doing depth workaround")
+-        if (global_settings.angle_depth_clear_fix_mode == AngleDepthClearFixMode::Mode1)
+-            // Workaround for ANGLE depth-clear bug: if depth≈1.0, draw a fullscreen triangle at z=1.0 to force actual
+-            // depth buffer write.
+-            DrawDepthClearTri();
+-        else if (global_settings.angle_depth_clear_fix_mode == AngleDepthClearFixMode::Mode2) {
+-            // Or just explicitly clear depth buffer and see what's happened
+-            const GLfloat clear_depth_value = 1.0f;
+-            GLES.glClearBufferfv(GL_DEPTH, 0, &clear_depth_value);
+-        }
+-        // Clear again
+-        GLES.glClear(mask);
+-    } else {
+-        GLES.glClear(mask);
++    const auto mode = global_settings.angle_depth_clear_fix_mode;
++    const bool workaround = mask == GL_DEPTH_BUFFER_BIT && global_settings.angle == AngleMode::Enabled &&
++                            mode != AngleDepthClearFixMode::Disabled && mg_draw_framebuffer_all_none();
++    bool partial = workaround && mode == AngleDepthClearFixMode::Automatic;
++    if (workaround && !partial) {
++        GLfloat depth;
++        GLES.glGetFloatv(GL_DEPTH_CLEAR_VALUE, &depth);
++        // The legacy triangle writes 1.0, not the reversed depth used by 26.4.
++        if (depth == 0.0f) partial = true;
++        else if (depth == 1.0f && mode == AngleDepthClearFixMode::Mode1) DrawDepthClearTri();
++        else if (depth == 1.0f && mode == AngleDepthClearFixMode::Mode2) GLES.glClearBufferfv(GL_DEPTH, 0, &depth);
+     }
++    GLES.glClear(mask);
++    if (partial) commitDepthClear();
+ 
+     CHECK_GL_ERROR_NO_INIT;
  }
-+
 diff --git a/MobileGlues-cpp/gl/gl_native.cpp b/MobileGlues-cpp/gl/gl_native.cpp
 index 35277ee..18f310c 100644
 --- a/MobileGlues-cpp/gl/gl_native.cpp
@@ -17944,7 +18017,7 @@ index 0000000..d694ba7
 +#endif // MOBILEGLUES_TRANSFER_H
 +
 diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
-index ebf7d52..f2f9397 100644
+index ebf7d52..193a9ce 100644
 --- a/MobileGlues-cpp/gles/loader.cpp
 +++ b/MobileGlues-cpp/gles/loader.cpp
 @@ -8,6 +8,7 @@
@@ -18018,7 +18091,7 @@ index ebf7d52..f2f9397 100644
              return lib;
          } else {
              LOG_E("LIBGL_GLES override failed: %s\n", dlerror())
-@@ -79,10 +127,22 @@ void* open_lib(const char** names, const char* override) {
+@@ -79,10 +127,36 @@ void* open_lib(const char** names, const char* override) {
  
  void load_libs() {
  #ifndef __APPLE__
@@ -18036,16 +18109,30 @@ index ebf7d52..f2f9397 100644
 +    // of the two it got. Probing the loaded image for an ANGLE symbol would not
 +    // answer it either: a device whose system driver *is* ANGLE would say yes.
 +    // Only the loader knows, so it reports.
-+    g_angle_in_use = false;
-+    gles = open_lib(gles3_lib, gles_override, &g_angle_in_use);
-+    egl = open_lib(egl_lib, egl_override, nullptr);
++    bool gles_from_angle = false;
++    bool egl_from_angle = false;
++    gles = open_lib(gles3_lib, gles_override, &gles_from_angle);
++    egl = open_lib(egl_lib, egl_override, &egl_from_angle);
++    if (gles_from_angle != egl_from_angle) {
++        // EGL contexts and GL calls must use the same driver.
++        LOG_E("ANGLE loaded only its %s half; using the system driver for both\n", gles_from_angle ? "GLES" : "EGL")
++        if (gles_from_angle) {
++            dlclose(gles);
++            gles = open_lib(gles3_lib, nullptr, nullptr);
++        } else {
++            dlclose(egl);
++            egl = open_lib(egl_lib, nullptr, nullptr);
++        }
++        gles_from_angle = false;
++    }
++    g_angle_in_use = gles_from_angle;
 +    if (want_angle && !g_angle_in_use) {
 +        LOG_E("ANGLE was requested but was not loaded; running on the system driver\n")
 +    }
  #else
      gles = (void*)(~(uintptr_t)0);
      egl = (void*)(~(uintptr_t)0);
-@@ -103,7 +163,9 @@ void set_hardware() {
+@@ -103,7 +177,9 @@ void set_hardware() {
  }
  
  void init_gl_state() {
@@ -18056,7 +18143,7 @@ index ebf7d52..f2f9397 100644
      set_gl_state_proxy_height(0);
      set_gl_state_proxy_width(0);
      set_gl_state_proxy_intformat(0);
-@@ -179,6 +241,18 @@ void InitGLESCapabilities() {
+@@ -179,6 +255,18 @@ void InitGLESCapabilities() {
                  g_gles_caps.GL_EXT_texture_query_lod = 1;
              } else if (strcmp(extension, "GL_EXT_draw_elements_base_vertex") == 0) {
                  g_gles_caps.GL_EXT_draw_elements_base_vertex = 1;
@@ -18075,7 +18162,7 @@ index ebf7d52..f2f9397 100644
              }
          } else {
              LOG_D("(nullptr)")
-@@ -186,11 +260,20 @@ void InitGLESCapabilities() {
+@@ -186,11 +274,20 @@ void InitGLESCapabilities() {
      }
  
      LOG_I("%sDetected GL_EXT_multi_draw_indirect!", g_gles_caps.GL_EXT_multi_draw_indirect ? "" : "Not ")
@@ -18096,7 +18183,7 @@ index ebf7d52..f2f9397 100644
      if (g_gles_caps.GL_EXT_disjoint_timer_query && global_settings.ext_timer_query) {
          AppendExtension("GL_ARB_timer_query");
          AppendExtension("GL_EXT_timer_query");
-@@ -618,3 +701,4 @@ void init_target_gles() {
+@@ -618,3 +715,4 @@ void init_target_gles() {
          }
      }
  }
@@ -22687,7 +22774,7 @@ index 0000000..54341db
 +    return 0;
 +}
 diff --git a/MobileGlues-cpp/version.h b/MobileGlues-cpp/version.h
-index 6e40f23..13588da 100644
+index 6e40f23..a0dd38e 100644
 --- a/MobileGlues-cpp/version.h
 +++ b/MobileGlues-cpp/version.h
 @@ -13,9 +13,9 @@
@@ -22699,7 +22786,7 @@ index 6e40f23..13588da 100644
 -#define REVISION 5
 +#define MAJOR 2
 +#define MINOR 0
-+#define REVISION 0
++#define REVISION 1
  #define PATCH 0
  
  #define VERSION_TYPE VERSION_RELEASE

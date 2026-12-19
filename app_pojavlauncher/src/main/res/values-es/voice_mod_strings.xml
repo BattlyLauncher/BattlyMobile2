@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battlyworlds_voice_game_microphone">Un mod del juego está usando el micrófono. Cierra su micrófono para usar el chat de voz de Battly Worlds.</string>
+</resources>

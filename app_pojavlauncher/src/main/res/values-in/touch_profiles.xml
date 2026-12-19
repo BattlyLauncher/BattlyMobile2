@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">Profil kontrol</string>
+    <string name="touch_profiles_desc">Pilih tata letak bawaan atau simpan salinan.</string>
+    <string name="touch_profiles_session">Ganti kontrol untuk sesi ini.</string>
+    <string name="touch_profile_copy">Simpan sebagai profil baru</string>
+    <string name="touch_profile_unsaved">Simpan perubahan sebelum beralih profil?</string>
+    <string name="touch_profile_discard">Buang</string>
+</resources>

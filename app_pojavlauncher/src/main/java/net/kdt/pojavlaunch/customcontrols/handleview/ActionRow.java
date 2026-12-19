@@ -1,30 +1,28 @@
 package net.kdt.pojavlaunch.customcontrols.handleview;
 
-import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
+import static net.kdt.pojavlaunch.utils.LauncherUi.dp;
 
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.Button;
 import android.widget.LinearLayout;
+
+import androidx.appcompat.widget.TooltipCompat;
 
 import androidx.annotation.Nullable;
 import androidx.core.math.MathUtils;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 /**
  * Layout floating around a Control Button, displaying contextual actions
  */
 public class ActionRow extends LinearLayout {
-
-    public static final int SIDE_LEFT = 0x0;
-    public static final int SIDE_TOP = 0x1;
-    public static final int SIDE_RIGHT = 0x2;
-    public static final int SIDE_BOTTOM = 0x3;
-    public static final int SIDE_AUTO = 0x4;
 
     public ActionRow(Context context) {
         super(context); init();
@@ -47,29 +45,40 @@ public class ActionRow extends LinearLayout {
     };
     private final ActionButtonInterface[] actionButtons = new ActionButtonInterface[3];
     private View mFollowedView = null;
-    private final int mSide = SIDE_AUTO;
+    private View hiddenDrawerButton;
 
     /** Add action buttons and configure them */
     private void init(){
         setTranslationZ(11);
         setVisibility(GONE);
         setOrientation(HORIZONTAL);
-        setLayoutParams(new LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                getResources().getDimensionPixelOffset(R.dimen._40sdp)
-        ));
+        setLayoutParams(new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+        setBackgroundResource(R.drawable.bg_battly_popup);
+        int inset = dp(getContext(), 3);
+        setPadding(inset, inset, inset, inset);
 
         actionButtons[0] = new DeleteButton(getContext());
         actionButtons[1] = new CloneButton(getContext());
         actionButtons[2] = new AddSubButton(getContext());
 
-        // This is not pretty code, don't do this.
-        for(ActionButtonInterface buttonInterface: actionButtons){
-            View button = ((View)(buttonInterface));
-            addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1F));
+        int[] icons = {R.drawable.ic_delete_compact, R.drawable.ic_battly_copy_line, R.drawable.bui_plus_line};
+        for (int i = 0; i < actionButtons.length; i++) {
+            Button button = (Button) actionButtons[i];
+            button.setContentDescription(button.getText());
+            TooltipCompat.setTooltipText(button, button.getText());
+            button.setText(null);
+            button.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33ffffff), null,
+                    LauncherUi.shape(getContext(), 0xffffffff, 0, 6)));
+            button.setBackgroundTintList(null);
+            button.setCompoundDrawablePadding(0);
+            button.setPadding(dp(getContext(), 11), 0, dp(getContext(), 11), 0);
+            button.setCompoundDrawablesRelative(LauncherUi.icon(getContext(), icons[i], 20,
+                    i == 0 ? 0xffff8c95 : LauncherUi.MINT), null, null, null);
+            int size = dp(getContext(), 42);
+            addView(button, new LayoutParams(size, size));
         }
-
-        setElevation(5F);
+        setElevation(dp(getContext(), 4));
     }
 
     public void setFollowedButton(ControlInterface controlInterface){
@@ -81,62 +90,46 @@ public class ActionRow extends LinearLayout {
             ((View)(buttonInterface)).setVisibility(buttonInterface.shouldBeVisible() ? VISIBLE : GONE);
         }
 
+        if (controlInterface == null) {
+            hide();
+            return;
+        }
+        // The drawer handle is a sibling above the editor, including its color picker.
+        View drawer = getRootView().findViewById(R.id.drawer_button);
+        if (drawer != null && drawer.getVisibility() == VISIBLE) {
+            hiddenDrawerButton = drawer;
+            drawer.setVisibility(INVISIBLE);
+        }
         setVisibility(VISIBLE);
         mFollowedView = (View) controlInterface;
-        if(mFollowedView != null)
-            mFollowedView.getViewTreeObserver().addOnPreDrawListener(mFollowedViewListener);
-    }
-
-    private float getXPosition(int side){
-        if(side == SIDE_LEFT){
-            return mFollowedView.getX() - getWidth();
-        }else if(side == SIDE_RIGHT){
-            return mFollowedView.getX() + mFollowedView.getWidth();
-        }else{
-            return mFollowedView.getX() + mFollowedView.getWidth()/2f - getWidth()/2f;
-        }
-    }
-
-    private float getYPosition(int side){
-        if(side == SIDE_TOP){
-            return mFollowedView.getY() - getHeight();
-        } else if(side == SIDE_BOTTOM){
-            return mFollowedView.getY() + mFollowedView.getHeight();
-        }else{
-            return mFollowedView.getY() + mFollowedView.getHeight()/2f - getHeight()/2f;
-        }
+        mFollowedView.getViewTreeObserver().addOnPreDrawListener(mFollowedViewListener);
     }
 
     private void setNewPosition(){
         if(mFollowedView == null) return;
-        int side = pickSide();
-
-        setX(MathUtils.clamp(getXPosition(side), 0, currentDisplayMetrics.widthPixels - getWidth()));
-        setY(getYPosition(side));
+        ViewGroup parent = (ViewGroup) getParent();
+        if (parent == null) return;
+        int inset = dp(getContext(), 5);
+        float x = mFollowedView.getX() + (mFollowedView.getWidth() - getWidth()) / 2f;
+        float top = mFollowedView.getY() - getHeight() - inset;
+        float y = top < inset ? mFollowedView.getY() + mFollowedView.getHeight() + inset : top;
+        setX(MathUtils.clamp(x, inset, Math.max(inset, parent.getWidth() - getWidth() - inset)));
+        setY(MathUtils.clamp(y, inset, Math.max(inset, parent.getHeight() - getHeight() - inset)));
     }
 
-    private int pickSide(){
-        if(mFollowedView == null) return mSide; //Value should not matter
-
-        if(mSide != SIDE_AUTO) return mSide;
-        //TODO improve the "algo"
-        ViewGroup parent = ((ViewGroup) mFollowedView.getParent());
-        if(parent == null) return mSide;//Value should not matter
-
-        int side = SIDE_TOP;
-        float futurePos = getYPosition(side);
-        if(futurePos + getHeight() > (parent.getHeight() + getHeight()/2f)){
-            side = SIDE_TOP;
-        }else if (futurePos < -getHeight()/2f){
-            side = SIDE_BOTTOM;
-        }
-
-        return side;
+    @Override protected void onDetachedFromWindow() {
+        hide();
+        super.onDetachedFromWindow();
     }
 
     public void hide(){
         if(mFollowedView != null)
             mFollowedView.getViewTreeObserver().removeOnPreDrawListener(mFollowedViewListener);
+        mFollowedView = null;
+        if (hiddenDrawerButton != null) {
+            if (hiddenDrawerButton.getVisibility() == INVISIBLE) hiddenDrawerButton.setVisibility(VISIBLE);
+            hiddenDrawerButton = null;
+        }
         setVisibility(GONE);
     }
 }

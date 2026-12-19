@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">prenumeratorių</string>
+    <string name="creator_approx">Apytikslis skaičius %1$s</string>
+    <string name="creator_youtube_update">YouTube · Apytikslis skaičius · %1$s</string>
+    <string name="creator_unavailable">Nepavyko atidaryti YouTube šiame įrenginyje.</string>
+</resources>

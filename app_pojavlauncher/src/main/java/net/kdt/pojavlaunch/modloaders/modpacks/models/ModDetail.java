@@ -8,6 +8,7 @@ import java.util.Arrays;
 public class ModDetail extends ModItem {
     /* A cheap way to map from the front facing name to the underlying id */
     public String[] versionNames;
+    public String[] versionIds;
     public String [] mcVersionNames;
     public String[][] versionGameVersions;
     public String[] versionUrls;

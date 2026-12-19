@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">Perfis de controles</string>
+    <string name="touch_profiles_desc">Escolha o layout padrão ou salve uma cópia.</string>
+    <string name="touch_profiles_session">Mude os controles para esta partida.</string>
+    <string name="touch_profile_copy">Salvar como novo perfil</string>
+    <string name="touch_profile_unsaved">Salvar alterações antes de trocar de perfil?</string>
+    <string name="touch_profile_discard">Descartar</string>
+</resources>

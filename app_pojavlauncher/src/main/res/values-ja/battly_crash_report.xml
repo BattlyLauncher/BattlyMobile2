@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatal_report_saved">クラッシュレポートの保存先：%1$s</string>
+    <string name="fatal_report_storage">クラッシュレポートを保存するには、Battly にストレージへのアクセスを許可してください。</string>
+    <string name="fatal_report_missing_trace">スタックトレースがありません。</string>
+</resources>

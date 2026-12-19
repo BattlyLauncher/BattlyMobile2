@@ -1,0 +1,13 @@
+<resources>
+    <item name="horizon_controls" type="id" />
+    <string name="horizon_title" translatable="false">Horizon</string>
+    <string name="horizon_version" translatable="false">Horizon 26.3</string>
+    <string name="horizon_desc">Native engine · Experimental</string>
+    <string name="horizon_compatibility">Experimental Android engine. Fabric and Forge mods are not supported. Gamepad support is incomplete.</string>
+    <string name="horizon_unavailable">This build or Android device cannot run Horizon.</string>
+    <style name="BattlyHorizonTheme" parent="BattlyBaseTheme">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

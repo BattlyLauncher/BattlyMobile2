@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">Beranda</string>
+    <string name="bui_instances">Instans</string>
+    <string name="bui_controls">Kontrol</string>
+    <string name="bui_appearance">Tampilan</string>
+    <string name="bui_skins">Skin dan jubah</string>
+    <string name="bui_news">Berita</string>
+    <string name="bui_selected">Instans terpilih</string>
+    <string name="bui_installed">Terpasang</string>
+    <string name="bui_textures">Tekstur</string>
+    <string name="bui_filters">Filter</string>
+    <string name="bui_popular">Populer</string>
+    <string name="bui_recent">Terbaru</string>
+    <string name="bui_search_settings">Cari pengaturan</string>
+    <string name="bui_video">Video</string>
+    <string name="bui_java">Java dan memori</string>
+    <string name="bui_general">Umum</string>
+    <string name="bui_settings">Pengaturan</string>
+    <string name="bui_reset">Reset pengaturan video?</string>
+    <string name="bui_files">Berkas</string>
+    <string name="bui_import">Impor mod</string>
+    <string name="bui_friends">Main bersama teman</string>
+    <string name="bui_resolution">Skala resolusi</string>
+    <string name="bui_sustained">Performa berkelanjutan</string>
+    <string name="bui_advanced">Pengaturan lanjutan</string>
+    <string name="bui_empty">Instans belum dipilih</string>
+    <string name="bui_renderer">Perender</string>
+    <string name="bui_search">Cari</string>
+    <string name="bui_downloads">Unduhan</string>
+
+    <string name="bui_maintenance">Pemeliharaan</string>
+    <string name="bui_no_results">Tidak ada pengaturan yang cocok</string>
+</resources>

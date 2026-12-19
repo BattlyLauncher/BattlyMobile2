@@ -116,12 +116,18 @@
     <string name="battly_plus_api_error">Battly+ kon nie aan die API koppel nie. HTTP %1$d.</string>
     <string name="battly_plus_app_icon_applied">Battly-ikoon opgedateer.</string>
     <string name="battly_plus_app_icon_choose">Gebruik ikoon</string>
-    <string name="battly_plus_app_icon_custom_1">Battly ikoon 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly ikoon 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly ikoon 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly ikoon 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly ikoon 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly ikoon 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koraal</string>
+    <string name="battly_plus_app_icon_custom_2">Munt</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Pêrel</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamant</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametis</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Herbegin Battly om die taal te verander.</string>
     <string name="battly_plus_app_icon_default">Klassieke Battly</string>
     <string name="battly_plus_app_icon_desc">Met Battly+ kan jy die ikoon kies wat in Android-lanseerder gewys word. Die verandering word onmiddellik toegepas.</string>
     <string name="battly_plus_app_icon_selected">Gekies</string>
@@ -261,7 +267,7 @@
     <string name="battlyworlds_friend_request_message">Stuur \'n vriendskapsversoek na %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Vriendversoek gestuur aan %1$s.</string>
     <string name="battlyworlds_friend_request_title">Stuur vriendskapsversoek</string>
-    <string name="battlyworlds_guest_connected_simple">Maak Multiplayer oop en sluit aan by BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Maak Multiplayer oop en sluit aan by BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">As die bediener nie verskyn nie, wag \'n paar sekondes en verfris Multiplayer.</string>
     <string name="battlyworlds_guest_url">Rugsteunadres: %1$s</string>
     <string name="battlyworlds_host">Gasheer</string>
@@ -287,7 +293,7 @@
     <string name="battlyworlds_join">Sluit aan</string>
     <string name="battlyworlds_join_hint">Nooi kode</string>
     <string name="battlyworlds_join_status_preparing">Berei tans die private LAN-verbinding voor...</string>
-    <string name="battlyworlds_join_status_ready">Gekoppel. Sluit in Multiplayer aan by die BattlyWorlds Lobby LAN-bediener.</string>
+    <string name="battlyworlds_join_status_ready">Gekoppel. Sluit in Multiplayer aan by die BattlyWorlds LAN-bediener.</string>
     <string name="battlyworlds_join_status_title">Sluit aan by BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Nooi</string>
     <string name="battlyworlds_lan_prompt_message">Gebruik BattlyWorlds om vriende te nooi sonder om jou netwerk te deel.</string>
@@ -297,8 +303,8 @@
     <string name="battlyworlds_logs_live">Lewendige logs</string>
     <string name="battlyworlds_logs_saved">Gestoor as %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Soek logs</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta-metadata nie beskikbaar nie</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN-metadata nie beskikbaar nie</string>
     <string name="battlyworlds_mode_guest">Gas</string>
     <string name="battlyworlds_mode_host">Gasheer</string>
     <string name="battlyworlds_nothing_to_copy">Daar is nog geen uitnodigingskode of adres om te kopieer nie.</string>
@@ -318,7 +324,7 @@
     <string name="battlyworlds_short_code_failed">Kon nie die kort uitnodigingkode skep nie.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds fouttipe %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Koppel tans om te nooi …</string>
-    <string name="battlyworlds_state_guest_ok">Gekoppel. Gebruik Multiplayer en sluit aan by Terracotta Lobby. Rugsteun: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Gekoppel. Gebruik Multiplayer en sluit aan by BattlyWorlds. Rugsteun: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Begin tans virtuele LAN...</string>
     <string name="battlyworlds_state_host_ok">Gereed. Uitnodigingskode: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Op soek na die LAN wêreld. Maak jou wêreld oop vir LAN in Minecraft.</string>
@@ -331,7 +337,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds sal gedeaktiveer bly totdat Google VPNService toegang verleen. Die kode is steeds ingesluit, maar die kenmerk kan nie nou begin nie.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds is tydelik gedeaktiveer.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds tydelik gedeaktiveer</string>
-    <string name="battlyworlds_tip">Gasheer eers, maak dan die wêreld oop vir LAN. Gaste moet aansluit by die Terracotta Lobby-bediener in Multiplayer.</string>
+    <string name="battlyworlds_tip">Gasheer eers, maak dan die wêreld oop vir LAN. Gaste moet aansluit by die BattlyWorlds-bediener in Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Hou \'n kamer aan of sluit aan met \'n kode. Battly hanteer die virtuele LAN in die agtergrond.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds benodig VPN-toestemming om die virtuele LAN te skep.</string>
@@ -389,7 +395,7 @@
     <string name="credits_primary_development">Hoofontwikkeling</string>
     <string name="credits_section_title">Krediete</string>
     <string name="credits_unaffiliated">Hierdie toepassing is nie geaffilieer met Minecraft, Mojang of Microsoft nie.</string>
-    <string name="credits_version">Weergawe 2.2.9</string>
+    <string name="credits_version">Weergawe 2.4.0</string>
     <string name="ctrl_applied_success">Beheer "%1$s" is suksesvol toegepas.</string>
     <string name="ctrl_apply_btn">Pas beheer toe</string>
     <string name="ctrl_apply_msg">Laai "%1$s" af en pas dit toe as jou beheeruitleg?</string>
@@ -584,7 +590,7 @@
     <string name="java_runtime_download_progress">Laai tans af Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Installeer Java 8</string>
     <string name="java_runtime_download_waiting">Berei tans Java 8 aflaai voor...</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launcher gebaseer op PojavLauncher en Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Krediete&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -595,11 +601,11 @@
         • GNU GPLv3 en derdeparty-komponente ingesluit by die projek.&lt;br/&gt;
         • OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j en meer onder hul oorspronklike lisensies.&lt;br/&gt;&lt;br/&gt;
         Hierdie toepassing is nie geaffilieer met Minecraft, Mojang of Microsoft nie.</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">Laai af</string>
     <string name="launcher_download_modpack">Voer modpack in</string>
     <string name="launcher_execute">Speel</string>
-    <string name="launcher_mobile_badge">Selfoon 2.2.9</string>
+    <string name="launcher_mobile_badge">Selfoon 2.4.0</string>
     <string name="launcher_nav_back">Gaan terug</string>
     <string name="launcher_nav_home">Keer terug huis toe</string>
     <string name="launcher_nav_workspace">Battly Werkspasie</string>
@@ -1033,11 +1039,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Stel gasheer met Battly Worlds voor nadat \'n wêreld oopgemaak is vir LAN</string>
     <string name="battlyworlds_auto_lan_title">Bespeur LAN-wêrelde outomaties</string>
-    <string name="battlyworlds_close_on_exit_summary">Ontkoppel Terracotta en verval die aktiewe kamer wanneer die speletjie sluit</string>
+    <string name="battlyworlds_close_on_exit_summary">Ontkoppel Battly Worlds en verval die aktiewe kamer wanneer die speletjie sluit</string>
     <string name="battlyworlds_close_on_exit_title">Maak kamer toe wanneer jy Minecraft verlaat</string>
     <string name="battlyworlds_connection_alerts_summary">Wys kennisgewings wanneer die virtuele LAN-verbinding verander</string>
     <string name="battlyworlds_connection_alerts_title">Verbindingwaarskuwings</string>
-    <string name="battlyworlds_connection_status_summary">Node: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Node: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Verbindingstatus</string>
     <string name="battlyworlds_connection_test_failed">Kon nie %1$s bereik nie\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Nodus: %1$s\nLatency: %2$d ms\n%3$s</string>
@@ -1047,7 +1053,7 @@
     <string name="battlyworlds_default_visibility_summary">Kies of nuwe kamers privaat of publiek begin</string>
     <string name="battlyworlds_default_visibility_title">Verstek kamer</string>
     <string name="battlyworlds_diagnostics_empty">Geen Battly Worlds logs is nog beskikbaar nie.</string>
-    <string name="battlyworlds_diagnostics_summary">Maak Terracotta-logboeke oop, soek en deel dit</string>
+    <string name="battlyworlds_diagnostics_summary">Maak Battly Worlds-logboeke oop, soek en deel dit</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds diagnostiek</string>
     <string name="battlyworlds_duration_hours">%1$d ure</string>
     <string name="battlyworlds_duration_summary">%1$d ure gekies · rekeninglimiet: %2$d ure</string>
@@ -1112,7 +1118,7 @@
     <string name="customctrl_voice_microphone_off">MIC AF</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO AF</string>
-    <string name="battlyworlds_member_joined">Aangesluit by die Battly Worlds-kamer</string>
+    <string name="battlyworlds_member_joined">Het by die kamer aangesluit</string>
     <string name="battlyworlds_voice_title">Stemklets</string>
     <string name="battlyworlds_voice_description">Praat met mense in hierdie Battly Worlds-kamer. Oudio word direk tussen deelnemers gestuur.</string>
     <string name="battlyworlds_voice_join">Sluit aan by stem</string>
@@ -1190,7 +1196,7 @@
     <string name="world_install_button">Installeer wêreld</string>
     <string name="world_install_success">%1$s in hierdie geval geïnstalleer</string>
 
-    <string name="battly_whats_new_transition_desc">Jou gevalle bly in plek. Magtig betroubare eksterne inproppe in Instellings voordat u dit gebruik.</string>
+    <string name="battly_whats_new_transition_desc">Jou gevalle en instellings bly in plek.</string>
     <string name="download_action_import_mods_title">Voer eksterne mods in</string>
     <string name="download_action_import_mods_subtitle">Kies een of meer `.jar`-lêers en voeg dit by die geselekteerde instansie.</string>
     <string name="library_installed_show_more">Wys %1$d meer</string>
@@ -1200,20 +1206,20 @@
     <string name="library_import_mods_success">%1$d mods in %2$s ingevoer.</string>
     <string name="library_import_mods_partial">Ingevoerde %1$d mods in %2$s · %3$d lêers kon nie ingevoer word nie.</string>
     <string name="library_import_mods_error">Die geselekteerde mods kon nie ingevoer word nie.</string>
-    <string name="battly_whats_new_action_start">Verken 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Aanmelding-reaksies moet ooreenstem met \'n hangende versoek, verval na \'n kort tydjie en kan slegs een keer aanvaar word.</string>
-    <string name="battly_whats_new_compatibility_title">Veiliger Discord-aanmelding</string>
-    <string name="battly_whats_new_controllers_desc">Deur een vouer te deel, laat dit nie meer toegang tot ander vouers buite die toestemming wat jy verleen het nie.</string>
-    <string name="battly_whats_new_controllers_title">Beskermde lêerdeling</string>
-    <string name="battly_whats_new_desc">Veiliger modpack-installasie, lêerdeling en eksterne inpropmagtiging.</string>
-    <string name="battly_whats_new_instances_desc">Argiefinhoud en afgelaaide lêers bly binne hul toegewysde instansie, sonder om ander instansies te wysig.</string>
-    <string name="battly_whats_new_instances_title">Beskermde modpack installasie</string>
-    <string name="battly_whats_new_recovery_desc">Gebruiksanalise word geaktiveer wanneer Battly begin, behalwe in die aflynmodus. Vrystellingsnotas en inpropboodskappe is vertaal.</string>
-    <string name="battly_whats_new_recovery_title">Statistiek en vertalings</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 is gereed</string>
-    <string name="battly_whats_new_worlds_desc">Eksterne inproppe benodig magtiging voor gebruik. Voorheen geïnstalleerde inproppe moet weer een keer gemagtig word.</string>
-    <string name="battly_whats_new_worlds_title">Jou inproptoestemmings</string>
+    <string name="battly_whats_new_action_start">Verken die opdatering</string>
+    <string name="battly_whats_new_workspace_desc">Filtreer volgens weergawe en modlaaier of voer mods, wêrelde, skadu-effekte, teksture en datapakke in. Met Battly+ kan jy installasies in die tou sit.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Bekyk uitlegte in die Marketplace en wissel PvP-profiele terwyl jy speel. Die sleutelbord, muis, beheerder en Horizon se raakkontroles reageer beter.</string>
+    <string name="battly_whats_new_controllers_title">Kontroles vir elke spel</string>
+    <string name="battly_whats_new_desc">Verken die nuwe tuisskerm en kieslyste. Kies ’n voorkoms in die Marketplace, stel ’n 3D-houding in en soek instellings volgens naam.</string>
+    <string name="battly_whats_new_replay_desc">Stoor die laaste paar sekondes van die spel as ’n snit via die sykieslys. Poseer saam met ’n vriend in Studio en neem ’n foto van julle twee.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Poseer saam met ’n vriend in Studio en neem ’n foto van julle twee.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 is gereed</string>
+    <string name="battly_whats_new_worlds_desc">Deel jou wêreld se mods en teksture sonder om jou vriende se spelinstansies te verander. Speel jy met Microsoft? Koppel jou Battly-rekening.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly velle en kappe</string>
     <string name="battly_appearance_subtitle">Voorbeskou en bestuur jou volledige Minecraft-voorkoms vanaf Mobile.</string>
     <string name="battly_capes_title">Battly kappe</string>
@@ -1239,8 +1245,8 @@
     <string name="native_plugins_bundled_category">Android afhanklikhede ingesluit by Battly</string>
     <string name="native_plugins_bundled_ready">Weergawe %1$s · Gereed</string>
 
-    <string name="battly_whats_new_native_title">Inheemse afhanklikhede bly beskikbaar</string>
-    <string name="battly_whats_new_native_desc">Ingeboude biblioteke werk outomaties. Toestemmings vir eksterne inproppe is gekoppel aan die APK-ondertekeningidentiteit.</string>
+    <string name="battly_whats_new_native_title">Meer versoenbare modpakke</string>
+    <string name="battly_whats_new_native_desc">Ons het foute reggestel wanneer jy Pixelmon installeer, Better MC laai of wêrelde in Horror OneBlock betree.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Daaglikse aktiwiteit · Selfoon</string>

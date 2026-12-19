@@ -30,6 +30,10 @@ public class SelectAuthFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        com.bumptech.glide.Glide.with(this).load(R.drawable.bg_battly_custom_02)
+                .into((android.widget.ImageView) view.findViewById(R.id.bui_account_cover));
+        com.bumptech.glide.Glide.with(this).load(R.drawable.bui_skins)
+                .into((android.widget.ImageView) view.findViewById(R.id.bui_account_skins));
         Button mBattlyButton = view.findViewById(R.id.button_battly_authentication);
         Button mMicrosoftButton = view.findViewById(R.id.button_microsoft_authentication);
         Button mLocalButton = view.findViewById(R.id.button_local_authentication);
@@ -58,7 +62,8 @@ public class SelectAuthFragment extends Fragment {
                             requireContext().getResources().getDisplayMetrics()));
         }
 
-        Drawable localIcon = loadScaledIcon(R.drawable.ic_menu_home, iconSizePx);
+        Drawable localIcon = net.kdt.pojavlaunch.utils.LauncherUi.icon(requireContext(), R.drawable.bui_house,
+                20, net.kdt.pojavlaunch.utils.LauncherUi.MINT);
         if (localIcon != null) {
             mLocalButton.setCompoundDrawablesRelative(null, null, localIcon, null);
             mLocalButton.setCompoundDrawablePadding(

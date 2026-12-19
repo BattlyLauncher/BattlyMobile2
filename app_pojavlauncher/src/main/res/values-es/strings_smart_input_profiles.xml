@@ -1,0 +1,13 @@
+<resources>
+    <string name="smart_input_profiles_title">Perfiles de control inteligentes</string>
+    <string name="smart_input_profiles_off">Desactivados. Elige los controles y la sensibilidad de la cámara para cada dispositivo.</string>
+    <string name="smart_input_profiles_on">Battly cambia los controles mientras juegas.</string>
+    <string name="smart_input_profiles_switch">Cambiar automáticamente</string>
+    <string name="smart_input_profiles_touch">Pantalla táctil</string>
+    <string name="smart_input_profiles_desktop">Teclado y ratón</string>
+    <string name="smart_input_profiles_pad">Mando</string>
+    <string name="smart_input_profiles_session">Controles de la sesión</string>
+    <string name="smart_input_profiles_missing">%1$s (no disponible)</string>
+    <string name="smart_input_profiles_default_gain">Sensibilidad: ajuste actual</string>
+    <string name="smart_input_profiles_gain">Sensibilidad: %1$d%%</string>
+</resources>

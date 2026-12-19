@@ -3,6 +3,8 @@ package net.kdt.pojavlaunch.battlysocial;
 import android.content.Context;
 
 import net.kdt.pojavlaunch.BuildConfig;
+import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.utils.LocaleUtils;
 import net.kdt.pojavlaunch.utils.BattlyPlusManager;
 
 import org.json.JSONArray;
@@ -339,7 +341,7 @@ public final class BattlySocialApi {
     }
 
     public static String usageAccountToken(Context context) {
-        return usageAccountTokenFor(net.kdt.pojavlaunch.PojavProfile.getCurrentProfileContent(context, null));
+        return usageAccountTokenFor(net.kdt.pojavlaunch.PojavProfile.serviceProfile(context));
     }
 
     static String usageAccountTokenFor(net.kdt.pojavlaunch.value.MinecraftAccount account) {
@@ -392,12 +394,13 @@ public final class BattlySocialApi {
     private static JSONObject request(Context context, String method, String path, JSONObject payload, String token)
             throws IOException, JSONException {
         if (token == null || token.trim().isEmpty()) {
-            throw new IOException("Inicia sesión con tu cuenta de Battly");
+            throw new IOException(context.getString(R.string.api_social_login));
         }
         HttpURLConnection connection = (HttpURLConnection) new URL(API_BASE + path).openConnection();
         connection.setRequestMethod(method);
         connection.setRequestProperty("Authorization", "Bearer " + token);
         connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("Accept-Language", LocaleUtils.getCurrentLocale(context).toLanguageTag());
         connection.setConnectTimeout(12000);
         connection.setReadTimeout(15000);
         if (payload != null) {
@@ -410,7 +413,7 @@ public final class BattlySocialApi {
         String body = readFully(stream);
         connection.disconnect();
         if (body == null || !body.trim().startsWith("{")) {
-            throw new IOException("La API de Battly Social devolvió una respuesta no válida");
+            throw new IOException(context.getString(R.string.api_social_response));
         }
         JSONObject json = new JSONObject(body);
         int status = json.optInt("status", code >= 400 ? code : 200);

@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">Mod untuk Minecraft versi lama</string>
+    <string name="workspace_search_id_hint">Cari berdasarkan nama, tautan proyek, atau ID</string>
+    <string name="game_guest_directory_error">Gagal membuat folder tamu Battly Worlds.</string>
+    <string name="game_settings_handle">Tombol pengaturan dalam game</string>
+    <string name="game_settings_handle_show">Tampilkan tombol mengambang</string>
+    <string name="game_settings_handle_hide">Sembunyikan tombol mengambang</string>
+    <string name="game_settings_handle_reset">Kembalikan ke posisi awal</string>
+    <string name="game_settings_handle_recover">Usap dari tepi kanan ke arah dalam untuk membuka pengaturan.</string>
+    <string name="mouse_menu_speed">Kecepatan mouse di menu</string>
+    <string name="mouse_menu_speed_summary">Nilai 0 mempertahankan cara kerja mouse saat ini. Nilai lain menggunakan kursor game di menu tanpa mengubah sensitivitas kamera.</string>
+    <string name="community_whats_new_intro">Pembaruan untuk Battly Worlds, pencarian konten, dan kontrol dalam game.</string>
+    <string name="community_whats_new_worlds">Saat kamu membuka undangan dari peluncur, Minecraft menggunakan folder tamu terpisah. Instans yang kamu pilih tidak berubah.</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">Cari proyek berdasarkan ID atau tempel tautan Modrinth atau CurseForge.</string>
+    <string name="community_whats_new_controls_title">Keyboard dan mouse</string>
+    <string name="community_whats_new_controls">Teks yang kamu ketik muncul di atas keyboard. Kamu bisa memindahkan atau menyembunyikan tombol pengaturan dan mengatur kecepatan mouse di menu secara terpisah.</string>
+    <string name="community_whats_new_ornithe">Pasang loader Ornithe untuk Minecraft versi lama dari layar pemilihan versi.</string>
+    <string name="community_whats_new_java_title">Unduhan Java</string>
+    <string name="community_whats_new_java">Saat GitHub tidak tersedia, Battly bisa mengunduh Java dari servernya sendiri.</string>
+    <string name="community_whats_new_start">Lihat pembaruan</string>
+</resources>

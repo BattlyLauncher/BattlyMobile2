@@ -18,6 +18,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.CustomSeekBarPreference;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.customcontrols.mouse.GameCursorManager;
+import net.kdt.pojavlaunch.customcontrols.SmartProfileDialog;
 
 import java.io.IOException;
 
@@ -42,6 +43,8 @@ public class LauncherPreferenceControlFragment extends LauncherPreferenceFragmen
 
         //Triggers a write for some reason which resets the value
         addPreferencesFromResource(R.xml.pref_control);
+        requirePreference(LauncherPreferences.REPLAY_AUTO).setVisible(android.os.Build.VERSION.SDK_INT >= 24);
+        SmartProfileDialog.bind(requirePreference("battlySmartInputProfiles"));
 
         CustomSeekBarPreference seek2 = requirePreference("timeLongPressTrigger",
                 CustomSeekBarPreference.class);

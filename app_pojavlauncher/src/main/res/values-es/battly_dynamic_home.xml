@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battly_dynamic_home_title">Inicio dinámico</string>
+    <string name="battly_dynamic_home_schedule">El paisaje cambia a las 6:00, 9:00, 18:00 y 21:00, según la hora local.</string>
+    <string name="battly_dynamic_home_clear">Sin efecto</string>
+    <string name="battly_dynamic_home_rain">Lluvia</string>
+    <string name="battly_dynamic_home_snow">Nieve</string>
+    <string name="battly_dynamic_home_holidays">Halloween en octubre y Navidad en diciembre</string>
+</resources>

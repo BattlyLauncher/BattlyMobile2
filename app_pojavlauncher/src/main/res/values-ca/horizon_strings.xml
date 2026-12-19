@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Motor natiu · Experimental</string>
+    <string name="horizon_compatibility">Motor experimental Android. Els mods Fabric i Forge no són compatibles. El suport del gamepad està incomplet.</string>
+    <string name="horizon_unavailable">Aquesta versió o dispositiu Android no pot executar Horizon.</string>
+</resources>

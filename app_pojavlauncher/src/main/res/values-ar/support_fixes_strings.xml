@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">تعديلات العرض غير متوافقة</string>
+    <string name="render_mod_conflict_message">يستبدل Sodium وVulkanMod نفس رمز العرض Minecraft ولا يمكن تشغيلهما معًا. قم بتعطيل VulkanMod للاحتفاظ بـ Sodium وإضافاته. سيتم الاحتفاظ بملفه حتى تتمكن من تمكينه مرة أخرى لاحقًا. هذا ليس جهاز عرض Vulkan الخاص بالمشغل.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">סגנון</string>
+    <string name="control_style_all">החלה על הכול</string>
+    <string name="control_style_accent">צבע הדגשה</string>
+</resources>

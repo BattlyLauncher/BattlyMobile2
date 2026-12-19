@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Nekompatibilné režimy vykresľovania</string>
+    <string name="render_mod_conflict_message">Sodium a VulkanMod nahrádzajú rovnaký kód vykresľovania Minecraft a nemožno ich spustiť spoločne. Ak chcete zachovať Sodium a jeho doplnky, vypnite VulkanMod. Jeho súbor bude uložený, aby ste ho neskôr mohli znova povoliť. Toto nie je renderer Vulkan spúšťača.</string>
+</resources>

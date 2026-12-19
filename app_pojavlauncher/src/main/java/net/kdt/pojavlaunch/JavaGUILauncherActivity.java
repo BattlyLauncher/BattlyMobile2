@@ -3,7 +3,6 @@ package net.kdt.pojavlaunch;
 import static net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF;
 
 import android.annotation.SuppressLint;
-import android.app.ProgressDialog;
 import android.content.ClipboardManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -167,7 +166,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             if (javaArgs != null) {
                 startModInstaller(null, javaArgs);
             }else if(resourceUri != null) {
-                ProgressDialog barrierDialog = Tools.getWaitingDialog(this, R.string.multirt_progress_caching);
+                AlertDialog barrierDialog = Tools.getWaitingDialog(this, R.string.multirt_progress_caching);
                 PojavApplication.sExecutorService.execute(()->{
                     startModInstallerWithUri(resourceUri);
                     runOnUiThread(barrierDialog::dismiss);

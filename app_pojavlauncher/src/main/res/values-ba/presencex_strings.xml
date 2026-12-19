@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX әүҙемлекте ҡабул итә алманы. PresenceX эсендәге бәйләнеште тикшерегеҙ.</string>
+    <string name="presencex_link">PresenceX менән бәйләргә</string>
+    <string name="presencex_enabled">Battly әүҙемлеген күрһәтергә</string>
+    <string name="presencex_world">Донъя исемдәрен күрһәтергә</string>
+    <string name="presencex_server">Сервер адрестарын күрһәтергә</string>
+    <string name="presencex_open">PresenceX асырға</string>
+    <string name="presencex_unlink">PresenceX менән бәйләнеште өҙөргә</string>
+    <string name="presencex_linked">Бәйләнгән</string>
+    <string name="presencex_not_linked">Бәйләнмәгән</string>
+    <string name="presencex_unavailable">PresenceX ҡуйылмаған, асып булмай йәки ярашлы түгел</string>
+    <string name="presencex_intro_title">Уйыныңды Discord-ҡа алып кил</string>
+    <string name="presencex_intro_body">Хатта телефондан уйнағанда ла дуҫтарың Minecraft уйнағаныңды күрһен. Battly менән PresenceX-ты бәйлә, һәм уйнаған саҡта Discord профилеңдә уйының күрһәтелер.\n\nИке ҡушымтаны ла TECNO BROS Studios эшләгән, хәҙер улар бергә эшләй. Донъя исемен йәки серверҙы ла күрһәтергәме-юҡмы икәнен үҙең һайлайһың.</string>
+    <string name="presencex_install">PresenceX ҡуйырға</string>
+    <string name="presencex_later">Хәҙер түгел</string>
+    <string name="presencex_description">PresenceX ҡуйығыҙ, уның аша Discord-ҡа инегеҙ, шунан Battly менән бәйләү өсөн бында ҡайтығыҙ. Discord-ҡа инеү мәғлүмәттәрегеҙ PresenceX эсендә ҡала.</string>
+    <string name="presencex_enabled_summary">Уйнаған саҡта Discord-тағы әүҙемлегегеҙҙе яңырта һәм Minecraft-тан сыҡҡас элекке статусығыҙҙы ҡайтара.</string>
+    <string name="presencex_world_summary">Ғәҙәттә һүндерелгән. Discord-та донъя исемдәрен күрһәтергә рөхсәт итегеҙ.</string>
+    <string name="presencex_server_summary">Ғәҙәттә һүндерелгән. Discord-та сервер адрестарын күрһәтергә рөхсәт итегеҙ.</string>
+    <string name="presencex_unlink_confirm">Battly менән PresenceX араһындағы бәйләнеште өҙөргәме? Battly Discord-тағы әүҙемлегегеҙҙе яңыртыуҙан туҡтаясаҡ. Уларҙы теләһә ҡасан яңынан бәйләй алаһығыҙ.</string>
+</resources>

@@ -16,24 +16,13 @@ public final class NewFeatureBadge {
     private NewFeatureBadge() {}
 
     public static boolean isCurrentRelease() {
-        return "2.2.7".equals(BuildConfig.VERSION_NAME);
+        return "2.4.0".equals(BuildConfig.VERSION_NAME);
     }
 
     public static boolean isNewPreference(String key) {
-        if (key == null) return false;
-        switch (key) {
-            case "control_screen_setting":
-            case "java_screen_setting":
-            case "native_library_plugins":
-            case "bundled_native_dependencies":
-            case "cursorStyle":
-            case "cursorCustomImage":
-            case "cursorOpacity":
-            case "cursorHotspot":
-                return true;
-            default:
-                return false;
-        }
+        return isCurrentRelease() && ("peripheralKeyboardBindings".equals(key)
+                || "peripheralMouseTest".equals(key)
+                || "gamepadLinearCamera".equals(key));
     }
 
     public static void apply(TextView view) {

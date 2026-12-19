@@ -1,7 +1,5 @@
 package net.kdt.patch;
 
-import org.lwjgl.glfw.GLFW;
-
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
@@ -36,9 +34,13 @@ public final class TextInputBridge {
         }, HIDE_DELAY_MS, TimeUnit.MILLISECONDS);
     }
 
+    private static native void setAndroidTextInputActive(boolean active);
+
     private static void invoke(boolean show) {
         try {
-            GLFW.setAndroidTextInputActive(show);
+            // SDL-only clients lack the GLFW callbacks needed by GLFW.<clinit>.
+            System.loadLibrary("pojavexec");
+            setAndroidTextInputActive(show);
         } catch (Throwable error) {
             System.err.println("[BattlyInput] Unable to "
                     + (show ? "show" : "hide") + " Android keyboard: " + error);

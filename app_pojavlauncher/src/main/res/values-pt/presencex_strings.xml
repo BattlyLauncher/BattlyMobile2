@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">O PresenceX não aceitou a atividade. Verifica a ligação no PresenceX.</string>
+    <string name="presencex_link">Vincular PresenceX</string>
+    <string name="presencex_enabled">Partilhar atividade do Battly</string>
+    <string name="presencex_world">Partilhar nomes dos mundos</string>
+    <string name="presencex_server">Partilhar endereços dos servidores</string>
+    <string name="presencex_open">Abrir PresenceX</string>
+    <string name="presencex_unlink">Desvincular PresenceX</string>
+    <string name="presencex_linked">Vinculado</string>
+    <string name="presencex_not_linked">Não vinculado</string>
+    <string name="presencex_unavailable">O PresenceX não está instalado, não responde ou não é compatível</string>
+    <string name="presencex_intro_title">Leva a tua partida para o Discord</string>
+    <string name="presencex_intro_body">Deixa os teus amigos ver que estás a jogar Minecraft, mesmo no telemóvel. Liga o Battly ao PresenceX e o teu perfil do Discord mostrará a tua partida enquanto jogas.\n\nAs duas apps são da TECNO BROS Studios e agora trabalham em conjunto. Tu escolhes se também partilhas o nome do mundo ou o servidor.</string>
+    <string name="presencex_install">Instalar PresenceX</string>
+    <string name="presencex_later">Agora não</string>
+    <string name="presencex_description">Instala o PresenceX, inicia sessão no Discord nessa aplicação e volta aqui para ligar o Battly. Os teus dados de acesso ao Discord ficam no PresenceX.</string>
+    <string name="presencex_enabled_summary">Atualiza a tua atividade no Discord enquanto jogas e repõe a tua presença anterior quando sais do Minecraft.</string>
+    <string name="presencex_world_summary">Desativado por predefinição. Permite mostrar os nomes dos mundos no Discord.</string>
+    <string name="presencex_server_summary">Desativado por predefinição. Permite mostrar os endereços dos servidores no Discord.</string>
+    <string name="presencex_unlink_confirm">Desligar o Battly do PresenceX? O Battly deixará de atualizar a tua atividade no Discord. Podes voltar a ligá-los a qualquer momento.</string>
+</resources>

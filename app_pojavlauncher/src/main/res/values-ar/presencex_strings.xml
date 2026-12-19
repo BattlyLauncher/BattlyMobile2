@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">تعذّر على PresenceX قبول النشاط. تحقق من الربط في PresenceX.</string>
+    <string name="presencex_link">ربط PresenceX</string>
+    <string name="presencex_enabled">مشاركة نشاط Battly</string>
+    <string name="presencex_world">مشاركة أسماء العوالم</string>
+    <string name="presencex_server">مشاركة عناوين الخوادم</string>
+    <string name="presencex_open">فتح PresenceX</string>
+    <string name="presencex_unlink">إلغاء ربط PresenceX</string>
+    <string name="presencex_linked">مرتبط</string>
+    <string name="presencex_not_linked">غير مرتبط</string>
+    <string name="presencex_unavailable">PresenceX غير مثبت أو غير متاح أو غير متوافق</string>
+    <string name="presencex_intro_title">انقل لعبك إلى Discord</string>
+    <string name="presencex_intro_body">دع أصدقاءك يرون أنك تلعب Minecraft، حتى من هاتفك. اربط Battly بـ PresenceX وسيعرض ملفك الشخصي على Discord لعبك أثناء اللعب.\n\nكلا التطبيقين من TECNO BROS Studios، وهما يعملان معًا الآن. أنت تختار ما إذا كنت تريد مشاركة اسم العالم أو الخادم أيضًا.</string>
+    <string name="presencex_install">تثبيت PresenceX</string>
+    <string name="presencex_later">ليس الآن</string>
+    <string name="presencex_description">ثبّت PresenceX وسجّل الدخول إلى Discord من خلاله، ثم عد إلى هنا لربط Battly. تبقى بيانات تسجيل دخولك إلى Discord داخل PresenceX.</string>
+    <string name="presencex_enabled_summary">يحدّث نشاطك على Discord أثناء اللعب ويعيد حالة حضورك السابقة عند مغادرة Minecraft.</string>
+    <string name="presencex_world_summary">معطّل افتراضيًا. اسمح بعرض أسماء العوالم على Discord.</string>
+    <string name="presencex_server_summary">معطّل افتراضيًا. اسمح بعرض عناوين الخوادم على Discord.</string>
+    <string name="presencex_unlink_confirm">هل تريد إلغاء ربط Battly بـ PresenceX؟ سيتوقف Battly عن تحديث نشاطك على Discord. يمكنك ربطهما مجددًا في أي وقت.</string>
+</resources>

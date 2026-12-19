@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Родной движок · Экспериментальный</string>
+    <string name="horizon_compatibility">Экспериментальный двигатель Android. Моды Fabric и Forge не поддерживаются. Поддержка геймпадов неполная.</string>
+    <string name="horizon_unavailable">Эта сборка или устройство Android не могут запускать Horizon.</string>
+</resources>

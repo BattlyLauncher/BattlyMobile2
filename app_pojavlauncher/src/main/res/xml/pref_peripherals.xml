@@ -12,6 +12,10 @@
             android:title="@string/peripheral_mouse_y" app:min="10" android:max="400" app:seekBarIncrement="5" app:showSeekBarValue="true" />
         <androidx.preference.SwitchPreferenceCompat android:key="physicalMouseInvertX" android:defaultValue="false" android:title="@string/peripheral_invert_x" />
         <androidx.preference.SwitchPreferenceCompat android:key="physicalMouseInvertY" android:defaultValue="false" android:title="@string/peripheral_invert_y" />
+        <androidx.preference.SeekBarPreference android:key="physicalMouseMenuSpeed"
+            android:defaultValue="0" android:title="@string/mouse_menu_speed"
+            android:summary="@string/mouse_menu_speed_summary"
+            app:min="0" android:max="250" app:seekBarIncrement="5" app:showSeekBarValue="true" />
         <Preference android:key="peripheralMouseTest" android:title="@string/peripheral_mouse_test" android:icon="@drawable/ic_setting_pointer_scale" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/peripheral_keyboard">

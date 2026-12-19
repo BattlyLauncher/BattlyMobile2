@@ -27,6 +27,8 @@ public class DownloadCenterFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        com.bumptech.glide.Glide.with(this).load(R.drawable.battly_valley)
+                .into((android.widget.ImageView) view.findViewById(R.id.bui_action_cover));
         view.findViewById(R.id.download_panel_minecraft_versions)
                 .setOnClickListener(v -> Tools.swapFragment(requireActivity(), DownloadVersionSelectorFragment.class,
                         DownloadVersionSelectorFragment.TAG, null));

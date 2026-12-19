@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">Показывать мой 3D-скин на главной</string>
+    <string name="home_pose_title">Изменить позу</string>
+    <string name="home_pose_classic">Классика</string>
+    <string name="home_pose_wave">Приветствие</string>
+    <string name="home_pose_ready">Стойка</string>
+    <string name="home_pose_victory">Победа</string>
+    <string name="home_pose_flight">Полёт</string>
+    <string name="home_pose_turn">Поворот</string>
+    <string name="home_pose_head">Наклон головы</string>
+    <string name="home_pose_right">Правая рука</string>
+    <string name="home_pose_left">Левая рука</string>
+    <string name="home_pose_prev">Предыдущая поза</string>
+    <string name="home_pose_next">Следующая поза</string>
+    <string name="home_skin_random">Случайная поза при открытии главной страницы</string>
+    <string name="home_skin_animate">Анимация скина на главной странице</string>
+</resources>

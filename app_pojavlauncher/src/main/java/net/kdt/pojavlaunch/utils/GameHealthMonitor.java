@@ -8,9 +8,11 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.PowerManager;
 import android.os.Process;
+import android.os.SystemClock;
 import android.util.Log;
 
 import net.kdt.pojavlaunch.Logger;
+import net.kdt.pojavlaunch.Tools;
 
 import java.util.Locale;
 
@@ -18,6 +20,8 @@ import java.util.Locale;
 public final class GameHealthMonitor {
     private static final String TAG = "BattlyGameHealth";
     private static final long SAMPLE_INTERVAL_MS = 60_000L;
+    private static final long HIDDEN_GRACE_MS = 8_000L;
+    private static final long TRIM_COOLDOWN_MS = 120_000L;
 
     private final Context context;
     private final String renderer;
@@ -25,6 +29,8 @@ public final class GameHealthMonitor {
     private HandlerThread thread;
     private Handler handler;
     private boolean started;
+    private volatile boolean visible = true;
+    private long nextTrimMs;
 
     public GameHealthMonitor(Context context, String renderer, String version) {
         this.context = context.getApplicationContext();
@@ -44,14 +50,35 @@ public final class GameHealthMonitor {
     public synchronized void stop() {
         if (!started) return;
         started = false;
+        visible = true;
         if (handler != null) handler.removeCallbacksAndMessages(null);
         if (thread != null) thread.quitSafely();
         handler = null;
         thread = null;
     }
 
-    public void recordTrimMemory(int level) {
-        write("trim=" + level + ", " + snapshot());
+    public synchronized void recordTrimMemory(int level) {
+        if (handler != null) handler.post(() -> write("trim=" + level + ", " + snapshot()));
+    }
+
+    public synchronized void setVisible(boolean value) {
+        if (!started || visible == value) return;
+        visible = value;
+        handler.removeCallbacks(trimHidden);
+        if (!value) handler.postDelayed(trimHidden, HIDDEN_GRACE_MS);
+    }
+
+    private final Runnable trimHidden = this::trimIfHidden;
+
+    private void trimIfHidden() {
+        if (visible || SystemClock.elapsedRealtime() < nextTrimMs) return;
+        long before = ProcStatusMemory.readSelf().anonAndSwapMb;
+        int total = Tools.getTotalDeviceMemory(context);
+        if (!JvmMemoryPolicy.shouldTrimHiddenGame(total, before) || visible) return;
+        nextTrimMs = SystemClock.elapsedRealtime() + TRIM_COOLDOWN_MS;
+        boolean collected = JREUtils.trimHiddenGame();
+        write("hidden trim, concurrentGc=" + collected + ", total=" + total
+                + "MiB, anon+swap=" + before + "->" + ProcStatusMemory.readSelf().anonAndSwapMb + "MiB");
     }
 
     private final Runnable sample = new Runnable() {
@@ -96,8 +123,8 @@ public final class GameHealthMonitor {
             if (power != null) thermal = power.getCurrentThermalStatus();
         }
         return String.format(Locale.ROOT,
-                "version=%s, renderer=%s, %s, pss=%dMB, java=%d/%d/%dMB, native=%dMB, available=%dMB, lowMemory=%s, thermal=%d",
-                version, renderer, processMemory.describe(), pssMb,
+                "version=%s, renderer=%s, visible=%s, %s, pss=%dMB, java=%d/%d/%dMB, native=%dMB, available=%dMB, lowMemory=%s, thermal=%d",
+                version, renderer, visible, processMemory.describe(), pssMb,
                 javaUsedMb, javaCommittedMb, javaMaxMb,
                 nativeMb, availableMb, lowMemory, thermal);
     }

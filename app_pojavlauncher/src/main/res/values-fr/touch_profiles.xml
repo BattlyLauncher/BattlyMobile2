@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">Profils de commandes</string>
+    <string name="touch_profiles_desc">Choisissez les commandes par défaut ou créez une copie.</string>
+    <string name="touch_profiles_session">Changer les commandes pour cette partie.</string>
+    <string name="touch_profile_copy">Enregistrer sous un nouveau profil</string>
+    <string name="touch_profile_unsaved">Enregistrer les modifications avant de changer de profil ?</string>
+    <string name="touch_profile_discard">Ignorer</string>
+</resources>

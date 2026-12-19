@@ -1,0 +1,5 @@
+<resources>
+    <string name="workspace_install_required">Dependensi wajib: %1$d</string>
+    <string name="workspace_install_none">Tidak ada dependensi wajib</string>
+    <string name="workspace_install_follows">Pengikut</string>
+</resources>

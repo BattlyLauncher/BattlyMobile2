@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Inkompatible rendering mods</string>
+    <string name="render_mod_conflict_message">Sodium og VulkanMod erstatter den samme Minecraft-gjengivelseskoden og kan ikke kjøres sammen. Deaktiver VulkanMod for å beholde Sodium og tilleggene. Filen beholdes slik at du kan aktivere den igjen senere. Dette er ikke lanseringsprogrammets Vulkan-gjengivelse.</string>
+</resources>

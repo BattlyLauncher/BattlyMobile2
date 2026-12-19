@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Incompatible reddens mods</string>
+    <string name="render_mod_conflict_message">Sodium et VulkanMod supplent idem Minecraft reddens codicem et concurrere non possunt. Inactivare VulkanMod servare Sodium eiusque additamenta. Scapus eius servabitur ut postea denuo id efficere possis. Hoc non est exactor Vulkan redditor.</string>
+</resources>

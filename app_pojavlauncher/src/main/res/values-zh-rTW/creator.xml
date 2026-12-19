@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">位訂閱者</string>
+    <string name="creator_approx">大約計數為 %1$s</string>
+    <string name="creator_youtube_update">YouTube · 大約數量 · %1$s</string>
+    <string name="creator_unavailable">無法在此裝置上開啟 YouTube。</string>
+</resources>

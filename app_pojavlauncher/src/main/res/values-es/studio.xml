@@ -1,0 +1,6 @@
+<resources>
+    <string name="studio_saved">Imagen guardada</string>
+    <string name="studio_failed">No se ha podido exportar la imagen. Vuelve a intentarlo.</string>
+    <string name="studio_clear">Fondo transparente</string>
+    <string name="studio_shuffle">Pose y fondo al azar</string>
+</resources>

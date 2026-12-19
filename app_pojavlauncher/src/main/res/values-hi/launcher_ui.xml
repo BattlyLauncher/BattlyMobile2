@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">होम</string>
+    <string name="bui_instances">इंस्टेंस</string>
+    <string name="bui_controls">कंट्रोल</string>
+    <string name="bui_appearance">रूप</string>
+    <string name="bui_skins">स्किन और केप</string>
+    <string name="bui_news">समाचार</string>
+    <string name="bui_selected">चुना हुआ इंस्टेंस</string>
+    <string name="bui_installed">इंस्टॉल किए गए</string>
+    <string name="bui_textures">टेक्सचर</string>
+    <string name="bui_filters">फ़िल्टर</string>
+    <string name="bui_popular">लोकप्रिय</string>
+    <string name="bui_recent">नए</string>
+    <string name="bui_search_settings">सेटिंग खोजें</string>
+    <string name="bui_video">वीडियो</string>
+    <string name="bui_java">Java और मेमोरी</string>
+    <string name="bui_general">सामान्य</string>
+    <string name="bui_settings">सेटिंग</string>
+    <string name="bui_reset">वीडियो सेटिंग रीसेट करें?</string>
+    <string name="bui_files">फ़ाइलें</string>
+    <string name="bui_import">मॉड इंपोर्ट करें</string>
+    <string name="bui_friends">दोस्तों के साथ खेलें</string>
+    <string name="bui_resolution">रिज़ॉल्यूशन स्केल</string>
+    <string name="bui_sustained">स्थिर प्रदर्शन</string>
+    <string name="bui_advanced">उन्नत सेटिंग</string>
+    <string name="bui_empty">कोई इंस्टेंस नहीं चुना गया</string>
+    <string name="bui_renderer">रेंडरर</string>
+    <string name="bui_search">खोजें</string>
+    <string name="bui_downloads">डाउनलोड</string>
+
+    <string name="bui_maintenance">रखरखाव</string>
+    <string name="bui_no_results">कोई सेटिंग नहीं मिली</string>
+</resources>

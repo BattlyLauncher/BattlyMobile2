@@ -4,6 +4,12 @@ plugins {
     id 'com.google.firebase.crashlytics'
 }
 
+def gplayDexObfuscation = providers.gradleProperty('battlyPlayDexObfuscation')
+        .map { it == 'true' }.getOrElse(false)
+if (gplayDexObfuscation) {
+    layout.buildDirectory.set(layout.projectDirectory.dir('build/play-dex-candidate'))
+}
+
 static def getDate() { return new Date().format('yyyyMMdd') }
 
 def getVersionName = {
@@ -142,6 +148,16 @@ def syncThirdPartyLicenses = tasks.register("syncThirdPartyLicenses", Copy) {
     rename { "LTW-LICENSE.txt" }
 }
 
+// Use a native Intel split for Chromebook QA without changing ordinary release builds.
+def battlyPlayChromebook = providers.gradleProperty('battlyPlayChromebook').orElse('false').get()
+if (!(battlyPlayChromebook in ['true', 'false'])) {
+    throw new GradleException('battlyPlayChromebook must be true or false')
+}
+def battlyPlayAbis = ['arm64-v8a', 'armeabi-v7a']
+if (battlyPlayChromebook == 'true') {
+    battlyPlayAbis += 'x86_64'
+}
+
 def battlyDebugAbi = project.findProperty('battlyDebugAbi')?.toString()?.trim()
 def battlyDebugAbis = battlyDebugAbi
         ? [battlyDebugAbi]
@@ -182,8 +198,8 @@ android {
         applicationId "com.tecnobros.battlylauncher"
         minSdkVersion 21
         targetSdkVersion 36
-        versionCode 10000030
-        versionName "2.2.9"
+        versionCode 10000037
+        versionName "2.4.0"
         multiDexEnabled true //important
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "boolean", "BATTLY_WORLDS_ENABLED", battlyWorldsEnabled.toString()
@@ -254,10 +270,14 @@ android {
         }
         gplay {
             initWith release
+            if (gplayDexObfuscation) {
+                minifyEnabled true
+                proguardFile 'proguard-play-obfuscation.pro'
+            }
             signingConfig signingConfigs.googlePlayBuild
             matchingFallbacks = [ 'release' ]
             ndk {
-                abiFilters 'arm64-v8a', 'armeabi-v7a'
+                abiFilters(*battlyPlayAbis)
             }
         }
     }
@@ -311,7 +331,16 @@ android {
 
 }
 
+apply from: rootProject.file('gradle/horizon.gradle')
+apply from: rootProject.file('gradle/physx.gradle')
+
 afterEvaluate {
+    if (gplayDexObfuscation) {
+        tasks.matching { it.name == 'uploadCrashlyticsMappingFileGplay' }.configureEach {
+            enabled = false
+        }
+    }
+
     tasks.named("preBuild").configure {
         dependsOn syncThirdPartyLicenses
     }
@@ -351,11 +380,13 @@ afterEvaluate {
             "org.lwjgl.glfw.CallbackBridge"
     ]
     def criticalR8Members = [
-            "net.kdt.pojavlaunch.extra.ExtraListener mMojangLoginListener -> mMojangLoginListener",
-            "net.kdt.pojavlaunch.extra.ExtraListener mMicrosoftLoginListener -> mMicrosoftLoginListener"
+            "net.kdt.pojavlaunch.extra.ExtraListener mMojangLoginListener",
+            "net.kdt.pojavlaunch.extra.ExtraListener mMicrosoftLoginListener"
     ]
 
-    ["proguard", "proguardNoDebug"].each { buildTypeName ->
+    def verifiedR8BuildTypes = ["proguard", "proguardNoDebug"]
+    if (gplayDexObfuscation) verifiedR8BuildTypes.add("gplay")
+    verifiedR8BuildTypes.each { buildTypeName ->
         def buildTypeCap = buildTypeName.capitalize()
         def verifyTask = tasks.register("verify${buildTypeCap}R8Mapping") {
             group = "verification"
@@ -366,19 +397,45 @@ afterEvaluate {
                 if (!mappingFile.isFile()) {
                     throw new GradleException("R8 mapping not found: ${mappingFile}")
                 }
-                Set<String> mappingLines = mappingFile.readLines("UTF-8")
-                        .collect { it.trim() } as Set
+                Set<String> mappedClasses = [] as Set
+                Map<String, String> mappedLoginFields = [:]
+                boolean inAccountSpinner = false
+                String accountSpinner = "com.kdt.mcgui.mcAccountSpinner"
+                mappingFile.eachLine("UTF-8") { line ->
+                    if (line && !line.startsWith('#') && !Character.isWhitespace(line.charAt(0))) {
+                        if (line.endsWith(':')) mappedClasses.add(line)
+                        inAccountSpinner = line.startsWith("${accountSpinner} -> ")
+                    } else if (inAccountSpinner) {
+                        String entry = line.trim()
+                        criticalR8Members.each { member ->
+                            if (entry.startsWith("${member} -> ")) {
+                                mappedLoginFields[member] = entry.substring(entry.lastIndexOf(' -> ') + 4)
+                            }
+                        }
+                    }
+                }
                 def renamedClasses = criticalR8Classes.findAll { className ->
                     String expectedMapping = "${className} -> ${className}:"
-                    !mappingLines.contains(expectedMapping)
+                    !mappedClasses.contains(expectedMapping)
                 }
                 if (!renamedClasses.isEmpty()) {
                     throw new GradleException(
                             "R8 renamed reflection/JNI-critical classes:\n - " +
                                     renamedClasses.join("\n - "))
                 }
+                // R8 can omit unchanged fields from the map, but lists pinned fields in seeds.txt.
+                File seeds = new File(mappingFile.parentFile, 'seeds.txt')
+                Set<String> keptFields = [] as Set
+                if (seeds.isFile()) {
+                    seeds.eachLine('UTF-8') { line ->
+                        if (line.startsWith("${accountSpinner}: ")) keptFields.add(line)
+                    }
+                }
                 def removedOrRenamedMembers = criticalR8Members.findAll { member ->
-                    !mappingLines.contains(member)
+                    String fieldName = member.substring(member.lastIndexOf(' ') + 1)
+                    mappedLoginFields.containsKey(member)
+                            ? mappedLoginFields[member] != fieldName
+                            : !keptFields.contains("${accountSpinner}: ${member}".toString())
                 }
                 if (!removedOrRenamedMembers.isEmpty()) {
                     throw new GradleException(
@@ -388,7 +445,8 @@ afterEvaluate {
             }
         }
         tasks.matching {
-            it.name == "assemble${buildTypeCap}" || it.name == "bundle${buildTypeCap}"
+            it.name == "assemble${buildTypeCap}" || it.name == "bundle${buildTypeCap}" ||
+                    (buildTypeName == 'gplay' && it.name in ['packageGplay', 'packageGplayBundle'])
         }.configureEach {
             dependsOn verifyTask
         }
@@ -413,6 +471,25 @@ android.applicationVariants.all { variant ->
                 throw new GradleException("No merged native ABI directories found at ${mergedLibRoot}")
             }
 
+            if (variant.name == 'gplay') {
+                // The merge task may include transitive libraries for unused ABIs;
+                // AGP applies ndk.abiFilters when building the final APK/AAB.
+                Set<String> mergedAbis = abiDirectories.collect { it.name } as Set<String>
+                if (!mergedAbis.containsAll(battlyPlayAbis)) {
+                    throw new GradleException("Missing Play native ABIs in merge: ${battlyPlayAbis.findAll { !mergedAbis.contains(it) }}")
+                }
+                if (battlyPlayChromebook == 'true') {
+                    List<String> required = ['libpojavexec.so', 'libpojavexec_awt.so', 'libSDL3.so', 'libgl4es_114.so', 'libbytehook.so']
+                    File intelDir = new File(mergedLibRoot, 'x86_64')
+                    List<String> missing = required.findAll { name ->
+                        File library = new File(intelDir, name)
+                        !library.isFile() || library.length() == 0L
+                    }
+                    if (!missing.isEmpty()) {
+                        throw new GradleException("Missing Chromebook x86_64 libraries: ${missing.join(', ')}")
+                    }
+                }
+            }
             List<String> missingAbis = abiDirectories.findAll { File abiDirectory ->
                 File ltwLibrary = new File(abiDirectory, "libltw.so")
                 !ltwLibrary.isFile() || ltwLibrary.length() == 0L
@@ -446,7 +523,9 @@ android.applicationVariants.all { variant ->
         dependsOn "strip${variantCap}DebugSymbols", "merge${variantCap}Assets"
     }
     tasks.matching {
-        it.name == "package${variantCap}" ||
+        it.name == "build${variantCap}PreBundle" ||
+                it.name == "package${variantCap}" ||
+                it.name == "package${variantCap}Bundle" ||
                 it.name == "bundle${variantCap}" ||
                 it.name == "sign${variantCap}Bundle" ||
                 it.name == "compress${variantCap}Assets"
@@ -520,11 +599,18 @@ dependencies {
     implementation project(":ltw")
 
     implementation platform('com.google.firebase:firebase-bom:33.16.0')
+    implementation 'com.google.zxing:core:3.5.3'
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.android.gms:play-services-auth:21.3.0'
     implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    implementation 'com.android.billingclient:billing:8.0.0'
     implementation 'com.github.bumptech.glide:glide:5.0.5'
     implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
+}
+
+tasks.withType(Test).configureEach {
+    inputs.file('src/main/assets/components/lwjgl3/lwjgl-patch-agent.jar')
+            .withPropertyName('lwjglCompatibilityAgent')
 }

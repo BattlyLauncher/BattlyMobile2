@@ -7,7 +7,11 @@
     <string name="battly_device_privacy_message">To prevent ban evasion, Battly links a protected identifier of this device to the Battly accounts used on it. We do not read your IMEI or serial number, and the original Android identifier is not sent or stored. If an associated account is banned, access from this device may also be blocked, including for other accounts on a shared device. This association is kept until removed by Battly support. Contact support to request a review or deletion. Tap OK to accept, or Cancel to leave without registering the device.</string>
     <!-- App name part -->
     <string name="app_name">Battly Launcher</string>
-    <string name="launcher_mobile_badge">Mobile 2.2.9</string>
+    <string name="bui_brand_name" translatable="false">Battly Mobile 2</string>
+    <string name="bui_brand_title" translatable="false">BATTLY</string>
+    <string name="bui_brand_mobile" translatable="false">MOBILE</string>
+    <string name="bui_brand_generation" translatable="false">2</string>
+    <string name="launcher_mobile_badge">Mobile 2.4.0</string>
     <string name="launcher_mobile_badge_dynamic">Mobile %1$s</string>
     <string name="credits_version_dynamic">Version %1$s</string>
     <string name="launcher_versions_button">Versions</string>
@@ -46,7 +50,7 @@
     <string name="launcher_version_unknown">Unknown</string>
     <string name="launcher_version_fallback">Version 1.21.9</string>
     <string name="launcher_download_modpack">Import modpack</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_news_title">Latest Battly news</string>
     <string name="launcher_news_battly">Battly news</string>
     <string name="launcher_news_minecraft">Minecraft news</string>
@@ -240,7 +244,7 @@
     <string name="progresslayout_title">Downloads and installs</string>
     <string name="modloader_installing">Installing loader files...</string>
     <string name="launcher_credits_html"><![CDATA[
-        <b>Battly Launcher 2.2.9</b><br/><br/>
+        <b>Battly Launcher 2.4.0</b><br/><br/>
         Launcher based on PojavLauncher and Boardwalk.<br/><br/>
         <b>Credits</b><br/>
         &bull; Battly<br/>
@@ -252,7 +256,7 @@
         &bull; OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j and more under their original licenses.<br/><br/>
         This app is not affiliated with Minecraft, Mojang or Microsoft.
     ]]></string>
-    <string name="credits_version">Version 2.2.9</string>
+    <string name="credits_version">Version 2.4.0</string>
     <string name="credits_based_on">Based on PojavLauncher and Boardwalk</string>
     <string name="credits_section_title">Credits</string>
     <string name="credits_primary_development">Main development</string>
@@ -563,8 +567,8 @@
     <string name="preference_sustained_performance_description">Limit thermal throttling by limiting peak performance.</string>
     <string name="preference_force_vsync_title">Force enable VSync</string>
     <string name="preference_force_vsync_description">Limit thermal throttling by limiting peak performance.</string>
-    <string name="preference_force_english_title">Force language to English</string>
-    <string name="preference_force_english_description">Allows you to see original strings, as intended by developers. Requires a restart.</string>
+    <string name="preference_force_english_title">Force English</string>
+    <string name="preference_force_english_description">Use English instead of the device language.</string>
     <string name="preference_edit_controls_title">Edit custom controls</string>
     <string name="preference_edit_controls_summary">Tweak the control scheme to fit your needs.</string>
 
@@ -942,23 +946,23 @@
     <string name="onboarding_show_again">Show welcome again</string>
     <string name="onboarding_transition_title">Welcome to Battly</string>
     <string name="onboarding_transition_desc">Preparing your launcher...</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_desc">Safer modpack installation, file sharing and external plugin authorization.</string>
-    <string name="battly_whats_new_instances_title">Protected modpack installation</string>
-    <string name="battly_whats_new_instances_desc">Archive contents and downloaded files stay inside their assigned instance, without modifying other instances.</string>
-    <string name="battly_whats_new_worlds_title">Your plugin permissions</string>
-    <string name="battly_whats_new_worlds_desc">External plugins need authorization before use. Previously installed plugins must be authorized again once.</string>
-    <string name="battly_whats_new_compatibility_title">Safer Discord sign-in</string>
-    <string name="battly_whats_new_native_title">Native dependencies remain available</string>
-    <string name="battly_whats_new_native_desc">Built-in libraries work automatically. Permissions for external plugins are linked to the APK signing identity.</string>
-    <string name="battly_whats_new_compatibility_desc">Login responses must match a pending request, expire after a short time and can only be accepted once.</string>
-    <string name="battly_whats_new_controllers_title">Protected file sharing</string>
-    <string name="battly_whats_new_controllers_desc">Sharing one folder no longer allows access to other folders outside the permission you granted.</string>
-    <string name="battly_whats_new_recovery_title">Statistics and translations</string>
-    <string name="battly_whats_new_recovery_desc">Usage analytics activate when Battly starts, except in offline mode. Release notes and plugin messages have been translated.</string>
-    <string name="battly_whats_new_action_start">Explore 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 is ready</string>
-    <string name="battly_whats_new_transition_desc">Your instances remain in place. Authorize trusted external plugins in Settings before using them.</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_desc">Explore the new home screen and menus. Pick a skin from the Marketplace, pose it in 3D and search for settings by name.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_replay_desc">Save a clip of the last few seconds from the in-game side menu. In Studio, strike a pose with a friend and take a photo together.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
+    <string name="battly_whats_new_worlds_desc">Share your world’s mods and textures without changing your friends’ instances. Playing with Microsoft? Link your Battly account.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_native_title">More compatible modpacks</string>
+    <string name="battly_whats_new_native_desc">We fixed issues with installing Pixelmon, loading Better MC and joining worlds in Horror OneBlock.</string>
+    <string name="battly_whats_new_workspace_desc">Filter by version and mod loader or import mods, worlds, shaders, textures and data packs. Battly+ lets you queue installs.</string>
+    <string name="battly_whats_new_controllers_title">Controls for every game</string>
+    <string name="battly_whats_new_controllers_desc">Preview Marketplace layouts and switch PvP profiles mid-game. Keyboard, mouse and controller input have improved, as have touch controls in Horizon.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_studio_desc">In Studio, strike a pose with a friend and take a photo together.</string>
+    <string name="battly_whats_new_action_start">Explore the update</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 is ready</string>
+    <string name="battly_whats_new_transition_desc">Your instances and settings stay in place.</string>
     <!-- Vanilla installer strings -->
     <string name="vanilla_install_version_label">Minecraft version</string>
     <string name="vanilla_install_tap_to_select">Tap to select a version…</string>
@@ -1185,8 +1189,8 @@
     <string name="battlyworlds_temporarily_disabled_message">BattlyWorlds is disabled while we resolve Google Play VPNService access. The feature will return once the review issue is cleared.</string>
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds will remain disabled until Google grants VPNService access. The code is still included, but the feature cannot start right now.</string>
     <string name="battlyworlds_description">Invite friends to your LAN world or join a friend using an invite code. Open the world to LAN in Minecraft after hosting.</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta metadata unavailable</string>
+    <string name="battlyworlds_metadata">LAN engine %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Network information unavailable</string>
     <string name="battlyworlds_host">Host</string>
     <string name="battlyworlds_join">Join</string>
     <string name="battlyworlds_invite_friend">Invite friend</string>
@@ -1215,7 +1219,7 @@
     <string name="battlyworlds_logs">Logs</string>
     <string name="battlyworlds_join_hint">Invite code</string>
     <string name="battlyworlds_invalid_code">Invalid invite code.</string>
-    <string name="battlyworlds_tip">Host first, then open the world to LAN. Guests should join the Terracotta Lobby server in Multiplayer.</string>
+    <string name="battlyworlds_tip">Host a room, then open your world to LAN. Guests can join BattlyWorlds from Multiplayer.</string>
     <string name="battlyworlds_host_code">Invite code: %1$s</string>
     <string name="battlyworlds_guest_url">Backup address: %1$s</string>
     <string name="battlyworlds_nothing_to_copy">There is no invite code or address to copy yet.</string>
@@ -1236,7 +1240,7 @@
     <string name="battlyworlds_state_host_ok">Ready. Invite code: %1$s</string>
     <string name="battlyworlds_state_guest_connecting">Connecting to invite…</string>
     <string name="battlyworlds_state_guest_starting">Starting virtual LAN…</string>
-    <string name="battlyworlds_state_guest_ok">Connected. Use Multiplayer and join Terracotta Lobby. Backup: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Connected. Open Multiplayer and select BattlyWorlds. Alternative address: %1$s</string>
     <string name="battlyworlds_state_exception">BattlyWorlds error type %1$d</string>
     <string name="battlyworlds_error_ping_host_fail">Failed to join: the room is closed or the network is unstable.</string>
     <string name="battlyworlds_error_ping_host_rst">Room connection lost: the host closed the room or the network is unstable.</string>
@@ -1262,9 +1266,9 @@
     <string name="battlyworlds_share_message">%1$s invited you to a BattlyWorlds room.\nCode: %2$s</string>
     <string name="battlyworlds_join_status_title">Joining BattlyWorlds</string>
     <string name="battlyworlds_join_status_preparing">Preparing the private LAN connection...</string>
-    <string name="battlyworlds_join_status_ready">Connected. In Multiplayer, join the BattlyWorlds Lobby LAN server.</string>
+    <string name="battlyworlds_join_status_ready">Connected. Select BattlyWorlds in Multiplayer.</string>
     <string name="battlyworlds_host_hint_simple">Open the world to LAN in Minecraft. Friends can join from their invitation.</string>
-    <string name="battlyworlds_guest_connected_simple">Open Multiplayer and join BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Open Multiplayer and select BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">If the server does not appear, wait a few seconds and refresh Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Host a room or join with a code. Battly handles the virtual LAN in the background.</string>
     <string name="battlyworlds_free_summary">Free room · %1$d direct invites · %2$d h code duration</string>
@@ -1295,18 +1299,18 @@
     <string name="battly_plus_chip_queue">Premium queue</string>
     <string name="battly_plus_action_cloud_sync">Cloud Sync</string>
     <string name="battly_plus_action_cloud_sync_desc">Save profiles, controls and launcher settings in Battly Cloud.</string>
-    <string name="battly_plus_action_cloud_restore">Restore Cloud</string>
+    <string name="battly_plus_action_cloud_restore">Restore from the cloud</string>
     <string name="battly_plus_action_cloud_restore_desc">Recover the latest setup saved in Battly Cloud.</string>
     <string name="battly_plus_action_boost">Battly Boost</string>
-    <string name="battly_plus_action_boost_desc">Apply a mobile performance profile tuned for Minecraft.</string>
+    <string name="battly_plus_action_boost_desc">Adjusts resolution and turns on sustained performance for smoother gameplay.</string>
     <string name="battly_plus_feature_cloud_sync_title">Cloud Sync Complete</string>
     <string name="battly_plus_feature_cloud_sync_desc">Profiles, selected controls, backgrounds and launcher settings are synced with Battly CDN.</string>
-    <string name="battly_plus_feature_backups_title">Automatic cloud backups</string>
-    <string name="battly_plus_feature_backups_desc">Premium Google Drive backup history for worlds and profiles, tracked from Battly Cloud.</string>
-    <string name="battly_plus_feature_shared_installs_title">Shareable installations</string>
-    <string name="battly_plus_feature_shared_installs_desc">Create a Battly link with your current instance metadata so friends can recreate it faster.</string>
-    <string name="battly_plus_feature_mod_updates_title">One-click mod updates</string>
-    <string name="battly_plus_feature_mod_updates_desc">Scan installed mods and prepare provider-based updates from the active instance.</string>
+    <string name="battly_plus_feature_backups_title">Google Drive backups</string>
+    <string name="battly_plus_feature_backups_desc">Back up the worlds from all your instances to Google Drive.</string>
+    <string name="battly_plus_feature_shared_installs_title">Share an instance</string>
+    <string name="battly_plus_feature_shared_installs_desc">Create a link so friends can install the same setup.</string>
+    <string name="battly_plus_feature_mod_updates_title">Check for mod updates</string>
+    <string name="battly_plus_feature_mod_updates_desc">Choose an instance to see which mods have a new version.</string>
     <string name="battly_plus_feature_boost_title">Battly Boost</string>
     <string name="battly_plus_feature_boost_desc">Applies sustained performance, lower render load and safer mobile defaults in one tap.</string>
     <string name="battly_plus_feature_queue_title">Premium download queue</string>
@@ -1315,14 +1319,20 @@
     <string name="battly_plus_feature_app_icons_title">Custom app icons</string>
     <string name="battly_plus_feature_app_icons_desc">Choose how Battly appears on your Android home screen and app drawer.</string>
     <string name="battly_plus_app_icon_title">App icon</string>
-    <string name="battly_plus_app_icon_desc">Battly+ lets you pick the icon shown in Android launcher. The change is applied immediately.</string>
+    <string name="battly_plus_app_icon_desc">Choose the Battly icon for your Android home screen.</string>
     <string name="battly_plus_app_icon_default">Classic Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly icon 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly icon 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly icon 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly icon 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly icon 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly icon 6</string>
+    <string name="battly_plus_app_icon_custom_1">Coral</string>
+    <string name="battly_plus_app_icon_custom_2">Mint</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Pearl</string>
+    <string name="battly_plus_app_icon_custom_6">Cobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamond</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Amethyst</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Restart Battly to apply the language change.</string>
     <string name="battly_plus_app_icon_selected">Selected</string>
     <string name="battly_plus_app_icon_choose">Use icon</string>
     <string name="battly_plus_app_icon_applied">Battly icon updated.</string>
@@ -1811,7 +1821,7 @@
     <string name="battlyworlds_auto_lan_title">Detect LAN worlds automatically</string>
     <string name="battlyworlds_auto_lan_summary">Suggest hosting with Battly Worlds after opening a world to LAN</string>
     <string name="battlyworlds_close_on_exit_title">Close room when leaving Minecraft</string>
-    <string name="battlyworlds_close_on_exit_summary">Disconnect Terracotta and expire the active room when the game closes</string>
+    <string name="battlyworlds_close_on_exit_summary">Disconnect from Battly Worlds and close the room when Minecraft exits</string>
     <string name="battlyworlds_invitations_title">Invitations</string>
     <string name="battlyworlds_invitations_summary">Receive direct invitations from Battly friends</string>
     <string name="battlyworlds_connection_alerts_title">Connection alerts</string>
@@ -1820,7 +1830,7 @@
     <string name="battlyworlds_notifications_enabled">Notifications are enabled</string>
     <string name="battlyworlds_notifications_blocked">Notifications are blocked. Tap to enable them in Android.</string>
     <string name="battlyworlds_connection_status_title">Connection status</string>
-    <string name="battlyworlds_connection_status_summary">Node: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Node: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_node_not_selected">Not selected yet</string>
     <string name="battlyworlds_test_connection_title">Test connection</string>
     <string name="battlyworlds_test_connection_summary">Measure latency to an available Battly Worlds node</string>
@@ -1828,11 +1838,11 @@
     <string name="battlyworlds_connection_test_ok">Node: %1$s\nLatency: %2$d ms\n%3$s</string>
     <string name="battlyworlds_connection_test_failed">Could not reach %1$s\n%2$s</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds diagnostics</string>
-    <string name="battlyworlds_diagnostics_summary">Open, search and share Terracotta logs</string>
+    <string name="battlyworlds_diagnostics_summary">Open, search and share Battly Worlds logs</string>
     <string name="battlyworlds_diagnostics_empty">No Battly Worlds logs are available yet.</string>
     <string name="battlyworlds_logs_share">Share logs</string>
     <string name="battlyworlds_public_listing_disabled">Public rooms are disabled in Battly Worlds settings</string>
-    <string name="battlyworlds_member_joined">Joined the Battly Worlds room</string>
+    <string name="battlyworlds_member_joined">Joined the room</string>
     <string name="battlyworlds_voice_title">Voice chat</string>
     <string name="battlyworlds_voice_description">Talk to people in this Battly Worlds room. Audio is sent directly between participants.</string>
     <string name="battlyworlds_voice_join">Join voice</string>

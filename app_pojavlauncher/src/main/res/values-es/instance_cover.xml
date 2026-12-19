@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">Cambiar portada</string>
+    <string name="instance_cover_reset">Restablecer portada</string>
+    <string name="instance_cover_error">No se pudo guardar la portada. Vuelve a intentarlo.</string>
+</resources>

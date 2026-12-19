@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">Titelbild ändern</string>
+    <string name="instance_cover_reset">Titelbild zurücksetzen</string>
+    <string name="instance_cover_error">Das Titelbild konnte nicht gespeichert werden. Versuche es erneut.</string>
+</resources>

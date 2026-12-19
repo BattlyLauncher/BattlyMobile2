@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">مورد نیاز</string>
+    <string name="workspace_dep_optional">اختیاری</string>
+    <string name="workspace_dep_missing">بدون نسخه سازگار</string>
+    <string name="workspace_dep_warning">برخی از وابستگی ها گم شده اند. مود ممکن است کار نکند.</string>
+</resources>

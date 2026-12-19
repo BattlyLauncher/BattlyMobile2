@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Patriam machinam · Experimental</string>
+    <string name="horizon_compatibility">Engine experimentalis Android. Mods Fabric et Forge non praebentur. Gamepad firmamentum imperfectum est.</string>
+    <string name="horizon_unavailable">Hoc constructum vel fabrica Android currere non potest Horizon.</string>
+</resources>

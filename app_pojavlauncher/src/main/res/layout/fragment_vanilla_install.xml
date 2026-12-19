@@ -18,7 +18,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_battly_form_panel"
+            android:background="@drawable/bui_surface"
             android:orientation="vertical"
             android:padding="20dp">
 
@@ -37,7 +37,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_battly_version_option"
+                android:background="@drawable/bui_field"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -78,7 +78,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_battly_version_option"
+                android:background="@drawable/bui_field"
                 android:hint="@string/vanilla_install_profile_name_hint"
                 android:inputType="text"
                 android:maxLines="1"
@@ -94,11 +94,11 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="20dp"
-            android:background="@drawable/bg_battly_button_primary"
+            android:background="@drawable/bui_play"
             android:fontFamily="@font/noto_sans_bold"
             android:text="@string/vanilla_install_create"
             android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
+            android:textColor="#0B2021"
             android:textSize="16sp" />
 
     </LinearLayout>

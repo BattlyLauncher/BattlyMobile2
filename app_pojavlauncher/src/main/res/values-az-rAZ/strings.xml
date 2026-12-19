@@ -406,7 +406,7 @@
     <string name="crash_no_findings">Ən son qeydlərdə məlum qəza nümunəsi tapılmadı.</string>
     <string name="crash_recovery_applied">Bərpa əməliyyatı tamamlandı</string>
     <string name="crash_recovery_manual">Bu problemin əl ilə dəyişdirilməsi lazımdır. Təfərrüatlar üçün jurnalı açın.</string>
-    <string name="credits_version">Versiya 2.2.9</string>
+    <string name="credits_version">Versiya 2.4.0</string>
     <string name="ctrl_like_btn">kimi</string>
     <string name="ctrl_liked_added">Bəyəndiyiniz idarəetmələrə əlavə edildi.</string>
     <string name="ctrl_liked_btn">Bəyəndim</string>
@@ -467,8 +467,8 @@
     <string name="java_runtime_download_progress">Endirilir Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Java quraşdırılması 8</string>
     <string name="java_runtime_download_waiting">Java 8 endirilməsi hazırlanır...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobil 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobil 2.4.0</string>
     <string name="launcher_status_battly">Battly hesabı</string>
     <string name="launcher_status_battly_plus">Battly+ hesabı</string>
     <string name="library_analyze_mods">Təhlil edin</string>
@@ -617,12 +617,18 @@
     <string name="battly_plus_app_icon_title">Tətbiq ikonu</string>
     <string name="battly_plus_app_icon_desc">Battly+ sizə Android başlatma cihazında göstərilən işarəni seçməyə imkan verir. Dəyişiklik dərhal tətbiq edilir.</string>
     <string name="battly_plus_app_icon_default">Klassik Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly nişanı 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly işarəsi 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly işarəsi 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly nişanı 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly işarəsi 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly işarəsi 6</string>
+    <string name="battly_plus_app_icon_custom_1">Mərcan</string>
+    <string name="battly_plus_app_icon_custom_2">Nanə</string>
+    <string name="battly_plus_app_icon_custom_3">Manqo</string>
+    <string name="battly_plus_app_icon_custom_4">Süsən</string>
+    <string name="battly_plus_app_icon_custom_5">İnci</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Almaz</string>
+    <string name="battly_plus_app_icon_custom_9">Maqma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametist</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Dil dəyişikliyini tətbiq etmək üçün Battly-ni yenidən başladın.</string>
     <string name="battly_plus_app_icon_selected">Seçildi</string>
     <string name="battly_plus_app_icon_choose">İkonu istifadə et</string>
     <string name="battly_plus_app_icon_applied">Battly ikonası yeniləndi.</string>
@@ -692,7 +698,7 @@
     <string name="battlyworlds_friend_request_message">%1$s-ə dostluq sorğusu göndərilsin?</string>
     <string name="battlyworlds_friend_request_sent">%1$s ünvanına dostluq sorğusu göndərildi.</string>
     <string name="battlyworlds_friend_request_title">Dostluq sorğusu göndərin</string>
-    <string name="battlyworlds_guest_connected_simple">Multiplayer açın və BattlyWorlds Lobbisinə qoşulun.</string>
+    <string name="battlyworlds_guest_connected_simple">Multiplayer açın və BattlyWorlds serverinə qoşulun.</string>
     <string name="battlyworlds_guest_hint_simple">Əgər server görünmürsə, bir neçə saniyə gözləyin və Multiplayeri yeniləyin.</string>
     <string name="battlyworlds_guest_url">Yedək ünvanı: %1$s</string>
     <string name="battlyworlds_host">Ev sahibi</string>
@@ -718,7 +724,7 @@
     <string name="battlyworlds_join">Qoşulun</string>
     <string name="battlyworlds_join_hint">Dəvət kodu</string>
     <string name="battlyworlds_join_status_preparing">Şəxsi LAN bağlantısı hazırlanır...</string>
-    <string name="battlyworlds_join_status_ready">Qoşuldu. Multiplayerdə BattlyWorlds Lobby LAN serverinə qoşulun.</string>
+    <string name="battlyworlds_join_status_ready">Qoşuldu. Multiplayerdə BattlyWorlds LAN serverinə qoşulun.</string>
     <string name="battlyworlds_join_status_title">BattlyWorlds qoşulur</string>
     <string name="battlyworlds_lan_prompt_action">dəvət et</string>
     <string name="battlyworlds_lan_prompt_message">Şəbəkəni paylaşmadan dostları dəvət etmək üçün BattlyWorlds istifadə edin.</string>
@@ -728,8 +734,8 @@
     <string name="battlyworlds_logs_live">Canlı qeydlər</string>
     <string name="battlyworlds_logs_saved">%1$s kimi yadda saxlanıldı.</string>
     <string name="battlyworlds_logs_search_hint">Axtarış qeydləri</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta metadata əlçatan deyil</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN metadata əlçatan deyil</string>
     <string name="battlyworlds_mode_guest">Qonaq</string>
     <string name="battlyworlds_mode_host">Ev sahibi</string>
     <string name="battlyworlds_nothing_to_copy">Kopyalanacaq dəvət kodu və ya ünvan hələ yoxdur.</string>
@@ -749,7 +755,7 @@
     <string name="battlyworlds_short_code_failed">Qısa dəvət kodunu yaratmaq mümkün olmadı.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds xəta növü %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Dəvətə qoşulur...</string>
-    <string name="battlyworlds_state_guest_ok">Qoşuldu. Multiplayerdən istifadə edin və Terracotta Lobbisinə qoşulun. Yedək: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Qoşuldu. Multiplayerdən istifadə edin və BattlyWorlds serverinə qoşulun. Yedək: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Virtual LAN başlayır...</string>
     <string name="battlyworlds_state_host_ok">Hazır. Dəvət kodu: %1$s</string>
     <string name="battlyworlds_state_host_scanning">LAN dünyasını axtarırsınız. Minecraft-də LAN üçün dünyanızı açın.</string>
@@ -762,7 +768,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds, Google VPNService girişi verənə qədər deaktiv qalacaq. Kod hələ də daxil edilmişdir, lakin funksiya hazırda başlaya bilməz.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds müvəqqəti olaraq deaktiv edilib.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds müvəqqəti olaraq deaktiv edilib</string>
-    <string name="battlyworlds_tip">Əvvəlcə host, sonra dünyanı LAN-ə açın. Qonaqlar Multiplayerdə Terracotta Lobbi serverinə qoşulmalıdırlar.</string>
+    <string name="battlyworlds_tip">Əvvəlcə host, sonra dünyanı LAN-ə açın. Qonaqlar Multiplayerdə BattlyWorlds serverinə qoşulmalıdırlar.</string>
     <string name="battlyworlds_tip_simple">Otağa ev sahibliyi edin və ya kodla qoşulun. Battly fonda virtual LAN-ni idarə edir.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds virtual LAN yaratmaq üçün VPN icazəsi tələb edir.</string>
@@ -938,7 +944,7 @@
     <string name="installer_internal_fallback">Dəstəklənməyən quraşdırıcı, köhnə Java UI-ni açır</string>
     <string name="installer_internal_running">Quraşdırıcı təhlil edilir...</string>
     <string name="installer_internal_success">%1$s birbaşa Battly daxilində quraşdırılmışdır</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Başlatıcı PojavLauncher və Boardwalk əsasında.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Kreditlər&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1222,11 +1228,11 @@
 
     <string name="battlyworlds_auto_lan_summary">LAN üçün dünya açdıqdan sonra Battly Worlds ilə hostinq təklif edin</string>
     <string name="battlyworlds_auto_lan_title">LAN aləmlərini avtomatik aşkar edin</string>
-    <string name="battlyworlds_close_on_exit_summary">Terracotta-ni ayırın və oyun bağlandıqda aktiv otağın müddəti bitsin</string>
+    <string name="battlyworlds_close_on_exit_summary">Battly Worlds-ni ayırın və oyun bağlandıqda aktiv otağın müddəti bitsin</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft-dən çıxarkən otağı bağlayın</string>
     <string name="battlyworlds_connection_alerts_summary">Virtual LAN bağlantısı dəyişdikdə bildirişləri göstərin</string>
     <string name="battlyworlds_connection_alerts_title">Bağlantı xəbərdarlıqları</string>
-    <string name="battlyworlds_connection_status_summary">Qovşaq: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Qovşaq: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Bağlantı vəziyyəti</string>
     <string name="battlyworlds_connection_test_failed">%1$s\n%2$s-ə çatmaq mümkün olmadı</string>
     <string name="battlyworlds_connection_test_ok">Qovşaq: %1$s\nGecikmə: %2$d ms\n%3$s</string>
@@ -1236,7 +1242,7 @@
     <string name="battlyworlds_default_visibility_summary">Yeni otaqların özəl və ya ictimai başlamasını seçin</string>
     <string name="battlyworlds_default_visibility_title">Defolt otaq</string>
     <string name="battlyworlds_diagnostics_empty">Battly Worlds qeydləri hələ mövcud deyil.</string>
-    <string name="battlyworlds_diagnostics_summary">Terracotta qeydlərini açın, axtarın və paylaşın</string>
+    <string name="battlyworlds_diagnostics_summary">Battly Worlds qeydlərini açın, axtarın və paylaşın</string>
     <string name="battlyworlds_diagnostics_title">Battly Dünya diaqnostikası</string>
     <string name="battlyworlds_duration_hours">%1$d saat</string>
     <string name="battlyworlds_duration_summary">%1$d saatları seçildi · hesab limiti: %2$d saatları</string>
@@ -1301,7 +1307,7 @@
     <string name="customctrl_voice_microphone_off">MİKROQ SÖNDÜR</string>
     <string name="customctrl_voice_audio_on">AUDİO</string>
     <string name="customctrl_voice_audio_off">AUDİO SÖNDÜR</string>
-    <string name="battlyworlds_member_joined">Battly Worlds otağına qoşuldu</string>
+    <string name="battlyworlds_member_joined">Otağa qoşuldu</string>
     <string name="battlyworlds_voice_title">Səsli söhbət</string>
     <string name="battlyworlds_voice_description">Bu Battly Worlds otağında insanlarla danışın. Audio birbaşa iştirakçılar arasında göndərilir.</string>
     <string name="battlyworlds_voice_join">Səsə qoşulun</string>
@@ -1379,7 +1385,7 @@
     <string name="world_install_button">Dünyanı quraşdırın</string>
     <string name="world_install_success">%1$s bu instansiyaya quraşdırılmışdır</string>
 
-    <string name="battly_whats_new_transition_desc">Nümunələriniz yerində qalır. Etibarlı xarici plaginləri istifadə etməzdən əvvəl Parametrlərdə icazə verin.</string>
+    <string name="battly_whats_new_transition_desc">Nümunələriniz və parametrləriniz yerində qalır.</string>
     <string name="download_action_import_mods_title">Xarici modları idxal edin</string>
     <string name="download_action_import_mods_subtitle">Bir və ya daha çox `.jar` faylı seçin və onları seçilmiş nümunəyə əlavə edin.</string>
     <string name="library_installed_show_more">%1$d daha çox göstər</string>
@@ -1389,20 +1395,20 @@
     <string name="library_import_mods_success">%1$d modları %2$s-ə idxal edildi.</string>
     <string name="library_import_mods_partial">İdxal edilmiş %1$d modlarını %2$s -ə %3$d faylları idxal etmək mümkün olmadı.</string>
     <string name="library_import_mods_error">Seçilmiş modları idxal etmək mümkün olmadı.</string>
-    <string name="battly_whats_new_action_start">2.2.9-u araşdırın</string>
-    <string name="battly_whats_new_compatibility_desc">Giriş cavabları gözlənilən sorğuya uyğun olmalıdır, qısa müddətdən sonra başa çatır və yalnız bir dəfə qəbul edilə bilər.</string>
-    <string name="battly_whats_new_compatibility_title">Daha təhlükəsiz Discord girişi</string>
-    <string name="battly_whats_new_controllers_desc">Bir qovluğu paylaşmaq artıq verdiyiniz icazədən kənar digər qovluqlara daxil olmağa imkan vermir.</string>
-    <string name="battly_whats_new_controllers_title">Qorunan fayl paylaşımı</string>
-    <string name="battly_whats_new_desc">Daha təhlükəsiz modpack quraşdırılması, fayl paylaşımı və xarici plagin icazəsi.</string>
-    <string name="battly_whats_new_instances_desc">Arxiv məzmunu və endirilmiş fayllar digər nümunələri dəyişdirmədən təyin edilmiş nümunənin daxilində qalır.</string>
-    <string name="battly_whats_new_instances_title">Qorunan modpack quraşdırılması</string>
-    <string name="battly_whats_new_recovery_desc">İstifadə analitikası oflayn rejim istisna olmaqla, Battly işə salındıqda aktivləşir. Buraxılış qeydləri və plagin mesajları tərcümə edilmişdir.</string>
-    <string name="battly_whats_new_recovery_title">Statistika və tərcümələr</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 hazırdır</string>
-    <string name="battly_whats_new_worlds_desc">Xarici plaginlər istifadə etməzdən əvvəl icazə tələb edir. Əvvəllər quraşdırılmış plaginlər bir daha avtorizasiya edilməlidir.</string>
-    <string name="battly_whats_new_worlds_title">Plugin icazələriniz</string>
+    <string name="battly_whats_new_action_start">Yeniləməni araşdırın</string>
+    <string name="battly_whats_new_workspace_desc">Versiya və mod yükləyicisinə görə süz və ya modları, dünyaları, şeyderləri, teksturaları və data paketlərini idxal et. Battly+ ilə quraşdırmaları növbəyə əlavə edə bilərsən.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Marketplace-də düymələrin düzülüşünə bax və oyun zamanı PvP profilini dəyiş. Klaviatura, siçan, oyun pultu və Horizon-da toxunma ilə idarəetməni yaxşılaşdırdıq.</string>
+    <string name="battly_whats_new_controllers_title">Hər oyun üçün idarəetmə</string>
+    <string name="battly_whats_new_desc">Yeni əsas ekran və menyularla tanış ol. Marketplace-dən görünüş seç, 3D pozanı tənzimlə və ayarları ada görə axtar.</string>
+    <string name="battly_whats_new_replay_desc">Yan menyudan oyunun son saniyələrini klip kimi saxla. Studio-da dostunla poza ver və birlikdə şəkil çəkdir.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Studio-da dostunla poza ver və birlikdə şəkil çəkdir.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 hazırdır</string>
+    <string name="battly_whats_new_worlds_desc">Dostlarının oyun nüsxələrini dəyişmədən dünyandakı modları və teksturaları paylaş. Microsoft ilə oynayırsan? Battly hesabını əlaqələndir.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly dərilər və başlıqlar</string>
     <string name="battly_appearance_subtitle">Mobildən tam Minecraft görünüşünüzü önizləyin və idarə edin.</string>
     <string name="battly_capes_title">Battly qapaqlar</string>
@@ -1428,8 +1434,8 @@
     <string name="native_plugins_bundled_category">Android asılılıqları Battly-ə daxildir</string>
     <string name="native_plugins_bundled_ready">Versiya %1$s · Hazır</string>
 
-    <string name="battly_whats_new_native_title">Doğma asılılıqlar mövcud olaraq qalır</string>
-    <string name="battly_whats_new_native_desc">Daxili kitabxanalar avtomatik işləyir. Xarici plaginlər üçün icazələr APK imzalama şəxsiyyəti ilə əlaqələndirilir.</string>
+    <string name="battly_whats_new_native_title">Daha çox uyğun mod paketi</string>
+    <string name="battly_whats_new_native_desc">Pixelmon quraşdırarkən, Better MC yükləyərkən və Horror OneBlock dünyalarına daxil olarkən yaranan xətaları aradan qaldırdıq.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Gündəlik fəaliyyət · Mobil</string>

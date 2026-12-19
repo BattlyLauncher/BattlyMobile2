@@ -42,6 +42,7 @@ import com.kdt.mcgui.mcAccountSpinner;
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
 import net.kdt.pojavlaunch.analytics.Telemetry;
 import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsInvites;
+import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsInviteLink;
 import net.kdt.pojavlaunch.battlysocial.BattlySocialManager;
 import net.kdt.pojavlaunch.battlysocial.BattlySocialNotifications;
 import net.kdt.pojavlaunch.battlysocial.BattlyUsageStatsManager;
@@ -55,6 +56,7 @@ import net.kdt.pojavlaunch.modloaders.modpacks.ModloaderInstallTracker;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.CommonApi;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.ModLoader;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.ModpackInstaller;
+import net.kdt.pojavlaunch.modloaders.modpacks.api.ModpackRepair;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.NotificationDownloadListener;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.InstallProgressDialogController;
@@ -89,8 +91,16 @@ import net.kdt.pojavlaunch.fragments.ModCompatibilityFragment;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 import net.kdt.pojavlaunch.utils.NotificationUtils;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+import net.kdt.pojavlaunch.utils.LauncherIntro;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
 import net.kdt.pojavlaunch.utils.PromotedServersManager;
 import net.kdt.pojavlaunch.utils.BattlyOfflineMode;
+import net.kdt.pojavlaunch.utils.CreatorCampaign;
+import net.kdt.pojavlaunch.utils.StartupNoticeDialog;
+import net.kdt.pojavlaunch.utils.StartupNotices;
+import net.kdt.pojavlaunch.utils.ModArchiveValidation;
+import net.kdt.pojavlaunch.utils.PhysicsModSupport;
 import net.kdt.pojavlaunch.utils.VersionInstallState;
 import net.kdt.pojavlaunch.onboarding.OnboardingActivity;
 
@@ -157,6 +167,7 @@ public class LauncherActivity extends BaseActivity {
 
     private mcAccountSpinner mAccountSpinner;
     private boolean mAccessLaunchPending;
+    private boolean mModLaunchCheckPending;
     private FragmentContainerView mFragmentView;
     private ImageView mLauncherBackground;
     private ImageView mLauncherBackgroundNext;
@@ -181,24 +192,40 @@ public class LauncherActivity extends BaseActivity {
     private Runnable mBackgroundAnimationRunnable;
     private int mAnimatedBackgroundIndex;
     private boolean mStartupPromptChainStarted;
+    private boolean mNoticePending, mStartupPromptsFinished;
+    private int mNoticeRequest;
+    private StartupNoticeDialog mStartupNotice;
     private boolean mActivityDestroyed;
     private boolean mLauncherStartupInitialized;
     private boolean mGameExitInfoShown;
+    private int mGameExitGeneration;
+    private Runnable mPendingExitReport;
     private BroadcastReceiver mBattlyWorldsInviteReceiver;
-    private Runnable mAfterWhatsNew;
-    private final ActivityResultLauncher<Intent> mWhatsNewLauncher = registerForActivityResult(
+    private android.app.Dialog mWorldsLinkDialog;
+    private String mPendingWorldsLinkCode;
+    private static final String STATE_WELCOME_OPEN = "battly.welcome.open";
+    private boolean mWelcomeOpen;
+    private final ActivityResultLauncher<Intent> mWelcomeLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
-                Runnable after = mAfterWhatsNew;
-                mAfterWhatsNew = null;
-                if (after != null) after.run();
+                mWelcomeOpen = false;
+                if (result.getResultCode() == RESULT_OK) continueLauncherStartupAfterTrailer();
+                else finish();
             });
     private BroadcastReceiver mBattlyInAppReceiver;
 
     /* Allows to switch from one button "type" to another */
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
+        public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment fragment,
+                                          @NonNull View view, Bundle state) {
+            if (fragment.getId() == R.id.container_fragment && !(fragment instanceof BattlyPlusWelcomeFragment)) {
+                LauncherMotion.enter(view);
+            }
+        }
+
+        @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-            updateLauncherChrome(f);
+            if (fm == getSupportFragmentManager()) updateLauncherChrome(f);
         }
     };
 
@@ -212,25 +239,24 @@ public class LauncherActivity extends BaseActivity {
     /* Listener for the auth method selection screen */
     private final ExtraListener<Boolean> mSelectAuthMethod = (key, value) -> {
         Fragment fragment = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
-        // Allow starting the add account only from the main menu, should it be moved to
-        // fragment itself ?
-        if (!(fragment instanceof MainMenuFragment))
-            return false;
-
+        if (!hasNavigation(fragment)) return false;
         Tools.swapFragment(this, SelectAuthFragment.class, SelectAuthFragment.TAG, null);
         return false;
     };
 
-    /* Listener for the settings fragment */
-    private final View.OnClickListener mSettingButtonListener = v -> {
-        Fragment fragment = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
-        if (fragment instanceof MainMenuFragment) {
-            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
-        } else {
-            // The setting button doubles as a home button now
-            Tools.backToMainMenu(this);
-        }
-    };
+    private boolean hasNavigation(Fragment fragment) {
+        return fragment instanceof MainMenuFragment || fragment instanceof LibraryCenterFragment
+                || fragment instanceof SettingsHubFragment || fragment instanceof LauncherNewsFragment
+                || fragment instanceof ControlHubFragment || fragment instanceof InstanceManagerFragment
+                || fragment instanceof BattlySocialFragment;
+    }
+
+    private void openTab(Class<? extends Fragment> type, String tag) {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved() || type.isInstance(fm.findFragmentById(R.id.container_fragment))) return;
+        Tools.backToMainMenu(this);
+        if (type != MainMenuFragment.class) Tools.swapFragment(this, type, tag, null);
+    }
 
     private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
         if (mProgressLayout.hasProcesses()) {
@@ -241,14 +267,10 @@ public class LauncherActivity extends BaseActivity {
 
         String selectedProfile = LauncherPreferences.DEFAULT_PREF
                 .getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
-        if (LauncherProfiles.mainProfileJson == null
-                || !LauncherProfiles.mainProfileJson.profiles.containsKey(selectedProfile)) {
-            Toast.makeText(this, R.string.error_no_version, Toast.LENGTH_LONG).show();
-            resetLaunchGameUi();
-            return false;
-        }
-        MinecraftProfile prof = LauncherProfiles.mainProfileJson.profiles.get(selectedProfile);
-        if (prof == null || prof.lastVersionId == null || "Unknown".equals(prof.lastVersionId)) {
+        boolean pendingWorlds = BattlyWorldsInvites.hasPendingLaunchVersion();
+        MinecraftProfile prof = LauncherProfiles.mainProfileJson == null
+                ? null : LauncherProfiles.mainProfileJson.profiles.get(selectedProfile);
+        if (!pendingWorlds && (prof == null || prof.lastVersionId == null || "Unknown".equals(prof.lastVersionId))) {
             Toast.makeText(this, R.string.error_no_version, Toast.LENGTH_LONG).show();
             resetLaunchGameUi();
             return false;
@@ -260,17 +282,35 @@ public class LauncherActivity extends BaseActivity {
             resetLaunchGameUi();
             return false;
         }
+        if (!pendingWorlds && net.kdt.pojavlaunch.horizon.HorizonRuntime.isHorizon(prof)) {
+            if (mAccessLaunchPending) return false;
+            mAccessLaunchPending = true;
+            String nativePlayerName = mAccountSpinner.getSelectedAccount().username;
+            net.kdt.pojavlaunch.utils.BattlyAccessManager.guard(this, () -> {
+                mAccessLaunchPending = false;
+                Telemetry.logLaunchRequested(selectedProfile, "Horizon " + prof.lastVersionId);
+                net.kdt.pojavlaunch.horizon.HorizonRuntime.launch(this, prof, nativePlayerName);
+                resetLaunchGameUi();
+            }, () -> {
+                mAccessLaunchPending = false;
+                resetLaunchGameUi();
+            });
+            return false;
+        }
         if (!JavaRuntimeInstallDialog.isJava8Ready()) {
             resetLaunchGameUi();
             JavaRuntimeInstallDialog.ensureJava8(this,
                     () -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
             return false;
         }
-        String hostedVersionOverride = BattlyWorldsInvites.consumePendingLaunchVersion();
+        BattlyWorldsInvites.GuestLaunch guest = BattlyWorldsInvites.consumeGuestLaunch();
+        String hostedVersionOverride = guest.version;
+        String worldsGuest = Tools.isValidString(hostedVersionOverride) ? guest.contentId : null;
         String socialVersionOverride = BattlySocialManager.consumePendingLaunchVersion();
         String requestedVersionId = Tools.isValidString(hostedVersionOverride)
                 ? hostedVersionOverride
-                : Tools.isValidString(socialVersionOverride) ? socialVersionOverride : prof.lastVersionId;
+                : Tools.isValidString(socialVersionOverride) ? socialVersionOverride
+                : prof == null ? MinecraftProfile.LATEST_RELEASE : prof.lastVersionId;
         String normalizedVersionId = AsyncMinecraftDownloader.normalizeVersionId(requestedVersionId);
         JMinecraftVersionList.Version mcVersion = AsyncMinecraftDownloader.getListedVersion(normalizedVersionId);
         Telemetry.logLaunchRequested(selectedProfile, normalizedVersionId);
@@ -298,9 +338,12 @@ public class LauncherActivity extends BaseActivity {
 
         if (mcVersion == null
                 && Tools.isOnline(this)
+                && !net.kdt.pojavlaunch.modloaders.ForgeInstallationValidator.canRestoreMetadata(
+                        new File(Tools.DIR_HOME_VERSION), normalizedVersionId)
                 && !VersionInstallState.hasLocalMetadata(
                         new File(Tools.DIR_HOME_VERSION), normalizedVersionId)) {
-            new AsyncVersionList().getVersionList(versions -> {
+            new AsyncVersionList().getVersionList(versions -> runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
                 if (versions != null) {
                     ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, versions);
                 }
@@ -311,7 +354,7 @@ public class LauncherActivity extends BaseActivity {
                 if (refreshedVersion == null) {
                     resetLaunchGameUi();
                     if (VersionInstallState.hasLocalMetadata(new File(Tools.DIR_HOME_VERSION), refreshedVersionId)) {
-                        startMinecraftDownload(null, refreshedVersionId);
+                        startMinecraftDownload(null, refreshedVersionId, worldsGuest);
                         return;
                     }
                     if (VersionInstallState.isLoaderVersion(refreshedVersionId)) {
@@ -330,28 +373,164 @@ public class LauncherActivity extends BaseActivity {
                                     + " in the version catalog"));
                     return;
                 }
-                startMinecraftDownload(refreshedVersion, refreshedVersionId);
-            }, false);
+                startMinecraftDownload(refreshedVersion, refreshedVersionId, worldsGuest);
+            }), !VersionInstallState.isLoaderVersion(normalizedVersionId));
             return false;
         }
-        startMinecraftDownload(mcVersion, normalizedVersionId);
+        startMinecraftDownload(mcVersion, normalizedVersionId, worldsGuest);
         return false;
     };
 
     private void startMinecraftDownload(@Nullable JMinecraftVersionList.Version version,
                                         @NonNull String versionId) {
+        startMinecraftDownload(version, versionId, null);
+    }
+
+    private void startMinecraftDownload(@Nullable JMinecraftVersionList.Version version,
+                                        @NonNull String versionId, @Nullable String worldsGuest) {
+        if (mModLaunchCheckPending || mAccessLaunchPending || isFinishing() || isDestroyed()) return;
+        if (worldsGuest != null) {
+            // The guest uses a different game directory; never inspect or modify the selected instance.
+            startMinecraftDownloadUnchecked(version, versionId, worldsGuest);
+            return;
+        }
         MinecraftProfile profile = LauncherProfiles.getCurrentProfile();
-        ModConflictDetector.Conflict networkConflict = ModConflictDetector.findKryptonE4mc(
-                Tools.getGameDirPath(profile));
+        File gameDir = Tools.getGameDirPath(profile);
+        mModLaunchCheckPending = true;
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                boolean vanilla = version != null && ModArchiveValidation
+                        .isVanilla(version.mainClass, versionId, version.inheritsFrom);
+                ModConflictDetector.Conflict network = vanilla ? null : ModConflictDetector.findKryptonE4mc(gameDir);
+                boolean modded = version != null
+                        ? ModArchiveValidation.usesMods(version.mainClass)
+                        : VersionInstallState.isLoaderVersion(versionId);
+                ModConflictDetector.Conflict rendering = network == null && modded
+                        ? ModConflictDetector.findSodiumVulkanMod(gameDir) : null;
+                String pluginVersion = network == null && rendering == null
+                        ? resolvePluginMinecraftVersion(version, versionId) : versionId;
+                ModpackRepair repair = new ModpackRepair(gameDir, pluginVersion, versionId,
+                        version == null ? null : version.mainClass,
+                        Architecture.getDeviceArchitecture() == Architecture.ARCH_ARM64,
+                        Tools.physicsSupport(this));
+                java.util.List<File> incompatible = !vanilla && network == null && rendering == null
+                        ? Tools.getAndroidIncompatibleNativeMods(getApplicationContext(), pluginVersion, gameDir, repair::inspect)
+                        : java.util.Collections.emptyList();
+                boolean needsRepair = repair.prepare();
+                runOnUiThread(() -> {
+                    if (!finishModLaunchCheck(profile, gameDir)) return;
+                    if (needsRepair) {
+                        showModpackRepair(repair, profile, gameDir, () -> startMinecraftDownload(version, versionId));
+                        return;
+                    }
+                    showModLaunchCheck(version, versionId, profile, gameDir, network, rendering,
+                            pluginVersion, incompatible);
+                });
+            } catch (IOException | RuntimeException error) {
+                runOnUiThread(() -> {
+                    if (!finishModLaunchCheck(profile, gameDir)) return;
+                    resetLaunchGameUi();
+                    Tools.showError(this, error);
+                });
+            }
+        });
+    }
+
+    private void showModpackRepair(ModpackRepair repair, MinecraftProfile profile, File gameDir,
+                                   Runnable retryLaunch) {
+        boolean physics = repair.needsPhysicsDroid();
+        AlertDialog.Builder builder = Tools.createStyledDialogBuilder(this)
+                .setTitle(physics ? R.string.physics_droid_title : R.string.pack_files_missing)
+                .setMessage(physics ? getString(R.string.physics_droid_message)
+                        : getString(repair.canDownload() ? R.string.pack_repair_message
+                                : R.string.pack_manual_message, repair.fileList()))
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> resetLaunchGameUi());
+        if (repair.canDownload()) {
+            builder.setPositiveButton(R.string.pack_repair_download, (dialog, which) -> {
+                if (!isLaunchProfileCurrent(profile, gameDir)) {
+                    resetLaunchGameUi();
+                    return;
+                }
+                mModLaunchCheckPending = true;
+                AlertDialog progress = Tools.createStyledDialogBuilder(this)
+                        .setTitle(R.string.pack_repair_download)
+                        .setMessage(R.string.pack_repair_checking)
+                        .setCancelable(false).create();
+                Tools.styleDialog(progress);
+                progress.show();
+                PojavApplication.sExecutorService.execute(() -> {
+                    try {
+                        repair.install(getString(R.string.curseforge_api_key), (number, name) ->
+                                runOnUiThread(() -> {
+                                    if (!isDestroyed() && progress.isShowing()) {
+                                        progress.setMessage(getString(R.string.pack_repair_progress,
+                                                number, repair.count(), name));
+                                    }
+                                }));
+                        runOnUiThread(() -> {
+                            if (!isDestroyed()) progress.dismiss();
+                            if (finishModLaunchCheck(profile, gameDir)) retryLaunch.run();
+                        });
+                    } catch (IOException | RuntimeException error) {
+                        runOnUiThread(() -> {
+                            if (!isDestroyed()) progress.dismiss();
+                            if (!finishModLaunchCheck(profile, gameDir)) return;
+                            resetLaunchGameUi();
+                            Tools.showError(this, error);
+                        });
+                    }
+                });
+            });
+        }
+        AlertDialog dialog = builder.create();
+        dialog.setOnCancelListener(ignored -> resetLaunchGameUi());
+        Tools.styleDialog(dialog);
+        dialog.show();
+    }
+
+    private boolean finishModLaunchCheck(MinecraftProfile profile, File gameDir) {
+        mModLaunchCheckPending = false;
+        if (isFinishing() || isDestroyed()) return false;
+        if (isLaunchProfileCurrent(profile, gameDir)) return true;
+        resetLaunchGameUi();
+        return false;
+    }
+
+    private boolean isLaunchProfileCurrent(MinecraftProfile profile, File gameDir) {
+        return LauncherProfiles.getCurrentProfile() == profile
+                && gameDir.equals(Tools.getGameDirPath(profile));
+    }
+
+    private void showModLaunchCheck(@Nullable JMinecraftVersionList.Version version, String versionId,
+                                    MinecraftProfile profile, File gameDir,
+                                    ModConflictDetector.Conflict networkConflict,
+                                    ModConflictDetector.Conflict renderingConflict,
+                                    String pluginMinecraftVersion, java.util.List<File> incompatibleMods) {
         if (networkConflict != null) {
             showNetworkModConflictDialog(networkConflict, version, versionId);
             return;
         }
-        String pluginMinecraftVersion = resolvePluginMinecraftVersion(version, versionId);
-        java.util.List<File> incompatibleMods = Tools.getAndroidIncompatibleNativeMods(
-                this, pluginMinecraftVersion);
+        if (renderingConflict != null) {
+            AlertDialog dialog = Tools.createStyledDialogBuilder(this)
+                    .setTitle(R.string.render_mod_conflict_title)
+                    .setMessage(R.string.render_mod_conflict_message)
+                    .setPositiveButton(R.string.android_incompatible_mods_disable, (ignored, which) -> {
+                        if (renderingConflict.disableRecommended()) startMinecraftDownload(version, versionId);
+                        else {
+                            resetLaunchGameUi();
+                            Tools.showError(this, new IOException("Unable to disable "
+                                    + renderingConflict.recommendedDisable.getName()));
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, (ignored, which) -> resetLaunchGameUi())
+                    .create();
+            dialog.setOnCancelListener(ignored -> resetLaunchGameUi());
+            Tools.styleDialog(dialog);
+            dialog.show();
+            return;
+        }
         if (!incompatibleMods.isEmpty()) {
-            showIncompatibleNativeModsDialog(incompatibleMods, pluginMinecraftVersion,
+            showIncompatibleNativeModsDialog(incompatibleMods, pluginMinecraftVersion, profile, gameDir,
                     () -> startMinecraftDownloadUnchecked(version, versionId));
             return;
         }
@@ -364,7 +543,7 @@ public class LauncherActivity extends BaseActivity {
         AlertDialog dialog = Tools.createStyledDialogBuilder(this)
                 .setTitle(R.string.network_mod_conflict_title)
                 .setMessage(getString(R.string.network_mod_conflict_message,
-                        conflict.krypton.getName(), conflict.e4mc.getName()))
+                        conflict.first.getName(), conflict.second.getName()))
                 .setIcon(R.drawable.minecraft_tnt)
                 .setPositiveButton(R.string.android_incompatible_mods_disable, (ignored, which) -> {
                     if (conflict.disableRecommended()) {
@@ -384,12 +563,20 @@ public class LauncherActivity extends BaseActivity {
 
     private void startMinecraftDownloadUnchecked(@Nullable JMinecraftVersionList.Version version,
                                                   @NonNull String versionId) {
+        startMinecraftDownloadUnchecked(version, versionId, null);
+    }
+
+    private void startMinecraftDownloadUnchecked(@Nullable JMinecraftVersionList.Version version,
+                                                  @NonNull String versionId, @Nullable String worldsGuest) {
         if (mAccessLaunchPending) return;
         mAccessLaunchPending = true;
         net.kdt.pojavlaunch.utils.BattlyAccessManager.guard(this, () -> {
             mAccessLaunchPending = false;
+            mGameExitGeneration++;
+            mGameExitInfoShown = false;
+            mPendingExitReport = null;
             new MinecraftDownloader().start(this, version, versionId,
-                    new ContextAwareDoneListener(this, versionId));
+                    new ContextAwareDoneListener(this, versionId, worldsGuest));
         }, () -> {
             mAccessLaunchPending = false;
             resetLaunchGameUi();
@@ -417,6 +604,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void showIncompatibleNativeModsDialog(@NonNull java.util.List<File> mods,
                                                    @NonNull String minecraftVersion,
+                                                   MinecraftProfile profile, File gameDir,
                                                    @NonNull Runnable continuation) {
         StringBuilder names = new StringBuilder();
         for (File mod : mods) {
@@ -428,13 +616,26 @@ public class LauncherActivity extends BaseActivity {
                 .setMessage(getString(R.string.android_incompatible_mods_message, names.toString()))
                 .setIcon(R.drawable.minecraft_tnt)
                 .setPositiveButton(R.string.android_incompatible_mods_disable, (ignored, which) -> {
-                    try {
-                        Tools.disableAndroidIncompatibleNativeMods(this, minecraftVersion);
-                        continuation.run();
-                    } catch (RuntimeException exception) {
+                    if (!isLaunchProfileCurrent(profile, gameDir)) {
                         resetLaunchGameUi();
-                        Tools.showError(this, exception);
+                        return;
                     }
+                    mModLaunchCheckPending = true;
+                    PojavApplication.sExecutorService.execute(() -> {
+                        try {
+                            Tools.disableAndroidIncompatibleNativeMods(getApplicationContext(),
+                                    minecraftVersion, gameDir);
+                            runOnUiThread(() -> {
+                                if (finishModLaunchCheck(profile, gameDir)) continuation.run();
+                            });
+                        } catch (RuntimeException error) {
+                            runOnUiThread(() -> {
+                                if (!finishModLaunchCheck(profile, gameDir)) return;
+                                resetLaunchGameUi();
+                                Tools.showError(this, error);
+                            });
+                        }
+                    });
                 })
                 .setNegativeButton(android.R.string.cancel, (ignored, which) -> resetLaunchGameUi())
                 .create();
@@ -469,9 +670,14 @@ public class LauncherActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pojav_launcher);
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, false);
         TextView buildBadge = findViewById(R.id.launcher_build_badge);
         buildBadge.setText(getString(R.string.launcher_mobile_badge_dynamic, BuildConfig.VERSION_NAME));
-        handleBattlyOAuthIntent(getIntent());
+        if (takeWorldsLink(getIntent())) {
+            if (savedInstanceState != null) mPendingWorldsLinkCode = null;
+        } else {
+            handleBattlyOAuthIntent(getIntent());
+        }
         FragmentManager fragmentManager = getSupportFragmentManager();
         // If we don't have a back stack root yet...
         if (fragmentManager.getBackStackEntryCount() < 1) {
@@ -513,7 +719,38 @@ public class LauncherActivity extends BaseActivity {
         registerBattlyInAppReceiver();
         registerBattlyWorldsInviteReceiver();
 
-        BattlyUpdateVideoDialog.showIfNeeded(this, this::continueLauncherStartupAfterTrailer);
+        mWelcomeOpen = savedInstanceState != null && savedInstanceState.getBoolean(STATE_WELCOME_OPEN);
+        boolean appLaunch = savedInstanceState == null && Intent.ACTION_MAIN.equals(getIntent().getAction());
+        mNoticePending = appLaunch;
+        boolean trailer = appLaunch && BattlyUpdateVideoDialog.pending(this);
+        if (trailer || mWelcomeOpen || pendingWelcome()) {
+            launcherContent().setVisibility(View.INVISIBLE);
+        }
+        if (mWelcomeOpen) return;
+        if (trailer || OnboardingActivity.needsSetup()) CreatorCampaign.load(this, null);
+        if (trailer) {
+            LauncherIntro.show(this, () -> BattlyUpdateVideoDialog.showIfNeeded(this,
+                    this::continueLauncherStartupAfterTrailer));
+        } else if (appLaunch && pendingWelcome()) {
+            LauncherIntro.show(this, this::continueLauncherStartupAfterTrailer);
+        } else {
+            continueLauncherStartupAfterTrailer();
+            if (appLaunch) LauncherIntro.show(this, null);
+        }
+    }
+
+    private View launcherContent() {
+        return ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+    }
+
+    private boolean pendingWelcome() {
+        return OnboardingActivity.needsSetup() || OnboardingActivity.needsNews();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putBoolean(STATE_WELCOME_OPEN, mWelcomeOpen);
+        super.onSaveInstanceState(outState);
     }
 
     private void continueLauncherStartupAfterTrailer() {
@@ -521,18 +758,19 @@ public class LauncherActivity extends BaseActivity {
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && isDestroyed())) {
             return;
         }
-        mLauncherStartupInitialized = true;
-
-        if (!LauncherPreferences.PREF_BATTLY_ONBOARDING_COMPLETED) {
-            Intent intent = new Intent(this, net.kdt.pojavlaunch.onboarding.OnboardingActivity.class);
-            try {
-                startActivity(intent);
-                finish();
-            } catch (IllegalStateException e) {
-                Log.w("LauncherActivity", "Ignoring onboarding launch after state was saved", e);
-            }
+        if (getSupportFragmentManager().isStateSaved()) {
+            mStartupDeferred = true;
             return;
         }
+        if (mWelcomeOpen) return;
+        if (pendingWelcome()) {
+            mWelcomeOpen = true;
+            mWelcomeLauncher.launch(new Intent(this, OnboardingActivity.class)
+                    .putExtra(OnboardingActivity.EXTRA_WHATS_NEW, !OnboardingActivity.needsSetup()));
+            return;
+        }
+        launcherContent().setVisibility(View.VISIBLE);
+        mLauncherStartupInitialized = true;
 
         if (!BattlyOfflineMode.isOffline(this)) {
             PojavApplication.sExecutorService.execute(
@@ -543,7 +781,23 @@ public class LauncherActivity extends BaseActivity {
         ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener);
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
 
-        mSettingsButton.setOnClickListener(mSettingButtonListener);
+        mSettingsButton.setOnClickListener(v -> {
+            LauncherMotion.accent(v);
+            openTab(SettingsHubFragment.class, SETTING_FRAGMENT_TAG);
+        });
+        findViewById(R.id.bui_home).setOnClickListener(v -> openTab(MainMenuFragment.class, "ROOT"));
+        findViewById(R.id.bui_instances).setOnClickListener(v -> openTab(InstanceManagerFragment.class, InstanceManagerFragment.TAG));
+        findViewById(R.id.library_button).setOnClickListener(v -> openTab(LibraryCenterFragment.class, LibraryCenterFragment.TAG));
+        findViewById(R.id.social_button).setOnClickListener(v -> openTab(BattlySocialFragment.class, BattlySocialFragment.TAG));
+        findViewById(R.id.news_button).setOnClickListener(v -> openTab(ControlHubFragment.class, ControlHubFragment.TAG));
+        findViewById(R.id.news_button).setOnLongClickListener(v -> {
+            Tools.swapFragment(this, GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
+            return true;
+        });
+        findViewById(R.id.bui_notifications).setOnClickListener(v -> {
+            LauncherMotion.accent(v);
+            openTab(LauncherNewsFragment.class, LauncherNewsFragment.TAG);
+        });
         mBackButton.setOnClickListener(v -> onBackPressed());
         mHomeButton.setOnClickListener(v -> Tools.backToMainMenu(this));
         ProgressKeeper.addTaskCountListener(mProgressLayout);
@@ -578,30 +832,14 @@ public class LauncherActivity extends BaseActivity {
         handleBattlySocialIntent(getIntent());
         handleSharedInstallationIntent(getIntent());
         showGameExitInfoIfNeeded(getIntent());
-        BattlyInAppMessaging.showPendingIfAny(this);
-        maybeRunStartupPrompts();
+        showPendingWorldsLink();
+        if (mLauncherResumed) resumeLauncherServices();
     }
 
-    private void showUpdateVideoWhenReady() {
+    private void requestStartupPermissions() {
         mStartupPromptHandler.postDelayed(() -> {
-            if (!canShowStartupPrompt()) return;
-            BattlyUpdateVideoDialog.showIfNeeded(this,
-                    () -> showWhatsNewIfNeeded(
-                            () -> checkNotificationPermission(this::ensureJavaRuntimeAfterStartup)));
+            if (canShowStartupPrompt()) checkNotificationPermission(this::ensureJavaRuntimeAfterStartup);
         }, 900);
-    }
-
-    private void showWhatsNewIfNeeded(Runnable afterDone) {
-        if (!canShowStartupPrompt()) return;
-        if (LauncherPreferences.DEFAULT_PREF.getBoolean(
-                OnboardingActivity.getWhatsNewSeenPreferenceKey(), false)) {
-            if (afterDone != null) afterDone.run();
-            return;
-        }
-        mAfterWhatsNew = afterDone;
-        Intent intent = new Intent(this, OnboardingActivity.class)
-                .putExtra(OnboardingActivity.EXTRA_WHATS_NEW, true);
-        mWhatsNewLauncher.launch(intent);
     }
 
     private boolean canShowStartupPrompt() {
@@ -612,45 +850,116 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void ensureJavaRuntimeAfterStartup() {
-        JavaRuntimeInstallDialog.ensureJava8(this, null);
+        JavaRuntimeInstallDialog.ensureJava8(this, () -> runOnUiThread(() -> {
+            mStartupPromptsFinished = true;
+            requestStartupNotice();
+        }));
+    }
+
+    private boolean canShowNotice() {
+        return canShowStartupPrompt()
+                && !BattlyOfflineMode.isOffline(this) && !mAccessLaunchPending && !mModLaunchCheckPending
+                && !mProgressLayout.hasProcesses() && mPendingExitReport == null
+                && (mStartupNotice == null || !mStartupNotice.isShowing())
+                && getSupportFragmentManager().findFragmentById(R.id.container_fragment) instanceof MainMenuFragment;
+    }
+
+    private void requestStartupNotice() {
+        if (!mNoticePending || !mStartupPromptsFinished || !canShowStartupPrompt()) return;
+        mNoticePending = false;
+        int request = ++mNoticeRequest;
+        String account = PojavProfile.getCurrentProfileName(this);
+        if (account.isEmpty() || BattlyOfflineMode.isOffline(this)) return;
+        StartupNotices.load(this, notices -> showNoticeWhenReady(request, account, notices, 10));
+    }
+
+    private void showNoticeWhenReady(int request, String account, StartupNotices notices, int attempts) {
+        if (request != mNoticeRequest || !canShowNotice()
+                || !account.equals(PojavProfile.getCurrentProfileName(this))) return;
+        // Android can report the permission result before the activity regains window focus.
+        if (!mLauncherResumed || !hasWindowFocus()) {
+            if (attempts > 0) mStartupPromptHandler.postDelayed(
+                    () -> showNoticeWhenReady(request, account, notices, attempts - 1), 150);
+            return;
+        }
+        mStartupNotice = notices.showNext(this, account);
+        if (mStartupNotice != null) mStartupNotice.setOnDismissListener(dialog -> {
+            if (mStartupNotice == dialog) mStartupNotice = null;
+        });
     }
 
     public void runStartupPromptsAfterLogin() {
         mStartupPromptChainStarted = false;
         mStartupPromptHandler.postDelayed(
-                () -> runStartupPromptChain(false, true),
+                () -> runStartupPromptChain(false),
                 650
         );
     }
 
     public void maybeRunStartupPrompts() {
-        runStartupPromptChain(true, false);
+        if (mLauncherStartupInitialized) runStartupPromptChain(true);
     }
 
-    private void runStartupPromptChain(boolean requireAccount, boolean forcePlusWelcome) {
+    private void runStartupPromptChain(boolean requireAccount) {
         if (mStartupPromptChainStarted || (requireAccount && PojavProfile.getAllProfilesList().isEmpty())) {
             return;
         }
         mStartupPromptChainStarted = true;
-        BattlyPlusManager.refreshAsync(this, plus -> {
-            Runnable afterPlus = this::showUpdateVideoWhenReady;
-            if (forcePlusWelcome) {
-                BattlyPlusWelcomeDialog.showAfterLogin(this, afterPlus);
-            } else {
-                BattlyPlusWelcomeDialog.showIfNeeded(this, afterPlus);
-            }
-        });
+        BattlyPlusManager.refreshAsync(this, plus ->
+                BattlyPlusWelcomeDialog.showIfNeeded(this, this::requestStartupPermissions));
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        ++mNoticeRequest;
+        mNoticePending = Intent.ACTION_MAIN.equals(intent.getAction());
+        if (takeWorldsLink(intent)) {
+            if (mLauncherStartupInitialized) showPendingWorldsLink();
+            return;
+        }
         setIntent(intent);
+        if (mNoticePending) LauncherIntro.show(this, this::requestStartupNotice);
         handleBattlyOAuthIntent(intent);
         BattlyWorldsInvites.handleLauncherIntent(this, intent);
         handleBattlySocialIntent(intent);
         handleSharedInstallationIntent(intent);
         showGameExitInfoIfNeeded(intent);
+    }
+
+    private boolean takeWorldsLink(Intent intent) {
+        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || intent.getData() == null
+                || !"/mobile/worlds/join".equals(intent.getData().getPath())) return false;
+        // A web link never supplies trusted notification extras or launch parameters.
+        setIntent(new Intent());
+        mPendingWorldsLinkCode = BattlyWorldsInviteLink.parse(intent.getDataString());
+        if (mPendingWorldsLinkCode == null) {
+            Toast.makeText(this, R.string.battlyworlds_invalid_code, Toast.LENGTH_SHORT).show();
+        }
+        return true;
+    }
+
+    private void showPendingWorldsLink() {
+        String code = mPendingWorldsLinkCode;
+        mPendingWorldsLinkCode = null;
+        if (code != null) confirmWorldsLink(code);
+    }
+
+    public void confirmWorldsLink(String code) {
+        if (isFinishing() || isDestroyed()) return;
+        if (mWorldsLinkDialog != null && mWorldsLinkDialog.isShowing()) return;
+        mWorldsLinkDialog = BattlyWorldsInvites.confirmLink(this, code, () -> {
+            if (mProgressLayout.hasProcesses() || mAccessLaunchPending || mModLaunchCheckPending
+                    || BattlyWorldsInvites.hasPendingLaunchVersion() || BattlyWorldsInvites.isGameActive(this)) {
+                Toast.makeText(this, R.string.bw_link_busy, Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (mAccountSpinner.getSelectedAccount() == null) {
+                Toast.makeText(this, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
+                return;
+            }
+            BattlyWorldsInvites.acceptLauncherInvite(this, code, "", "", "");
+        });
     }
 
     private void handleBattlyOAuthIntent(Intent intent) {
@@ -725,8 +1034,11 @@ public class LauncherActivity extends BaseActivity {
     }
 
     public static void openAfterExpectedGameExit(Context context) {
+        openAfterExpectedGameExit(context, new Intent(context, LauncherActivity.class));
+    }
+
+    public static void openAfterExpectedGameExit(Context context, Intent intent) {
         clearGameSession(context);
-        Intent intent = new Intent(context, LauncherActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(EXTRA_GAME_SESSION_CONSUMED, true);
         context.startActivity(intent);
@@ -773,21 +1085,24 @@ public class LauncherActivity extends BaseActivity {
         long logOffset = session.getLong(GAME_SESSION_LOG_OFFSET, 0L);
         session.edit().clear().apply();
 
-        File latestLog = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
-        if (!latestLog.isFile()) return;
-        try {
-            String log = readGameSessionLog(latestLog, logOffset);
-            if (GameSessionExitClassifier.endedUnexpectedly(log)) {
-                mGameExitInfoShown = false;
-                Intent crashIntent = new Intent()
-                        .putExtra(EXTRA_GAME_EXIT_CODE, -1)
-                        .putExtra(EXTRA_GAME_EXIT_DETAILS,
-                                "Minecraft " + version + " ended unexpectedly.");
-                showGameExitInfoIfNeeded(crashIntent);
+        int generation = mGameExitGeneration;
+        PojavApplication.sExecutorService.execute(() -> {
+            File latestLog = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
+            if (!latestLog.isFile()) return;
+            try {
+                String log = readGameSessionLog(latestLog, logOffset);
+                if (!GameSessionExitClassifier.endedUnexpectedly(log)) return;
+                runOnUiThread(() -> {
+                    if (generation != mGameExitGeneration || isFinishing() || isDestroyed()) return;
+                    mGameExitInfoShown = false;
+                    showGameExitInfoIfNeeded(new Intent()
+                            .putExtra(EXTRA_GAME_EXIT_CODE, -1)
+                            .putExtra(EXTRA_GAME_EXIT_DETAILS, "Minecraft " + version));
+                });
+            } catch (IOException exception) {
+                Log.w("LauncherActivity", "Unable to inspect the previous game session", exception);
             }
-        } catch (IOException exception) {
-            Log.w("LauncherActivity", "Unable to inspect the previous game session", exception);
-        }
+        });
     }
 
     private static String readGameSessionLog(File file, long requestedOffset) throws IOException {
@@ -821,21 +1136,62 @@ public class LauncherActivity extends BaseActivity {
             return;
         }
         mGameExitInfoShown = true;
+        int generation = ++mGameExitGeneration;
+        MinecraftProfile crashProfile = LauncherProfiles.getCurrentProfile();
+        PojavApplication.sExecutorService.execute(() -> {
+            CrashAnalysisEngine.Report result = null;
+            try {
+                result = CrashAnalysisEngine.analyze(crashProfile, exitCode, details);
+            } catch (RuntimeException error) {
+                Log.w("LauncherActivity", "Cannot analyze the game log", error);
+            }
+            CrashAnalysisEngine.Report report = result;
+            runOnUiThread(() -> {
+                if (generation != mGameExitGeneration || isFinishing() || isDestroyed()) return;
+                mPendingExitReport = () -> showExitReport(crashProfile, exitCode, details, report);
+                showPendingExitReport();
+            });
+        });
+    }
+
+    @Override protected void onResumeFragments() {
+        super.onResumeFragments();
+        showPendingExitReport();
+    }
+
+    private void showPendingExitReport() {
+        if (mPendingExitReport == null || !mLauncherResumed || isFinishing() || isDestroyed()
+                || getSupportFragmentManager().isStateSaved()) return;
+        Runnable pending = mPendingExitReport;
+        mPendingExitReport = null;
+        pending.run();
+    }
+
+    private void showExitReport(MinecraftProfile crashProfile, int exitCode, String details,
+                                @Nullable CrashAnalysisEngine.Report report) {
         String message = getString(R.string.minecraft_crash_message, exitCode);
         if (details != null && !details.trim().isEmpty()) {
             message += "\n\n" + details.trim();
         }
-        MinecraftProfile crashProfile = LauncherProfiles.getCurrentProfile();
-        CrashAnalysisEngine.Report report = CrashAnalysisEngine.analyze(crashProfile, exitCode, details);
-        if (report.modCompatibility.detected) {
+        if (report != null && CrashReportDialog.showModRecovery(this, crashProfile, report)) return;
+        if (report != null && report.modCompatibility.detected) {
             Tools.swapFragment(this, ModCompatibilityFragment.class,
                     ModCompatibilityFragment.TAG,
                     ModCompatibilityFragment.createArguments(report.modCompatibility));
             return;
         }
-        CrashAnalysisEngine.Finding primaryFinding = report.findings.isEmpty() ? null : report.findings.get(0);
+        CrashAnalysisEngine.Finding primaryFinding = report == null || report.findings.isEmpty() ? null : report.findings.get(0);
         if (primaryFinding != null) {
-            message += "\n\n" + primaryFinding.title + "\n" + primaryFinding.recommendation;
+            switch (primaryFinding.code) {
+                case "lwjgl_agent": message += "\n\n" + getString(R.string.crash_lwjgl_agent); break;
+                case "spirv_tooling": message += "\n\n" + getString(R.string.crash_spirv); break;
+                case "native_architecture": message += "\n\n" + getString(R.string.crash_native_arch); break;
+                case "java_heap": message += "\n\n" + getString(R.string.crash_heap_full); break;
+                case "native_memory": message += "\n\n" + getString(R.string.crash_native_memory); break;
+                case "memory": message += "\n\n" + getString(R.string.crash_heap_reserve); break;
+                case "memory_other": message += "\n\n" + getString(R.string.crash_memory_other); break;
+                default: message += "\n\n" + primaryFinding.title + "\n" + primaryFinding.recommendation;
+            }
         }
         androidx.appcompat.app.AlertDialog.Builder builder = Tools.createStyledDialogBuilder(this)
                 .setTitle(R.string.minecraft_crash_title)
@@ -843,26 +1199,54 @@ public class LauncherActivity extends BaseActivity {
                 .setPositiveButton(R.string.minecraft_crash_view_logs,
                         (dialog, which) -> Tools.swapFragment(this, LogViewerFragment.class, LogViewerFragment.TAG, null))
                 .setNegativeButton(android.R.string.ok, null);
-        if (CrashAnalysisEngine.canApplyRecovery(primaryFinding)) {
+        if (crashProfile != null && CrashAnalysisEngine.canApplyRecovery(primaryFinding)) {
             builder.setNeutralButton(R.string.crash_apply_recovery, (dialog, which) -> {
-                try {
-                    if (CrashAnalysisEngine.applyRecovery(crashProfile, primaryFinding)) {
-                        LauncherProfiles.write();
-                        Toast.makeText(this, R.string.crash_recovery_applied, Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(this, R.string.crash_recovery_manual, Toast.LENGTH_LONG).show();
-                    }
-                } catch (Exception exception) {
-                    Tools.showError(this, exception);
+                if (crashProfile != LauncherProfiles.getCurrentProfile()) {
+                    Toast.makeText(this, R.string.crash_mod_changed, Toast.LENGTH_LONG).show();
+                    return;
                 }
+                PojavApplication.sExecutorService.execute(() -> {
+                    try {
+                        boolean changed = CrashAnalysisEngine.applyRecovery(crashProfile, primaryFinding);
+                        if (changed) LauncherProfiles.write();
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            Toast.makeText(this, changed ? R.string.crash_recovery_applied
+                                    : R.string.crash_recovery_manual, Toast.LENGTH_LONG).show();
+                        });
+                    } catch (Exception exception) {
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) Tools.showError(this, exception);
+                        });
+                    }
+                });
             });
         }
         Tools.showStyledDialog(builder);
     }
 
+    private boolean mLauncherResumed, mStartupDeferred;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener serviceAccountChange =
+            (preferences, key) -> {
+                if (!mLauncherResumed || !mLauncherStartupInitialized || BattlyOfflineMode.isOffline(this)) return;
+                BattlyWorldsInvites.startInvitePolling(this);
+                BattlySocialManager.heartbeatLauncher(this);
+            };
+
     @Override
     protected void onResume() {
         super.onResume();
+        mLauncherResumed = true;
+        if (mStartupDeferred) {
+            mStartupDeferred = false;
+            continueLauncherStartupAfterTrailer();
+        } else if (mLauncherStartupInitialized && !isFinishing()) resumeLauncherServices();
+    }
+
+    private void resumeLauncherServices() {
+        PojavProfile.getPrefs(this).registerOnSharedPreferenceChangeListener(serviceAccountChange);
+        LauncherMotion.resume(getWindow().getDecorView());
+        net.kdt.pojavlaunch.presencex.PresenceX.launcher(this, true);
         net.kdt.pojavlaunch.utils.BattlyAccessManager.checkOnResume(this);
         ContextExecutor.setActivity(this);
         inspectReturnedGameSession();
@@ -883,6 +1267,15 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
+        if (mStartupNotice != null) mStartupNotice.pausePlayback();
+        mLauncherResumed = false;
+        // The launcher stays alive while Minecraft owns the display.
+        if (mBackgroundAnimationRunnable != null) stopAnimatedBackground();
+        if (mLauncherBackgroundVideo != null && mLauncherBackgroundVideo.getVisibility() == View.VISIBLE) {
+            stopVideoBackground();
+        }
+        PojavProfile.getPrefs(this).unregisterOnSharedPreferenceChangeListener(serviceAccountChange);
+        net.kdt.pojavlaunch.presencex.PresenceX.launcher(this, false);
         net.kdt.pojavlaunch.utils.BattlyAccessManager.stopWatching(this);
         BattlyWorldsInvites.stopInvitePolling();
         BattlyUsageStatsManager.stopLauncherSession(this);
@@ -894,13 +1287,9 @@ public class LauncherActivity extends BaseActivity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
-        getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
-    }
-
-    @Override
     protected void onDestroy() {
+        if (mStartupNotice != null) mStartupNotice.dismiss();
+        if (mWorldsLinkDialog != null) mWorldsLinkDialog.dismiss();
         mActivityDestroyed = true;
         net.kdt.pojavlaunch.utils.BattlyAccessManager.release(this);
         mStartupPromptHandler.removeCallbacksAndMessages(null);
@@ -930,6 +1319,7 @@ public class LauncherActivity extends BaseActivity {
             mBattlyWorldsInviteReceiver = null;
         }
         stopAnimatedBackground();
+        stopVideoBackground();
     }
 
     private void registerBattlyWorldsInviteReceiver() {
@@ -1103,6 +1493,7 @@ public class LauncherActivity extends BaseActivity {
         mAccountSpinner = findViewById(R.id.account_spinner);
         mProgressLayout = findViewById(R.id.progress_layout);
         mLauncherHeader = findViewById(R.id.launcher_header);
+        LauncherUi.initNavigation(mLauncherHeader);
         mLauncherOverlay = findViewById(R.id.launcher_overlay);
         mLauncherScrim = findViewById(R.id.launcher_scrim);
         mBrandBlock = findViewById(R.id.brand_block);
@@ -1114,35 +1505,36 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void updateLauncherChrome(@NonNull Fragment fragment) {
-        boolean isMainMenu = fragment instanceof MainMenuFragment;
+        boolean isMainMenu = hasNavigation(fragment);
+        if (isMainMenu) {
+            int tab = fragment instanceof MainMenuFragment ? R.id.bui_home
+                    : fragment instanceof LibraryCenterFragment ? R.id.library_button
+                    : fragment instanceof InstanceManagerFragment ? R.id.bui_instances
+                    : fragment instanceof ControlHubFragment ? R.id.news_button
+                    : fragment instanceof BattlySocialFragment ? R.id.social_button : View.NO_ID;
+            LauncherUi.navigation(mLauncherHeader, tab);
+        }
         boolean isWelcomePanel = fragment instanceof BattlyPlusWelcomeFragment;
-        boolean isSettingsPanel = fragment instanceof LauncherPreferenceFragment
-                || fragment instanceof RuntimeManagerFragment
-                || fragment instanceof BackgroundSettingsFragment
-                || fragment instanceof CreditsFragment
-                || fragment instanceof BattlyPlusFragment
-                || fragment instanceof BattlyIconSettingsFragment
-                || fragment instanceof ControlHubFragment;
         boolean isControlMarketplace = fragment instanceof ControlMarketplaceFragment;
         boolean isAuthSelect = fragment instanceof SelectAuthFragment;
-        int horizontalPadding = isMainMenu ? dpToPx(22) : (isSettingsPanel ? dpToPx(18) : 0);
-        int topPadding = getResources().getDimensionPixelSize(R.dimen.launcher_header_top_padding);
-        int bottomPadding = isMainMenu ? dpToPx(18) : 0;
+        boolean fullScreen = isWelcomePanel || isControlMarketplace || isAuthSelect;
+        mLauncherScrim.setVisibility(fragment instanceof MainMenuFragment ? View.GONE : View.VISIBLE);
+        mLauncherScrim.setBackgroundColor(fullScreen ? 0x6b1f2a36 : 0xef0d151a);
+        mSettingsButton.setColorFilter(fragment instanceof SettingsHubFragment ? 0xff92efd2 : 0xffffffff);
+        ((ImageButton) findViewById(R.id.bui_notifications)).setColorFilter(
+                fragment instanceof LauncherNewsFragment ? 0xff92efd2 : 0xffffffff);
 
         mSettingsButton.setImageDrawable(ContextCompat.getDrawable(
                 getBaseContext(),
-                isMainMenu ? R.drawable.ic_sharp_settings_24 : R.drawable.ic_menu_home));
-        mLauncherHeader.setVisibility((isWelcomePanel || isControlMarketplace || isAuthSelect) ? View.GONE : View.VISIBLE);
+                isMainMenu ? R.drawable.bui_settings : R.drawable.ic_menu_home));
+        mLauncherHeader.setVisibility(fullScreen ? View.GONE : View.VISIBLE);
         mBrandBlock.setVisibility(isMainMenu ? View.VISIBLE : View.GONE);
         mTopActions.setVisibility(isMainMenu ? View.VISIBLE : View.GONE);
-        mPanelNavigation.setVisibility((isWelcomePanel || isMainMenu || isControlMarketplace || isAuthSelect) ? View.GONE : View.VISIBLE);
-        if (!isWelcomePanel && !isMainMenu && !isControlMarketplace && !isAuthSelect) {
+        mPanelNavigation.setVisibility((isMainMenu || fullScreen) ? View.GONE : View.VISIBLE);
+        if (!isMainMenu && !fullScreen) {
             mPanelTitle.setText(getPanelTitle(fragment));
         }
-        mLauncherOverlay.setPadding(isWelcomePanel ? 0 : horizontalPadding,
-                (isWelcomePanel || isControlMarketplace || isAuthSelect) ? 0 : topPadding,
-                isWelcomePanel ? 0 : horizontalPadding,
-                isWelcomePanel ? 0 : bottomPadding);
+        mLauncherOverlay.setPadding(0, 0, 0, 0);
     }
 
     public void applyLauncherBackground() {
@@ -1153,6 +1545,7 @@ public class LauncherActivity extends BaseActivity {
             mLauncherBackgroundNext.setVisibility(View.GONE);
             mLauncherBackgroundNext.setAlpha(0f);
         }
+        if (!mLauncherResumed) return;
         if (BattlyBackgrounds.isCustomVideoSelected(this)) {
             startVideoBackground();
             return;
@@ -1197,7 +1590,7 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void prepareVideoBackground(@Nullable SurfaceTexture surfaceTexture) {
-        if (surfaceTexture == null || isFinishing()) {
+        if (surfaceTexture == null || isFinishing() || !mLauncherResumed) {
             return;
         }
         releaseVideoBackgroundPlayer();
@@ -1209,8 +1602,11 @@ public class LauncherActivity extends BaseActivity {
             player.setDataSource(this, BattlyBackgrounds.getCustomBackgroundUri(this));
             player.setLooping(true);
             player.setVolume(0f, 0f);
-            player.setOnPreparedListener(prepared -> prepared.start());
+            player.setOnPreparedListener(prepared -> {
+                if (mLauncherResumed && prepared == mLauncherBackgroundPlayer) prepared.start();
+            });
             player.setOnErrorListener((failed, what, extra) -> {
+                if (failed != mLauncherBackgroundPlayer) return true;
                 stopVideoBackground();
                 BattlyBackgrounds.applySelectedBackground(this, mLauncherBackground);
                 return true;
@@ -1241,10 +1637,8 @@ public class LauncherActivity extends BaseActivity {
         if (player == null) {
             return;
         }
-        try {
-            player.stop();
-        } catch (Throwable ignored) {
-        }
+        player.setOnPreparedListener(null);
+        player.setOnErrorListener(null);
         player.release();
     }
 
@@ -1321,6 +1715,9 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private CharSequence getPanelTitle(@NonNull Fragment fragment) {
+        if (fragment instanceof net.kdt.pojavlaunch.fragments.HorizonInstallFragment) {
+            return getString(R.string.horizon_title);
+        }
         if (fragment instanceof DownloadCenterFragment) {
             return getString(R.string.download_panel_title);
         }

@@ -1,0 +1,27 @@
+<resources>
+    <string name="replay_title">Battly Replay</string>
+    <string name="replay_auto">Iniciar Battly Replay con Minecraft</string>
+    <string name="replay_auto_desc">Replay conserva los últimos segundos de juego sin audio. Para guardar un clip, abre Battly Replay en el menú lateral y pulsa «Guardar clip».</string>
+    <string name="onboarding_game_title">Antes de jugar</string>
+    <string name="onboarding_game_desc">Elige cómo quieres jugar. Puedes cambiarlo después en la sección Controles de los ajustes.</string>
+    <string name="replay_unsupported">Replay necesita Android 7 o posterior.</string>
+    <string name="replay_note">Replay graba sin audio y se detiene al salir del juego. Los FPS dependen del rendimiento de la partida.</string>
+    <string name="replay_minutes">%1$d min</string>
+    <string name="replay_plus">Con Battly+ puedes guardar hasta 3 minutos.</string>
+    <string name="replay_length">Duración del clip</string>
+    <string name="replay_seconds">%1$d s</string>
+    <string name="replay_layer">Qué quieres grabar</string>
+    <string name="replay_game">Solo el juego</string>
+    <string name="replay_controls">Juego + controles</string>
+    <string name="replay_quality">Calidad</string>
+    <string name="replay_preset">%1$d px · %2$d FPS</string>
+    <string name="replay_toggle">Mostrar botón para guardar al jugar</string>
+    <string name="replay_start">Activar Replay</string>
+    <string name="replay_stop">Detener</string>
+    <string name="replay_save">Guardar clip</string>
+    <string name="replay_active">%1$s · %2$d s · %3$s\nVídeo sin audio. Si acabas de empezar, se guardará el tiempo disponible.</string>
+    <string name="replay_saved">Clip guardado en %1$s</string>
+    <string name="replay_failed">No se pudo grabar. Prueba con menor calidad u otro renderizador.</string>
+    <string name="replay_waiting">Aún no hay suficientes imágenes. Vuelve a intentarlo en unos segundos.</string>
+    <string name="replay_save_failed">No se pudo guardar el clip. Comprueba el espacio disponible.</string>
+</resources>

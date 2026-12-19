@@ -107,15 +107,17 @@ public interface ControlInterface extends View.OnLongClickListener, GrabListener
         getControlView().setLayoutParams(params);
     }
 
-    /**
-     * Apply the background according to properties
-     */
+    default int strokePixels() {
+        return (int) Tools.dpToPx(getProperties().strokeWidth * (getControlLayoutParent().getLayoutScale()/100f));
+    }
+
     default void setBackground() {
+        if (ControlSkin.install(this, false)) return;
         GradientDrawable gd = getControlView().getBackground() instanceof GradientDrawable
                 ? (GradientDrawable) getControlView().getBackground()
                 : new GradientDrawable();
         gd.setColor(getProperties().bgColor);
-        gd.setStroke((int) Tools.dpToPx(getProperties().strokeWidth * (getControlLayoutParent().getLayoutScale()/100f)), getProperties().strokeColor);
+        gd.setStroke(strokePixels(), getProperties().strokeColor);
         gd.setCornerRadius(computeCornerRadius(getProperties().cornerRadius));
 
         getControlView().setBackground(gd);

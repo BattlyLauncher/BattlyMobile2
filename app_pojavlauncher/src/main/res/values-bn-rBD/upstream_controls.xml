@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">জয়স্টিকের প্রান্তে স্প্রিন্ট করুন</string>
+    <string name="joystick_sprint_threshold">স্প্রিন্ট থ্রেশহোল্ড: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">স্প্রিন্ট থ্রেশহোল্ড</string>
+</resources>

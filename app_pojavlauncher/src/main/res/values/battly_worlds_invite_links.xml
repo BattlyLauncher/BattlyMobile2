@@ -1,0 +1,14 @@
+<resources>
+    <string name="bw_link_share_title">Share a Battly Worlds invite</string>
+    <string name="bw_link_qr_description">QR code for room %1$s</string>
+    <string name="bw_link_access">Anyone with the link or QR code can use this invite.</string>
+    <string name="bw_link_share_text">Share link</string>
+    <string name="bw_link_share_qr">Share QR code</string>
+    <string name="bw_link_qr_error">QR code unavailable</string>
+    <string name="bw_link_share_failed">Could not share the invite.</string>
+    <string name="bw_link_hint">Room code or invite link</string>
+    <string name="bw_link_confirm_launch">Join room %1$s? Battly will open Minecraft with your selected version. Only join if you trust the sender.</string>
+    <string name="bw_link_confirm_game">Join room %1$s? Only join if you trust the sender.</string>
+    <string name="bw_link_busy">Finish your current game or wait for the launcher to finish, then open the invite again.</string>
+    <string name="bw_link_unavailable">Go online and enable Battly Worlds invitations to open this link.</string>
+</resources>

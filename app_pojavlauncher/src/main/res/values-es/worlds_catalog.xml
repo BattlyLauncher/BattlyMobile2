@@ -1,0 +1,9 @@
+<resources>
+    <string name="worlds_mod_details">Detalles del mod</string>
+    <string name="worlds_pack_details">Detalles del paquete de texturas</string>
+    <string name="worlds_catalog_file">Archivo</string>
+    <string name="worlds_kind_mod">Mod</string>
+    <string name="worlds_kind_pack">Texturas</string>
+    <string name="worlds_kind_pack_active">Texturas activas</string>
+    <string name="worlds_catalog_line">%1$s · %2$s · %3$s</string>
+</resources>

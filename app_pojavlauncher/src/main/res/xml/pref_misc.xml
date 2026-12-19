@@ -5,6 +5,11 @@
 
     <PreferenceCategory android:title="@string/preference_category_miscellaneous">
         <SwitchPreference
+            android:key="force_english"
+            android:defaultValue="false"
+            android:title="@string/preference_force_english_title"
+            android:summary="@string/preference_force_english_description" />
+        <SwitchPreference
             android:defaultValue="false"
             android:key="battlyOfflineMode"
             android:summary="@string/preference_offline_mode_description"
@@ -47,6 +52,18 @@
             android:summary="@string/preference_vulkan_driver_system_description"
             android:title="@string/preference_vulkan_driver_system_title"/>
 
+        <Preference
+            android:key="notification_permission_request"
+            android:title="@string/preference_ask_for_notification_title"
+            android:summary="@string/preference_ask_for_notification_description" />
+        <Preference
+            android:key="microphone_permission_request"
+            android:title="@string/preference_ask_for_microphone_title"
+            android:summary="@string/preference_ask_for_microphone_description" />
+        <Preference
+            android:key="show_onboarding_again"
+            android:title="@string/onboarding_show_again"
+            android:icon="@drawable/ic_setting_engine" />
     </PreferenceCategory>
 
 </PreferenceScreen>

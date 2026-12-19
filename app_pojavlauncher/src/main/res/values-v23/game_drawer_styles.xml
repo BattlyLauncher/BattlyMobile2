@@ -1,0 +1,5 @@
+<resources>
+    <style name="GameQuickSwitch" parent="GameQuickSwitchBase">
+        <item name="android:trackTint">@color/game_quick_track</item>
+    </style>
+</resources>

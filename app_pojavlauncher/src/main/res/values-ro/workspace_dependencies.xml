@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Necesar</string>
+    <string name="workspace_dep_optional">Opțional</string>
+    <string name="workspace_dep_missing">Nicio versiune compatibilă</string>
+    <string name="workspace_dep_warning">Unele dependențe lipsesc. Este posibil ca modulul să nu funcționeze.</string>
+</resources>

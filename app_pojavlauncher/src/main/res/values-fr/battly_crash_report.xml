@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatal_report_saved">Rapport de plantage enregistré dans %1$s</string>
+    <string name="fatal_report_storage">Battly doit avoir accès au stockage pour enregistrer le rapport de plantage.</string>
+    <string name="fatal_report_missing_trace">Aucune trace de la pile disponible.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Mesin asli · Eksperimental</string>
+    <string name="horizon_compatibility">Mesin Android eksperimental. Mod Fabric dan Forge tidak didukung. Dukungan gamepad tidak lengkap.</string>
+    <string name="horizon_unavailable">Perangkat build atau Android ini tidak dapat menjalankan Horizon.</string>
+</resources>

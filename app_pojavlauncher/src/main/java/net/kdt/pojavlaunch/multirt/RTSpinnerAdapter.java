@@ -54,9 +54,11 @@ public class RTSpinnerAdapter implements SpinnerAdapter {
     @NonNull
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-        View view = convertView != null?
-                convertView:
-                LayoutInflater.from(mContext).inflate(R.layout.item_simple_list_1, parent,false);
+        return bind(position, convertView, parent, R.layout.item_bui_selection);
+    }
+
+    private View bind(int position, View convertView, ViewGroup parent, int layout) {
+        View view = convertView != null ? convertView : LayoutInflater.from(mContext).inflate(layout, parent, false);
 
         Runtime runtime = mRuntimes.get(position);
         if(position == mRuntimes.size() - 1 ){
@@ -87,7 +89,7 @@ public class RTSpinnerAdapter implements SpinnerAdapter {
 
     @Override
     public View getDropDownView(int position, View convertView, ViewGroup parent) {
-        return getView(position,convertView,parent);
+        return bind(position, convertView, parent, R.layout.item_bui_choice);
     }
 
 }

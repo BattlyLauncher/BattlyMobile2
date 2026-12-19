@@ -47,8 +47,10 @@ import java.util.Objects;
 public class ProfileEditorFragment extends Fragment implements CropperUtils.CropperListener{
     public static final String TAG = "ProfileEditorFragment";
     public static final String DELETED_PROFILE = "deleted_profile";
+    private static final String STATE_PROFILE_KEY = "cover_profile_key";
 
     private String mProfileKey;
+    private InstanceCover mCover;
     private MinecraftProfile mTempProfile = null;
     private String mValueToConsume = "";
     private Button mSaveButton, mDeleteButton, mControlSelectButton, mGameDirButton, mVersionSelectButton;
@@ -57,6 +59,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     private TextView mDefaultPath, mDefaultVersion, mDefaultControl;
     private ImageView mProfileIcon;
     private final ActivityResultLauncher<?> mCropperLauncher = CropperUtils.registerCropper(this, this);
+    private final ActivityResultLauncher<String> mCoverPicker = InstanceCover.picker(this);
 
     private List<String> mRenderNames;
 
@@ -88,10 +91,13 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         List<String> renderList = new ArrayList<>(renderersList.rendererDisplayNames.length + 1);
         renderList.addAll(Arrays.asList(renderersList.rendererDisplayNames));
         renderList.add(view.getContext().getString(R.string.global_default));
-        mDefaultRenderer.setAdapter(new ArrayAdapter<>(getContext(), R.layout.item_simple_list_1, renderList));
+        ArrayAdapter<String> renderAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_bui_selection, renderList);
+        renderAdapter.setDropDownViewResource(R.layout.item_bui_choice);
+        mDefaultRenderer.setAdapter(renderAdapter);
 
         // Set up behaviors
         mSaveButton.setOnClickListener(v -> {
+            if (!mCover.save(requireContext())) return;
             ProfileIconCache.dropIcon(mProfileKey);
             save();
             Tools.backToMainMenu(requireActivity());
@@ -106,6 +112,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
                         ProfileIconCache.dropIcon(mProfileKey);
                         LauncherProfiles.mainProfileJson.profiles.remove(mProfileKey);
                         LauncherProfiles.write();
+                        InstanceCover.file(requireContext(), mProfileKey).delete();
                         ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, DELETED_PROFILE);
                     }
                     Tools.removeCurrentFragment(requireActivity());
@@ -131,7 +138,27 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         // Set up the icon change click listener
         mProfileIcon.setOnClickListener(v -> CropperUtils.startCropper(mCropperLauncher));
 
-        loadValues(LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, ""), view.getContext());
+        if (savedInstanceState != null && mTempProfile == null) {
+            mProfileKey = savedInstanceState.getString(STATE_PROFILE_KEY);
+        }
+        loadValues(mProfileKey != null ? mProfileKey : LauncherPreferences.DEFAULT_PREF.getString(
+                LauncherPreferences.PREF_KEY_CURRENT_PROFILE, ""), view.getContext());
+        mCover = InstanceCover.bind(this, mCoverPicker, mSaveButton);
+        mCover.select(view.getContext(), mProfileKey);
+        if (net.kdt.pojavlaunch.horizon.HorizonRuntime.isHorizon(mTempProfile)) {
+            for (View field : new View[]{mDefaultRuntime, mDefaultRenderer, mDefaultJvmArgument,
+                    mVersionSelectButton, mDefaultVersion,
+                    mGameDirButton, mDefaultPath}) {
+                field.setEnabled(false);
+                field.setAlpha(0.5f);
+            }
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_PROFILE_KEY, mProfileKey);
     }
 
     private View.OnClickListener getGameDirListener() {
@@ -175,7 +202,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         // Shitty hack to make OSMZink smoothly transition into kopper
         if ("vulkan_zink".equals(mTempProfile.pojavRendererName)) mTempProfile.pojavRendererName = "opengles3_desktopgl_zink_kopper";
         mProfileIcon.setImageDrawable(
-                ProfileIconCache.fetchIcon(getResources(), mProfileKey, mTempProfile.icon)
+                ProfileIconCache.fetchProfileIcon(getResources(), mProfileKey, mTempProfile)
         );
 
         // Runtime spinner
@@ -223,7 +250,10 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             mProfileKey = profile;
         }else{
             minecraftProfile = MinecraftProfile.createTemplate();
-            mProfileKey = LauncherProfiles.getFreeProfileKey();
+            if (LauncherProfiles.mainProfileJson == null) LauncherProfiles.load();
+            if (mProfileKey == null || LauncherProfiles.mainProfileJson.profiles.containsKey(mProfileKey)) {
+                mProfileKey = LauncherProfiles.getFreeProfileKey();
+            }
         }
         return minecraftProfile;
     }
@@ -248,25 +278,26 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     }
 
     private void save(){
-        //First, check for potential issues in the inputs
-        mTempProfile.lastVersionId = mDefaultVersion.getText().toString();
-        mTempProfile.controlFile = mDefaultControl.getText().toString();
         mTempProfile.name = mDefaultName.getText().toString();
-        mTempProfile.javaArgs = mDefaultJvmArgument.getText().toString()
-                .replaceAll("[\r\n]+", " ")
-                .trim();
-        mTempProfile.gameDir = mDefaultPath.getText().toString();
+        mTempProfile.controlFile = mDefaultControl.getText().toString();
+        if (mTempProfile.controlFile.isEmpty()) mTempProfile.controlFile = null;
+        if (!net.kdt.pojavlaunch.horizon.HorizonRuntime.isHorizon(mTempProfile)) {
+            mTempProfile.lastVersionId = mDefaultVersion.getText().toString();
+            mTempProfile.javaArgs = mDefaultJvmArgument.getText().toString()
+                    .replaceAll("[\r\n]+", " ")
+                    .trim();
+            mTempProfile.gameDir = mDefaultPath.getText().toString();
 
-        if(mTempProfile.controlFile.isEmpty()) mTempProfile.controlFile = null;
-        if(mTempProfile.javaArgs.isEmpty()) mTempProfile.javaArgs = null;
-        if(mTempProfile.gameDir.isEmpty()) mTempProfile.gameDir = null;
+            if(mTempProfile.javaArgs.isEmpty()) mTempProfile.javaArgs = null;
+            if(mTempProfile.gameDir.isEmpty()) mTempProfile.gameDir = null;
 
-        Runtime selectedRuntime = (Runtime) mDefaultRuntime.getSelectedItem();
-        mTempProfile.javaDir = (selectedRuntime.name.equals("<Default>") || selectedRuntime.versionString == null)
-                ? null : Tools.LAUNCHERPROFILES_RTPREFIX + selectedRuntime.name;
+            Runtime selectedRuntime = (Runtime) mDefaultRuntime.getSelectedItem();
+            mTempProfile.javaDir = (selectedRuntime.name.equals("<Default>") || selectedRuntime.versionString == null)
+                    ? null : Tools.LAUNCHERPROFILES_RTPREFIX + selectedRuntime.name;
 
-        if(mDefaultRenderer.getSelectedItemPosition() == mRenderNames.size()) mTempProfile.pojavRendererName = null;
-        else mTempProfile.pojavRendererName = mRenderNames.get(mDefaultRenderer.getSelectedItemPosition());
+            if(mDefaultRenderer.getSelectedItemPosition() == mRenderNames.size()) mTempProfile.pojavRendererName = null;
+            else mTempProfile.pojavRendererName = mRenderNames.get(mDefaultRenderer.getSelectedItemPosition());
+        }
 
 
         if (LauncherProfiles.mainProfileJson.profiles.containsKey(mProfileKey)) {

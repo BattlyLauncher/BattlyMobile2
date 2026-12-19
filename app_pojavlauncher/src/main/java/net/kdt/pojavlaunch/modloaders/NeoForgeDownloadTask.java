@@ -10,6 +10,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.fragments.NeoForgeInstallFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.TransferProgress;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 
 import java.io.File;
@@ -50,10 +51,13 @@ public class NeoForgeDownloadTask implements Runnable, Tools.DownloaderFeedback 
         }
     }
 
+    private final TransferProgress.Meter transferMeter = new TransferProgress.Meter();
+
     @Override
     public void updateProgress(int curr, int max) {
-        int progress100 = max > 0 ? (int)(((float)curr / (float)max)*100f) : 0;
-        ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, progress100, R.string.forge_dl_progress, mLoaderVersion);
+        TransferProgress sample = transferMeter.sample(curr, max);
+        if (sample != null) ProgressKeeper.submitTransfer(ProgressLayout.INSTALL_MODPACK, sample,
+                R.string.forge_dl_progress, mLoaderVersion);
     }
 
     private void downloadNeoForge() {

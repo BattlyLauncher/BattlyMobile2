@@ -12,6 +12,74 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class AutomaticKeyboardPolicyDeviceTest {
+    @org.junit.Test public void blockedSdlDoesNotBlockImeOrReorderSubmit() throws Exception {
+        android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch started = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        java.util.List<String> delivered = new java.util.ArrayList<>();
+        boolean old = net.kdt.pojavlaunch.MinecraftGLSurface.isSdlInputBridgeEnabled();
+        net.kdt.pojavlaunch.MinecraftGLSurface.setSdlInputBridgeEnabled(true);
+        try {
+            instrumentation.runOnMainSync(() -> SDLActivity.dispatchKeyboardEvent(() -> {
+                started.countDown();
+                try {
+                    if (release.await(5, java.util.concurrent.TimeUnit.SECONDS)) delivered.add("text");
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+            assertTrue(started.await(2, java.util.concurrent.TimeUnit.SECONDS));
+            instrumentation.runOnMainSync(() -> {
+                SDLActivity.dispatchKeyboardEvent(() -> delivered.add("enter"));
+                SDLActivity.dispatchKeyboardEvent(done::countDown);
+            });
+            assertTrue(delivered.isEmpty());
+            release.countDown();
+            assertTrue(done.await(2, java.util.concurrent.TimeUnit.SECONDS));
+            org.junit.Assert.assertEquals(java.util.Arrays.asList("text", "enter"), delivered);
+        } finally {
+            release.countDown();
+            net.kdt.pojavlaunch.MinecraftGLSurface.setSdlInputBridgeEnabled(old);
+        }
+    }
+
+    @Test public void physicalTypingRemainsActiveWhenAutomaticKeyboardIsOff() {
+        android.app.Instrumentation i = InstrumentationRegistry.getInstrumentation();
+        Activity activity = i.startActivitySync(new Intent(i.getTargetContext(), LauncherActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        boolean existed = prefs.contains(GameKeyboardPreferences.AUTO_OPEN);
+        boolean previous = prefs.getBoolean(GameKeyboardPreferences.AUTO_OPEN, true);
+        net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput previousInput = net.kdt.pojavlaunch.MainActivity.touchCharInput;
+        boolean previousBridge = net.kdt.pojavlaunch.MinecraftGLSurface.isSdlInputBridgeEnabled();
+        try {
+            i.runOnMainSync(() -> {
+                prefs.edit().putBoolean(GameKeyboardPreferences.AUTO_OPEN, false).commit();
+                SDLActivity.bindExternalHost(activity, new FrameLayout(activity));
+                net.kdt.pojavlaunch.MainActivity.touchCharInput =
+                        new net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput(activity);
+                activity.addContentView(net.kdt.pojavlaunch.MainActivity.touchCharInput,
+                        new android.view.ViewGroup.LayoutParams(1, 1));
+                net.kdt.pojavlaunch.MinecraftGLSurface.setSdlInputBridgeEnabled(true);
+                net.kdt.pojavlaunch.MainActivity.setGameTextInputActive(true);
+            });
+            i.waitForIdleSync();
+            assertTrue(SDLActivity.isSDLTextInputActive());
+            assertFalse(SDLActivity.isSDLEditKeyboardActive());
+        } finally {
+            i.runOnMainSync(() -> {
+                SdlImeController.reset();
+                net.kdt.pojavlaunch.MainActivity.touchCharInput = previousInput;
+                net.kdt.pojavlaunch.MinecraftGLSurface.setSdlInputBridgeEnabled(previousBridge);
+                SharedPreferences.Editor editor = prefs.edit();
+                if (existed) editor.putBoolean(GameKeyboardPreferences.AUTO_OPEN, previous);
+                else editor.remove(GameKeyboardPreferences.AUTO_OPEN);
+                editor.commit();
+            });
+        }
+    }
+
     @Test public void queuedOldHideCannotCloseNewlyFocusedInput() {
         android.app.Instrumentation i = InstrumentationRegistry.getInstrumentation();
         Activity activity = i.startActivitySync(new Intent(i.getTargetContext(), LauncherActivity.class)

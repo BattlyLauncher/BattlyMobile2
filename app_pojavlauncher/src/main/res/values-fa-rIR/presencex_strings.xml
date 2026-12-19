@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX نتوانست فعالیت را دریافت کند. پیوند را در PresenceX بررسی کنید.</string>
+    <string name="presencex_link">پیوند دادن PresenceX</string>
+    <string name="presencex_enabled">اشتراک‌گذاری فعالیت Battly</string>
+    <string name="presencex_world">اشتراک‌گذاری نام دنیاها</string>
+    <string name="presencex_server">اشتراک‌گذاری نشانی سرورها</string>
+    <string name="presencex_open">باز کردن PresenceX</string>
+    <string name="presencex_unlink">قطع پیوند PresenceX</string>
+    <string name="presencex_linked">پیوند داده شده</string>
+    <string name="presencex_not_linked">پیوند داده نشده</string>
+    <string name="presencex_unavailable">PresenceX نصب نیست، در دسترس نیست یا سازگار نیست</string>
+    <string name="presencex_intro_title">بازی‌ات را به Discord بیاور</string>
+    <string name="presencex_intro_body">بگذار دوستانت ببینند که Minecraft بازی می‌کنی، حتی از گوشی. Battly را به PresenceX وصل کن تا هنگام بازی، پروفایل Discord تو بازی‌ات را نشان دهد.\n\nهر دو برنامه ساختهٔ TECNO BROS Studios هستند و حالا با هم کار می‌کنند. خودت انتخاب می‌کنی که نام دنیا یا سرور را هم به اشتراک بگذاری یا نه.</string>
+    <string name="presencex_install">نصب PresenceX</string>
+    <string name="presencex_later">الان نه</string>
+    <string name="presencex_description">PresenceX را نصب کنید، در آن وارد Discord شوید و سپس برای پیوند دادن Battly به اینجا برگردید. اطلاعات ورود Discord شما در PresenceX باقی می‌ماند.</string>
+    <string name="presencex_enabled_summary">هنگام بازی فعالیت Discord شما را به‌روز می‌کند و پس از خروج از Minecraft وضعیت حضور قبلی شما را بازمی‌گرداند.</string>
+    <string name="presencex_world_summary">به‌طور پیش‌فرض خاموش است. اجازه دهید نام دنیاها در Discord نمایش داده شود.</string>
+    <string name="presencex_server_summary">به‌طور پیش‌فرض خاموش است. اجازه دهید نشانی سرورها در Discord نمایش داده شود.</string>
+    <string name="presencex_unlink_confirm">پیوند Battly با PresenceX قطع شود؟ Battly دیگر فعالیت Discord شما را به‌روز نمی‌کند. هر زمان بخواهید می‌توانید دوباره آن‌ها را پیوند دهید.</string>
+</resources>

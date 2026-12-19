@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Жергілікті қозғалтқыш · Эксперименттік</string>
+    <string name="horizon_compatibility">Эксперименттік Android қозғалтқышы. Fabric және Forge режимдеріне қолдау көрсетілмейді. Геймпадты қолдау толық емес.</string>
+    <string name="horizon_unavailable">Бұл құрастыру немесе Android құрылғысы Horizon іске қосыла алмайды.</string>
+</resources>

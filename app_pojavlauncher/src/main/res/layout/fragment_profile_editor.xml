@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_battly_form_panel">
+    android:background="@drawable/bui_surface">
 
     <ScrollView
         android:id="@+id/vprof_editor_scrollview"
@@ -27,7 +27,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/noto_sans_bold"
+                android:fontFamily="@font/poppins_bold"
                 android:text="@string/profile_editor_title"
                 android:textColor="#FFFFFFFF"
                 android:textSize="22sp" />
@@ -40,12 +40,14 @@
                 android:textColor="#C7D4DF"
                 android:textSize="13sp" />
 
+            <include layout="@layout/view_instance_cover" />
+
             <!-- Profile Info (Icon & Name) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_battly_form_section"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bui_surface"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="16dp">
@@ -59,7 +61,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:layout_gravity="center"
-                        android:background="@drawable/bg_battly_profile_icon"
+                        android:background="@drawable/bui_surface"
                         android:padding="6dp"
                         tools:src="@tools:sample/avatars" />
 
@@ -67,7 +69,7 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_gravity="bottom|end"
-                        android:background="@drawable/bg_battly_button_secondary"
+                        android:background="@drawable/bui_surface"
                         android:padding="4dp"
                         android:src="@drawable/minecraft_name_tag" />
                 </FrameLayout>
@@ -92,7 +94,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
                         android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_battly_form_field"
+                        android:background="@drawable/bui_field"
                         android:hint="@string/unnamed"
                         android:inputType="textPersonName"
                         android:paddingHorizontal="14dp"
@@ -107,7 +109,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_battly_form_section"
+                android:background="@drawable/bui_surface"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -130,7 +132,7 @@
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_battly_form_field"
+                        android:background="@drawable/bui_field"
                         android:gravity="center_vertical"
                         android:hint="@string/version_select_hint"
                         android:paddingHorizontal="14dp"
@@ -143,7 +145,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_battly_button_secondary"
+                        android:background="@drawable/bui_surface"
                         android:fontFamily="@font/noto_sans_bold"
                         android:text="@string/global_select"
                         android:textAllCaps="false"
@@ -171,7 +173,7 @@
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_battly_form_field"
+                        android:background="@drawable/bui_field"
                         android:gravity="center_vertical"
                         android:hint="@string/use_global_default"
                         android:paddingHorizontal="14dp"
@@ -184,7 +186,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_battly_button_secondary"
+                        android:background="@drawable/bui_surface"
                         android:fontFamily="@font/noto_sans_bold"
                         android:text="@string/global_select"
                         android:textAllCaps="false"
@@ -198,7 +200,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_battly_form_section"
+                android:background="@drawable/bui_surface"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -210,14 +212,11 @@
                     android:textColor="#FFFFFFFF"
                     android:textSize="12sp" />
 
-                <Spinner
+                <Spinner style="@style/BuiSpinner"
                     android:id="@+id/vprof_editor_spinner_runtime"
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_battly_form_field"
-                    android:paddingHorizontal="12dp"
-                    android:spinnerMode="dropdown"
                     tools:ignore="UseAppTint" />
 
                 <TextView
@@ -234,7 +233,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_battly_form_field"
+                    android:background="@drawable/bui_field"
                     android:hint="@string/use_global_default"
                     android:inputType="text"
                     android:paddingHorizontal="14dp"
@@ -248,7 +247,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_battly_form_section"
+                android:background="@drawable/bui_surface"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -271,7 +270,7 @@
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_battly_form_field"
+                        android:background="@drawable/bui_field"
                         android:ellipsize="end"
                         android:gravity="center_vertical"
                         android:hint=".minecraft"
@@ -286,7 +285,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_battly_button_secondary"
+                        android:background="@drawable/bui_surface"
                         android:fontFamily="@font/noto_sans_bold"
                         android:text="@string/global_select"
                         android:textAllCaps="false"
@@ -303,15 +302,12 @@
                     android:textColor="#FFFFFFFF"
                     android:textSize="12sp" />
 
-                <Spinner
+                <Spinner style="@style/BuiSpinner"
                     android:id="@+id/vprof_editor_profile_renderer"
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_battly_form_field"
                     android:dropDownWidth="match_parent"
-                    android:paddingHorizontal="12dp"
-                    android:spinnerMode="dropdown"
                     tools:ignore="UseAppTint" />
             </LinearLayout>
 
@@ -323,7 +319,7 @@
         android:id="@+id/vprof_editor_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#121E2C"
+        android:background="#0B141B"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:paddingVertical="14dp"
@@ -351,12 +347,12 @@
             android:id="@+id/vprof_editor_save_button"
             android:layout_width="wrap_content"
             android:layout_height="44dp"
-            android:background="@drawable/bg_battly_button_primary"
+            android:background="@drawable/bui_play"
             android:fontFamily="@font/noto_sans_bold"
             android:paddingHorizontal="24dp"
             android:text="@string/global_save"
             android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
+            android:textColor="#0B2021"
             android:textSize="14sp" />
     </LinearLayout>
 

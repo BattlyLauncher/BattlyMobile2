@@ -12,11 +12,23 @@ public final class MobileGluesVersionPolicy {
     private MobileGluesVersionPolicy() {
     }
 
+    public static boolean preloadLargeAtlas(String versionId, String renderer, String gpu) {
+        if (versionId == null || !versionId.startsWith("fabric-loader-") || !versionId.endsWith("-1.20.1")
+                || !"opengles_mobileglues".equals(renderer) || gpu == null) return false;
+        String device = gpu.toLowerCase(Locale.ROOT);
+        return device.contains("angle") && device.matches(".*\\bxclipse 960\\b.*");
+    }
+
     public static String resolveMinecraftVersion(String versionId, String inheritsFrom) {
         if (inheritsFrom != null && !inheritsFrom.trim().isEmpty()) {
             return inheritsFrom.trim();
         }
         return versionId == null ? null : versionId.trim();
+    }
+
+    public static boolean requiresSodiumStagingFallback(String version, String renderer, String gpu) {
+        return "26.2".equals(version) && "opengles_mobileglues".equals(renderer) && gpu != null
+                && Pattern.compile("\\bmali[- ]g57\\b", Pattern.CASE_INSENSITIVE).matcher(gpu).find();
     }
 
     public static boolean requiresShaderErrorWorkaround(String minecraftVersion) {

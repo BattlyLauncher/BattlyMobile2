@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Stílus</string>
+    <string name="control_style_all">Alkalmazás mindre</string>
+    <string name="control_style_accent">Kiemelőszín</string>
+</resources>

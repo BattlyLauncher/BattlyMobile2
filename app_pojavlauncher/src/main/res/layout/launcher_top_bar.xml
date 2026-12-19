@@ -1,0 +1,64 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/brand_block" android:layout_width="0dp" android:layout_height="52dp"
+    app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintTop_toTopOf="parent" android:gravity="center_vertical"
+    android:background="#F70B141B" android:paddingStart="14dp" android:paddingEnd="12dp">
+    <ImageView android:layout_width="42dp" android:layout_height="42dp"
+        android:layout_marginStart="-3dp" android:layout_marginEnd="-5dp"
+        android:src="@drawable/logo" android:contentDescription="@string/bui_brand_name"/>
+    <LinearLayout android:id="@+id/bui_brand" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:orientation="vertical"
+        android:layoutDirection="ltr" android:importantForAccessibility="noHideDescendants">
+        <TextView android:layout_width="wrap_content" android:layout_height="15dp"
+            android:text="@string/bui_brand_title" android:fontFamily="sans-serif-black"
+            android:includeFontPadding="false" android:gravity="center_vertical"
+            android:textSize="14dp" android:textScaleX="1.32" android:textColor="#FFE05B"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="17dp"
+            android:baselineAligned="false" android:clipChildren="false">
+            <TextView android:layout_width="wrap_content" android:layout_height="15dp"
+                android:text="@string/bui_brand_mobile" android:fontFamily="sans-serif-black"
+                android:includeFontPadding="false" android:gravity="center_vertical"
+                android:textSize="14dp" android:textScaleX="1.24" android:textColor="#3D8ED1"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="15dp"
+                android:layout_marginTop="2dp" android:layout_marginEnd="2dp"
+                android:text="@string/bui_brand_generation" android:fontFamily="sans-serif-black"
+                android:includeFontPadding="false" android:gravity="center_vertical"
+                android:textSize="14dp" android:textScaleX="1.3" android:rotation="9"
+                android:textColor="#FF3434"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/launcher_build_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="9sp" android:visibility="gone" android:textColor="#92EFD2"/>
+    <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+        <LinearLayout android:id="@+id/top_actions" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:gravity="center">
+            <TextView android:id="@+id/bui_home" style="@style/BuiTab" android:text="@string/bui_home"
+                app:drawableStartCompat="@drawable/bui_house"/>
+            <TextView android:id="@+id/bui_instances" style="@style/BuiTab" android:text="@string/bui_instances"
+                app:drawableStartCompat="@drawable/bui_layers"/>
+            <TextView android:id="@+id/library_button" style="@style/BuiTab" android:text="@string/bui_workspace"
+                app:drawableStartCompat="@drawable/bui_boxes"/>
+            <TextView android:id="@+id/news_button" style="@style/BuiTab" android:text="@string/bui_controls"
+                app:drawableStartCompat="@drawable/bui_gamepad_2"/>
+            <TextView android:id="@+id/social_button" style="@style/BuiTab" android:text="@string/bui_social"
+                app:drawableStartCompat="@drawable/bui_users_round"/>
+        </LinearLayout>
+        <View android:id="@+id/bui_tab_marker" android:layout_width="64dp" android:layout_height="3dp"
+            android:layout_gravity="bottom|left" android:alpha="0" android:background="#92EFD2"
+            android:importantForAccessibility="no"/>
+    </FrameLayout>
+    <ImageButton android:id="@+id/bui_notifications" android:layout_width="40dp" android:layout_height="match_parent"
+        android:stateListAnimator="@animator/bui_press"
+        android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/bui_news"
+        app:srcCompat="@drawable/bui_bell"/>
+    <ImageButton android:id="@+id/setting_button" android:layout_width="40dp" android:layout_height="match_parent"
+        android:stateListAnimator="@animator/bui_press"
+        android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/bui_settings"
+        app:srcCompat="@drawable/bui_settings"/>
+    <View android:layout_width="1dp" android:layout_height="21dp" android:background="#33FFFFFF"/>
+    <com.kdt.mcgui.mcAccountSpinner android:id="@+id/account_spinner" android:layout_width="124dp"
+        android:layout_height="46dp" android:background="@android:color/transparent"
+        android:dropDownVerticalOffset="46dp" android:dropDownWidth="232dp" android:dropDownHeight="260dp"
+        android:popupBackground="@drawable/bg_battly_form_panel" android:spinnerMode="dropdown"/>
+</LinearLayout>

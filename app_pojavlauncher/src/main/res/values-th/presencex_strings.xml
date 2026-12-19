@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX ไม่สามารถรับกิจกรรมได้ โปรดตรวจสอบการเชื่อมโยงใน PresenceX</string>
+    <string name="presencex_link">เชื่อมโยง PresenceX</string>
+    <string name="presencex_enabled">แชร์กิจกรรม Battly</string>
+    <string name="presencex_world">แชร์ชื่อโลก</string>
+    <string name="presencex_server">แชร์ที่อยู่เซิร์ฟเวอร์</string>
+    <string name="presencex_open">เปิด PresenceX</string>
+    <string name="presencex_unlink">ยกเลิกการเชื่อมโยง PresenceX</string>
+    <string name="presencex_linked">เชื่อมโยงแล้ว</string>
+    <string name="presencex_not_linked">ยังไม่ได้เชื่อมโยง</string>
+    <string name="presencex_unavailable">ไม่ได้ติดตั้ง PresenceX ไม่พร้อมใช้งาน หรือไม่รองรับ</string>
+    <string name="presencex_intro_title">นำเกมของคุณไปแสดงบน Discord</string>
+    <string name="presencex_intro_body">ให้เพื่อนเห็นว่าคุณกำลังเล่น Minecraft แม้จะเล่นจากโทรศัพท์ เชื่อมต่อ Battly กับ PresenceX แล้วโปรไฟล์ Discord ของคุณจะแสดงเกมที่คุณเล่นระหว่างเล่น\n\nทั้งสองแอปสร้างโดย TECNO BROS Studios และตอนนี้ทำงานร่วมกันแล้ว คุณเลือกได้ว่าจะแชร์ชื่อโลกหรือเซิร์ฟเวอร์ด้วยหรือไม่</string>
+    <string name="presencex_install">ติดตั้ง PresenceX</string>
+    <string name="presencex_later">ไว้ก่อน</string>
+    <string name="presencex_description">ติดตั้ง PresenceX แล้วลงชื่อเข้าใช้ Discord ในแอปนั้น จากนั้นกลับมาที่นี่เพื่อเชื่อมโยง Battly ข้อมูลเข้าสู่ระบบ Discord ของคุณจะอยู่ใน PresenceX เท่านั้น</string>
+    <string name="presencex_enabled_summary">อัปเดตกิจกรรม Discord ของคุณขณะเล่น และคืนค่าสถานะก่อนหน้าเมื่อออกจาก Minecraft</string>
+    <string name="presencex_world_summary">ปิดไว้ตามค่าเริ่มต้น อนุญาตให้แสดงชื่อโลกบน Discord</string>
+    <string name="presencex_server_summary">ปิดไว้ตามค่าเริ่มต้น อนุญาตให้แสดงที่อยู่เซิร์ฟเวอร์บน Discord</string>
+    <string name="presencex_unlink_confirm">ยกเลิกการเชื่อมโยง Battly กับ PresenceX หรือไม่? Battly จะหยุดอัปเดตกิจกรรม Discord ของคุณ คุณสามารถเชื่อมโยงใหม่ได้ทุกเมื่อ</string>
+</resources>

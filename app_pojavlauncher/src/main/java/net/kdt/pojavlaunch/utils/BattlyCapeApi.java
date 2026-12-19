@@ -1,5 +1,7 @@
 package net.kdt.pojavlaunch.utils;
 
+import static net.kdt.pojavlaunch.PojavApplication.getAppContext;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -8,6 +10,7 @@ import android.net.Uri;
 import android.util.Base64;
 
 import net.kdt.pojavlaunch.PojavProfile;
+import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 
@@ -23,11 +26,11 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public final class BattlyCapeApi {
     private static final String API_BASE = "https://api.battlylauncher.com";
     private static final int MAX_CAPE_BYTES = 100 * 1024;
+    private static final int MAX_DOWNLOADED_CAPE_BYTES = 1024 * 1024;
 
     private BattlyCapeApi() {
     }
@@ -37,7 +40,7 @@ public final class BattlyCapeApi {
         HttpURLConnection connection = openConnection(API_BASE + "/api/v2/capes/library", "GET", auth.token);
         JSONObject response = readJson(connection);
         if (!response.optBoolean("success", false)) {
-            throw apiError(response, "No se pudo cargar la biblioteca de capas");
+            throw apiError(response, getAppContext().getString(R.string.api_cape_load));
         }
 
         CapeLibrary library = new CapeLibrary();
@@ -85,7 +88,7 @@ public final class BattlyCapeApi {
 
         JSONObject response = readJson(connection);
         if (response.optInt("status", 0) != 200) {
-            throw apiError(response, "No se pudo subir la capa");
+            throw apiError(response, getAppContext().getString(R.string.api_cape_upload));
         }
         return new UploadResult(response.optString("capeID", ""), response.optString("message", ""));
     }
@@ -101,7 +104,7 @@ public final class BattlyCapeApi {
         }
         JSONObject response = postJson(API_BASE + "/api/v2/capa/establecer", auth.token, payload);
         if (!"OK".equalsIgnoreCase(response.optString("status", ""))) {
-            throw apiError(response, "No se pudo establecer la capa");
+            throw apiError(response, getAppContext().getString(R.string.api_cape_apply));
         }
     }
 
@@ -115,7 +118,7 @@ public final class BattlyCapeApi {
         }
         JSONObject response = postJson(API_BASE + "/api/v2/capa/quitar", auth.token, payload);
         if (!"OK".equalsIgnoreCase(response.optString("status", ""))) {
-            throw apiError(response, "No se pudo desactivar la capa");
+            throw apiError(response, getAppContext().getString(R.string.api_cape_clear));
         }
     }
 
@@ -130,15 +133,29 @@ public final class BattlyCapeApi {
         }
         JSONObject response = postJson(API_BASE + "/api/v2/capa/eliminar", auth.token, payload);
         if (response.optInt("status", 0) != 200) {
-            throw apiError(response, "No se pudo eliminar la capa");
+            throw apiError(response, getAppContext().getString(R.string.api_cape_delete));
         }
     }
 
     public static Bitmap downloadCapeBitmap(String url) throws IOException {
-        byte[] bytes = downloadBytes(withCacheBuster(url));
-        Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-        if (bitmap == null) throw new IOException("Capa PNG no válida");
-        return bitmap;
+        byte[] bytes = downloadBytes(url);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+        options.inSampleSize = 1;
+        int size = Math.max(options.outWidth, options.outHeight);
+        while (size / options.inSampleSize > 256) options.inSampleSize *= 2;
+        options.inJustDecodeBounds = false;
+        Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+        if (bitmap == null) throw new IOException(getAppContext().getString(R.string.api_invalid_cape));
+        int width = bitmap.getWidth(), height = bitmap.getHeight();
+        // A 2:1 atlas contains both sides of the cape; display its front in the list.
+        if (width < 64 || height < 32 || (long) width != 2L * height) return bitmap;
+        int left = width / 64;
+        int top = height / 32;
+        Bitmap front = Bitmap.createBitmap(bitmap, left, top, width * 10 / 64, height * 16 / 32);
+        bitmap.recycle();
+        return front;
     }
 
     public static String downloadCapeDataUri(String url) throws IOException {
@@ -155,12 +172,12 @@ public final class BattlyCapeApi {
         byte[] buffer = new byte[8192];
         int total = 0;
         try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
-            if (inputStream == null) throw new IOException("No se pudo abrir el archivo");
+            if (inputStream == null) throw new IOException(getAppContext().getString(R.string.api_open_file_failed));
             int read;
             while ((read = inputStream.read(buffer)) != -1) {
                 total += read;
                 if (total > MAX_CAPE_BYTES) {
-                    throw new IOException("La capa supera el límite de 100 KB de Battly");
+                    throw new IOException(getAppContext().getString(R.string.api_cape_limit));
                 }
                 outputStream.write(buffer, 0, read);
             }
@@ -168,13 +185,13 @@ public final class BattlyCapeApi {
         byte[] bytes = outputStream.toByteArray();
         if (bytes.length < 8 || bytes[0] != (byte) 0x89 || bytes[1] != 0x50
                 || bytes[2] != 0x4E || bytes[3] != 0x47) {
-            throw new IOException("Selecciona una capa PNG válida");
+            throw new IOException(getAppContext().getString(R.string.api_invalid_cape));
         }
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-            throw new IOException("Selecciona una capa PNG válida");
+            throw new IOException(getAppContext().getString(R.string.api_invalid_cape));
         }
         return bytes;
     }
@@ -183,16 +200,22 @@ public final class BattlyCapeApi {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(12000);
         connection.setReadTimeout(15000);
-        int code = connection.getResponseCode();
-        if (code < 200 || code >= 300) throw new IOException("HTTP " + code);
-        try (InputStream inputStream = connection.getInputStream()) {
-            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int read;
-            while ((read = inputStream.read(buffer)) != -1) {
-                outputStream.write(buffer, 0, read);
+        try {
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) throw new IOException("HTTP " + code);
+            if (connection.getContentLength() > MAX_DOWNLOADED_CAPE_BYTES) throw new IOException(getAppContext().getString(R.string.api_cape_oversized));
+            try (InputStream inputStream = connection.getInputStream()) {
+                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = inputStream.read(buffer)) != -1) {
+                    if (outputStream.size() + read > MAX_DOWNLOADED_CAPE_BYTES) throw new IOException(getAppContext().getString(R.string.api_cape_oversized));
+                    outputStream.write(buffer, 0, read);
+                }
+                return outputStream.toByteArray();
             }
-            return outputStream.toByteArray();
+        } finally {
+            connection.disconnect();
         }
     }
 
@@ -211,7 +234,7 @@ public final class BattlyCapeApi {
         connection.setConnectTimeout(12000);
         connection.setReadTimeout(20000);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag());
+        connection.setRequestProperty("Accept-Language", LocaleUtils.getCurrentLocale(getAppContext()).toLanguageTag());
         if (Tools.isValidString(token)) {
             connection.setRequestProperty("Authorization", "Bearer " + token);
         }
@@ -224,11 +247,11 @@ public final class BattlyCapeApi {
         InputStream stream = code >= 200 && code < 400
                 ? connection.getInputStream() : connection.getErrorStream();
         String body = stream == null ? "" : Tools.read(stream);
-        if (!Tools.isValidString(body)) throw new IOException("Respuesta vacía del servidor");
+        if (!Tools.isValidString(body)) throw new IOException(getAppContext().getString(R.string.api_empty_response));
         try {
             return new JSONObject(body);
         } catch (Exception exception) {
-            throw new IOException("Respuesta no válida del servidor: HTTP " + code, exception);
+            throw new IOException(getAppContext().getString(R.string.api_bad_response, code), exception);
         }
     }
 
@@ -249,13 +272,13 @@ public final class BattlyCapeApi {
         String token = BattlyPlusManager.getToken(appContext);
         String username = getBattlyUsername(appContext);
         if (!Tools.isValidString(token) || !Tools.isValidString(username)) {
-            throw new IOException("Inicia sesión con una cuenta de Battly para gestionar capas");
+            throw new IOException(getAppContext().getString(R.string.api_cape_auth));
         }
         return new AuthContext(token, username);
     }
 
     private static String getBattlyUsername(Context context) {
-        MinecraftAccount account = PojavProfile.getCurrentProfileContent(context, null);
+        MinecraftAccount account = PojavProfile.serviceProfile(context);
         if (account != null && account.isBattly() && Tools.isValidString(account.username)) {
             return account.username;
         }

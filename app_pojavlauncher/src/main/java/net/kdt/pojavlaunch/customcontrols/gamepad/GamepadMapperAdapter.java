@@ -38,7 +38,8 @@ public class GamepadMapperAdapter extends RecyclerView.Adapter<GamepadMapperAdap
 
     public GamepadMapperAdapter(Context context) {
         GamepadMapStore.load();
-        mKeyAdapter = new ArrayAdapter<>(context, R.layout.item_centered_textview_large);
+        mKeyAdapter = new ArrayAdapter<>(context, R.layout.item_bui_controller_selection);
+        mKeyAdapter.setDropDownViewResource(R.layout.item_bui_controller_dropdown);
         String[] specialKeycodeNames = {
                 context.getString(R.string.controller_action_unassigned),
                 context.getString(R.string.controller_action_mouse_right),

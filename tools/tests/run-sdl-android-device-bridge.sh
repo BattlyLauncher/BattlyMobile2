@@ -9,5 +9,7 @@ ${CC:-cc} -std=c11 -Wall -Wextra -Werror -pthread \
     tools/tests/sdl_android_device_bridge_calls.c \
     -Wl,--wrap=SDL_IsDeXMode -Wl,--wrap=SDL_IsChromebook \
     -Wl,--wrap=Android_JNI_PollInputDevices \
+    -Wl,--wrap=Android_JNI_SuspendScreenSaver \
+    -Wl,--wrap=Android_StopAudioHotplug \
     -Wl,--wrap=pthread_create -o "$output_dir/sdl_device_bridge_test"
 "$output_dir/sdl_device_bridge_test"

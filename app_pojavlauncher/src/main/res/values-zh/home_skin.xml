@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">在主页显示我的 3D 皮肤</string>
+    <string name="home_pose_title">编辑姿势</string>
+    <string name="home_pose_classic">经典</string>
+    <string name="home_pose_wave">挥手</string>
+    <string name="home_pose_ready">准备</string>
+    <string name="home_pose_victory">胜利</string>
+    <string name="home_pose_flight">飞行</string>
+    <string name="home_pose_turn">转身</string>
+    <string name="home_pose_head">头部倾斜</string>
+    <string name="home_pose_right">右臂</string>
+    <string name="home_pose_left">左臂</string>
+    <string name="home_pose_prev">上一个姿势</string>
+    <string name="home_pose_next">下一个姿势</string>
+    <string name="home_skin_random">打开主页时随机选择姿势</string>
+    <string name="home_skin_animate">主页皮肤动画</string>
+</resources>

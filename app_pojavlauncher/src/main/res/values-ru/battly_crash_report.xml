@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatal_report_saved">Отчёт о сбое сохранён в %1$s</string>
+    <string name="fatal_report_storage">Чтобы сохранить отчёт о сбое, Battly нужен доступ к хранилищу.</string>
+    <string name="fatal_report_missing_trace">Трассировка стека недоступна.</string>
+</resources>

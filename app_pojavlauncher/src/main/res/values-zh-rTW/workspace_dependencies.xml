@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">必填</string>
+    <string name="workspace_dep_optional">可選</string>
+    <string name="workspace_dep_missing">無相容版本</string>
+    <string name="workspace_dep_warning">缺少一些依賴項。該模組可能無法工作。</string>
+</resources>

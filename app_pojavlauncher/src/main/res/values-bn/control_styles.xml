@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">স্টাইল</string>
+    <string name="control_style_all">সবগুলোতে প্রয়োগ করুন</string>
+    <string name="control_style_accent">অ্যাকসেন্ট রং</string>
+</resources>

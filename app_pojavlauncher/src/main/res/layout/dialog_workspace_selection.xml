@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:focusableInTouchMode="true"
+    android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="6dp" android:paddingBottom="16dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:layout_marginBottom="6dp">
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/workspace_selection_title"
+            style="@style/WorkspaceInstallTitle" android:drawablePadding="9dp" />
+        <ProgressBar android:id="@+id/workspace_selection_progress" android:layout_width="22dp"
+            android:layout_height="22dp" android:visibility="gone" android:indeterminateTint="#92EFD2" />
+        <ImageButton android:id="@+id/workspace_selection_close" style="@style/WorkspaceInstallIcon" />
+    </LinearLayout>
+    <androidx.appcompat.widget.AppCompatEditText android:id="@+id/workspace_selection_search"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="40dp"
+        android:layout_marginBottom="9dp" android:singleLine="true" android:paddingStart="11dp"
+        android:paddingEnd="11dp" android:drawablePadding="8dp" android:textSize="13sp"
+        android:textColor="#FFFFFF" android:textColorHint="#B7C7CE" android:imeOptions="actionSearch|flagNoExtractUi"
+        android:background="@drawable/bui_field" app:drawableStartCompat="@drawable/bui_search"
+        app:drawableTint="#92EFD2" android:visibility="gone" />
+
+    <FrameLayout android:id="@+id/workspace_selection_results" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone">
+        <ListView android:id="@+id/workspace_selection_list" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:divider="@android:color/transparent"
+            android:dividerHeight="5dp" android:drawSelectorOnTop="true" android:listSelector="?attr/selectableItemBackground" />
+        <TextView android:id="@+id/workspace_selection_empty" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center"
+            android:textSize="13sp" android:textColor="#C4CFD5" android:text="@string/download_version_empty_search"
+            android:visibility="gone" />
+    </FrameLayout>
+    <ScrollView android:id="@+id/workspace_selection_scroll" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_weight="1" android:overScrollMode="ifContentScrolls">
+        <LinearLayout android:id="@+id/workspace_selection_rows" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/workspace_selection_message" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginBottom="9dp"
+                android:textSize="13sp" android:textColor="#C4CFD5" android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:id="@+id/workspace_selection_actions" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="9dp" android:gravity="end|center_vertical"
+        android:visibility="gone">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/workspace_selection_cancel"
+            style="@style/BuiAction" android:text="@android:string/cancel" android:layout_marginEnd="9dp" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/workspace_selection_confirm"
+            style="@style/WorkspaceInstallPrimary" />
+    </LinearLayout>
+</LinearLayout>

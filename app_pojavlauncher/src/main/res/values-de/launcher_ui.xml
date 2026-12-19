@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">Start</string>
+    <string name="bui_instances">Instanzen</string>
+    <string name="bui_controls">Steuerung</string>
+    <string name="bui_appearance">Aussehen</string>
+    <string name="bui_skins">Skins und Umhänge</string>
+    <string name="bui_news">Neuigkeiten</string>
+    <string name="bui_selected">Gewählte Instanz</string>
+    <string name="bui_installed">Installiert</string>
+    <string name="bui_textures">Texturen</string>
+    <string name="bui_filters">Filter</string>
+    <string name="bui_popular">Beliebt</string>
+    <string name="bui_recent">Neu</string>
+    <string name="bui_search_settings">Einstellungen suchen</string>
+    <string name="bui_video">Video</string>
+    <string name="bui_java">Java und RAM</string>
+    <string name="bui_general">Allgemein</string>
+    <string name="bui_settings">Einstellungen</string>
+    <string name="bui_reset">Videoeinstellungen zurücksetzen?</string>
+    <string name="bui_files">Dateien</string>
+    <string name="bui_import">Mods importieren</string>
+    <string name="bui_friends">Mit Freunden spielen</string>
+    <string name="bui_resolution">Auflösung</string>
+    <string name="bui_sustained">Dauerleistung</string>
+    <string name="bui_advanced">Erweitert</string>
+    <string name="bui_empty">Keine Instanz gewählt</string>
+    <string name="bui_renderer">Renderer</string>
+    <string name="bui_search">Suchen</string>
+    <string name="bui_downloads">Downloads</string>
+
+    <string name="bui_maintenance">Wartung</string>
+    <string name="bui_no_results">Keine Einstellungen gefunden</string>
+</resources>

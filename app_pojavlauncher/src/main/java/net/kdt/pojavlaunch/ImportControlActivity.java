@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -28,6 +30,11 @@ import java.io.OutputStream;
  */
 @SuppressWarnings("IOStreamConstructor")
 public class ImportControlActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        net.kdt.pojavlaunch.utils.LocaleUtils.configureActivity(this);
+        super.attachBaseContext(base);
+    }
+
 
     private Uri mUriData;
     private boolean mHasIntentChanged = true;
@@ -46,8 +53,17 @@ public class ImportControlActivity extends Activity {
             return;
         }
 
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         setContentView(R.layout.activity_import_control);
         mEditText = findViewById(R.id.editText_import_control_file_name);
+        findViewById(R.id.ctrl_import_cancel).setOnClickListener(v -> finishAndRemoveTask());
+        findViewById(R.id.mineButton_import_control).setOnClickListener(this::startImport);
+        mEditText.setOnEditorActionListener((view, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_DONE) return false;
+            startImport(view);
+            return true;
+        });
     }
 
     /**
@@ -56,6 +72,7 @@ public class ImportControlActivity extends Activity {
      */
     @Override
     protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
         if(intent != null) setIntent(intent);
         mHasIntentChanged = true;
     }
@@ -98,11 +115,12 @@ public class ImportControlActivity extends Activity {
         }).start();
 
         //Auto show the keyboard
-        Tools.MAIN_HANDLER.postDelayed(() -> {
-            InputMethodManager imm = (InputMethodManager) getApplicationContext().getSystemService(INPUT_METHOD_SERVICE);
-            imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0);
-            mEditText.setSelection(mEditText.getText().length());
-        }, 100);
+        mEditText.requestFocus();
+        mEditText.setSelection(mEditText.getText().length());
+        mEditText.post(() -> {
+            InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null && !isFinishing()) imm.showSoftInput(mEditText, InputMethodManager.SHOW_IMPLICIT);
+        });
     }
 
     /**

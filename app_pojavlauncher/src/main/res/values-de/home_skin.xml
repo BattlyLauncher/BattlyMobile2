@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">Meinen 3D-Skin auf der Startseite anzeigen</string>
+    <string name="home_pose_title">Pose bearbeiten</string>
+    <string name="home_pose_classic">Klassisch</string>
+    <string name="home_pose_wave">Winken</string>
+    <string name="home_pose_ready">Bereit</string>
+    <string name="home_pose_victory">Sieg</string>
+    <string name="home_pose_flight">Flug</string>
+    <string name="home_pose_turn">Drehung</string>
+    <string name="home_pose_head">Kopfneigung</string>
+    <string name="home_pose_right">Rechter Arm</string>
+    <string name="home_pose_left">Linker Arm</string>
+    <string name="home_pose_prev">Vorige Pose</string>
+    <string name="home_pose_next">Nächste Pose</string>
+    <string name="home_skin_random">Zufällige Pose beim Öffnen der Startseite</string>
+    <string name="home_skin_animate">Skin auf der Startseite animieren</string>
+</resources>

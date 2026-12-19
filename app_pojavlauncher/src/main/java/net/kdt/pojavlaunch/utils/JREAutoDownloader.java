@@ -9,50 +9,18 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.TransferProgress;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class JREAutoDownloader {
 
     private static final String TAG = "JREAutoDownloader";
-    private static final String BASE_URL = "https://github.com/BattlyLauncher/battly-openjdk-build/releases/download/last-release/";
-    
-    private static final Map<Integer, Set<String>> AVAILABLE_ASSETS = new HashMap<>();
-    
-    static {
-        AVAILABLE_ASSETS.put(8, new HashSet<>(Arrays.asList(
-                "jre8-android-arm.tar.xz",
-                "jre8-android-arm64.tar.xz",
-                "jre8-android-x86.tar.xz",
-                "jre8-android-x86_64.tar.xz"
-        )));
-        AVAILABLE_ASSETS.put(17, new HashSet<>(Arrays.asList(
-                "jre17-android-arm.tar.xz",
-                "jre17-android-arm64.tar.xz",
-                "jre17-android-x86.tar.xz",
-                "jre17-android-x86_64.tar.xz"
-        )));
-        AVAILABLE_ASSETS.put(21, new HashSet<>(Arrays.asList(
-                "jre21-android-arm.tar.xz",
-                "jre21-android-arm64.tar.xz",
-                "jre21-android-x86.tar.xz",
-                "jre21-android-x86_64.tar.xz"
-        )));
-        AVAILABLE_ASSETS.put(25, new HashSet<>(Arrays.asList(
-                "jre25-android-arm.tar.xz",
-                "jre25-android-arm64.tar.xz",
-                "jre25-android-x86_64.tar.xz"
-        )));
-    }
 
     public interface DownloadCallback {
         void onSuccess(String jreName);
@@ -91,8 +59,7 @@ public class JREAutoDownloader {
         if (architecture == Architecture.UNSUPPORTED_ARCH) return false;
         String assetName = "jre" + targetVersion + "-android-"
                 + Architecture.archAsString(architecture) + ".tar.xz";
-        Set<String> assets = AVAILABLE_ASSETS.get(targetVersion);
-        return assets != null && assets.contains(assetName);
+        return RuntimeArchiveSources.supports(assetName);
     }
 
     /**
@@ -101,7 +68,7 @@ public class JREAutoDownloader {
      * @return The final name of the extracted JRE inside MultiRT (e.g. "jre-25").
      * @throws Exception If there is any error during the process.
      */
-    public static String downloadAndExtractJRE(int targetVersion) throws Exception {
+    public static synchronized String downloadAndExtractJRE(int targetVersion) throws Exception {
         int architecture = Architecture.getDeviceArchitecture();
         String archString = Architecture.archAsString(architecture);
         
@@ -116,12 +83,10 @@ public class JREAutoDownloader {
 
         String assetName = "jre" + targetVersion + "-android-" + archString + ".tar.xz";
         
-        Set<String> versionAssets = AVAILABLE_ASSETS.get(targetVersion);
-        if (versionAssets == null || !versionAssets.contains(assetName)) {
+        if (!RuntimeArchiveSources.supports(assetName)) {
             throw new Exception("Asset not found for Java " + targetVersion + " on architecture " + archString + ": " + assetName);
         }
 
-        String downloadUrl = BASE_URL + assetName;
         String jreName = "jre-" + targetVersion;
         final int downloadJavaVersion = targetVersion;
         
@@ -141,29 +106,21 @@ public class JREAutoDownloader {
 
         File downloadedFile = new File(downloadsDir, assetName);
         
-        if (!downloadedFile.exists() || downloadedFile.length() == 0) {
-            Log.i(TAG, "Downloading JRE from " + downloadUrl);
-            ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, 0,
+        if (!RuntimeArchiveSources.matches(assetName, downloadedFile)) {
+            ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, -1,
                     net.kdt.pojavlaunch.R.string.java_runtime_download_downloading, targetVersion);
-            DownloadUtils.downloadFileMonitored(downloadUrl, downloadedFile, null, (curr, max) -> {
-                if (max > 0) {
-                    ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME,
-                            (int) Math.min(95, Math.max(0, (long) curr * 95L / (long) max)),
-                            net.kdt.pojavlaunch.R.string.java_runtime_download_progress,
-                            downloadJavaVersion,
-                            curr / 1024f / 1024f,
-                            max / 1024f / 1024f);
-                } else {
-                    ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, 0,
-                            net.kdt.pojavlaunch.R.string.java_runtime_download_downloading, downloadJavaVersion);
-                }
+            TransferProgress.Meter meter = new TransferProgress.Meter();
+            downloadVerifiedArchive(assetName, downloadedFile, (curr, max) -> {
+                TransferProgress sample = meter.sample(curr, max);
+                if (sample != null) ProgressKeeper.submitTransfer(ProgressLayout.UNPACK_RUNTIME, sample,
+                        net.kdt.pojavlaunch.R.string.java_runtime_download_downloading, downloadJavaVersion);
             });
         } else {
             Log.i(TAG, "Archive already downloaded at " + downloadedFile.getAbsolutePath());
         }
 
         Log.i(TAG, "Extracting JRE " + jreName);
-        ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, 96,
+        ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, -1,
                 net.kdt.pojavlaunch.R.string.java_runtime_download_installing, targetVersion);
         try (FileInputStream fis = new FileInputStream(downloadedFile)) {
             MultiRTUtils.installRuntimeNamed(Tools.NATIVE_LIB_DIR, fis, jreName);
@@ -190,6 +147,26 @@ public class JREAutoDownloader {
         return jreName;
     }
 
+    private static void downloadVerifiedArchive(String asset, File file, Tools.DownloaderFeedback monitor)
+            throws IOException {
+        IOException failure = new IOException("No verified download available for " + asset);
+        for (String url : RuntimeArchiveSources.urls(asset)) {
+            if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException();
+            if (file.exists() && !file.delete()) throw new IOException("Could not reset runtime archive");
+            try {
+                DownloadUtils.downloadFileMonitored(url, file, null, monitor);
+                if (!RuntimeArchiveSources.matches(asset, file)) throw new IOException("Runtime SHA-256 mismatch");
+                return;
+            } catch (IOException error) {
+                failure.addSuppressed(error);
+                Log.w(TAG, "Could not download verified runtime from " + url, error);
+            }
+        }
+        if (file.exists() && !file.delete()) failure.addSuppressed(new IOException("Could not remove invalid archive"));
+        ProgressLayout.clearProgress(ProgressLayout.UNPACK_RUNTIME);
+        throw failure;
+    }
+
     private static boolean isJREValid(File jreDir) {
         if (!jreDir.exists() || !jreDir.isDirectory()) {
             return false;
@@ -201,12 +178,7 @@ public class JREAutoDownloader {
         // Verify the installed JRE's architecture matches the current device.
         // Use forceReread to bypass the cache and always read the actual release file on disk.
         net.kdt.pojavlaunch.multirt.Runtime runtime = MultiRTUtils.forceReread(jreDir.getName());
-        if (runtime.arch == null) {
-            return false; // Can't determine arch — treat as invalid
-        }
-        int deviceArch = Architecture.getDeviceArchitecture();
-        int runtimeArch = Architecture.archAsInt(runtime.arch);
-        return runtimeArch == deviceArch;
+        return MultiRTUtils.isUsableForLaunch(runtime);
     }
 
     private static String findCompatibleInstalledJreName(int targetVersion) {

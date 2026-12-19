@@ -171,15 +171,16 @@ public abstract class FabriclikeInstallFragment extends Fragment {
         if (requireActivity() instanceof LauncherActivity) {
             ((LauncherActivity) requireActivity()).showMainMenuProgress();
         }
-        JMinecraftVersionList.Version vanillaInfo = AsyncMinecraftDownloader.getListedVersion(selectedGameVersion);
-        new MinecraftDownloader().start(requireActivity(), vanillaInfo, selectedGameVersion,
+        String gameVersion = selectedGameVersion;
+        JMinecraftVersionList.Version vanillaInfo = AsyncMinecraftDownloader.getListedVersion(gameVersion);
+        new MinecraftDownloader().start(requireActivity(), vanillaInfo, gameVersion,
                 new AsyncMinecraftDownloader.DoneListener() {
                     @Override
                     public void onDownloadDone() {
                         new Thread(new FabriclikeDownloadTask(
                                 new DetachedModloaderDownloadListener(appContext, metadataError,
                                         fabriclikeUtils.getName()),
-                                fabriclikeUtils, selectedGameVersion, loaderVersion.version, true)).start();
+                                fabriclikeUtils, gameVersion, loaderVersion.version, true)).start();
                     }
 
                     @Override

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Sprint in ore joystick</string>
+    <string name="joystick_sprint_threshold">Sprint limen: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Sprint limina</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_updates_check">Check for mod updates</string>
+    <string name="workspace_updates_checking">Checking files…</string>
+    <string name="workspace_updates_profile">Could not verify the mods folder, loader or Minecraft version for this instance.</string>
+    <string name="workspace_updates_skipped">Active JARs not verified: %1$d</string>
+    <string name="workspace_updates_partial">Some provider results were unavailable.</string>
+    <string name="workspace_updates_none">No stable updates found for %1$s and Minecraft %2$s.</string>
+    <string name="workspace_updates_all">All</string>
+    <string name="workspace_updates_clear">None</string>
+    <string name="workspace_updates_review">Review</string>
+    <string name="workspace_updates_limit">Select fewer mods. A restore point supports up to %1$d paths and %2$d MiB, including the files needed for undo.</string>
+    <string name="workspace_updates_confirm">Update the selected mods (%1$d) for %2$s and Minecraft %3$s? Battly will back up the originals first. Dependencies will not be installed automatically.</string>
+    <string name="workspace_updates_history">This will enable restore history for this instance. It will stay enabled after the update.</string>
+    <string name="workspace_updates_apply">Update mods</string>
+    <string name="workspace_updates_enable">Enable and update</string>
+    <string name="workspace_updates_applying">Checking files and saving a backup…</string>
+    <string name="workspace_updates_failed">Could not complete the update. Check your connection, available space and file conflicts before trying again.</string>
+    <string name="workspace_updates_point">Before updating mods (%1$d)</string>
+    <string name="workspace_updates_done">Mods updated</string>
+    <string name="workspace_updates_saved">The previous files are in the restore history for this instance.</string>
+    <string name="workspace_updates_undo">Undo update</string>
+    <string name="workspace_updates_recover">Could not restore all files. Check the restore history for this instance before playing.</string>
+    <string name="workspace_updates_preview">Restore these files?\n%1$s\n\nFiles to remove:\n%2$s</string>
+    <string name="workspace_updates_restored">Previous mods restored.</string>
+</resources>

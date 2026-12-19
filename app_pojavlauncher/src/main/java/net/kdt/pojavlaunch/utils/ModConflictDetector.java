@@ -23,6 +23,23 @@ public final class ModConflictDetector {
         return e4mc == null ? null : new Conflict(krypton, e4mc, krypton);
     }
 
+    public static Conflict findSodiumVulkanMod(File gameDirectory) {
+        if (gameDirectory == null) return null;
+        File mods = new File(gameDirectory, "mods");
+        File[] files = mods.listFiles(file -> file.isFile()
+                && file.getName().toLowerCase(Locale.ROOT).endsWith(".jar"));
+        if (files == null) return null;
+        File sodium = null;
+        File vulkan = null;
+        for (File file : files) {
+            String id = readFabricModId(file);
+            if ("sodium".equals(id)) sodium = file;
+            if ("vulkanmod".equals(id)) vulkan = file;
+            if (sodium != null && vulkan != null) return new Conflict(sodium, vulkan, vulkan);
+        }
+        return null;
+    }
+
     static File findEnabledFabricMod(File modsDirectory, String modId) {
         if (modsDirectory == null || !modsDirectory.isDirectory()) return null;
         File[] files = modsDirectory.listFiles(file -> file.isFile()
@@ -56,13 +73,13 @@ public final class ModConflictDetector {
     }
 
     public static final class Conflict {
-        public final File krypton;
-        public final File e4mc;
+        public final File first;
+        public final File second;
         public final File recommendedDisable;
 
-        Conflict(File krypton, File e4mc, File recommendedDisable) {
-            this.krypton = krypton;
-            this.e4mc = e4mc;
+        Conflict(File first, File second, File recommendedDisable) {
+            this.first = first;
+            this.second = second;
             this.recommendedDisable = recommendedDisable;
         }
 

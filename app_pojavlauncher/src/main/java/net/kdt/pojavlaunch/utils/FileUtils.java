@@ -4,6 +4,23 @@ import java.io.File;
 import java.io.IOException;
 
 public class FileUtils {
+    /** Both files must be siblings. Some file systems cannot rename over an existing file. */
+    public static void replaceFile(File staged, File target) throws IOException {
+        if (!staged.isFile() || !staged.getParentFile().equals(target.getParentFile())) {
+            throw new IOException("Invalid temporary file for " + target.getName());
+        }
+        if (staged.renameTo(target)) return;
+        File backup = new File(staged.getPath() + ".bak");
+        if (!target.isFile() || backup.exists() || !target.renameTo(backup)) {
+            throw new IOException("Cannot replace " + target.getName());
+        }
+        if (!staged.renameTo(target)) {
+            if (!backup.renameTo(target)) throw new IOException("Original file retained at " + backup);
+            throw new IOException("Cannot replace " + target.getName());
+        }
+        backup.delete();
+    }
+
     /**
      * Check if a file denoted by a String path exists.
      * @param filePath the path to check
@@ -41,9 +58,8 @@ public class FileUtils {
      * @return if the check has succeeded
      */
     public static boolean ensureDirectorySilently(File targetFile) {
-        if(targetFile.isFile()) return false;
-        if(targetFile.exists()) return targetFile.canWrite();
-        else return targetFile.mkdirs();
+        if (!targetFile.exists()) targetFile.mkdirs();
+        return targetFile.isDirectory() && targetFile.canWrite();
 
     }
 
@@ -64,10 +80,12 @@ public class FileUtils {
      * @throws IOException when the checks fail
      */
     public static void ensureDirectory(File targetFile) throws IOException{
-        if(targetFile.isFile()) throw new IOException("Target directory is a file");
-        if(targetFile.exists()) {
-            if(!targetFile.canWrite()) throw new IOException("Target directory is not writable");
-        }else if(!targetFile.mkdirs()) throw new IOException("Unable to create target directory");
+        // A parallel download may have created this directory between exists() and mkdirs().
+        if (!targetFile.exists() && !targetFile.mkdirs() && !targetFile.isDirectory()) {
+            throw new IOException("Unable to create target directory");
+        }
+        if (!targetFile.isDirectory()) throw new IOException("Target directory is a file");
+        if (!targetFile.canWrite()) throw new IOException("Target directory is not writable");
     }
 
     /**

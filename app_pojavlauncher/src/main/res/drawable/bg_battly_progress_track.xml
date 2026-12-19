@@ -1,20 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
-        <shape android:shape="rectangle">
-            <corners android:radius="3dp" />
-            <solid android:color="#3D90A0AC" />
-        </shape>
+        <selector>
+            <item android:state_enabled="false">
+                <shape android:shape="line">
+                    <stroke android:width="3dp" android:color="#53716F"
+                        android:dashWidth="9dp" android:dashGap="4dp" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="3dp" />
+                    <solid android:color="#394D55" />
+                </shape>
+            </item>
+        </selector>
     </item>
     <item android:id="@android:id/progress">
-        <clip>
+        <scale android:scaleWidth="100%" android:scaleGravity="left">
             <shape android:shape="rectangle">
                 <corners android:radius="3dp" />
-                <gradient
-                    android:angle="0"
-                    android:endColor="#48BE80"
-                    android:startColor="#54B9DE" />
+                <solid android:color="#92EFD2" />
             </shape>
-        </clip>
+        </scale>
     </item>
 </layer-list>

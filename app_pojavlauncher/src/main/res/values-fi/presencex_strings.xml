@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX ei voinut vastaanottaa toimintaa. Tarkista yhteys PresenceX:ssä.</string>
+    <string name="presencex_link">Yhdistä PresenceX</string>
+    <string name="presencex_enabled">Jaa Battly-toiminta</string>
+    <string name="presencex_world">Jaa maailmojen nimet</string>
+    <string name="presencex_server">Jaa palvelinten osoitteet</string>
+    <string name="presencex_open">Avaa PresenceX</string>
+    <string name="presencex_unlink">Katkaise PresenceX-yhteys</string>
+    <string name="presencex_linked">Yhdistetty</string>
+    <string name="presencex_not_linked">Ei yhdistetty</string>
+    <string name="presencex_unavailable">PresenceX puuttuu, ei ole käytettävissä tai ei ole yhteensopiva</string>
+    <string name="presencex_intro_title">Tuo pelisi Discordiin</string>
+    <string name="presencex_intro_body">Anna kavereidesi nähdä, että pelaat Minecraftia, myös puhelimella. Yhdistä Battly PresenceX:ään, niin Discord-profiilisi näyttää pelisi pelaamisen aikana.\n\nMolemmat sovellukset ovat TECNO BROS Studiosin tekemiä ja toimivat nyt yhdessä. Päätät itse, jaatko myös maailman nimen tai palvelimen.</string>
+    <string name="presencex_install">Asenna PresenceX</string>
+    <string name="presencex_later">Ei nyt</string>
+    <string name="presencex_description">Asenna PresenceX, kirjaudu siinä Discordiin ja palaa sitten tänne yhdistämään Battly. Discord-kirjautumistietosi pysyvät PresenceX:ssä.</string>
+    <string name="presencex_enabled_summary">Päivittää Discord-toimintasi pelatessasi ja palauttaa aiemman läsnäolotilasi, kun poistut Minecraftista.</string>
+    <string name="presencex_world_summary">Oletuksena pois päältä. Salli maailmojen nimien näyttäminen Discordissa.</string>
+    <string name="presencex_server_summary">Oletuksena pois päältä. Salli palvelinten osoitteiden näyttäminen Discordissa.</string>
+    <string name="presencex_unlink_confirm">Katkaistaanko Battlyn yhteys PresenceX:ään? Battly lopettaa Discord-toimintasi päivittämisen. Voit yhdistää ne uudelleen milloin tahansa.</string>
+</resources>

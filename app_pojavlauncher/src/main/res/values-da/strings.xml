@@ -172,7 +172,7 @@
     <string name="crash_no_findings">Der blev ikke fundet noget kendt nedbrudsmønster i de seneste logfiler.</string>
     <string name="crash_recovery_applied">Gendannelseshandling fuldført</string>
     <string name="crash_recovery_manual">Dette problem kræver en manuel ændring. Åbn loggen for detaljer.</string>
-    <string name="credits_version">Version 2.2.9</string>
+    <string name="credits_version">Version 2.4.0</string>
     <string name="ctrl_like_btn">Ligesom</string>
     <string name="ctrl_liked_added">Tilføjet til kontrolelementer, der kunne lide.</string>
     <string name="ctrl_liked_btn">Synes godt om</string>
@@ -233,8 +233,8 @@
     <string name="java_runtime_download_progress">Downloader Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Installation af Java 8</string>
     <string name="java_runtime_download_waiting">Forbereder Java 8 download...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobil 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobil 2.4.0</string>
     <string name="launcher_status_battly">Battly konto</string>
     <string name="launcher_status_battly_plus">Battly+ konto</string>
     <string name="library_analyze_mods">Analyser</string>
@@ -388,12 +388,18 @@
     <string name="battly_plus_app_icon_title">App-ikon</string>
     <string name="battly_plus_app_icon_desc">Battly+ lader dig vælge ikonet vist i Android launcher. Ændringen anvendes straks.</string>
     <string name="battly_plus_app_icon_default">Klassisk Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly ikon 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly ikon 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly ikon 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly ikon 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly ikon 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly ikon 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koral</string>
+    <string name="battly_plus_app_icon_custom_2">Mynte</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Perle</string>
+    <string name="battly_plus_app_icon_custom_6">Kobolt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamant</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametyst</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Genstart Battly for at skifte sprog.</string>
     <string name="battly_plus_app_icon_selected">Valgt</string>
     <string name="battly_plus_app_icon_choose">Brug ikon</string>
     <string name="battly_plus_app_icon_applied">Battly ikon opdateret.</string>
@@ -482,7 +488,7 @@
     <string name="battlyworlds_friend_request_message">Sende en venneanmodning til %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Venneanmodning sendt til %1$s.</string>
     <string name="battlyworlds_friend_request_title">Send venneanmodning</string>
-    <string name="battlyworlds_guest_connected_simple">Åbn Multiplayer og deltag i BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Åbn Multiplayer og deltag i BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Hvis serveren ikke vises, skal du vente et par sekunder og opdatere Multiplayer.</string>
     <string name="battlyworlds_guest_url">Backup-adresse: %1$s</string>
     <string name="battlyworlds_host">vært</string>
@@ -507,7 +513,7 @@
     <string name="battlyworlds_join">Deltag</string>
     <string name="battlyworlds_join_hint">Invitationskode</string>
     <string name="battlyworlds_join_status_preparing">Forbereder den private LAN-forbindelse...</string>
-    <string name="battlyworlds_join_status_ready">Forbundet. I Multiplayer, tilmeld dig BattlyWorlds Lobby LAN server.</string>
+    <string name="battlyworlds_join_status_ready">Forbundet. I Multiplayer, tilmeld dig BattlyWorlds LAN server.</string>
     <string name="battlyworlds_join_status_title">Deltager i BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Inviter</string>
     <string name="battlyworlds_lan_prompt_message">Brug BattlyWorlds til at invitere venner uden at dele dit netværk.</string>
@@ -517,8 +523,8 @@
     <string name="battlyworlds_logs_live">Live logs</string>
     <string name="battlyworlds_logs_saved">Gemt som %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Søg i logs</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta-metadata er ikke tilgængelige</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN-metadata er ikke tilgængelige</string>
     <string name="battlyworlds_mode_guest">Gæst</string>
     <string name="battlyworlds_mode_host">vært</string>
     <string name="battlyworlds_nothing_to_copy">Der er endnu ingen invitationskode eller adresse at kopiere.</string>
@@ -537,7 +543,7 @@
     <string name="battlyworlds_short_code_failed">Kunne ikke oprette den korte invitationskode.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds fejltype %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Opretter forbindelse for at invitere...</string>
-    <string name="battlyworlds_state_guest_ok">Forbundet. Brug Multiplayer og deltag i Terracotta Lobby. Backup: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Forbundet. Brug Multiplayer og deltag i BattlyWorlds. Backup: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Starter virtuel LAN...</string>
     <string name="battlyworlds_state_host_ok">Klar. Invitationskode: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Leder efter LAN verden. Åbn din verden for LAN i Minecraft.</string>
@@ -550,7 +556,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds forbliver deaktiveret, indtil Google giver VPNService adgang. Koden er stadig inkluderet, men funktionen kan ikke starte lige nu.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds er midlertidigt deaktiveret.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds midlertidigt deaktiveret</string>
-    <string name="battlyworlds_tip">Vær først vært, og åbn derefter verden for LAN. Gæster bør tilslutte sig Terracotta Lobby-serveren i Multiplayer.</string>
+    <string name="battlyworlds_tip">Vær først vært, og åbn derefter verden for LAN. Gæster bør tilslutte sig BattlyWorlds-serveren i Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Vær vært for et værelse eller deltag med en kode. Battly håndterer den virtuelle LAN i baggrunden.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds har brug for VPN-tilladelse for at oprette den virtuelle LAN.</string>
     <string name="content_download_downloading">Downloader %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -718,7 +724,7 @@
     <string name="installer_internal_fallback">Ikke-understøttet installationsprogram, åbner den ældre Java-brugergrænseflade</string>
     <string name="installer_internal_running">Analyserer installationsprogrammet...</string>
     <string name="installer_internal_success">%1$s installeret direkte inde i Battly</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launcher baseret på PojavLauncher og Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Kredit&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1001,11 +1007,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Foreslå hosting med Battly Worlds efter at have åbnet en verden for LAN</string>
     <string name="battlyworlds_auto_lan_title">Opdag LAN-verdener automatisk</string>
-    <string name="battlyworlds_close_on_exit_summary">Afbryd Terracotta og udløb det aktive rum, når spillet lukker</string>
+    <string name="battlyworlds_close_on_exit_summary">Afbryd Battly Worlds og udløb det aktive rum, når spillet lukker</string>
     <string name="battlyworlds_close_on_exit_title">Luk rummet, når du forlader Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Vis meddelelser, når den virtuelle LAN-forbindelse ændres</string>
     <string name="battlyworlds_connection_alerts_title">Forbindelsesadvarsler</string>
-    <string name="battlyworlds_connection_status_summary">Node: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Node: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Forbindelsesstatus</string>
     <string name="battlyworlds_connection_test_failed">Kunne ikke nå %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Node: %1$s\nLatency: %2$d ms\n%3$s</string>
@@ -1015,7 +1021,7 @@
     <string name="battlyworlds_default_visibility_summary">Vælg, om nye rum skal starte private eller offentlige</string>
     <string name="battlyworlds_default_visibility_title">Standard værelse</string>
     <string name="battlyworlds_diagnostics_empty">Ingen Battly Worlds-logfiler er tilgængelige endnu.</string>
-    <string name="battlyworlds_diagnostics_summary">Åbn, søg og del Terracotta-logfiler</string>
+    <string name="battlyworlds_diagnostics_summary">Åbn, søg og del Battly Worlds-logfiler</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds diagnostik</string>
     <string name="battlyworlds_duration_hours">%1$d timer</string>
     <string name="battlyworlds_duration_summary">%1$d timer valgt · kontogrænse: %2$d timer</string>
@@ -1080,7 +1086,7 @@
     <string name="customctrl_voice_microphone_off">MIC OFF</string>
     <string name="customctrl_voice_audio_on">LYD</string>
     <string name="customctrl_voice_audio_off">LYD FRA</string>
-    <string name="battlyworlds_member_joined">Kom med i Battly Worlds værelse</string>
+    <string name="battlyworlds_member_joined">Er med i rummet nu</string>
     <string name="battlyworlds_voice_title">Voice chat</string>
     <string name="battlyworlds_voice_description">Tal med folk i dette Battly Worlds-rum. Lyden sendes direkte mellem deltagerne.</string>
     <string name="battlyworlds_voice_join">Deltag stemme</string>
@@ -1158,7 +1164,7 @@
     <string name="world_install_button">Installer verden</string>
     <string name="world_install_success">%1$s installeret i denne instans</string>
 
-    <string name="battly_whats_new_transition_desc">Dine forekomster forbliver på plads. Godkend betroede eksterne plugins i Indstillinger, før du bruger dem.</string>
+    <string name="battly_whats_new_transition_desc">Dine forekomster og indstillinger forbliver på plads.</string>
     <string name="download_action_import_mods_title">Importer eksterne mods</string>
     <string name="download_action_import_mods_subtitle">Vælg en eller flere `.jar`-filer og føj dem til den valgte instans.</string>
     <string name="library_installed_show_more">Vis %1$d mere</string>
@@ -1168,20 +1174,20 @@
     <string name="library_import_mods_success">Importerede %1$d mods til %2$s.</string>
     <string name="library_import_mods_partial">Importerede %1$d-mods til %2$s · %3$d-filer kunne ikke importeres.</string>
     <string name="library_import_mods_error">De valgte mods kunne ikke importeres.</string>
-    <string name="battly_whats_new_action_start">Udforsk 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Login-svar skal matche en afventende anmodning, udløbe efter kort tid og kan kun accepteres én gang.</string>
-    <string name="battly_whats_new_compatibility_title">Sikrere Discord-logon</string>
-    <string name="battly_whats_new_controllers_desc">Deling af én mappe giver ikke længere adgang til andre mapper uden for den tilladelse, du har givet.</string>
-    <string name="battly_whats_new_controllers_title">Beskyttet fildeling</string>
-    <string name="battly_whats_new_desc">Sikker modpack-installation, fildeling og ekstern plugin-godkendelse.</string>
-    <string name="battly_whats_new_instances_desc">Arkivindhold og downloadede filer forbliver i deres tildelte forekomst uden at ændre andre forekomster.</string>
-    <string name="battly_whats_new_instances_title">Beskyttet modpack installation</string>
-    <string name="battly_whats_new_recovery_desc">Brugsanalyse aktiveres, når Battly starter, undtagen i offlinetilstand. Udgivelsesbemærkninger og plugin-meddelelser er blevet oversat.</string>
-    <string name="battly_whats_new_recovery_title">Statistik og oversættelser</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 er klar</string>
-    <string name="battly_whats_new_worlds_desc">Eksterne plugins skal godkendes før brug. Tidligere installerede plugins skal godkendes igen én gang.</string>
-    <string name="battly_whats_new_worlds_title">Dine plugin-tilladelser</string>
+    <string name="battly_whats_new_action_start">Udforsk opdateringen</string>
+    <string name="battly_whats_new_workspace_desc">Filtrér efter version og modloader, eller importér mods, verdener, shaders, teksturer og datapakker. Med Battly+ kan du sætte installationer i kø.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Se layout i Marketplace, og skift PvP-profil midt i spillet. Vi har forbedret tastatur, mus, controller og berøringsstyring i Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Styring til hvert spil</string>
+    <string name="battly_whats_new_desc">Se den nye startskærm og menuerne. Vælg et skin i Marketplace, giv det en 3D-positur, og søg efter indstillinger ved navn.</string>
+    <string name="battly_whats_new_replay_desc">Gem de sidste sekunder af spillet som et klip fra sidemenuen. Stil dig op med en ven i Studio, og tag et billede af jer sammen.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Stil dig op med en ven i Studio, og tag et billede af jer sammen.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 er klar</string>
+    <string name="battly_whats_new_worlds_desc">Del din verdens mods og teksturer uden at ændre dine venners instanser. Spiller du via Microsoft? Tilknyt din Battly-konto.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly skind og kapper</string>
     <string name="battly_appearance_subtitle">Forhåndsvis og administrer dit komplette Minecraft-udseende fra Mobile.</string>
     <string name="battly_capes_title">Battly kapper</string>
@@ -1207,8 +1213,8 @@
     <string name="native_plugins_bundled_category">Android-afhængigheder inkluderet i Battly</string>
     <string name="native_plugins_bundled_ready">Version %1$s · Klar</string>
 
-    <string name="battly_whats_new_native_title">Indbyggede afhængigheder forbliver tilgængelige</string>
-    <string name="battly_whats_new_native_desc">Indbyggede biblioteker fungerer automatisk. Tilladelser til eksterne plugins er knyttet til APK-signeringsidentiteten.</string>
+    <string name="battly_whats_new_native_title">Flere kompatible modpakker</string>
+    <string name="battly_whats_new_native_desc">Vi har rettet fejl ved installation af Pixelmon, indlæsning af Better MC og adgang til verdener i Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Daglig aktivitet · Mobil</string>

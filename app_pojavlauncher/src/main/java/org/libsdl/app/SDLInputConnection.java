@@ -3,6 +3,7 @@ package org.libsdl.app;
 import android.content.*;
 import android.os.Build;
 import android.text.Editable;
+import android.text.Selection;
 import android.view.*;
 import android.view.inputmethod.BaseInputConnection;
 import android.widget.EditText;
@@ -104,6 +105,9 @@ class SDLInputConnection extends BaseInputConnection
 
     @Override
     public boolean deleteSurroundingTextInCodePoints(int beforeLength, int afterLength) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            return deleteCodePointsLegacy(beforeLength, afterLength);
+        }
         if (beforeLength > 0 && afterLength == 0) {
             if (!super.deleteSurroundingTextInCodePoints(beforeLength, afterLength)) return false;
             mCommittedText = getEditable().toString();
@@ -115,8 +119,38 @@ class SDLInputConnection extends BaseInputConnection
         return changed;
     }
 
-    protected void emitScancode(char character) { nativeGenerateScancodeForUnichar(character); }
-    protected void emitText(String text) { nativeCommitText(text, 0); }
+    boolean deleteCodePointsLegacy(int beforeLength, int afterLength) {
+        Editable content = getEditable();
+        if (content == null || beforeLength < 0 || afterLength < 0) return false;
+        int start = Selection.getSelectionStart(content);
+        int end = Selection.getSelectionEnd(content);
+        if (start < 0 || end < 0) return false;
+        if (start > end) { int swap = start; start = end; end = swap; }
+        int before = Math.min(beforeLength, Character.codePointCount(content, 0, start));
+        int after = Math.min(afterLength, Character.codePointCount(content, end, content.length()));
+        int from = Character.offsetByCodePoints(content, start, -before);
+        int to = Character.offsetByCodePoints(content, end, after);
+        if (!super.deleteSurroundingText(start - from, to - end)) return false;
+        if (beforeLength > 0 && afterLength == 0) {
+            mCommittedText = content.toString();
+            for (int i = 0; i < beforeLength; i++) emitScancode('\b');
+        } else {
+            updateText();
+        }
+        return true;
+    }
+
+    protected void emitScancode(char character) {
+        SDLActivity.dispatchKeyboardEvent(() -> nativeGenerateScancodeForUnichar(character));
+    }
+
+    protected void emitText(String text) {
+        if (SDLActivity.dispatchingKeyEvent()) {
+            SDLActivity.dispatchKeyboardEvent(() -> nativeCommitText(text, 0));
+        } else {
+            SDLActivity.commitTextInput(text);
+        }
+    }
 
     protected void updateText() {
         final Editable content = getEditable();
@@ -144,28 +178,22 @@ class SDLInputConnection extends BaseInputConnection
         }
 
         if (matchLength < text.length()) {
-            String pendingText = text.subSequence(matchLength, text.length()).toString();
-            if (!SDLActivity.dispatchingKeyEvent()) {
-                for (offset = 0; offset < pendingText.length(); ) {
-                    int codePoint = pendingText.codePointAt(offset);
-                    if (codePoint == '\n') {
-                        submitAndCloseKeyboard();
-                        return;
-                    }
-                    /* Higher code points don't generate simulated scancodes */
-                    if (codePoint > 0 && codePoint < 128) {
-                        emitScancode((char)codePoint);
-                    }
-                    offset += Character.charCount(codePoint);
-                }
+            // Some keyboards commit the last word and the submit action together.
+            int newline = SDLActivity.dispatchingKeyEvent() ? -1 : text.indexOf('\n', matchLength);
+            if (newline >= 0) {
+                if (newline > matchLength) emitText(text.substring(matchLength, newline));
+                submitAndCloseKeyboard();
+                return;
             }
-            emitText(pendingText);
+            emitText(text.substring(matchLength));
         }
         mCommittedText = text;
     }
 
+    protected void emitReturn() { SDLActivity.submitSoftReturnKey(); }
+
     private boolean submitAndCloseKeyboard() {
-        SDLActivity.submitSoftReturnKey();
+        emitReturn();
         Editable content = getEditable();
         if (content != null) content.clear();
         mCommittedText = "";

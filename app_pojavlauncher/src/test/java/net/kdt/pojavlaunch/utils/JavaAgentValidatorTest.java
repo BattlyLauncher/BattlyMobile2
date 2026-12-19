@@ -58,7 +58,17 @@ public class JavaAgentValidatorTest {
         assertFalse(JavaAgentValidator.isUsable(agent, 25, AGENT_CLASS));
     }
 
+    @Test
+    public void rejectsTruncatedPremainWithValidHeader() throws Exception {
+        File agent = createAgent("net.kdt.patch.LwjglPatchAgent", AGENT_CLASS, 61, false);
+        assertFalse(JavaAgentValidator.isUsable(agent, 17, AGENT_CLASS));
+    }
+
     private File createAgent(String premainClass, String classEntry, int classMajor) throws Exception {
+        return createAgent(premainClass, classEntry, classMajor, true);
+    }
+
+    private File createAgent(String premainClass, String classEntry, int classMajor, boolean full) throws Exception {
         File outputFile = temporaryFolder.newFile("agent-" + System.nanoTime() + ".jar");
         Manifest manifest = new Manifest();
         manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
@@ -69,6 +79,7 @@ public class JavaAgentValidatorTest {
                     (byte) 0xca, (byte) 0xfe, (byte) 0xba, (byte) 0xbe,
                     0, 0, (byte) (classMajor >>> 8), (byte) classMajor
             });
+            if (full) output.write(new byte[24]);
             output.closeEntry();
         }
         return outputFile;

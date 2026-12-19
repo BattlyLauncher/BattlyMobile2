@@ -1,19 +1,17 @@
 package net.kdt.pojavlaunch;
 
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
-import android.view.Gravity;
+import androidx.core.view.GravityCompat;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDeviceImageManager;
@@ -22,6 +20,8 @@ import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.EditorExitable;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,8 +29,18 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 public class CustomControlsActivity extends BaseActivity implements EditorExitable {
+    public static final String EXTRA_PROFILES = "openControlProfiles";
     public static final String EXTRA_PREVIEW_CONTROL_PATH = "previewControlPath";
     public static final String EXTRA_PREVIEW_CONTROL_NAME = "previewControlName";
+
+    // Same order as menu_customcontrol_customactivity. Save lives in the fixed footer.
+    private static final int ACTION_SAVE = 8;
+    private static final int[] ACTION_ICONS = {
+            R.drawable.ic_add, R.drawable.bui_layers, R.drawable.bui_gamepad_2,
+            R.drawable.bui_cpu, R.drawable.ic_battly_mic, R.drawable.ic_battly_headphones,
+            R.drawable.bui_monitor, R.drawable.bui_folder_open, R.drawable.bui_check,
+            R.drawable.bui_sliders_horizontal, R.drawable.bui_share_2
+    };
 
     private DrawerLayout mDrawerLayout;
     private View mDrawerPanel;
@@ -62,7 +72,15 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
         mHintView = findViewById(R.id.customctrl_hint);
         mPreviewBadge = findViewById(R.id.customctrl_preview_badge);
 
+        mDrawerLayout.setDrawerTitle(GravityCompat.END, getString(R.string.customctrl_editor_title));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(mPullDrawerButton, getString(R.string.customctrl_editor_title));
+        mPullDrawerButton.setAlpha(1f);
+        mPullDrawerButton.setBackground(LauncherUi.shape(this, 0xff10191f, LauncherUi.MINT, 8));
+        LauncherMotion.press(mPullDrawerButton);
         mPullDrawerButton.setOnClickListener(v -> mDrawerLayout.openDrawer(mDrawerPanel));
+        View close = findViewById(R.id.customctrl_close_panel);
+        LauncherMotion.press(close);
+        close.setOnClickListener(v -> mDrawerLayout.closeDrawers());
         mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
 
         mPreviewPath = getIntent().getStringExtra(EXTRA_PREVIEW_CONTROL_PATH);
@@ -77,6 +95,9 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
         mControlLayout.setModifiable(true);
         try {
             mControlLayout.loadLayout(mPreviewMode ? mPreviewPath : LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+            if (!mPreviewMode && savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_PROFILES, false)) {
+                mControlLayout.openProfiles(this::activateProfile);
+            }
         } catch (IOException e) {
             Tools.showError(this, e);
         }
@@ -87,6 +108,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
         mPullDrawerButton.setVisibility(View.GONE);
         mDrawerPanel.setVisibility(View.GONE);
         mHintView.setText(R.string.customctrl_preview_hint);
+        mHintView.setVisibility(View.VISIBLE);
         mPreviewBadge.setText(getString(
                 R.string.customctrl_preview_badge,
                 previewName == null || previewName.isEmpty()
@@ -98,14 +120,26 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
     private void populateActionItems() {
         String[] labels = getResources().getStringArray(R.array.menu_customcontrol_customactivity);
         mActionsContainer.removeAllViews();
+        View profiles = findViewById(R.id.customctrl_profiles);
+        profiles.setBackground(LauncherUi.shape(this, 0xff19252c, 0x29ffffff, 8));
+        profiles.setOnClickListener(v -> {
+            mDrawerLayout.closeDrawers();
+            mControlLayout.openProfiles(this::activateProfile);
+        });
         for (int position = 0; position < labels.length; position++) {
             final int action = position;
-            TextView item = createDrawerItem(labels[position], false);
+            TextView item;
+            if (action == ACTION_SAVE) {
+                item = findViewById(R.id.customctrl_save);
+            } else {
+                int icon = action < ACTION_ICONS.length ? ACTION_ICONS[action] : R.drawable.bui_settings;
+                item = createDrawerItem(labels[position], icon, false);
+                mActionsContainer.addView(item);
+            }
             item.setOnClickListener(v -> {
                 handleAction(action);
                 mDrawerLayout.closeDrawers();
             });
-            mActionsContainer.addView(item);
         }
     }
 
@@ -135,7 +169,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
             case 7:
                 mControlLayout.openLoadDialog();
                 break;
-            case 8:
+            case ACTION_SAVE:
                 mControlLayout.openSaveDialog(this);
                 break;
             case 9:
@@ -189,6 +223,12 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
         }
     }
 
+    private void activateProfile(String path) {
+        LauncherPreferences.PREF_DEFAULTCTRL_PATH = path;
+        LauncherPreferences.DEFAULT_PREF.edit().putString("defaultCtrl", path).apply();
+        refreshInstalledControls();
+    }
+
     private void refreshInstalledControls() {
         mInstalledControlsContainer.removeAllViews();
         File controlsDir = new File(Tools.CTRLMAP_PATH);
@@ -204,39 +244,33 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
         mEmptyInstalledControls.setVisibility(View.GONE);
         for (File file : files) {
             boolean isSelected = file.getAbsolutePath().equals(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
-            TextView item = createDrawerItem(stripJsonExtension(file.getName()), isSelected);
+            TextView item = createDrawerItem(stripJsonExtension(file.getName()), R.drawable.bui_gamepad_2, isSelected);
             item.setOnClickListener(v -> {
-                try {
-                    mControlLayout.loadLayout(file.getAbsolutePath());
-                    LauncherPreferences.PREF_DEFAULTCTRL_PATH = file.getAbsolutePath();
-                    LauncherPreferences.DEFAULT_PREF.edit()
-                            .putString("defaultCtrl", file.getAbsolutePath())
-                            .apply();
-                    refreshInstalledControls();
-                } catch (IOException e) {
-                    Tools.showError(this, e);
-                }
+                mControlLayout.selectProfile(file, this::activateProfile);
                 mDrawerLayout.closeDrawers();
             });
             mInstalledControlsContainer.addView(item);
         }
     }
 
-    private TextView createDrawerItem(String label, boolean selected) {
-        TextView item = new TextView(this);
-        item.setText(label);
-        item.setTextColor(ContextCompat.getColor(this, android.R.color.white));
-        item.setTextSize(14);
-        item.setGravity(Gravity.CENTER_VERTICAL);
-        item.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
-        item.setBackgroundResource(selected
-                ? R.drawable.bg_custom_controls_item_selected
-                : R.drawable.bg_custom_controls_item);
-        item.setPadding(dp(14), 0, dp(14), 0);
+    private TextView createDrawerItem(String label, int icon, boolean selected) {
+        int tint = selected ? LauncherUi.MINT : LauncherUi.MUTED;
+        TextView item = LauncherUi.label(this, label, 13, selected ? LauncherUi.MINT : 0xffffffff);
+        item.setSelected(selected);
+        item.setFocusable(true);
+        item.setMaxLines(2);
+        item.setMinHeight(dp(40));
+        item.setPaddingRelative(dp(10), dp(6), dp(10), dp(6));
+        item.setCompoundDrawablePadding(dp(9));
+        item.setCompoundDrawablesRelative(LauncherUi.icon(this, icon, 18, tint), null,
+                selected ? LauncherUi.icon(this, R.drawable.bui_check, 17, tint) : null, null);
+        item.setBackground(LauncherUi.shape(this, selected ? 0xff203d3a : 0xff19252c,
+                selected ? 0x9092efd2 : 0x29ffffff, 6));
+        LauncherMotion.press(item);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(44));
-        params.setMargins(0, 0, 0, dp(8));
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(5);
         item.setLayoutParams(params);
         return item;
     }
@@ -248,7 +282,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
     }
 
     private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+        return LauncherUi.dp(this, value);
     }
 
     @Override
@@ -261,7 +295,9 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 
     @Override
     public void onBackPressed() {
-        if (mPreviewMode) {
+        if (mDrawerLayout.isDrawerOpen(mDrawerPanel)) {
+            mDrawerLayout.closeDrawers();
+        } else if (mPreviewMode) {
             super.onBackPressed();
         } else {
             mControlLayout.askToExit(this);

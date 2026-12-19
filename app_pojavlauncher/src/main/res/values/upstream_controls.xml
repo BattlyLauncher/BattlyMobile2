@@ -1,0 +1,5 @@
+<resources>
+    <string name="joystick_sprint">Sprint at the edge of the joystick</string>
+    <string name="joystick_sprint_threshold">Sprint threshold: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Sprint threshold</string>
+</resources>

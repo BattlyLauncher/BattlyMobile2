@@ -88,6 +88,26 @@ public class MinecraftCompatibilityEngineTest {
     }
 
     @Test
+    public void mojangLwjgl343UsesItsOwnComponentWithoutChangingEarlierChannels() {
+        String[][] cases = {
+                {"26.4", "org.lwjgl:lwjgl:3.4.3-mojang", "3.4.3"},
+                {"fabric-loader-0.20.1-26.4", "org.lwjgl:lwjgl:3.4.3-mojang", "3.4.3"},
+                {"26.3", "org.lwjgl:lwjgl:3.4.3", "3.4.3"},
+                {"26.3-snapshot-7", "org.lwjgl:lwjgl:3.4.2", "3.4.2"},
+                {"26.2", "org.lwjgl:lwjgl:3.4.1-mojang", "3.4.1"},
+                {"1.20.1", "org.lwjgl:lwjgl:3.3.1", "3.3.3"},
+                {"1.8.9", "org.lwjgl.lwjgl:lwjgl:2.9.4-nightly", "2.9.4-nightly"}
+        };
+        for (String[] row : cases) {
+            JMinecraftVersionList.Version metadata = new JMinecraftVersionList.Version();
+            DependentLibrary lwjgl = new DependentLibrary();
+            lwjgl.name = row[1];
+            metadata.libraries = new DependentLibrary[] { lwjgl };
+            assertEquals(row[0], row[2], MinecraftCompatibilityEngine.resolveLwjglChannel(row[0], metadata));
+        }
+    }
+
+    @Test
     public void inputBridgeKeepsMinecraft262OnGlfwAndNewSnapshotsOnSdl() {
         assertFalse(MinecraftCompatibilityEngine.requiresSdlInputBridge("3.4.1"));
         assertTrue(MinecraftCompatibilityEngine.requiresSdlInputBridge("3.4.2"));

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">ネイティブ エンジン · 実験的</string>
+    <string name="horizon_compatibility">実験用 Android エンジン。 Fabric および Forge MOD はサポートされていません。ゲームパッドのサポートは不完全です。</string>
+    <string name="horizon_unavailable">このビルドまたは Android デバイスは Horizon を実行できません。</string>
+</resources>

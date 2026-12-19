@@ -1,5 +1,7 @@
 package net.kdt.pojavlaunch.tasks;
 
+import com.google.gson.JsonParseException;
+
 import net.kdt.pojavlaunch.JMinecraftVersionList;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
@@ -12,17 +14,17 @@ import java.io.IOException;
 public class AsyncMinecraftDownloader {
     public static String normalizeVersionId(String versionString) {
         JMinecraftVersionList versionList = (JMinecraftVersionList) ExtraCore.getValue(ExtraConstants.RELEASE_TABLE);
-        if(versionList == null || versionList.versions == null) return versionString;
-        if(MinecraftProfile.LATEST_RELEASE.equals(versionString)) versionString = versionList.latest.get("release");
-        if(MinecraftProfile.LATEST_SNAPSHOT.equals(versionString)) versionString = versionList.latest.get("snapshot");
-        return versionString;
+        if (versionList == null || versionList.latest == null) return versionString;
+        String resolved = MinecraftProfile.LATEST_RELEASE.equals(versionString) ? versionList.latest.get("release")
+                : MinecraftProfile.LATEST_SNAPSHOT.equals(versionString) ? versionList.latest.get("snapshot") : null;
+        return resolved == null || resolved.isEmpty() ? versionString : resolved;
     }
 
     public static JMinecraftVersionList.Version getListedVersion(String normalizedVersionString) {
         JMinecraftVersionList versionList = getVersionListFromMemoryOrCache();
         if(versionList == null || versionList.versions == null) return null; // can't have listed versions if there's no list
         for(JMinecraftVersionList.Version version : versionList.versions) {
-            if(version.id.equals(normalizedVersionString)) return version;
+            if (version != null && version.id != null && version.id.equals(normalizedVersionString)) return version;
         }
         return null;
     }
@@ -42,7 +44,7 @@ public class AsyncMinecraftDownloader {
                 ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, versionList);
             }
             return versionList;
-        } catch (IOException ignored) {
+        } catch (IOException | JsonParseException ignored) {
             return null;
         }
     }

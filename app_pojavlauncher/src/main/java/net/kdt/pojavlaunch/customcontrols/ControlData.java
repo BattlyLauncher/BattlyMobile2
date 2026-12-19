@@ -72,6 +72,8 @@ public class ControlData {
     public int strokeColor;
     public float strokeWidth;     // Dp instead of % now
     public float cornerRadius;  //0-100%
+    public String controlStyle;
+    public Integer styleAccent;
     public boolean isSwipeable;
     public boolean displayInGame;
     public boolean displayInMenu;
@@ -171,6 +173,8 @@ public class ControlData {
         this.widgetType = controlData.widgetType;
         this.imageSource = controlData.imageSource;
         this.imagePath = controlData.imagePath;
+        this.controlStyle = controlData.controlStyle;
+        this.styleAccent = controlData.styleAccent;
     }
 
     public static ControlData createPerformanceWidget() {

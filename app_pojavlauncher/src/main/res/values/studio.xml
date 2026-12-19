@@ -1,0 +1,9 @@
+<resources>
+    <string name="studio_title" translatable="false">Battly Studio</string>
+    <string name="studio_saved">Image saved</string>
+    <string name="studio_failed">Couldn\'t export the image. Please try again.</string>
+    <string name="studio_clear">Transparent background</string>
+    <string name="studio_shuffle">Random pose and background</string>
+    <string name="studio_percent_label" translatable="false">%1$d%%</string>
+    <string name="studio_dimensions" translatable="false">%1$d &#215; %2$d</string>
+</resources>

@@ -113,7 +113,7 @@ final class BattlyWorldsRealtimeClient {
             if (socket != target || args.length == 0) return;
             net.kdt.pojavlaunch.utils.BattlyAccessManager.checkFromPush(appContext);
         });
-        target.on("room_closed", args -> MAIN.post(() -> {
+        target.on("room_closed", args -> net.kdt.pojavlaunch.PojavApplication.sExecutorService.execute(() -> {
             if (socket != target) return;
             BattlyWorldsManager.setWaiting(appContext, true);
             BattlyWorldsInvites.stopPublicRoomHeartbeat();

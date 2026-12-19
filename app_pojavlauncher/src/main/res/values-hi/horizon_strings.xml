@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">देशी इंजन · प्रायोगिक</string>
+    <string name="horizon_compatibility">प्रायोगिक Android इंजन। Fabric और Forge मॉड समर्थित नहीं हैं। गेमपैड समर्थन अधूरा है.</string>
+    <string name="horizon_unavailable">यह बिल्ड या Android डिवाइस Horizon नहीं चला सकता।</string>
+</resources>

@@ -33,8 +33,8 @@ public class SVRectangleView extends View {
         mColorPaint.setColor(Color.BLACK);
         mColorPaint.setStyle(Paint.Style.FILL);
         mPointerSize = Tools.dpToPx(6);
-        mPointerPaint.setColor(Color.BLACK);
-        mPointerPaint.setStrokeWidth(Tools.dpToPx(3));
+        mPointerPaint.setAntiAlias(true);
+        mPointerPaint.setStyle(Paint.Style.STROKE);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -71,10 +71,12 @@ public class SVRectangleView extends View {
         mRectSelectionListener = listener;
     }
     protected void drawPointer(Canvas canvas, float x, float y) {
-        canvas.drawLine(mPointerSize * 2 + x, y, mPointerSize + x, y, mPointerPaint);
-        canvas.drawLine(x - mPointerSize * 2, y, x - mPointerSize, y, mPointerPaint);
-        canvas.drawLine(x, mPointerSize * 2 + y, x, mPointerSize + y, mPointerPaint);
-        canvas.drawLine(x, y - mPointerSize * 2, x, y - mPointerSize, mPointerPaint);
+        mPointerPaint.setColor(Color.BLACK);
+        mPointerPaint.setStrokeWidth(mPointerSize * 0.6f);
+        canvas.drawCircle(x, y, mPointerSize, mPointerPaint);
+        mPointerPaint.setColor(Color.WHITE);
+        mPointerPaint.setStrokeWidth(mPointerSize * 0.32f);
+        canvas.drawCircle(x, y, mPointerSize, mPointerPaint);
     }
 
     @Override

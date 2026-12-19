@@ -1,10 +1,18 @@
 package net.kdt.pojavlaunch.value.launcherprofiles;
 
+import java.io.File;
 import java.util.Locale;
 
 /** Assigns stable, isolated game directories to newly-created launcher profiles. */
 public final class InstanceDirectoryPolicy {
     private InstanceDirectoryPolicy() {
+    }
+
+    // Remove the profile's ./ prefix without following symlinks or resolving parent traversal.
+    public static File withoutCurrentDirectory(File file) {
+        String path = file.getAbsolutePath();
+        String dot = File.separator + "." + File.separator;
+        return path.contains(dot) ? new File(path.replace(dot, File.separator)) : file;
     }
 
     public static String isolatedGameDir(String profileName, String profileKey) {

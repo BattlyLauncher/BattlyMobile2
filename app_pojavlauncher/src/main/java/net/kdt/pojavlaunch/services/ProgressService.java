@@ -1,6 +1,5 @@
 package net.kdt.pojavlaunch.services;
 
-import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -15,15 +14,21 @@ import android.os.Process;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
+import com.kdt.mcgui.ProgressLayout;
+
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.ProgressState;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 import net.kdt.pojavlaunch.utils.NotificationUtils;
+
+import java.util.List;
 
 /**
  * Lazy service which allows the process not to get killed.
@@ -50,13 +55,36 @@ public class ProgressService extends Service implements TaskCountListener {
         PendingIntent pendingKillIntent = PendingIntent.getService(this, NotificationUtils.PENDINGINTENT_CODE_KILL_PROGRESS_SERVICE
                 , killIntent, Build.VERSION.SDK_INT >=23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         mNotificationBuilder = new NotificationCompat.Builder(this, getString(R.string.notif_channel_id))
-                .setContentTitle(getString(R.string.lazy_service_default_title))
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel,  getString(R.string.notification_terminate), pendingKillIntent)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.launcher_progress_close), pendingKillIntent)
                 .setSmallIcon(R.drawable.notif_icon)
                 .setNotificationSilent();
     }
 
-    @SuppressLint("StringFormatInvalid")
+    private void updateNotificationText(int taskCount) {
+        List<ProgressState> tasks = ProgressKeeper.snapshot();
+        if (taskCount == 0 || tasks.isEmpty()) {
+            mNotificationBuilder.setContentTitle(getString(R.string.battly_in_app_title))
+                    .setContentText(getString(R.string.launcher_progress_finished));
+            return;
+        }
+        // Only task count changes trigger updates, so avoid transient filenames and percentages.
+        mNotificationBuilder.setContentTitle(getString(taskTitle(tasks.get(0).key)))
+                .setContentText(getResources().getQuantityString(
+                        R.plurals.launcher_progress_close_warning, taskCount, taskCount));
+    }
+
+    @StringRes
+    private static int taskTitle(String key) {
+        if (ProgressLayout.DOWNLOAD_MINECRAFT.equals(key)) return R.string.launcher_starting_hint;
+        if (ProgressLayout.INSTALL_MODPACK.equals(key)) return R.string.battly_plus_install_block_title;
+        if (ProgressLayout.UNPACK_RUNTIME.equals(key)) return R.string.launcher_progress_java;
+        if (ProgressLayout.DOWNLOAD_VERSION_LIST.equals(key)) return R.string.launcher_progress_versions;
+        if (ProgressLayout.AUTHENTICATE_MICROSOFT.equals(key)) return R.string.launcher_progress_sign_in;
+        if (ProgressLayout.EXTRACT_COMPONENTS.equals(key) || ProgressLayout.EXTRACT_SINGLE_FILES.equals(key))
+            return R.string.launcher_progress_files;
+        return R.string.battly_in_app_title;
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if(intent != null) {
@@ -67,7 +95,7 @@ public class ProgressService extends Service implements TaskCountListener {
             }
         }
         Log.d("ProgressService", "Started!");
-        mNotificationBuilder.setContentText(getString(R.string.progresslayout_tasks_in_progress, ProgressKeeper.getTaskCount()));
+        updateNotificationText(ProgressKeeper.getTaskCount());
         Notification notification = mNotificationBuilder.build();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NotificationUtils.NOTIFICATION_ID_PROGRESS_SERVICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
@@ -95,7 +123,7 @@ public class ProgressService extends Service implements TaskCountListener {
     public void onUpdateTaskCount(int taskCount) {
         Tools.MAIN_HANDLER.post(()->{
             if(taskCount > 0) {
-                mNotificationBuilder.setContentText(getString(R.string.progresslayout_tasks_in_progress, taskCount));
+                updateNotificationText(taskCount);
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
                         || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                         == PackageManager.PERMISSION_GRANTED) {

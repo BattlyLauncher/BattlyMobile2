@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">आवश्यक</string>
+    <string name="workspace_dep_optional">वैकल्पिक</string>
+    <string name="workspace_dep_missing">कोई संगत संस्करण नहीं</string>
+    <string name="workspace_dep_warning">कुछ निर्भरताएँ गायब हैं. मॉड काम नहीं कर सकता.</string>
+</resources>

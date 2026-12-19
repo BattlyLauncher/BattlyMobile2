@@ -1,0 +1,31 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/BuiPage" android:scrollbars="none" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <TextView style="@style/BuiPageTitle" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/bui_controls" />
+        <FrameLayout android:id="@+id/bui_control_editor" android:stateListAnimator="@animator/bui_press" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:background="@drawable/bui_surface"
+            android:layout_marginTop="8dp" android:clipToOutline="true" android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
+            <ImageView android:id="@+id/bui_action_cover" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="centerCrop" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/bui_hero"
+                android:gravity="center_vertical" android:padding="16dp" android:minHeight="128dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/control_hub_customize_title" android:textSize="13sp"
+                    android:textColor="#92EFD2" android:fontFamily="sans-serif-medium" />
+                <TextView android:id="@+id/bui_control_name" style="@style/BuiPageTitle"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textSize="23sp" android:ellipsize="end" android:maxLines="1"/>
+                <TextView style="@style/BuiAction.Primary.Label" android:layout_marginTop="10dp"
+                    android:gravity="center" android:text="@string/control_hub_customize_action"
+                    app:drawableStartCompat="@drawable/bui_sliders_horizontal" app:drawableTint="#0B2021" />
+            </LinearLayout>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/bui_action_cards" android:layout_width="match_parent" android:orientation="horizontal"
+            android:layout_height="wrap_content" android:baselineAligned="false" android:layout_marginTop="12dp" />
+    </LinearLayout>
+</ScrollView>

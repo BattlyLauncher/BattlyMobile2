@@ -32,6 +32,7 @@ public class GameService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if(intent != null && intent.getBooleanExtra("kill", false)) {
+            net.kdt.pojavlaunch.presencex.PresenceX.stopGame(this);
             stopSelf();
             Process.killProcess(Process.myPid());
             return START_NOT_STICKY;
@@ -45,10 +46,10 @@ public class GameService extends Service {
                  PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, getString(R.string.notif_channel_id))
-                .setContentTitle(getString(R.string.lazy_service_default_title))
-                .setContentText(getString(R.string.notification_game_runs))
+                .setContentTitle(getString(R.string.launcher_game_open))
+                .setContentText(getString(R.string.launcher_game_return))
                 .setContentIntent(contentIntent)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel,  getString(R.string.notification_terminate), pendingKillIntent)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.launcher_game_close), pendingKillIntent)
                 .setSmallIcon(R.drawable.notif_icon)
                 .setNotificationSilent();
 
@@ -62,7 +63,14 @@ public class GameService extends Service {
     }
 
     @Override
+    public void onTimeout(int startId, int fgsType) {
+        androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    @Override
     public void onTaskRemoved(Intent rootIntent) {
+        net.kdt.pojavlaunch.presencex.PresenceX.stopGame(this);
         //At this point in time  only the game runs and the user poofed the window, time to die
         stopSelf();
         Process.killProcess(Process.myPid());

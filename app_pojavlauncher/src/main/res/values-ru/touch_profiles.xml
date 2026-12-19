@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">Профили управления</string>
+    <string name="touch_profiles_desc">Выберите раскладку по умолчанию или сохраните копию.</string>
+    <string name="touch_profiles_session">Сменить раскладку на время игры.</string>
+    <string name="touch_profile_copy">Сохранить как новый профиль</string>
+    <string name="touch_profile_unsaved">Сохранить изменения перед сменой профиля?</string>
+    <string name="touch_profile_discard">Сбросить</string>
+</resources>

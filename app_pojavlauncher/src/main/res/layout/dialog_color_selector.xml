@@ -1,72 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="@dimen/_280sdp"
-    android:layout_height="match_parent"
-    android:background="@drawable/background_control_editor"
-    android:paddingHorizontal="@dimen/padding_moderate"
-    android:paddingVertical="@dimen/padding_moderate"
-    android:id="@+id/color_picker_layout"
-    android:layout_marginVertical="@dimen/padding_heavy"
-    android:layout_gravity="center_vertical"
-    >
-
-    <net.kdt.pojavlaunch.colorselector.SVRectangleView
-        android:id="@+id/color_selector_rectangle_view"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_150sdp"
-        android:focusable="true"
-        android:layout_marginEnd="8dp"
-
-        app:layout_constraintEnd_toStartOf="@+id/color_selector_alpha_view"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <net.kdt.pojavlaunch.colorselector.ColorSideBySideView
-        android:id="@+id/color_selector_color_view"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_94sdp"
-        android:layout_marginTop="8dp"
-        app:layout_constraintEnd_toEndOf="@+id/color_selector_rectangle_view"
-        app:layout_constraintStart_toStartOf="@+id/color_selector_rectangle_view"
-        app:layout_constraintTop_toBottomOf="@+id/color_selector_rectangle_view" />
-
-    <EditText
-        android:id="@+id/color_selector_hex_edit"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="@string/color_default_hex"
-        android:gravity="center"
-        android:importantForAutofill="no"
-        android:inputType="text"
-        android:minHeight="@dimen/_48sdp"
-        android:typeface="monospace"
-        app:layout_constraintEnd_toEndOf="@+id/color_selector_color_view"
-        app:layout_constraintStart_toStartOf="@+id/color_selector_color_view"
-        app:layout_constraintTop_toBottomOf="@+id/color_selector_color_view" />
-
-
-
-    <net.kdt.pojavlaunch.colorselector.AlphaView
-        android:id="@+id/color_selector_alpha_view"
-        android:layout_width="25dp"
-        android:layout_height="0dp"
-        android:layout_marginEnd="8dp"
-        app:layout_constraintEnd_toStartOf="@+id/color_selector_hue_view"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <net.kdt.pojavlaunch.colorselector.HueView
-        android:id="@+id/color_selector_hue_view"
-        android:layout_width="25dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="8dp"
-        android:focusable="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-
-        app:layout_constraintTop_toTopOf="parent" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/color_picker_layout" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="170dp"
+        android:baselineAligned="false">
+        <net.kdt.pojavlaunch.colorselector.SVRectangleView
+            android:id="@+id/color_selector_rectangle_view" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="match_parent" android:focusable="true"
+            android:background="@drawable/bui_surface" android:clipToOutline="true" />
+        <net.kdt.pojavlaunch.colorselector.HueView
+            android:id="@+id/color_selector_hue_view" android:layout_width="32dp"
+            android:layout_marginStart="10dp" android:layout_height="match_parent" android:focusable="true"
+            android:background="@drawable/bui_surface" android:clipToOutline="true" />
+        <net.kdt.pojavlaunch.colorselector.AlphaView
+            android:id="@+id/color_selector_alpha_view" android:layout_width="32dp"
+            android:layout_marginStart="10dp" android:layout_height="match_parent"
+            android:background="@drawable/bui_surface" android:clipToOutline="true"
+            android:contentDescription="@string/customctrl_button_opacity" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:layout_marginTop="12dp">
+        <net.kdt.pojavlaunch.colorselector.ColorSideBySideView
+            android:id="@+id/color_selector_color_view" android:layout_width="64dp"
+            android:layout_height="42dp" android:layout_marginEnd="10dp"
+            android:background="@drawable/bui_surface" android:clipToOutline="true" />
+        <EditText android:id="@+id/color_selector_hex_edit" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="42dp"
+            android:hint="@string/color_default_hex" android:gravity="center" android:importantForAutofill="no"
+            android:inputType="textCapCharacters|textNoSuggestions" android:imeOptions="actionDone|flagNoExtractUi"
+            android:singleLine="true" android:maxLength="8" android:selectAllOnFocus="true"
+            android:fontFamily="monospace" android:background="@drawable/bui_field"
+            android:textSize="15sp" android:textColor="#FFFFFF" android:textColorHint="#AFC2CB" />
+    </LinearLayout>
+</LinearLayout>

@@ -100,13 +100,13 @@
 				<ProgressBar
 					android:id="@+id/main_game_starting_progress"
 					style="?android:attr/progressBarStyleHorizontal"
-					android:layout_width="124dp"
+					android:layout_width="198dp"
 					android:layout_height="5dp"
 					android:layout_marginTop="20dp"
 					android:indeterminate="false"
 					android:max="100"
 					android:progress="8"
-					android:progressTint="#FF8AF1DE"
+					android:progressTint="#FF92EFD2"
 					android:progressBackgroundTint="#22FFFFFF" />
 
 				<TextView
@@ -114,11 +114,11 @@
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:layout_marginTop="18dp"
-					android:fontFamily="@font/noto_sans_bold"
+					android:fontFamily="@font/poppins_bold"
 					android:gravity="center"
 					android:text="@string/launcher_starting_minecraft"
 					android:textColor="#FFFFFFFF"
-					android:textSize="23sp" />
+					android:textSize="20sp" />
 
 				<TextView
 					android:id="@+id/main_game_starting_subtitle"
@@ -142,18 +142,57 @@
 
 	</FrameLayout>
 
-	<ListView
-		android:layout_width="280dp"
+	<LinearLayout
+		android:id="@+id/main_navigation_view"
+		android:layout_width="300dp"
 		android:layout_height="match_parent"
 		android:layout_gravity="right"
 		android:background="@drawable/bg_ingame_drawer"
-		android:divider="@android:color/transparent"
-		android:dividerHeight="0dp"
-		android:listSelector="@android:color/transparent"
-		android:paddingTop="10dp"
-		android:paddingBottom="10dp"
-		android:fitsSystemWindows="false"
-		android:id="@+id/main_navigation_view"/>
+		android:clickable="true"
+		android:orientation="vertical">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_vertical"
+			android:paddingStart="18dp"
+			android:paddingEnd="6dp">
+
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/game_drawer_title"
+				style="@style/BuiPageTitle"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:textSize="18sp"
+				android:text="@string/controller_mode_game" />
+
+			<ImageButton
+				android:id="@+id/game_drawer_close"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:background="?attr/selectableItemBackgroundBorderless"
+				android:contentDescription="@string/mod_detail_close"
+				android:src="@drawable/ic_close_white"
+				android:stateListAnimator="@animator/bui_press"
+				app:tint="#C4CFD5" />
+		</LinearLayout>
+
+		<ListView
+			android:id="@+id/game_drawer_actions"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:divider="@android:color/transparent"
+			android:dividerHeight="4dp"
+			android:listSelector="@android:color/transparent"
+			android:overScrollMode="ifContentScrolls"
+			android:paddingStart="10dp"
+			android:paddingEnd="10dp"
+			android:paddingBottom="12dp"
+			android:scrollbarStyle="outsideOverlay"
+			android:scrollbars="vertical" />
+	</LinearLayout>
 
 </androidx.drawerlayout.widget.DrawerLayout>
 

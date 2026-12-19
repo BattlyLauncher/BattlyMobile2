@@ -18,9 +18,26 @@ static bool create_succeeds = true;
 static bool dex;
 static bool chromebook;
 static unsigned queries;
+static unsigned messages;
+static unsigned audio_stops;
 static atomic_uint polls;
 static pthread_mutex_t joystick_lock = PTHREAD_MUTEX_INITIALIZER;
 extern void verify_sdl_input_poll(void);
+extern bool verify_sdl_message(int command, int param);
+extern void verify_sdl_audio_stop(void);
+
+void Android_StopAudioHotplug(void) {
+    assert(art_attached);
+    assert(!pthread_equal(pthread_self(), minecraft_thread));
+    ++audio_stops;
+}
+
+bool Android_JNI_SuspendScreenSaver(bool suspend) {
+    assert(art_attached);
+    assert(!pthread_equal(pthread_self(), minecraft_thread));
+    ++messages;
+    return suspend;
+}
 
 int __wrap_pthread_create(pthread_t *thread, const pthread_attr_t *attr,
                          void *(*entry)(void *), void *data) {
@@ -66,11 +83,24 @@ int main(void) {
         verify_sdl_device_queries(dex, chromebook);
     }
     assert(queries == 128);
+    assert(verify_sdl_message(5, 1));
+    assert(!verify_sdl_message(5, 0));
+    assert(messages == 2);
+    verify_sdl_audio_stop();
+    assert(audio_stops == 1);
     attach_succeeds = false;
+    verify_sdl_audio_stop();
+    assert(audio_stops == 1);
+    assert(!verify_sdl_message(5, 1));
+    assert(messages == 2);
     verify_sdl_device_queries(false, false);
     assert(queries == 128);
     attach_succeeds = true;
     create_succeeds = false;
+    verify_sdl_audio_stop();
+    assert(audio_stops == 1);
+    assert(!verify_sdl_message(5, 1));
+    assert(messages == 2);
     verify_sdl_device_queries(false, false);
     assert(queries == 128);
     create_succeeds = true;

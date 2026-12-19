@@ -1,145 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#D0000710"
-    android:padding="5dp">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#A500070C" android:padding="12dp">
 
     <LinearLayout
         android:id="@+id/controller_setup_panel"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:background="@drawable/bg_battly_form_panel"
-        android:orientation="vertical"
-        android:padding="10dp">
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_gravity="center" android:background="@drawable/bg_battly_popup"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.75"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/controller_setup_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFamily="@font/noto_sans_bold"
-                    android:maxLines="1"
-                    android:text="@string/controller_setup_title"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/controller_setup_device"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="@string/controller_setup_connect_prompt"
-                    android:textColor="#AFC3CE"
-                    android:textSize="8sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:baselineAligned="false" android:gravity="center_vertical">
+            <ImageView android:layout_width="34dp" android:layout_height="34dp"
+                android:src="@drawable/bui_gamepad_2" app:tint="#92EFD2"
+                android:importantForAccessibility="no" android:layout_marginEnd="12dp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/controller_setup_title"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_bold" android:includeFontPadding="false"
+                    android:text="@string/controller_setup_title" android:textColor="#FFFFFF" />
+                <TextView android:id="@+id/controller_setup_device"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:ellipsize="end" android:maxLines="2"
+                    android:text="@string/controller_setup_connect_prompt" android:textColor="#B6C7CF" />
             </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1.25"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/controller_setup_step"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/noto_sans_bold"
-                    android:gravity="center"
-                    android:text="@string/controller_setup_waiting"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/controller_setup_instruction"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:gravity="center"
-                    android:maxLines="2"
-                    android:text="@string/controller_setup_waiting_description"
-                    android:textColor="#C6D6DF"
-                    android:textSize="9sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:gravity="end|center_vertical"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/controller_setup_cancel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_battly_button_secondary"
-                    android:minHeight="38dp"
-                    android:minWidth="84dp"
-                    android:text="@string/global_cancel"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="11sp" />
-
-                <Button
-                    android:id="@+id/controller_setup_skip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="7dp"
-                    android:background="@drawable/bg_battly_launcher_play"
-                    android:minHeight="38dp"
-                    android:minWidth="84dp"
-                    android:text="@string/controller_setup_skip"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="11sp" />
+            <View android:layout_width="1dp" android:layout_height="36dp"
+                android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:background="#29FFFFFF" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/controller_setup_step"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite" android:fontFamily="@font/poppins_bold"
+                    android:includeFontPadding="false" android:text="@string/controller_setup_waiting"
+                    android:textColor="#92EFD2" />
+                <TextView android:id="@+id/controller_setup_instruction"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/controller_setup_waiting_description" android:textColor="#D0DBE0" />
             </LinearLayout>
         </LinearLayout>
 
-        <ProgressBar
-            android:id="@+id/controller_setup_progress"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_marginTop="7dp"
-            android:max="20"
-            android:progress="0"
-            android:progressTint="#72E0C8" />
-
-        <TextView
-            android:id="@+id/controller_setup_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:gravity="center"
-            android:maxLines="1"
-            android:text="@string/controller_setup_actions_note"
-            android:textColor="#8DEEDC"
-            android:textSize="9sp" />
+        <ProgressBar android:id="@+id/controller_setup_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="8dp"
+            android:max="20" android:progress="0" android:progressTint="#92EFD2"
+            android:progressBackgroundTint="#304049" />
 
         <net.kdt.pojavlaunch.customcontrols.gamepad.ControllerThreeView
-            android:id="@+id/controller_setup_visual"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="2dp"
-            android:layout_weight="1"
+            android:id="@+id/controller_setup_visual" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_marginTop="4dp" android:layout_weight="1"
             android:contentDescription="@string/controller_visual_description" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/controller_setup_note"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginEnd="16dp" android:text="@string/controller_setup_actions_note"
+                android:textColor="#ABC0C8" />
+            <Button android:id="@+id/controller_setup_cancel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="42dp"
+                android:paddingLeft="16dp" android:paddingRight="16dp"
+                android:background="@drawable/bui_surface" android:text="@string/global_cancel"
+                android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="13sp" />
+            <Button android:id="@+id/controller_setup_skip"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="42dp"
+                android:layout_marginStart="10dp" android:paddingLeft="16dp" android:paddingRight="16dp"
+                android:background="@drawable/bui_play" android:text="@string/controller_setup_skip"
+                android:textAllCaps="false" android:textColor="#082429" android:textSize="13sp" android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

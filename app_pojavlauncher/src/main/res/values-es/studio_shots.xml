@@ -1,0 +1,10 @@
+<resources>
+    <string name="studio_shot_free">Libre</string>
+    <string name="studio_shot_buddies">Colegas</string>
+    <string name="studio_shot_five">¡Choca!</string>
+    <string name="studio_distance_label">Distancia</string>
+    <string name="studio_zoom_label">Zoom</string>
+    <string name="studio_pose_hug">Un abrazo</string>
+    <string name="studio_pose_cheer">Celebración</string>
+    <string name="studio_pose_lean">De ladito</string>
+</resources>

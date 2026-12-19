@@ -478,12 +478,18 @@
     <string name="battly_plus_api_error">Battly+ tidak dapat menyambung ke API. HTTP %1$d.</string>
     <string name="battly_plus_app_icon_applied">Ikon Battly dikemas kini.</string>
     <string name="battly_plus_app_icon_choose">Gunakan ikon</string>
-    <string name="battly_plus_app_icon_custom_1">Ikon Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">Ikon Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">Ikon Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">Ikon Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">Ikon Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">Ikon Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">Karang</string>
+    <string name="battly_plus_app_icon_custom_2">Pudina</string>
+    <string name="battly_plus_app_icon_custom_3">Mangga</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Mutiara</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Berlian</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametis</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Mulakan semula Battly untuk menukar bahasa.</string>
     <string name="battly_plus_app_icon_default">Battly klasik</string>
     <string name="battly_plus_app_icon_desc">Battly+ membolehkan anda memilih ikon yang ditunjukkan dalam pelancar Android. Perubahan itu digunakan serta-merta.</string>
     <string name="battly_plus_app_icon_selected">Dipilih</string>
@@ -623,7 +629,7 @@
     <string name="battlyworlds_friend_request_message">Hantar permintaan rakan kepada %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Permintaan rakan dihantar kepada %1$s.</string>
     <string name="battlyworlds_friend_request_title">Hantar permintaan rakan</string>
-    <string name="battlyworlds_guest_connected_simple">Buka Berbilang Pemain dan sertai Lobi BattlyWorlds.</string>
+    <string name="battlyworlds_guest_connected_simple">Buka Berbilang Pemain dan sertai BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Jika pelayan tidak muncul, tunggu beberapa saat dan muat semula Multiplayer.</string>
     <string name="battlyworlds_guest_url">Alamat sandaran: %1$s</string>
     <string name="battlyworlds_host">hos</string>
@@ -649,7 +655,7 @@
     <string name="battlyworlds_join">Sertai</string>
     <string name="battlyworlds_join_hint">Kod jemputan</string>
     <string name="battlyworlds_join_status_preparing">Menyediakan sambungan LAN peribadi...</string>
-    <string name="battlyworlds_join_status_ready">Bersambung. Dalam Multiplayer, sertai pelayan BattlyWorlds Lobby LAN.</string>
+    <string name="battlyworlds_join_status_ready">Bersambung. Dalam Multiplayer, sertai pelayan BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">Menyertai BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Jemput</string>
     <string name="battlyworlds_lan_prompt_message">Gunakan BattlyWorlds untuk menjemput rakan tanpa berkongsi rangkaian anda.</string>
@@ -659,8 +665,8 @@
     <string name="battlyworlds_logs_live">Log langsung</string>
     <string name="battlyworlds_logs_saved">Disimpan sebagai %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Cari log</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Metadata Terracotta tidak tersedia</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Metadata LAN tidak tersedia</string>
     <string name="battlyworlds_mode_guest">tetamu</string>
     <string name="battlyworlds_mode_host">hos</string>
     <string name="battlyworlds_nothing_to_copy">Belum ada kod jemputan atau alamat untuk disalin.</string>
@@ -680,7 +686,7 @@
     <string name="battlyworlds_short_code_failed">Tidak dapat membuat kod jemputan pendek.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds jenis ralat %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Menyambung untuk menjemput…</string>
-    <string name="battlyworlds_state_guest_ok">Bersambung. Gunakan Berbilang Pemain dan sertai Lobi Terracotta. Sandaran: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Bersambung. Gunakan Berbilang Pemain dan sertai BattlyWorlds. Sandaran: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Memulakan LAN maya…</string>
     <string name="battlyworlds_state_host_ok">sedia. Kod jemputan: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Mencari dunia LAN. Buka dunia anda kepada LAN dalam Minecraft.</string>
@@ -693,7 +699,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds akan kekal dilumpuhkan sehingga Google memberikan akses VPNService. Kod masih disertakan, tetapi ciri ini tidak boleh dimulakan sekarang.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds dilumpuhkan buat sementara waktu.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds dilumpuhkan buat sementara waktu</string>
-    <string name="battlyworlds_tip">Hos dahulu, kemudian buka dunia kepada LAN. Tetamu harus menyertai pelayan Lobi Terracotta dalam Multiplayer.</string>
+    <string name="battlyworlds_tip">Hos dahulu, kemudian buka dunia kepada LAN. Tetamu harus menyertai pelayan BattlyWorlds dalam Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Anjurkan bilik atau sertai dengan kod. Battly mengendalikan LAN maya di latar belakang.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds memerlukan kebenaran VPN untuk mencipta LAN maya.</string>
@@ -749,7 +755,7 @@
     <string name="credits_primary_development">Pembangunan utama</string>
     <string name="credits_section_title">Kredit</string>
     <string name="credits_unaffiliated">Apl ini tidak bergabung dengan Minecraft, Mojang atau Microsoft.</string>
-    <string name="credits_version">Versi 2.2.9</string>
+    <string name="credits_version">Versi 2.4.0</string>
     <string name="ctrl_applied_success">Kawalan "%1$s" berjaya digunakan.</string>
     <string name="ctrl_apply_btn">Guna kawalan</string>
     <string name="ctrl_apply_msg">Muat turun dan gunakan "%1$s" sebagai reka letak kawalan anda?</string>
@@ -943,7 +949,7 @@
     <string name="java_runtime_download_progress">Memuat turun Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Memasang Java 8</string>
     <string name="java_runtime_download_waiting">Menyediakan muat turun Java 8...</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Pelancar berdasarkan PojavLauncher dan Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Kredit&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -954,11 +960,11 @@
         • GNU GPLv3 dan komponen pihak ketiga disertakan dalam projek.&lt;br/&gt;
         • OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j dan banyak lagi di bawah lesen asal mereka.&lt;br/&gt;&lt;br/&gt;
         Apl ini tidak bergabung dengan Minecraft, Mojang atau Microsoft.</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">Muat turun</string>
     <string name="launcher_download_modpack">Import modpack</string>
     <string name="launcher_execute">Main</string>
-    <string name="launcher_mobile_badge">Mudah Alih 2.2.9</string>
+    <string name="launcher_mobile_badge">Mudah Alih 2.4.0</string>
     <string name="launcher_nav_back">pergi balik</string>
     <string name="launcher_nav_home">Pulang ke rumah</string>
     <string name="launcher_nav_workspace">Battly Ruang Kerja</string>
@@ -1353,11 +1359,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Cadangkan pengehosan dengan Battly Worlds selepas membuka dunia kepada LAN</string>
     <string name="battlyworlds_auto_lan_title">Kesan dunia LAN secara automatik</string>
-    <string name="battlyworlds_close_on_exit_summary">Putuskan sambungan Terracotta dan tamat tempoh bilik aktif apabila permainan ditutup</string>
+    <string name="battlyworlds_close_on_exit_summary">Putuskan sambungan Battly Worlds dan tamat tempoh bilik aktif apabila permainan ditutup</string>
     <string name="battlyworlds_close_on_exit_title">Tutup bilik apabila meninggalkan Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Tunjukkan pemberitahuan apabila sambungan LAN maya berubah</string>
     <string name="battlyworlds_connection_alerts_title">Makluman sambungan</string>
-    <string name="battlyworlds_connection_status_summary">Nod: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Nod: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Status sambungan</string>
     <string name="battlyworlds_connection_test_failed">Tidak dapat mencapai %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Nod: %1$s\nLatensi: %2$d ms\n%3$s</string>
@@ -1367,7 +1373,7 @@
     <string name="battlyworlds_default_visibility_summary">Pilih sama ada bilik baharu bermula peribadi atau awam</string>
     <string name="battlyworlds_default_visibility_title">Bilik lalai</string>
     <string name="battlyworlds_diagnostics_empty">Tiada log Battly Worlds tersedia lagi.</string>
-    <string name="battlyworlds_diagnostics_summary">Buka, cari dan kongsi log Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Buka, cari dan kongsi log Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds diagnostik</string>
     <string name="battlyworlds_duration_hours">%1$d jam</string>
     <string name="battlyworlds_duration_summary">%1$d jam dipilih · had akaun: %2$d jam</string>
@@ -1432,7 +1438,7 @@
     <string name="customctrl_voice_microphone_off">MIC DIMATIKAN</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO DIMATIKAN</string>
-    <string name="battlyworlds_member_joined">Menyertai bilik Battly Worlds</string>
+    <string name="battlyworlds_member_joined">Menyertai bilik</string>
     <string name="battlyworlds_voice_title">Sembang suara</string>
     <string name="battlyworlds_voice_description">Bercakap dengan orang dalam bilik Battly Worlds ini. Audio dihantar terus antara peserta.</string>
     <string name="battlyworlds_voice_join">Sertai suara</string>
@@ -1510,7 +1516,7 @@
     <string name="world_install_button">Pasang dunia</string>
     <string name="world_install_success">%1$s dipasang ke dalam contoh ini</string>
 
-    <string name="battly_whats_new_transition_desc">Contoh anda kekal di tempatnya. Benarkan pemalam luaran yang dipercayai dalam Tetapan sebelum menggunakannya.</string>
+    <string name="battly_whats_new_transition_desc">Kejadian dan tetapan anda kekal di tempatnya.</string>
     <string name="download_action_import_mods_title">Import mod luaran</string>
     <string name="download_action_import_mods_subtitle">Pilih satu atau lebih fail `.jar` dan tambahkannya pada tika yang dipilih.</string>
     <string name="library_installed_show_more">Tunjukkan %1$d lagi</string>
@@ -1520,20 +1526,20 @@
     <string name="library_import_mods_success">Mengimport mod %1$d ke dalam %2$s.</string>
     <string name="library_import_mods_partial">Mod %1$d yang diimport ke dalam %2$s · Fail %3$d tidak dapat diimport.</string>
     <string name="library_import_mods_error">Mod yang dipilih tidak dapat diimport.</string>
-    <string name="battly_whats_new_action_start">Teroka 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Respons log masuk mesti sepadan dengan permintaan yang belum selesai, tamat tempoh selepas masa yang singkat dan hanya boleh diterima sekali.</string>
-    <string name="battly_whats_new_compatibility_title">Log masuk Discord yang lebih selamat</string>
-    <string name="battly_whats_new_controllers_desc">Berkongsi satu folder tidak lagi membenarkan akses kepada folder lain di luar kebenaran yang anda berikan.</string>
-    <string name="battly_whats_new_controllers_title">Perkongsian fail yang dilindungi</string>
-    <string name="battly_whats_new_desc">Pemasangan modpack yang lebih selamat, perkongsian fail dan kebenaran pemalam luaran.</string>
-    <string name="battly_whats_new_instances_desc">Kandungan arkib dan fail yang dimuat turun kekal dalam contoh yang ditetapkan, tanpa mengubah suai kejadian lain.</string>
-    <string name="battly_whats_new_instances_title">Pemasangan modpack yang dilindungi</string>
-    <string name="battly_whats_new_recovery_desc">Analitis penggunaan diaktifkan apabila Battly bermula, kecuali dalam mod luar talian. Nota keluaran dan mesej pemalam telah diterjemahkan.</string>
-    <string name="battly_whats_new_recovery_title">Statistik dan terjemahan</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 sedia</string>
-    <string name="battly_whats_new_worlds_desc">Pemalam luaran memerlukan kebenaran sebelum digunakan. Pemalam yang dipasang sebelum ini mesti dibenarkan sekali lagi.</string>
-    <string name="battly_whats_new_worlds_title">Kebenaran pemalam anda</string>
+    <string name="battly_whats_new_action_start">Terokai kemas kini</string>
+    <string name="battly_whats_new_workspace_desc">Tapis mengikut versi dan pemuat mod atau import mod, dunia, shader, tekstur dan pek data. Dengan Battly+ anda boleh menjadualkan pemasangan secara berturutan.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Pratonton susun atur di Marketplace dan tukar profil PvP semasa bermain. Kami menambah baik papan kekunci, tetikus, alat kawalan dan kawalan sentuh Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Kawalan setiap permainan</string>
+    <string name="battly_whats_new_desc">Terokai skrin utama dan menu baharu. Pilih skin di Marketplace, tetapkan gaya 3D dan cari tetapan mengikut nama.</string>
+    <string name="battly_whats_new_replay_desc">Simpan beberapa saat terakhir permainan sebagai klip melalui menu sisi. Di Studio, bergaya dengan rakan dan ambil gambar berdua.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Di Studio, bergaya dengan rakan dan ambil gambar berdua.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 sedia</string>
+    <string name="battly_whats_new_worlds_desc">Kongsi mod dan tekstur dunia anda tanpa mengubah tika permainan rakan. Bermain dengan Microsoft? Pautkan akaun Battly anda.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Kulit dan jubah Battly</string>
     <string name="battly_appearance_subtitle">Pratonton dan urus penampilan Minecraft anda yang lengkap dari Mudah Alih.</string>
     <string name="battly_capes_title">Jubah Battly</string>
@@ -1559,8 +1565,8 @@
     <string name="native_plugins_bundled_category">Kebergantungan Android disertakan dengan Battly</string>
     <string name="native_plugins_bundled_ready">Versi %1$s · Sedia</string>
 
-    <string name="battly_whats_new_native_title">Kebergantungan asli kekal tersedia</string>
-    <string name="battly_whats_new_native_desc">Perpustakaan terbina dalam berfungsi secara automatik. Kebenaran untuk pemalam luaran dipautkan kepada identiti tandatangan APK.</string>
+    <string name="battly_whats_new_native_title">Lebih banyak pek mod serasi</string>
+    <string name="battly_whats_new_native_desc">Kami membetulkan ralat ketika memasang Pixelmon, memuatkan Better MC dan memasuki dunia Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Aktiviti harian · Mudah alih</string>

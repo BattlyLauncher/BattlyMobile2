@@ -86,7 +86,7 @@ public class TouchControllerUtils {
                         Log.d("TouchController", "Pointer up pointerId is 0");
                         break;
                     }
-                    pointerIdMap.delete(pointerId);
+                    pointerIdMap.delete(motionEvent.getPointerId(i));
                     proxyClient.removePointer(pointerId);
                 }
                 break;

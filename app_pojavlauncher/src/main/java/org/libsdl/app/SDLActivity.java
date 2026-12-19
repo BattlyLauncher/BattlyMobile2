@@ -1,7 +1,7 @@
 package org.libsdl.app;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.app.Dialog;
 import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
@@ -221,7 +221,13 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     protected static SDLActivity mSingleton;
     protected static SDLSurface mSurface;
     private static volatile Surface mExternalSurface;
+    private static volatile Surface mRequestedSurface;
     private static volatile boolean mExternalSurfaceCreated;
+    private static volatile long mExternalSurfaceGeneration;
+    private static ExternalSurfaceSize mLastExternalResize;
+    private static final LatestSurfaceResize<ExternalSurfaceSize> EXTERNAL_RESIZES =
+            new LatestSurfaceResize<>(java.util.concurrent.Executors.newSingleThreadExecutor(),
+                    SDLActivity::applyExternalResize);
     protected static ViewGroup mLayout;
     protected static SDLClipboardHandler mClipboardHandler;
     protected static Hashtable<Integer, PointerIcon> mCursors;
@@ -335,6 +341,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         // Otherwise, when exiting the app and returning to it, these variables *keep* their pre exit values
         mSingleton = null;
         mSurface = null;
+        mExternalSurfaceGeneration++;
+        mRequestedSurface = null;
         mExternalSurface = null;
         mExternalSurfaceCreated = false;
         SdlImeController.reset();
@@ -1462,9 +1470,21 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
     public static void sendSoftBackspace() { SdlImeController.backspace(); }
 
+    public static void dispatchKeyboardEvent(Runnable event) {
+        if (net.kdt.pojavlaunch.MinecraftGLSurface.isSdlInputBridgeEnabled()) {
+            CallbackBridge.postSdlEvent(event);
+        } else {
+            event.run();
+        }
+    }
+
     /** Commit text from Battly's always-available virtual keyboard to SDL. */
     public static void commitTextInput(String text) {
         if (text == null || text.isEmpty()) return;
+        dispatchKeyboardEvent(() -> commitTextWithScancodes(text));
+    }
+
+    private static void commitTextWithScancodes(String text) {
         for (int offset = 0; offset < text.length(); ) {
             int codePoint = text.codePointAt(offset);
             if (codePoint > 0 && codePoint < 128) {
@@ -1478,6 +1498,10 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static void onNativeTextInput(String text) {
         if (text == null || text.isEmpty() || !SdlImeController.isTextInputAccepted()) return;
         SDLInputConnection.nativeCommitText(text, 1);
+    }
+
+    public static void commitPhysicalCharacter(int codePoint) {
+        SDLInputConnection.nativeCommitText(new String(Character.toChars(codePoint)), 1);
     }
 
     public static boolean isTextInputEvent(KeyEvent event) {
@@ -1546,18 +1570,19 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         }
 
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            onNativeKeyDown(keyCode);
+            dispatchKeyboardEvent(() -> onNativeKeyDown(keyCode));
 
             if (isTextInputEvent(event) && SdlImeController.isTextInputAccepted()) {
+                String character = String.valueOf((char) event.getUnicodeChar());
                 if (ic != null) {
-                    ic.commitText(String.valueOf((char) event.getUnicodeChar()), 1);
+                    ic.commitText(character, 1);
                 } else {
-                    SDLInputConnection.nativeCommitText(String.valueOf((char) event.getUnicodeChar()), 1);
+                    dispatchKeyboardEvent(() -> SDLInputConnection.nativeCommitText(character, 1));
                 }
             }
             return true;
         } else if (event.getAction() == KeyEvent.ACTION_UP) {
-            onNativeKeyUp(keyCode);
+            dispatchKeyboardEvent(() -> onNativeKeyUp(keyCode));
             return true;
         }
 
@@ -1579,13 +1604,33 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
      * versions use LWJGL's SDL platform, while the launcher activity itself is not an
      * SDLActivity. Sharing this surface avoids a second rendering layer over controls.
      */
-    public static synchronized void attachExternalSurface(Surface surface, int width, int height) {
-        if (surface == null || !surface.isValid()) {
-            return;
+    public static void attachExternalSurface(Surface surface, int width, int height,
+                                             boolean resumeTexture) {
+        if (surface == null || !surface.isValid()) return;
+        mExternalSurfaceGeneration++;
+        mRequestedSurface = surface;
+        ExternalSurfaceSize size = captureExternalSize(width, height);
+        // The JVM needs the initial window synchronously. A returning TextureView
+        // must instead wait behind its old EGL teardown, never on the main thread.
+        if (resumeTexture) {
+            EXTERNAL_RESIZES.transition(() -> {
+                if (surface != mRequestedSurface || !surface.isValid()) return;
+                try {
+                    createExternalSurface(surface, size);
+                } catch (RuntimeException | LinkageError error) {
+                    Log.w(TAG, "Cannot restore the external SDL texture", error);
+                }
+            });
+        } else {
+            createExternalSurface(surface, size);
         }
+    }
+
+    private static synchronized void createExternalSurface(Surface surface, ExternalSurfaceSize size) {
         boolean changed = mExternalSurface != surface;
+        mLastExternalResize = null;
         mExternalSurface = surface;
-        updateExternalSurfaceSize(width, height);
+        if (size != null) size.setResolution();
         if (!mExternalSurfaceCreated || changed) {
             onNativeSurfaceCreated();
             mExternalSurfaceCreated = true;
@@ -1594,30 +1639,75 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         onNativeResize();
     }
 
-    public static synchronized void resizeExternalSurface(int width, int height) {
-        if (mExternalSurface == null || !mExternalSurface.isValid()) {
+    public static void resizeExternalSurface(int width, int height, boolean preparingGame) {
+        if (mRequestedSurface == null) return;
+        if (preparingGame) {
+            prepareExternalSize(width, height);
             return;
         }
-        updateExternalSurfaceSize(width, height);
-        onNativeSurfaceChanged();
-        onNativeResize();
+        ExternalSurfaceSize size = captureExternalSize(width, height);
+        if (size != null) EXTERNAL_RESIZES.offer(size);
     }
 
-    public static synchronized void detachExternalSurface(Surface surface) {
-        if (mExternalSurface == null || (surface != null && mExternalSurface != surface)) {
-            return;
-        }
-        if (mExternalSurfaceCreated) {
-            onNativeSurfaceDestroyed();
-        }
-        mExternalSurfaceCreated = false;
-        mExternalSurface = null;
+    private static synchronized void prepareExternalSize(int width, int height) {
+        mExternalSurfaceGeneration++;
+        ExternalSurfaceSize size = captureExternalSize(width, height);
+        if (size != null) applyExternalResize(size);
     }
 
-    private static void updateExternalSurfaceSize(int width, int height) {
+    private static synchronized void applyExternalResize(ExternalSurfaceSize size) {
+        if (size.generation != mExternalSurfaceGeneration || mExternalSurface == null
+                || !mExternalSurface.isValid() || size.sameSize(mLastExternalResize)) return;
+        try {
+            size.setResolution();
+            onNativeSurfaceChanged();
+            onNativeResize();
+            mLastExternalResize = size;
+        } catch (RuntimeException | LinkageError error) {
+            Log.w(TAG, "Cannot resize the external SDL surface", error);
+        }
+    }
+
+    public static void detachExternalSurface(Surface surface) {
+        if (surface != mRequestedSurface) return;
+        mExternalSurfaceGeneration++;
+        mRequestedSurface = null;
+        destroyExternalSurface(surface);
+    }
+
+    public static void detachExternalTexture(Surface surface, android.graphics.SurfaceTexture texture) {
+        if (surface == mRequestedSurface) {
+            mExternalSurfaceGeneration++;
+            mRequestedSurface = null;
+        }
+        EXTERNAL_RESIZES.transition(() -> {
+            try {
+                destroyExternalSurface(surface);
+            } catch (RuntimeException | LinkageError error) {
+                Log.w(TAG, "Cannot detach the external SDL texture", error);
+            } finally {
+                surface.release();
+                texture.release();
+            }
+        });
+    }
+
+    private static synchronized void destroyExternalSurface(Surface surface) {
+        if (surface != mExternalSurface) return;
+        try {
+            if (mExternalSurfaceCreated) onNativeSurfaceDestroyed();
+        } finally {
+            mLastExternalResize = null;
+            mExternalSurfaceCreated = false;
+            mExternalSurface = null;
+        }
+    }
+
+    private static ExternalSurfaceSize captureExternalSize(int width, int height) {
+        long generation = mExternalSurfaceGeneration;
         Activity activity = getContext();
         if (activity == null) {
-            return;
+            return null;
         }
         DisplayMetrics metrics = new DisplayMetrics();
         activity.getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
@@ -1625,10 +1715,38 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         float refreshRate = net.kdt.pojavlaunch.utils.DisplayRefreshRateUtils
                 .getMaximumSupportedRefreshRate(
                         net.kdt.pojavlaunch.utils.DisplayRefreshRateUtils.getDisplay(activity));
-        nativeSetScreenResolution(Math.max(width, height), Math.min(width, height),
+        return new ExternalSurfaceSize(generation, Math.max(width, height), Math.min(width, height),
                 Math.max(metrics.widthPixels, metrics.heightPixels),
                 Math.min(metrics.widthPixels, metrics.heightPixels),
                 density, refreshRate);
+    }
+
+    private static final class ExternalSurfaceSize {
+        final long generation;
+        final int width, height, displayWidth, displayHeight;
+        final float density, refreshRate;
+
+        ExternalSurfaceSize(long generation, int width, int height, int displayWidth, int displayHeight,
+                            float density, float refreshRate) {
+            this.generation = generation;
+            this.width = width;
+            this.height = height;
+            this.displayWidth = displayWidth;
+            this.displayHeight = displayHeight;
+            this.density = density;
+            this.refreshRate = refreshRate;
+        }
+
+        boolean sameSize(ExternalSurfaceSize other) {
+            return other != null && generation == other.generation && width == other.width
+                    && height == other.height && displayWidth == other.displayWidth
+                    && displayHeight == other.displayHeight && density == other.density
+                    && refreshRate == other.refreshRate;
+        }
+
+        void setResolution() {
+            nativeSetScreenResolution(width, height, displayWidth, displayHeight, density, refreshRate);
+        }
     }
 
     // Input
@@ -1761,7 +1879,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         // create text
 
-        TextView message = new TextView(this);
+        TextView message = new TextView(dialog.getContext());
+        message.setTextSize(14);
         message.setGravity(Gravity.CENTER);
         message.setText(args.getString("message"));
         if (textColor != Color.TRANSPARENT) {
@@ -1780,7 +1899,10 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setGravity(Gravity.CENTER);
         for (int i = 0; i < buttonTexts.length; ++i) {
-            Button button = new Button(this);
+            // SDL may supply its own palette. Style only the default action buttons.
+            Button button = textColor == Color.TRANSPARENT && buttonBackgroundColor == Color.TRANSPARENT
+                    ? new Button(dialog.getContext(), null, 0, R.style.BuiDialogAction_Link)
+                    : new Button(this);
             final int id = buttonIds[i];
             button.setOnClickListener(new View.OnClickListener() {
                 @Override

@@ -45,6 +45,17 @@
         android:resizeableActivity="true"
         android:theme="@style/AppTheme">
         <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <activity
+            android:name="dev.horizon.android.HorizonActivity"
+            android:exported="false"
+            android:process=":horizon"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|density|screenLayout"
+            android:windowSoftInputMode="adjustResize"
+            android:enableOnBackInvokedCallback="false"
+            android:theme="@style/BattlyHorizonTheme">
+            <meta-data android:name="android.app.lib_name" android:value="horizon_android" />
+        </activity>
         <service android:name=".analytics.TelemetryService" android:exported="false" android:process=":launcher" />
         <property
             android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
@@ -75,10 +86,12 @@
             android:exported="false"
             android:theme="@style/BattlyFullscreenDialog" />
 
+        <!-- Let LauncherActivity own the task so replacing the entry alias won't close Settings. -->
         <activity
             android:name=".TestStorageActivity"
             android:exported="true"
             android:label="@string/app_short_name"
+            android:relinquishTaskIdentity="true"
             android:launchMode="singleTop"
             android:screenOrientation="sensorLandscape">
             <intent-filter>
@@ -203,6 +216,76 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".LauncherCustom7Alias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_battly_custom_7"
+            android:roundIcon="@drawable/ic_launcher_battly_custom_7"
+            android:label="@string/app_short_name"
+            android:targetActivity=".TestStorageActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherCustom8Alias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_battly_custom_8"
+            android:roundIcon="@drawable/ic_launcher_battly_custom_8"
+            android:label="@string/app_short_name"
+            android:targetActivity=".TestStorageActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherCustom9Alias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_battly_custom_9"
+            android:roundIcon="@drawable/ic_launcher_battly_custom_9"
+            android:label="@string/app_short_name"
+            android:targetActivity=".TestStorageActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherCustom10Alias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_battly_custom_10"
+            android:roundIcon="@drawable/ic_launcher_battly_custom_10"
+            android:label="@string/app_short_name"
+            android:targetActivity=".TestStorageActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherCustom11Alias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_battly_custom_11"
+            android:roundIcon="@drawable/ic_launcher_battly_custom_11"
+            android:label="@string/app_short_name"
+            android:targetActivity=".TestStorageActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name=".LauncherActivity"
             android:exported="true"
@@ -219,6 +302,15 @@
                 <data
                     android:host="oauth"
                     android:scheme="battlymobile" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="battlylauncher.com"
+                    android:path="/mobile/worlds/join" />
             </intent-filter>
         </activity>
         <activity
@@ -285,6 +377,14 @@
             android:screenOrientation="sensorLandscape" />
 
         <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.studio"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/studio_paths" />
+        </provider>
+
+        <provider
             android:name=".scoped.FolderProvider"
             android:authorities="@string/storageProviderAuthorities"
             android:exported="true"
@@ -335,6 +435,8 @@
             android:process=":game" />
     </application>
     <queries>
+        <package android:name="com.tecnobros.tecnorpc" />
+        <package android:name="com.tecnobros.tecnorpc.debug" />
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>
         <intent>
             <action android:name="android.intent.action.MAIN" />

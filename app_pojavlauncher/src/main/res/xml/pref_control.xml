@@ -11,10 +11,28 @@
         >
         <intent android:targetPackage="@string/application_package" android:targetClass="net.kdt.pojavlaunch.CustomControlsActivity" android:action=".CustomControlsActivity"/>
     </Preference>
+    <Preference
+        android:key="battlySmartInputProfiles"
+        android:title="@string/smart_input_profiles_title"
+        android:summary="@string/smart_input_profiles_off"
+        android:icon="@drawable/bui_gamepad_2" />
+    <androidx.preference.SwitchPreferenceCompat
+        android:key="battlyReplayAuto"
+        android:defaultValue="true"
+        android:title="@string/replay_auto"
+        android:summary="@string/replay_auto_desc"
+        android:icon="@drawable/bui_history" />
     <androidx.preference.SwitchPreferenceCompat
         android:key="autoOpenGameKeyboard"
         android:defaultValue="true"
         android:title="@string/automatic_game_keyboard_title" />
+    <androidx.preference.SwitchPreferenceCompat
+        android:key="floatingGameSettingsHidden"
+        android:defaultValue="false"
+        android:title="@string/game_settings_handle_hide"
+        android:summary="@string/game_settings_handle_recover"
+        android:icon="@drawable/ic_battly_settings_line" />
+
     <Preference android:key="peripheralAdvanced" android:title="@string/peripheral_title"
         android:icon="@drawable/ic_menu_custom_controls"
         android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferencePeripheralFragment" />

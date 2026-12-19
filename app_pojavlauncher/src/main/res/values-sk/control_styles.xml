@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Štýl</string>
+    <string name="control_style_all">Použiť na všetky</string>
+    <string name="control_style_accent">Farba zvýraznenia</string>
+</resources>

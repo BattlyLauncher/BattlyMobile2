@@ -38,10 +38,31 @@ public class MinecraftAccount {
     // Runtime-only Android object. Persisting Bitmap internals breaks account loading on
     // vendor ROMs that add private interfaces such as Vivo's IVivoBitmap.
     private transient Bitmap mFaceCache;
+    private transient String storageKey;
+
+    public String storageKey() {
+        return storageKey == null ? username : storageKey;
+    }
+
+    /** Keep legacy names, but never overwrite another provider's session with the same player name. */
+    public static MinecraftAccount forLogin(String name, boolean microsoft) {
+        MinecraftAccount existing = load(name);
+        String key = name;
+        if (existing != null && existing.isMicrosoft != microsoft) {
+            key = name + (microsoft ? ".ms" : ".battly");
+        } else if (existing == null) {
+            String alternate = name + (microsoft ? ".ms" : ".battly");
+            if (accountExists(alternate)) key = alternate;
+        }
+        MinecraftAccount account = key.equals(name) ? existing : load(key);
+        if (account == null || account.isMicrosoft != microsoft) account = new MinecraftAccount();
+        account.storageKey = key;
+        return account;
+    }
     
     void updateSkinFace(String uuid) {
         try {
-            File skinFile = getSkinFaceFile(username);
+            File skinFile = getSkinFaceFile(storageKey());
             String faceUrl = isBattly()
                     ? "https://api.battlylauncher.com/api/face/" + URLEncoder.encode(username, StandardCharsets.UTF_8.name())
                     : "https://mc-heads.net/head/" + uuid + "/100";
@@ -117,7 +138,7 @@ public class MinecraftAccount {
     }
     
     public String save() throws IOException {
-        return save(Tools.DIR_ACCOUNT_NEW + "/" + username + ".json");
+        return save(Tools.DIR_ACCOUNT_NEW + "/" + storageKey() + ".json");
     }
     
     public static MinecraftAccount parse(String content) throws JsonSyntaxException {
@@ -128,6 +149,7 @@ public class MinecraftAccount {
         if(!accountExists(name)) return null;
         try {
             MinecraftAccount acc = parse(Tools.read(Tools.DIR_ACCOUNT_NEW + "/" + name + ".json"));
+            acc.storageKey = name;
             if (acc.accessToken == null) {
                 acc.accessToken = "0";
             }
@@ -159,7 +181,7 @@ public class MinecraftAccount {
     public Bitmap getSkinFace(){
         if(isLocal()) return null;
 
-        File skinFaceFile = getSkinFaceFile(username);
+        File skinFaceFile = getSkinFaceFile(storageKey());
         if (!skinFaceFile.exists()) {
             // Legacy version, storing the head inside the json as base 64
             if(skinFaceBase64 == null) return null;

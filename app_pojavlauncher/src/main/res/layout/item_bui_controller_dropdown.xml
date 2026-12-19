@@ -1,0 +1,6 @@
+<CheckedTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    style="@style/BuiOption.Choice"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textSize="13sp" />

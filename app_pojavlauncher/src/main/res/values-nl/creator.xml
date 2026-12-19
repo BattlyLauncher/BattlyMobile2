@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">abonnees</string>
+    <string name="creator_approx">Geschatte telling op %1$s</string>
+    <string name="creator_youtube_update">YouTube · Geschat aantal · %1$s</string>
+    <string name="creator_unavailable">Kan YouTube niet openen op dit apparaat.</string>
+</resources>

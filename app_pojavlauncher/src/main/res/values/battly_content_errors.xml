@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="api_skin_load">Could not load your skins.</string>
+    <string name="api_skin_upload">Could not upload the skin.</string>
+    <string name="api_skin_apply">Could not apply the skin.</string>
+    <string name="api_skin_delete">Could not delete the skin.</string>
+    <string name="api_skin_model">Could not change the skin model.</string>
+    <string name="api_cape_load">Could not load your capes.</string>
+    <string name="api_cape_upload">Could not upload the cape.</string>
+    <string name="api_cape_apply">Could not apply the cape.</string>
+    <string name="api_cape_clear">Could not unequip the cape.</string>
+    <string name="api_cape_delete">Could not delete the cape.</string>
+    <string name="api_invalid_image">Invalid image.</string>
+    <string name="api_invalid_cape">Choose a valid PNG cape.</string>
+    <string name="api_invalid_skin">Choose a valid PNG skin.</string>
+    <string name="api_skin_limit">Skins cannot exceed 100 KB.</string>
+    <string name="api_cape_limit">Capes cannot exceed 100 KB.</string>
+    <string name="api_cape_oversized">The cape is too large to download.</string>
+    <string name="api_open_file_failed">Could not open the file.</string>
+    <string name="api_empty_response">The server returned an empty response.</string>
+    <string name="api_bad_response">Invalid server response (HTTP %1$d).</string>
+    <string name="api_cape_auth">Sign in with a Battly account to manage capes.</string>
+    <string name="api_social_login">Sign in with your Battly account.</string>
+    <string name="api_social_response">Battly Social returned an invalid response.</string>
+    <string name="library_move_create_failed">Could not create the destination folder.</string>
+    <string name="library_move_copy_failed">Could not copy the folder.</string>
+    <string name="client_missing_json">The client does not include %1$s.json.</string>
+</resources>

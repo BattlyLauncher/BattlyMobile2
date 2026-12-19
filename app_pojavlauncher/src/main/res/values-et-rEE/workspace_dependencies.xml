@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Nõutav</string>
+    <string name="workspace_dep_optional">Valikuline</string>
+    <string name="workspace_dep_missing">Ühilduvat versiooni pole</string>
+    <string name="workspace_dep_warning">Mõned sõltuvused on puudu. Modifikatsioon ei pruugi töötada.</string>
+</resources>

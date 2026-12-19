@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">المحرك الأصلي · التجريبي</string>
+    <string name="horizon_compatibility">المحرك التجريبي Android. تعديلات Fabric وForge غير مدعومة. دعم لوحة الألعاب غير مكتمل.</string>
+    <string name="horizon_unavailable">لا يمكن لهذا الإصدار أو جهاز Android تشغيل Horizon.</string>
+</resources>

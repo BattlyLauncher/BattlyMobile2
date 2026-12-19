@@ -1,5 +1,12 @@
 [
   {
+    "id": "31",
+    "title": "Battly Mobile 2.4.0",
+    "content": "Entdecke die neue Startseite und die Menüs. Wähle einen Skin im Marketplace, leg seine 3D-Pose fest und suche Einstellungen nach Namen.\n\n**Neu in dieser Version:**\n\n- Battly Replay + Studio: Speichere die letzten Spielsekunden als Clip über das Seitenmenü. Posiere in Studio mit einem Freund für ein gemeinsames Foto.\n- Battly Worlds: Teile Mods und Texturen deiner Welt, ohne die Instanzen deiner Freunde zu ändern. Spielst du mit Microsoft? Verknüpfe dein Battly-Konto.\n- Battly Workspace: Filtere nach Version und Modloader oder importiere Mods, Welten, Shader, Texturen und Datenpakete. Mit Battly+ kannst du Installationen einreihen.\n- Sieh dir Layouts im Marketplace an und wechsle im Spiel das PvP-Profil. Tastatur, Maus, Controller und die Touchsteuerung in Horizon reagieren besser.\n- Wir haben Fehler beim Installieren von Pixelmon, beim Laden von Better MC und beim Betreten von Welten in Horror OneBlock behoben.\n\nDanke für eure Rückmeldungen und Ideen!",
+    "author": "Battly Staff - 1ly4s0",
+    "publish_date": "2026-12-19 00:00:00"
+  },
+  {
     "id": "27",
     "title": "Battly Mobile 2.2.9 ist jetzt verfügbar",
     "content": "Dieses Update verbessert die Sicherheit von Dateien, Modpacks und externen Plugins.\n\n## Neuigkeiten\n- Verbesserter Schutz beim Installieren und Importieren von Modpacks, damit ihre Dateien keine anderen Instanzen beeinträchtigen.\n- Dateifreigabeberechtigungen korrigiert. Der Zugriff auf einen Ordner gewährt keinen Zugriff mehr auf andere.\n- Externe native Plugins müssen vor der Verwendung in Battly genehmigt werden.\n- Discord-Anmeldung abgesichert und Wiederherstellung verbessert, wenn Android den Bildschirm neu erstellt.\n- Allgemeine Verbesserungen bei Stabilität und Kompatibilität.\n\nBereits installierte externe Plugins müssen einmalig erneut in den Einstellungen genehmigt werden.\n\nDanke für eure Fehlermeldungen und eure Hilfe bei der Verbesserung von Battly :heart:",

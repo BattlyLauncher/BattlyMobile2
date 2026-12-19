@@ -15,6 +15,17 @@ public class KeyboardDeletionDeviceTest {
         RecordingConnection(View view) { super(view, true); }
         @Override protected void emitScancode(char c) { if (c == '\b') deletes++; }
         @Override protected void emitText(String text) { commits.add(text); }
+        @Override protected void emitReturn() { commits.add("<enter>"); }
+    }
+
+    @Test public void finalWordAndEnterArriveInOrderEvenInASingleCommit() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            RecordingConnection ic = connection();
+            ic.commitText("hola ", 1);
+            ic.commitText("mundo\n", 1);
+            assertEquals(java.util.Arrays.asList("hola ", "mundo", "<enter>"), ic.commits);
+            assertEquals("", ic.getEditable().toString());
+        });
     }
 
     @Test public void deletionDoesNotReplayPreviouslyCommittedText() {
@@ -54,5 +65,19 @@ public class KeyboardDeletionDeviceTest {
 
     private static RecordingConnection connection() {
         return new RecordingConnection(new View(InstrumentationRegistry.getInstrumentation().getTargetContext()));
+    }
+
+    @Test public void legacyCodePointDeletionPreservesSurrogatesAndDoesNotReplayText() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            RecordingConnection ic = connection();
+            ic.commitText("ab\uD83D\uDE42", 1);
+            assertTrue(ic.deleteCodePointsLegacy(1, 0));
+            assertEquals("ab", ic.getEditable().toString());
+            assertEquals(1, ic.deletes);
+            ic.commitText("c", 1);
+            assertEquals("c", ic.commits.get(ic.commits.size() - 1));
+            assertFalse(ic.deleteCodePointsLegacy(-1, 0));
+            assertEquals("abc", ic.getEditable().toString());
+        });
     }
 }

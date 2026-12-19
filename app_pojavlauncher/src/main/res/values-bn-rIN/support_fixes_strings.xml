@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">বেমানান রেন্ডারিং মোড</string>
+    <string name="render_mod_conflict_message">Sodium এবং VulkanMod একই Minecraft রেন্ডারিং কোড প্রতিস্থাপন করে এবং একসাথে চলতে পারে না। Sodium এবং এর অ্যাডঅনগুলি রাখতে VulkanMod অক্ষম করুন৷ এর ফাইলটি রাখা হবে যাতে আপনি এটিকে পরে আবার সক্ষম করতে পারেন। এটি লঞ্চারের Vulkan রেন্ডারার নয়৷</string>
+</resources>

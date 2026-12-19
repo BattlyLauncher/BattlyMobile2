@@ -13,9 +13,11 @@ public class SDLDummyEdit extends View implements View.OnKeyListener
 {
     InputConnection ic;
     int input_type;
+    private final net.kdt.pojavlaunch.customcontrols.keyboard.GameInputPreview preview;
 
     SDLDummyEdit(Context context) {
         super(context);
+        preview = new net.kdt.pojavlaunch.customcontrols.keyboard.GameInputPreview(this);
         setFocusableInTouchMode(true);
         setFocusable(true);
         setOnKeyListener(this);
@@ -23,6 +25,23 @@ public class SDLDummyEdit extends View implements View.OnKeyListener
 
     void setInputType(int input_type) {
         this.input_type = input_type;
+        if (isPassword()) preview.close();
+    }
+
+    private boolean isPassword() {
+        int variant = input_type & InputType.TYPE_MASK_VARIATION;
+        if ((input_type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER) {
+            return variant == InputType.TYPE_NUMBER_VARIATION_PASSWORD;
+        }
+        return variant == InputType.TYPE_TEXT_VARIATION_PASSWORD
+                || variant == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                || variant == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        preview.close();
+        super.onDetachedFromWindow();
     }
 
     @Override
@@ -49,24 +68,31 @@ public class SDLDummyEdit extends View implements View.OnKeyListener
     //
     @Override
     public boolean onKeyPreIme (int keyCode, KeyEvent event) {
-        // As seen on StackOverflow: http://stackoverflow.com/questions/7634346/keyboard-hide-event
-        // FIXME: Discussion at http://bugzilla.libsdl.org/show_bug.cgi?id=1639
-        // FIXME: This is not a 100% effective solution to the problem of detecting if the keyboard is showing or not
-        // FIXME: A more effective solution would be to assume our Layout to be RelativeLayout or LinearLayout
-        // FIXME: And determine the keyboard presence doing this: http://stackoverflow.com/questions/2150078/how-to-check-visibility-of-software-keyboard-in-android
-        // FIXME: An even more effective way would be if Android provided this out of the box, but where would the fun be in that :)
-        if (event.getAction()==KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_BACK) {
-            if (SdlImeController.isKeyboardActive()) {
-                SDLActivity.onNativeKeyboardFocusLost();
+        if (keyCode == KeyEvent.KEYCODE_BACK && SdlImeController.isKeyboardActive()
+                && !event.isFromSource(android.view.InputDevice.SOURCE_MOUSE)
+                && !event.isFromSource(android.view.InputDevice.SOURCE_MOUSE_RELATIVE)) {
+            // Dismiss only the IME. Passing Back to MainActivity also sends Escape,
+            // and stopping SDL text input would discard subsequent hardware text.
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
                 SdlImeController.requestHide(SdlImeController.Source.BACK);
             }
+            return true;
         }
         return super.onKeyPreIme(keyCode, event);
     }
 
     @Override
     public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
-        ic = new SDLInputConnection(this, true);
+        preview.close();
+        SDLInputConnection connection = new SDLInputConnection(this, true);
+        ic = connection;
+        connection.mEditText.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void afterTextChanged(android.text.Editable editable) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (ic == connection && !isPassword()) preview.update(s);
+            }
+        });
 
         outAttrs.inputType = input_type;
         outAttrs.imeOptions = EditorInfo.IME_ACTION_SEND |

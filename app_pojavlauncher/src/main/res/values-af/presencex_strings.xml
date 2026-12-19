@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX kon nie die aktiwiteit aanvaar nie. Gaan die koppeling in PresenceX na.</string>
+    <string name="presencex_link">Koppel PresenceX</string>
+    <string name="presencex_enabled">Deel Battly-aktiwiteit</string>
+    <string name="presencex_world">Deel wêreldname</string>
+    <string name="presencex_server">Deel bedieneradresse</string>
+    <string name="presencex_open">Maak PresenceX oop</string>
+    <string name="presencex_unlink">Ontkoppel PresenceX</string>
+    <string name="presencex_linked">Gekoppel</string>
+    <string name="presencex_not_linked">Nie gekoppel nie</string>
+    <string name="presencex_unavailable">PresenceX ontbreek, is onbeskikbaar of is nie versoenbaar nie</string>
+    <string name="presencex_intro_title">Bring jou spel na Discord</string>
+    <string name="presencex_intro_body">Laat jou vriende sien dat jy Minecraft speel, selfs vanaf jou foon. Koppel Battly aan PresenceX en jou Discord-profiel sal jou spel wys terwyl jy speel.\n\nAlbei apps is van TECNO BROS Studios en werk nou saam. Jy kies of jy ook die wêreldnaam of bediener wil deel.</string>
+    <string name="presencex_install">Installeer PresenceX</string>
+    <string name="presencex_later">Nie nou nie</string>
+    <string name="presencex_description">Installeer PresenceX, meld daar by Discord aan en kom dan hierheen terug om Battly te koppel. Jou Discord-aanmeldbesonderhede bly in PresenceX.</string>
+    <string name="presencex_enabled_summary">Werk jou Discord-aktiwiteit by terwyl jy speel en herstel jou vorige teenwoordigheid wanneer jy Minecraft verlaat.</string>
+    <string name="presencex_world_summary">By verstek af. Laat toe dat wêreldname op Discord verskyn.</string>
+    <string name="presencex_server_summary">By verstek af. Laat toe dat bedieneradresse op Discord verskyn.</string>
+    <string name="presencex_unlink_confirm">Ontkoppel Battly van PresenceX? Battly sal ophou om jou Discord-aktiwiteit by te werk. Jy kan hulle enige tyd weer koppel.</string>
+</resources>

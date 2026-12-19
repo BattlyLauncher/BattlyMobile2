@@ -284,7 +284,7 @@
     <string name="crash_no_findings">Соңгы логлардан билгеле көзгә килү үрнәге табылган юк.</string>
     <string name="crash_recovery_applied">Кабат торгызу эше тәмамланды</string>
     <string name="crash_recovery_manual">Бу мәсьәлә кулдан үзгәртүне таләп итә. Тулырак мәгълүмат өчен логны ачыгыз.</string>
-    <string name="credits_version">Версия 2.2.9</string>
+    <string name="credits_version">Версия 2.4.0</string>
     <string name="ctrl_like_btn">Ошады</string>
     <string name="ctrl_liked_added">Яраткан идарәләргә өстәлде.</string>
     <string name="ctrl_liked_btn">Яратылды</string>
@@ -345,8 +345,8 @@
     <string name="java_runtime_download_progress">Java %1$d йөкләү (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Java 8 урнаштыру</string>
     <string name="java_runtime_download_waiting">Java 8 йөкләү ...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Мобиль 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Мобиль 2.4.0</string>
     <string name="launcher_status_battly">Battly хисабы</string>
     <string name="launcher_status_battly_plus">Battly + хисап</string>
     <string name="library_analyze_mods">Анализ</string>
@@ -500,12 +500,18 @@
     <string name="battly_plus_app_icon_title">Кушымта иконасы</string>
     <string name="battly_plus_app_icon_desc">Battly + сезгә Android эшләтеп җибәрүчедә күрсәтелгән иконаны сайларга мөмкинлек бирә. Changeзгәреш шунда ук кулланыла.</string>
     <string name="battly_plus_app_icon_default">Классик Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly иконасы 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly иконасы 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly иконасы 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly иконасы 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly иконасы 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly иконасы 6</string>
+    <string name="battly_plus_app_icon_custom_1">Мәрҗән</string>
+    <string name="battly_plus_app_icon_custom_2">Бөтнек</string>
+    <string name="battly_plus_app_icon_custom_3">Манго</string>
+    <string name="battly_plus_app_icon_custom_4">Ирис</string>
+    <string name="battly_plus_app_icon_custom_5">Энҗе</string>
+    <string name="battly_plus_app_icon_custom_6">Кобальт</string>
+    <string name="battly_plus_app_icon_custom_7">Крипер</string>
+    <string name="battly_plus_app_icon_custom_8">Алмаз</string>
+    <string name="battly_plus_app_icon_custom_9">Магма</string>
+    <string name="battly_plus_app_icon_custom_10">Аметист</string>
+    <string name="battly_plus_app_icon_custom_11">Сакура</string>
+    <string name="battly_language_restart">Телне үзгәртү өчен Battly кушымтасын яңадан эшләтегез.</string>
     <string name="battly_plus_app_icon_selected">Сайланган</string>
     <string name="battly_plus_app_icon_choose">Иконка куллану</string>
     <string name="battly_plus_app_icon_applied">Battly иконасы яңартылды.</string>
@@ -594,7 +600,7 @@
     <string name="battlyworlds_friend_request_message">%1$sга дус соравы җибәрегез?</string>
     <string name="battlyworlds_friend_request_sent">Дус соравы %1$s җибәрелгән.</string>
     <string name="battlyworlds_friend_request_title">Дус соравын җибәр</string>
-    <string name="battlyworlds_guest_connected_simple">Мультиплейерны ачыгыз һәм BattlyWorlds фойесына кушылыгыз.</string>
+    <string name="battlyworlds_guest_connected_simple">Мультиплейерны ачыгыз һәм BattlyWorlds серверына кушылыгыз.</string>
     <string name="battlyworlds_guest_hint_simple">Әгәр сервер күренмәсә, берничә секунд көтегез һәм Мультиплеерны яңартыгыз.</string>
     <string name="battlyworlds_guest_url">Резерв адрес: %1$s</string>
     <string name="battlyworlds_host">Алып баручы</string>
@@ -619,7 +625,7 @@
     <string name="battlyworlds_join">Кушыл</string>
     <string name="battlyworlds_join_hint">Код чакыру</string>
     <string name="battlyworlds_join_status_preparing">Шәхси LAN тоташуы әзерләү ...</string>
-    <string name="battlyworlds_join_status_ready">Бәйләнгән. Мультиплейерда BattlyWorlds Лобби LAN серверына кушылыгыз.</string>
+    <string name="battlyworlds_join_status_ready">Бәйләнгән. Мультиплейерда BattlyWorlds LAN серверына кушылыгыз.</string>
     <string name="battlyworlds_join_status_title">BattlyWorlds кушылу</string>
     <string name="battlyworlds_lan_prompt_action">Чакыр</string>
     <string name="battlyworlds_lan_prompt_message">Челтәрегезне бүлешмичә дусларны чакыру өчен BattlyWorlds кулланыгыз.</string>
@@ -629,8 +635,8 @@
     <string name="battlyworlds_logs_live">Тере бүрәнәләр</string>
     <string name="battlyworlds_logs_saved">%1$s итеп сакланган.</string>
     <string name="battlyworlds_logs_search_hint">Эзләү журналлары</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta мета-мәгълүматлары мөмкин түгел</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN мета-мәгълүматлары мөмкин түгел</string>
     <string name="battlyworlds_mode_guest">Кунак</string>
     <string name="battlyworlds_mode_host">Алып баручы</string>
     <string name="battlyworlds_nothing_to_copy">Күчереп алу өчен чакыру коды яки адрес юк.</string>
@@ -649,7 +655,7 @@
     <string name="battlyworlds_short_code_failed">Кыска чакыру кодын булдыра алмадым.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds хата төре %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Чакырырга тоташу…</string>
-    <string name="battlyworlds_state_guest_ok">Бәйләнгән. Мультиплеер кулланыгыз һәм Terracotta фойесына кушылыгыз. Резервлау: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Бәйләнгән. Мультиплеер кулланыгыз һәм BattlyWorlds серверына кушылыгыз. Резервлау: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Виртуаль LAN башлау…</string>
     <string name="battlyworlds_state_host_ok">Әзер. Чакыру коды: %1$s</string>
     <string name="battlyworlds_state_host_scanning">ЭзләүLANдөнья. Дөньяңны ачLAN.әр сүзнеңMinecraft.</string>
@@ -662,7 +668,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds Google VPNService рөхсәт биргәнче инвалид булып калачак. Код әле дә кертелгән, ләкин үзенчәлек хәзер үк башлана алмый.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds вакытлыча инвалид.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds вакытлыча инвалид</string>
-    <string name="battlyworlds_tip">Башта хуҗа, аннары LAN өчен дөньяны ач. Кунаклар Terracotta Лобби серверына мультиплеерда кушылырга тиеш.</string>
+    <string name="battlyworlds_tip">Башта хуҗа, аннары LAN өчен дөньяны ач. Кунаклар BattlyWorlds серверына мультиплеерда кушылырга тиеш.</string>
     <string name="battlyworlds_tip_simple">Бүлмә кабул итегез яки код белән кушылыгыз. Battly виртуаль LAN фонда эшли.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds виртуаль LAN булдыру өчен VPN рөхсәтенә мохтаҗ.</string>
     <string name="content_download_downloading">%1$s йөкләү (%2$.2f MB / %3$.2f MB)</string>
@@ -829,7 +835,7 @@
     <string name="installer_internal_fallback">Ярдәмсез урнаштыручы, Java UI мирасын ачу</string>
     <string name="installer_internal_running">Урнаштыручыга анализ…</string>
     <string name="installer_internal_success">%1$s турыдан-туры Battly эчендә урнаштырылган</string>
-    <string name="launcher_credits_html">&lt;b&gt; Battly Launcher 2.2.9 &lt;/b&gt; &lt;br/&gt; &lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt; Battly Launcher 2.4.0 &lt;/b&gt; &lt;br/&gt; &lt;br/&gt;
         PojavLauncher һәм Boardwalk нигезендә эшләтеп җибәрүче. &lt;br/&gt; &lt;br/&gt;
         &lt;b&gt; Кредитлар &lt;/b&gt; &lt;br/&gt;
         • Battly &lt;br/&gt;
@@ -1111,11 +1117,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Battly Worlds белән хостинг тәкъдим итегез LAN</string>
     <string name="battlyworlds_auto_lan_title">LAN дөньяларын автоматик рәвештә ачыклагыз</string>
-    <string name="battlyworlds_close_on_exit_summary">Terracottaны өзегез һәм уен ябылганда актив бүлмәнең вакыты бетә</string>
+    <string name="battlyworlds_close_on_exit_summary">Battly Worldsны өзегез һәм уен ябылганда актив бүлмәнең вакыты бетә</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft киткәндә бүлмә ябу</string>
     <string name="battlyworlds_connection_alerts_summary">Виртуаль LAN тоташуы үзгәргәндә хәбәрләр күрсәтегез</string>
     <string name="battlyworlds_connection_alerts_title">Бәйләнеш турында хәбәрләр</string>
-    <string name="battlyworlds_connection_status_summary">Түен: %1$s \ nTerracotta: %2$s \ n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Түен: %1$s \ nBattly Worlds: %2$s \ n%3$s</string>
     <string name="battlyworlds_connection_status_title">Бәйләнеш статусы</string>
     <string name="battlyworlds_connection_test_failed">%1$s \ n%2$s барып җитә алмады</string>
     <string name="battlyworlds_connection_test_ok">Түен: %1$s \ n Соңгы: %2$d ms \ n%3$s</string>
@@ -1125,7 +1131,7 @@
     <string name="battlyworlds_default_visibility_summary">Яңа бүлмәләрнең шәхси яки ачык булуын сайлагыз</string>
     <string name="battlyworlds_default_visibility_title">Килешү бүлмәсе</string>
     <string name="battlyworlds_diagnostics_empty">Battly Worlds журналлары әлегә юк.</string>
-    <string name="battlyworlds_diagnostics_summary">Terracotta журналларын ачу, эзләү һәм бүлешү</string>
+    <string name="battlyworlds_diagnostics_summary">Battly Worlds журналларын ачу, эзләү һәм бүлешү</string>
     <string name="battlyworlds_diagnostics_title">Battly Дөньялар диагностикасы</string>
     <string name="battlyworlds_duration_hours">%1$d сәгатьләр</string>
     <string name="battlyworlds_duration_summary">%1$d сәгатьләре сайланган · хисап лимиты: %2$d сәгатьләр</string>
@@ -1190,7 +1196,7 @@
     <string name="customctrl_voice_microphone_off">MIC OFF</string>
     <string name="customctrl_voice_audio_on">АУДИО</string>
     <string name="customctrl_voice_audio_off">Аудио</string>
-    <string name="battlyworlds_member_joined">Battly Worlds бүлмәсенә кушылды</string>
+    <string name="battlyworlds_member_joined">Бүлмәгә кушылды</string>
     <string name="battlyworlds_voice_title">Тавыш чаты</string>
     <string name="battlyworlds_voice_description">Бу Battly Worlds бүлмәсендә кешеләр белән сөйләшегез. Аудио катнашучылар арасында турыдан-туры җибәрелә.</string>
     <string name="battlyworlds_voice_join">Тавышка кушылыгыз</string>
@@ -1268,7 +1274,7 @@
     <string name="world_install_button">Дөньяны урнаштырыгыз</string>
     <string name="world_install_success">%1$s бу очракта урнаштырылган</string>
 
-    <string name="battly_whats_new_transition_desc">Сезнең очраклар урында кала. Аларны кулланганчы көйләүләрдә ышанычлы тышкы плагиннарны рөхсәт итегез.</string>
+    <string name="battly_whats_new_transition_desc">Сезнең инстанцияләр һәм көйләүләр урында тора.</string>
     <string name="download_action_import_mods_title">Тышкы режимны импортлау</string>
     <string name="download_action_import_mods_subtitle">Бер яки берничә ".jar" файлын сайлагыз һәм аларны сайланган инстанциягә өстәгез.</string>
     <string name="library_installed_show_more">%1$d күбрәк күрсәтегез</string>
@@ -1278,20 +1284,20 @@
     <string name="library_import_mods_success">%1$d режимын %2$sга импортладылар.</string>
     <string name="library_import_mods_partial">%1$d режимын %2$s · %3$d файлларына импортлап булмый.</string>
     <string name="library_import_mods_error">Сайланган режимны читтән алып булмый.</string>
-    <string name="battly_whats_new_action_start">2.2.9 белән танышу</string>
-    <string name="battly_whats_new_compatibility_desc">Логин җаваплары көтелгән сорауга туры килергә тиеш, кыска вакыттан соң бетә һәм бер тапкыр гына кабул ителә ала.</string>
-    <string name="battly_whats_new_compatibility_title">Куркынычсыз Discord керү</string>
-    <string name="battly_whats_new_controllers_desc">Бер папканы бүлешү сез биргән рөхсәттән башка папкаларга керергә мөмкинлек бирми.</string>
-    <string name="battly_whats_new_controllers_title">Сакланган файл бүлешү</string>
-    <string name="battly_whats_new_desc">Куркынычсыз модпак урнаштыру, файл бүлешү һәм тышкы плагин рөхсәте.</string>
-    <string name="battly_whats_new_instances_desc">Архив эчтәлеге һәм йөкләнгән файллар бүтән инстанцияләрне үзгәртмичә, билгеләнгән инстанция эчендә кала.</string>
-    <string name="battly_whats_new_instances_title">Сакланган модпак урнаштыру</string>
-    <string name="battly_whats_new_recovery_desc">Куллану аналитикасы Battly башлангач активлаша, оффлайн режимнан кала. Чыгарылыш язмалары һәм плагин хәбәрләре тәрҗемә ителде.</string>
-    <string name="battly_whats_new_recovery_title">Статистика һәм тәрҗемәләр</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 әзер</string>
-    <string name="battly_whats_new_worlds_desc">Тышкы плагиннар куллану алдыннан рөхсәткә мохтаҗ. Элегерәк урнаштырылган плагиннар тагын бер тапкыр рөхсәт ителергә тиеш.</string>
-    <string name="battly_whats_new_worlds_title">Сезнең плагин рөхсәтләре</string>
+    <string name="battly_whats_new_action_start">Яңартуны барлау</string>
+    <string name="battly_whats_new_workspace_desc">Версия һәм мод йөкләгече буенча фильтрла яисә модлар, дөньялар, шейдерлар, текстуралар һәм мәгълүмат пакетлары өстә. Battly+ белән урнаштыруларны чиратка куеп була.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Marketplace кибетендә төймәләрнең урнашуын кара һәм уен вакытында PvP профилен алыштыр. Клавиатура, тычкан, геймпад һәм Horizon сенсорлы идарәсе яхшырды.</string>
+    <string name="battly_whats_new_controllers_title">Һәр уенга үз идарәсе</string>
+    <string name="battly_whats_new_desc">Яңа төп экран һәм менюлар белән таныш. Marketplace кибетеннән скин сайла, 3D позасын көйлә һәм көйләүләрне исеме буенча эзлә.</string>
+    <string name="battly_whats_new_replay_desc">Ян меню аша уенның соңгы секундларын клип итеп сакла. Studio бүлегендә дустың белән бергә фотога төш.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Studio бүлегендә дустың белән бергә фотога төш.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 әзер</string>
+    <string name="battly_whats_new_worlds_desc">Дусларыңның уен күчермәләрен үзгәртмичә, дөньяңдагы модлар һәм текстуралар белән уртаклаш. Microsoft аша уйныйсыңмы? Battly хисап язмаңны бәйлә.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly тире һәм капкалар</string>
     <string name="battly_appearance_subtitle">Мобильдән Minecraft тулы күренешегезне карау һәм идарә итү.</string>
     <string name="battly_capes_title">Battly капкалары</string>
@@ -1317,8 +1323,8 @@
     <string name="native_plugins_bundled_category">Android бәйләнешләре Battly белән кертелгән</string>
     <string name="native_plugins_bundled_ready">%1$s версиясе · әзер</string>
 
-    <string name="battly_whats_new_native_title">Туган як бәйләнешләре бар</string>
-    <string name="battly_whats_new_native_desc">Эчкән китапханәләр автоматик рәвештә эшли. Тышкы плагиннар өчен рөхсәтләр APK имзасы белән бәйләнгән.</string>
+    <string name="battly_whats_new_native_title">Күбрәк мод җыелмасына ярдәм</string>
+    <string name="battly_whats_new_native_desc">Pixelmon урнаштырганда, Better MC йөкләгәндә һәм Horror OneBlock дөньяларына кергәндә чыккан хаталарны төзәттек.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Көндәлек эшчәнлек · Мобиль</string>

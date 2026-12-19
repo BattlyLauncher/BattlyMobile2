@@ -1,0 +1,4 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="8dp" android:insetRight="8dp"
+    android:insetTop="3dp" android:insetBottom="3dp"
+    android:drawable="@drawable/bui_choice_surface" />

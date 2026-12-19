@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">tilaajia</string>
+    <string name="creator_approx">Arvioitu määrä %1$s</string>
+    <string name="creator_youtube_update">YouTube · Arvioitu määrä · %1$s</string>
+    <string name="creator_unavailable">YouTube:tä ei voitu avata tällä laitteella.</string>
+</resources>

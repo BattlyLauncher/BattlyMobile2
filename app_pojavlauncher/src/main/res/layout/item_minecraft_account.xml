@@ -1,38 +1,58 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="52dp"
-    android:layout_marginHorizontal="6dp"
-    android:layout_marginVertical="3dp"
-    android:background="@drawable/bg_battly_launcher_account"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
     android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingEnd="6dp">
+    android:orientation="horizontal">
 
     <fr.spse.extended_view.ExtendedTextView
         android:id="@+id/account_item"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:drawablePadding="12dp"
-        android:fontFamily="@font/noto_sans_bold"
+        android:drawablePadding="9dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center_vertical"
+        android:includeFontPadding="false"
         android:maxLines="2"
-        android:paddingEnd="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:textColor="#FFFFFFFF"
-        android:textSize="12sp"
-        app:drawableStartSize="34dp"
-        tools:ignore="RtlSymmetry" />
+        android:textSize="13sp"
+        app:drawableStartSize="24dp" />
+
+    <ImageView
+        android:id="@+id/account_selected_mark"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bui_check"
+        android:visibility="gone"
+        app:tint="#92EFD2" />
+
+    <ImageView
+        android:id="@+id/link_battly_account"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/account_link_battly"
+        android:padding="11dp"
+        android:src="@drawable/bui_users_round"
+        android:visibility="gone"
+        app:tint="#92EFD2" />
 
     <ImageView
         android:id="@+id/delete_account_button"
-        android:layout_width="38dp"
-        android:layout_height="38dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="9dp"
+        android:contentDescription="@string/global_delete"
+        android:padding="12dp"
         android:src="@drawable/ic_menu_delete_forever"
-        app:tint="#B7D7E4F2" />
+        android:stateListAnimator="@animator/bui_press"
+        app:tint="#C4CFD5" />
 
 </LinearLayout>

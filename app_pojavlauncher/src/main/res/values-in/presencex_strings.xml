@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX tidak dapat menerima aktivitas. Periksa tautan di PresenceX.</string>
+    <string name="presencex_link">Tautkan PresenceX</string>
+    <string name="presencex_enabled">Bagikan aktivitas Battly</string>
+    <string name="presencex_world">Bagikan nama dunia</string>
+    <string name="presencex_server">Bagikan alamat server</string>
+    <string name="presencex_open">Buka PresenceX</string>
+    <string name="presencex_unlink">Putuskan tautan PresenceX</string>
+    <string name="presencex_linked">Tertaut</string>
+    <string name="presencex_not_linked">Belum tertaut</string>
+    <string name="presencex_unavailable">PresenceX belum terpasang, tidak tersedia, atau tidak kompatibel</string>
+    <string name="presencex_intro_title">Bawa permainanmu ke Discord</string>
+    <string name="presencex_intro_body">Biarkan teman-temanmu melihat bahwa kamu sedang bermain Minecraft, bahkan dari ponsel. Hubungkan Battly dengan PresenceX dan profil Discord-mu akan menampilkan permainanmu saat kamu bermain.\n\nKedua aplikasi dibuat oleh TECNO BROS Studios dan kini bekerja bersama. Kamu memilih sendiri apakah akan membagikan nama dunia atau server juga.</string>
+    <string name="presencex_install">Pasang PresenceX</string>
+    <string name="presencex_later">Nanti saja</string>
+    <string name="presencex_description">Pasang PresenceX, masuk ke Discord di sana, lalu kembali ke sini untuk menautkan Battly. Informasi masuk Discord-mu tetap berada di PresenceX.</string>
+    <string name="presencex_enabled_summary">Memperbarui aktivitas Discord saat kamu bermain dan mengembalikan status kehadiran sebelumnya saat kamu keluar dari Minecraft.</string>
+    <string name="presencex_world_summary">Nonaktif secara default. Izinkan nama dunia ditampilkan di Discord.</string>
+    <string name="presencex_server_summary">Nonaktif secara default. Izinkan alamat server ditampilkan di Discord.</string>
+    <string name="presencex_unlink_confirm">Putuskan tautan Battly dari PresenceX? Battly akan berhenti memperbarui aktivitas Discord-mu. Kamu bisa menautkan keduanya lagi kapan saja.</string>
+</resources>

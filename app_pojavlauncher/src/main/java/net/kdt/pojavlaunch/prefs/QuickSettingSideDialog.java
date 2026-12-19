@@ -16,6 +16,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -23,6 +24,8 @@ import com.kdt.CustomSeekbar;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleSeekBarListener;
 
 /**
@@ -51,6 +54,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
     @Override
     protected void onInflate() {
+        styleQuickSettings();
         bindLayout();
         Tools.runOnUiThread(() -> {
             this.setupListeners();
@@ -61,6 +65,46 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     @Override
     protected void onDestroy() {
         removeListeners();
+    }
+
+    private void styleQuickSettings() {
+        // SideDialogView inflates our content into the shared panel's scroll view.
+        ViewGroup panel = (ViewGroup) mDialogContent.getParent().getParent();
+        Context context = panel.getContext();
+        int gap = LauncherUi.dp(context, 8);
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
+        params.width = Math.min(params.width, LauncherUi.dp(context, 336));
+        params.topMargin = params.bottomMargin = gap;
+        panel.setLayoutParams(params);
+        panel.setBackgroundResource(R.drawable.bg_ingame_drawer);
+
+        TextView title = panel.findViewById(R.id.side_dialog_title_textview);
+        LauncherUi.title(title);
+        title.setTextSize(17);
+        title.setTextColor(0xFFFFFFFF);
+        title.setPadding(gap * 2, gap, gap * 2, gap);
+        title.setMinimumHeight(LauncherUi.dp(context, 48));
+        title.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        panel.findViewById(R.id.side_dialog_title_divider).setVisibility(View.GONE);
+
+        Button cancel = panel.findViewById(R.id.side_dialog_start_button);
+        Button apply = panel.findViewById(R.id.side_dialog_end_button);
+        ViewGroup footer = (ViewGroup) apply.getParent();
+        footer.setPadding(gap, gap, gap, gap);
+        styleAction(cancel, false);
+        styleAction(apply, true);
+    }
+
+    private static void styleAction(Button button, boolean primary) {
+        Context context = button.getContext();
+        int horizontal = LauncherUi.dp(context, 16);
+        button.setPadding(horizontal, 0, horizontal, 0);
+        button.setAllCaps(false);
+        button.setTextSize(14);
+        button.setMinHeight(LauncherUi.dp(context, 44));
+        button.setTextColor(primary ? 0xFF0B2021 : LauncherUi.MUTED);
+        button.setBackground(LauncherUi.shape(context, primary ? LauncherUi.MINT : 0xFF19252C, 0, 7));
+        LauncherMotion.press(button);
     }
 
     private void bindLayout() {

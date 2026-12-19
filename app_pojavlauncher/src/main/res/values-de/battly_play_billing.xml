@@ -1,0 +1,31 @@
+<resources>
+    <string name="battly_play_open">Battly+ bei Google Play</string>
+    <string name="battly_play_subscribe">Tarif auswählen</string>
+    <string name="battly_play_manage">Bei Google Play verwalten</string>
+    <string name="battly_play_restore">Kauf wiederherstellen</string>
+    <string name="battly_play_loading">Dein Google Play-Abo wird überprüft…</string>
+    <string name="battly_play_unavailable">Abos über Google Play sind derzeit nicht verfügbar.</string>
+    <string name="battly_play_pending">Die Zahlung steht noch aus. Sobald Google Play sie bestätigt, wird Battly+ aktiviert.</string>
+    <string name="battly_play_verify_error">Wir konnten diesen Kauf für dieses Battly-Konto nicht bestätigen. Prüfe dein Konto und tippe auf „Kauf wiederherstellen“.</string>
+    <string name="battly_play_already_plus">Dieses Battly-Konto hat bereits Zugriff auf Battly+.</string>
+    <string name="battly_play_no_purchase">Für dieses Google Play-Konto wurde kein Kauf von Battly+ gefunden.</string>
+    <string name="battly_play_restored">Dein Kauf von Battly+ wurde wiederhergestellt.</string>
+    <string name="battly_play_shared_access">Nutze auf dem Mobilgerät und am PC dasselbe Battly-Konto, um auf Battly+ zuzugreifen. Dein Google Play-Abo kannst du in Battly Mobile verwalten.</string>
+    <string name="battly_play_monthly">%1$s pro Monat</string>
+    <string name="battly_play_yearly">%1$s pro Jahr</string>
+    <string name="battly_play_tagline">Spiel mit deinen Freunden.</string>
+    <string name="battly_play_pick">Wähle deinen Tarif</string>
+    <string name="battly_play_membership">Dein Abo</string>
+    <string name="battly_play_month">Monatlich</string>
+    <string name="battly_play_year">Jährlich</string>
+    <string name="battly_play_month_note">Monatliche Abrechnung</string>
+    <string name="battly_play_year_note">Jährliche Abrechnung</string>
+    <string name="battly_play_current_plan">Aktueller Tarif</string>
+    <string name="battly_play_continue_month">Weiter mit Monatsabo</string>
+    <string name="battly_play_continue_year">Weiter mit Jahresabo</string>
+    <string name="battly_play_invites">Bis zu 50 Einladungen pro Raum</string>
+    <string name="battly_play_rooms">Räume bleiben bis zu 12 Stunden geöffnet</string>
+    <string name="battly_play_capes">Eigene Umhänge</string>
+    <string name="battly_play_crossplatform">Ein Abo für Mobilgeräte und PC.</string>
+    <string name="battly_play_terms">Das Abo verlängert sich automatisch. Du kannst es bei Google Play kündigen.</string>
+</resources>

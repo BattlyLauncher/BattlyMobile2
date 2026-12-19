@@ -61,7 +61,7 @@ public class CropperUtils {
             dialog.dismiss();
             // I chose 70 dp here because it resolves to 192x192 on my device
             // (which has a typical screen density of 395 dpi)
-            cropperListener.onCropped(cropImageView.crop((int) Tools.dpToPx(70)));
+            cropperListener.onCropped(cropImageView.crop(LauncherUi.dp(context, 70)));
         });
         PojavApplication.sExecutorService.execute(()->{
             CropperBehaviour cropperBehaviour = null;

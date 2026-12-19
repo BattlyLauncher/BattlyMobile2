@@ -12,6 +12,8 @@ import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.horizon.HorizonRuntime;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -23,6 +25,26 @@ public class ProfileIconCache {
     private static final String FALLBACK_ICON_NAME = "default";
     private static final Map<String, Drawable> sIconCache = new HashMap<>();
     private static final Map<String, Drawable> sStaticIconCache = new HashMap<>();
+
+    // Older Horizon profiles used the default icon and Ornithe profiles used Fabric.
+    // Resolve these at display time without rewriting existing profiles.
+    public static int loaderIcon(@Nullable MinecraftProfile profile, int fallback) {
+        if (profile == null) return fallback;
+        if (HorizonRuntime.isHorizon(profile)) return R.drawable.ic_loader_horizon;
+        if ("ornithe".equalsIgnoreCase(profile.loaderName)
+                || (profile.lastVersionId != null && profile.lastVersionId.startsWith("ornithe-loader-"))) {
+            return R.drawable.ic_loader_ornithe;
+        }
+        return fallback;
+    }
+
+    public static Drawable fetchProfileIcon(Resources resources, String key, MinecraftProfile profile) {
+        if (profile.icon == null || !profile.icon.startsWith(DATA_HEADER)) {
+            int icon = loaderIcon(profile, 0);
+            if (icon != 0) return ResourcesCompat.getDrawable(resources, icon, null);
+        }
+        return fetchIcon(resources, key, profile.icon);
+    }
 
     /**
      * Fetch an icon from the cache, or load it if it's not cached.
@@ -85,6 +107,8 @@ public class ProfileIconCache {
             case "default": return R.drawable.logo;
             case "fabric": return R.drawable.ic_fabric;
             case "quilt": return R.drawable.ic_quilt;
+            case "horizon": return R.drawable.ic_loader_horizon;
+            case "ornithe": return R.drawable.ic_loader_ornithe;
             default: return -1;
         }
     }

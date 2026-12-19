@@ -1,0 +1,22 @@
+<resources>
+    <string name="workspace_import_textures">Importar texturas</string>
+    <string name="workspace_import_shaders">Importar shaders</string>
+    <string name="workspace_import_datapacks">Importar datapacks</string>
+    <string name="workspace_import_worlds">Importar mundos</string>
+    <string name="workspace_import_progress">Importando archivos…</string>
+    <string name="workspace_import_instance_missing">La instancia seleccionada ya no está disponible. Vuelve a elegirla.</string>
+    <string name="workspace_import_picker_error">No se ha podido abrir el selector de archivos.</string>
+    <string name="workspace_import_replace_title">¿Reemplazar los archivos existentes?</string>
+    <string name="workspace_import_replace_message">Estos archivos ya existen en %1$s. Battly comprobará cada archivo nuevo antes de reemplazar el original.\n\n%2$s</string>
+    <string name="workspace_import_replace">Reemplazar</string>
+    <string name="workspace_import_skip">Solo los nuevos</string>
+    <string name="workspace_import_success">Archivos importados en %2$s: %1$d.</string>
+    <string name="workspace_import_partial">%2$s: %1$d importados, %3$d omitidos.</string>
+    <string name="workspace_import_error">No se ha podido importar en %1$s. Comprueba el acceso a los archivos y el espacio disponible.</string>
+    <string name="workspace_import_invalid_textures">Elige un ZIP con pack.mcmeta y la carpeta assets en la raíz.</string>
+    <string name="workspace_import_invalid_shaders">Elige un ZIP con la carpeta shaders en la raíz.</string>
+    <string name="workspace_import_invalid_datapacks">Elige un ZIP con pack.mcmeta y la carpeta data en la raíz.</string>
+    <string name="workspace_import_invalid_worlds">Elige un ZIP por cada mundo de Minecraft. Cada ZIP debe contener un archivo level.dat.</string>
+    <string name="workspace_import_active">Activado</string>
+    <string name="workspace_import_inactive">Desactivado</string>
+</resources>

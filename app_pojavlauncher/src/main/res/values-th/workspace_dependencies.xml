@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">จำเป็น</string>
+    <string name="workspace_dep_optional">ไม่จำเป็น</string>
+    <string name="workspace_dep_missing">ไม่มีรุ่นที่เข้ากันได้</string>
+    <string name="workspace_dep_warning">การขึ้นต่อกันบางอย่างหายไป ตัวดัดแปลงอาจไม่ทำงาน</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Moteur natif · Expérimental</string>
+    <string name="horizon_compatibility">Moteur expérimental Android. Les mods Fabric et Forge ne sont pas pris en charge. La prise en charge des manettes de jeu est incomplète.</string>
+    <string name="horizon_unavailable">Cette version ou cet appareil Android ne peut pas exécuter Horizon.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Mod kết xuất không tương thích</string>
+    <string name="render_mod_conflict_message">Sodium và VulkanMod thay thế cùng một mã kết xuất Minecraft và không thể chạy cùng nhau. Vô hiệu hóa VulkanMod để giữ Sodium và các tiện ích bổ sung của nó. Tệp của nó sẽ được lưu giữ để bạn có thể kích hoạt lại sau. Đây không phải là trình kết xuất Vulkan của trình khởi chạy.</string>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="bui_home">Главная</string>
+    <string name="bui_instances">Сборки</string>
+    <string name="bui_controls">Управление</string>
+    <string name="bui_appearance">Внешний вид</string>
+    <string name="bui_skins">Скины и плащи</string>
+    <string name="bui_news">Новости</string>
+    <string name="bui_selected">Выбранная сборка</string>
+    <string name="bui_installed">Установлено</string>
+    <string name="bui_textures">Текстуры</string>
+    <string name="bui_filters">Фильтры</string>
+    <string name="bui_popular">Популярные</string>
+    <string name="bui_recent">Новые</string>
+    <string name="bui_search_settings">Поиск настроек</string>
+    <string name="bui_video">Видео</string>
+    <string name="bui_java">Java и память</string>
+    <string name="bui_general">Общие</string>
+    <string name="bui_settings">Настройки</string>
+    <string name="bui_reset">Сбросить настройки видео?</string>
+    <string name="bui_files">Файлы</string>
+    <string name="bui_import">Импорт модов</string>
+    <string name="bui_friends">Играть с друзьями</string>
+    <string name="bui_resolution">Масштаб разрешения</string>
+    <string name="bui_sustained">Стабильная производительность</string>
+    <string name="bui_advanced">Дополнительно</string>
+    <string name="bui_empty">Сборка не выбрана</string>
+    <string name="bui_renderer">Рендерер</string>
+    <string name="bui_search">Поиск</string>
+    <string name="bui_downloads">Загрузки</string>
+
+    <string name="bui_maintenance">Обслуживание</string>
+    <string name="bui_no_results">Настройки не найдены</string>
+</resources>

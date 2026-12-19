@@ -1,8 +1,6 @@
 # Battly Mobile: producción y publicación
 
-Esta guía deja el repositorio listo para GitHub sin subir secretos y separa claramente pruebas de producción.
-
-La versión preparada por este documento es Battly Mobile `2.2.9` (`versionCode 10000030`).
+Battly Mobile `2.4.0` (`versionCode 10000037`). Los comandos de Gradle generan archivos locales. El workflow de publicación puede enviar el AAB al canal interno de Google Play si se ejecuta manualmente o con una etiqueta de versión.
 
 ## Variantes
 
@@ -11,7 +9,7 @@ La versión preparada por este documento es Battly Mobile `2.2.9` (`versionCode 
 - `gplay`: `com.tecnobros.battlylauncher`, Firebase de producción, sin R8 y con firma de subida obligatoria.
 - `proguard` y `proguardNoDebug`: heredan de debug, usan Firebase de pruebas y conservan R8 solo para validación interna.
 
-## Archivos Que No Se Suben
+## Archivos privados
 
 Estos archivos quedan ignorados por `.gitignore`:
 
@@ -28,7 +26,7 @@ Las plantillas publicables son:
 - `app_pojavlauncher/src/release/google-services.example.json`
 - `app_pojavlauncher/src/gplay/google-services.example.json`
 
-## Configuración Local
+## Configuración local
 
 Firebase real:
 
@@ -41,24 +39,7 @@ app_pojavlauncher/src/gplay/google-services.json
 `proguard` y `proguardNoDebug` heredan de `debug`, así que usan el `google-services.json`
 de pruebas salvo que se cree un source-set específico.
 
-OAuth/Firebase debug:
-
-```text
-Package name: com.tecnobros.battlylauncher.debug
-SHA1 debug: 17:D6:F8:A1:A3:8E:B2:EF:B7:B2:C7:A7:75:99:9C:F4:0D:46:84:10
-OAuth client ID predeterminado: 490291541450-0ocq9cfvovh2ft45a9kgsvf12cos4emm.apps.googleusercontent.com
-```
-
-OAuth/Firebase release y Play Store:
-
-```text
-Package name: com.tecnobros.battlylauncher
-OAuth Android client ID: 490291541450-r17e3frigvot7b8a2lhu32k2dp8eqq28.apps.googleusercontent.com
-Usa el SHA1/SHA-256 de la firma de subida o de App Signing de Play Console.
-No reutilices el cliente OAuth debug para release.
-```
-
-Los IDs son identificadores públicos, no secretos. Pueden sustituirse sin modificar el repositorio:
+Registra el paquete y la huella de cada certificado en la aplicación de Firebase correspondiente. Usa el certificado de desarrollo para debug y el de Play App Signing para las instalaciones de Google Play. Puedes cambiar los identificadores públicos de OAuth con estas variables:
 
 ```text
 BATTLY_GOOGLE_DEBUG_CLIENT_ID
@@ -83,12 +64,11 @@ GPLAY_KEY_ALIAS
 GPLAY_KEY_PASSWORD
 ```
 
-## Secrets De GitHub
+## Secretos de GitHub
 
-Configura estos secrets en el repositorio:
+Las compilaciones de ramas y pull requests usan la plantilla de Firebase de debug. Para firmar una versión, configura estos secretos en el repositorio:
 
 ```text
-FIREBASE_DEBUG_GOOGLE_SERVICES_JSON_B64
 FIREBASE_PROD_GOOGLE_SERVICES_JSON_B64
 GPLAY_KEYSTORE_B64
 GPLAY_KEYSTORE_PASSWORD
@@ -104,7 +84,6 @@ Ambos caminos quedan fuera de Git.
 Para convertir archivos a base64 desde PowerShell:
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("app_pojavlauncher/src/debug/google-services.json"))
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("app_pojavlauncher/src/gplay/google-services.json"))
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("release-secrets/battly-upload.jks"))
 ```
@@ -125,7 +104,7 @@ adb install .\app_pojavlauncher\build\outputs\apk\debug\app_pojavlauncher-debug.
 Play Store:
 
 ```powershell
-.\gradlew :app_pojavlauncher:bundleGplay --console=plain
+.\gradlew :app_pojavlauncher:bundleGplay -PbattlyPlayChromebook=true -PbattlyPlayDexObfuscation=false --console=plain
 ```
 
 Artefacto:
@@ -137,7 +116,7 @@ app_pojavlauncher/build/outputs/bundle/gplay/app_pojavlauncher-gplay.aab
 GitHub Releases:
 
 ```powershell
-.\gradlew :app_pojavlauncher:assembleGplay --console=plain
+.\gradlew :app_pojavlauncher:assembleGplay -PbattlyPlayChromebook=true -PbattlyPlayDexObfuscation=false --console=plain
 ```
 
 Artefacto:
@@ -162,16 +141,16 @@ Si falla una librería precompilada, hay que recompilarla con NDK r28+ y:
 -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
 ```
 
-La configuración de publicación de Battly Mobile 2.2.5 mantiene estas garantías y debe validarse con los comandos de la sección anterior antes de crear cada tag:
+La configuración de publicación mantiene estas garantías y debe validarse con los comandos de la sección anterior antes de crear cada tag:
 
-- `.\gradlew :app_pojavlauncher:assembleGplay :app_pojavlauncher:bundleGplay --console=plain` genera y firma correctamente el APK para GitHub y el AAB para Google Play.
-- El AAB contiene `arm64-v8a` y `armeabi-v7a` en `base/lib` y no empaqueta el runtime Java 8. Los assets LWJGL conservan sus cuatro arquitecturas porque se extraen en tiempo de ejecución.
+- `.\gradlew :app_pojavlauncher:assembleGplay :app_pojavlauncher:bundleGplay -PbattlyPlayChromebook=true -PbattlyPlayDexObfuscation=false --console=plain` genera y firma correctamente el APK para GitHub y el AAB para Google Play.
+- El AAB de esta versión contiene `arm64-v8a`, `armeabi-v7a` y `x86_64` en `base/lib` y no empaqueta el runtime Java 8. Los assets LWJGL conservan sus cuatro arquitecturas porque se extraen en tiempo de ejecución.
 - `verify-native-16kb.ps1` valida correctamente todas las librerías de `base/lib` y las librerías LWJGL extraíbles incluidas como assets.
 - El AAB firmado debe validarse para Google Play con las comprobaciones indicadas antes de publicarlo.
 
-Las publicaciones salen de una rama con un commit raíz limpio y nunca deben mezclar el historial importado. La rama local antigua `v3_openjdk` conserva un `app_pojavlauncher/upload.jks` histórico; esa clave debe considerarse comprometida y rotarse en Google Play Console. El branch limpio elimina el fichero y su historial de la referencia pública, manteniendo la rama antigua únicamente como respaldo local.
+Si se filtra una clave, revócala y sustitúyela. Eliminar el archivo de la rama no lo borra del historial de Git.
 
-Fuentes principales de los binarios pendientes:
+Fuentes de las bibliotecas nativas:
 
 - `app_pojavlauncher/src/main/jniLibs/**`
 - `MobileGlues/MobileGlues-cpp/**`
@@ -182,10 +161,10 @@ El workflow de GitHub ejecuta esta verificación para bloquear una publicación 
 
 Detalles del control 16 KB:
 
-- `gplay` limita las librerías Android de `base/lib` a `arm64-v8a` y `armeabi-v7a`. Los binarios LWJGL de assets se mantienen para no alterar el mecanismo de extracción del launcher y también se verifican a 16 KB.
+- `gplay` incluye las dos arquitecturas ARM. Con `-PbattlyPlayChromebook=true` añade `x86_64` a `base/lib`. Los binarios LWJGL de assets se mantienen para no alterar el mecanismo de extracción del launcher y también se verifican a 16 KB.
 - `libjnidispatch.so` y `libunpack200.so` se compilan desde JNA 5.13.0 y OpenJDK 8 con NDK r28.2, sin dependencias C++ externas y con segmentos `PT_LOAD` alineados a `0x4000`.
-- La aplicación compila con `compileSdk` y `targetSdk` 36 y AGP 8.11.1. Las variantes de publicación no usan R8 ni reducción de recursos para evitar regresiones en clases cargadas mediante reflexión, XML, Gson, JNI y eventos débiles.
-- R8 se conserva únicamente en `proguard` y `proguardNoDebug`, que actúan como variantes internas de compatibilidad y nunca deben publicarse.
+- La aplicación compila con `compileSdk` y `targetSdk` 36 y AGP 8.11.1. Los comandos anteriores desactivan R8 y la reducción de recursos para evitar regresiones en clases cargadas mediante reflexión, XML, Gson, JNI y eventos débiles.
+- No actives `battlyPlayDexObfuscation` para esta versión. Las variantes `proguard` y `proguardNoDebug` son solo para pruebas internas.
 - `tools/android/elf_16k_page_align.py` realinea los segmentos `PT_LOAD`, actualiza offsets de cabeceras y secciones ELF y establece `p_align` en `0x4000` antes del empaquetado.
 - La tarea se ejecuta tanto sobre las librerías fusionadas como sobre los assets nativos extraíbles. También se actualizan los marcadores de LWJGL para forzar su nueva extracción en instalaciones existentes.
 - ByteHook se actualiza a `1.1.1`, que sustituye el precompilado anterior usado por la aplicación.
@@ -193,15 +172,9 @@ Detalles del control 16 KB:
 
 ## MobileGlues
 
-Battly Mobile 2.0.3 integra MobileGlues 1.3.5 desde el submódulo oficial. El
-renderer se compila como `libmobileglues.so` y forma parte del APK/AAB firmado,
-por lo que una instalación 2.0.0 no puede sustituirlo mediante una descarga
-remota sin actualizar la aplicación.
-
-El parche reproducible de Battly se encuentra en
-`patches/mobileglues/1.3.5-battly.patch` y se aplica automáticamente antes de
-compilar el módulo. Mantiene la alineación ELF de 16 KB y evita un cierre si un
-driver devuelve un `GL_VERSION` nulo.
+Gradle compila el submódulo de MobileGlues como `libmobileglues.so` y aplica
+`patches/mobileglues/2.0.0-battly.patch`. El APK y el AAB incluyen el
+renderizador. Para actualizarlo hay que instalar una nueva versión de Battly.
 
 El ajuste de SDL se conserva igualmente como parche versionado en
 `patches/sdl/3.2.20-battly.patch`. Gradle aplica ambos parches de forma
@@ -213,29 +186,36 @@ No se incluye el APK de MobileGlues Plugin ni su cambio a
 `MANAGE_EXTERNAL_STORAGE`; Battly utiliza únicamente el renderer nativo y
 mantiene el almacenamiento privado de la aplicación.
 
-## Calidad De Código
+## Calidad del código
 
 El control de release usa Android Lint con `abortOnError = true`. Los avisos heredados permanecen visibles en `app_pojavlauncher/build/reports/lint-results-debug.html` y no se silencian como errores.
 
-## Checklist Antes De Publicar
+## Comprobaciones antes de publicar
 
 1. `rg --hidden --glob '!**/.git/**' --glob '!**/build/**' --glob '!MobileGlues/**' --glob '!app_pojavlauncher/src/main/jni/SDL/**' -n "BEGIN PRIVATE KEY|storePassword|keyPassword|client_secret|FIREBASE_SERVICE_ACCOUNT" .`
 2. `git status --short` y confirmar que los secretos aparecen ignorados, no como cambios.
 3. `.\gradlew :app_pojavlauncher:assembleDebug --console=plain`
 4. `adb install .\app_pojavlauncher\build\outputs\apk\debug\app_pojavlauncher-debug.apk`
-5. `.\gradlew :app_pojavlauncher:bundleGplay --console=plain`
+5. `.\gradlew :app_pojavlauncher:bundleGplay -PbattlyPlayChromebook=true -PbattlyPlayDexObfuscation=false --console=plain`
 6. Verificar 16 KB con el script anterior.
-7. Confirmar que `versionName` es `2.2.9` y `versionCode` es `10000030` en el manifest fusionado o con `apkanalyzer`.
+7. Confirmar que `versionName` es `2.4.0` y `versionCode` es `10000037` en el manifiesto del AAB y del APK firmados.
+8. Ejecutar `python tools/tests/verify-release-content.py tools/releases/2.4.0.json` y `python tools/tests/verify-release-artifacts.py tools/releases/2.4.0.json <ruta-al-aab> <ruta-al-apk> --chromebook`.
 
-## Parches Nativos Actuales
+## Parches nativos
 
-Los cambios locales de los submodulos se conservan en estos archivos:
+Los cambios locales de los submódulos se conservan en estos archivos:
 
 - `patches/mobileglues/2.0.0-battly.patch`
 - `patches/sdl/3.2.20-battly.patch`
 - `patches/ltw/battly.patch`
 
-Gradle comprueba si cada parche ya esta aplicado antes de compilar. Los parches
-incluyen los nuevos fuentes necesarios y se validan contra una extraccion limpia
-del commit fijado de cada submodulo. Las carpetas `.cxx` y los demas resultados
-de compilacion no forman parte de estos parches.
+Gradle comprueba si cada parche ya está aplicado antes de compilar. Los parches
+incluyen los archivos fuente nuevos y se validan contra una extracción limpia
+del commit fijado de cada submódulo. Las carpetas `.cxx` y los demás resultados
+de compilación no forman parte de estos parches.
+
+## Chromebook con procesador Intel
+
+- Sin el parámetro `battlyPlayChromebook`, Gradle solo incluye ARM. La compilación de la 2.4.0 y el workflow usan las tres arquitecturas. No publiques una compilación x86_64 hasta verificarla en un Chromebook Intel afectado.
+- Para probar el arranque en un Android x86_64 aislado, usa `./gradlew :app_pojavlauncher:assembleDebug -PbattlyDebugAbi=x86_64 --console=plain`. El identificador `.debug` mantiene separada la instalación de producción.
+- Antes de distribuirlo: ejecuta la comprobación de 16 KB y confirma que Play genera el split x86_64 para un Chromebook afectado (por ejemplo, `octopus_cheets` o `dedede_cheets`). Compara el arranque en frío de Play y del candidato en el mismo equipo, verifica el menú y prueba un arranque de Minecraft con un runtime x86_64; confirma además que ARM sigue funcionando. Un emulador Android no reproduce la capa de traducción de ChromeOS.

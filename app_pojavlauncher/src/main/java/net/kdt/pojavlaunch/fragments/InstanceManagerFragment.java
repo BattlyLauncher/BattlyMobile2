@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch.fragments;
 
+import android.content.Context;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -7,11 +8,13 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,7 +35,10 @@ import net.kdt.pojavlaunch.utils.ControllerProfileManager;
 import net.kdt.pojavlaunch.utils.ContentProfileManager;
 import net.kdt.pojavlaunch.utils.CrashAnalysisEngine;
 import net.kdt.pojavlaunch.utils.InstanceManager;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
 import net.kdt.pojavlaunch.utils.ModpackLifecycleManager;
+import net.kdt.pojavlaunch.utils.RestorePoints;
 import net.kdt.pojavlaunch.utils.WorldManager;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
@@ -45,16 +51,22 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class InstanceManagerFragment extends Fragment {
     public static final String TAG = "InstanceManagerFragment";
+    private static final String STATE_MANAGED_KEY = "managed_instance_key";
+    private static final int ACTION_HISTORY = -1;
 
     private LinearLayout mContainer;
+    private InstanceCover mCover;
+    private String mManagedKey;
     private TextView mStatus;
     private Button mImportButton;
     private int mLoadGeneration;
     private String mPendingExportKey;
+    private int diagnosisRequest;
     private String mPendingWorldProfileKey;
     private WorldManager.WorldInfo mPendingWorldExport;
 
@@ -66,6 +78,7 @@ public class InstanceManagerFragment extends Fragment {
             new ActivityResultContracts.GetContent(), this::importWorld);
     private final ActivityResultLauncher<String> mExportWorld = registerForActivityResult(
             new ActivityResultContracts.CreateDocument("application/zip"), this::exportWorld);
+    private final ActivityResultLauncher<String> mCoverPicker = InstanceCover.picker(this);
 
     public InstanceManagerFragment() {
         super(R.layout.fragment_instance_manager);
@@ -76,26 +89,72 @@ public class InstanceManagerFragment extends Fragment {
         mContainer = view.findViewById(R.id.instance_manager_container);
         mStatus = view.findViewById(R.id.instance_manager_status);
         mImportButton = view.findViewById(R.id.instance_import_button);
+        view.findViewById(R.id.bui_back_to_instances).setOnClickListener(v -> bindInstances());
+        view.findViewById(R.id.bui_download_version).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), DownloadVersionSelectorFragment.class,
+                        DownloadVersionSelectorFragment.TAG, null));
         mImportButton.setOnClickListener(v -> mImportInstance.launch("application/zip"));
-        bindInstances();
+        mCover = InstanceCover.bind(this, mCoverPicker, null);
+        bindInstances(savedInstanceState == null ? mManagedKey : savedInstanceState.getString(STATE_MANAGED_KEY));
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_MANAGED_KEY, mManagedKey);
+    }
+
+    @Override
+    public void onDestroyView() {
+        mLoadGeneration++;
+        mContainer = null;
+        mStatus = null;
+        mImportButton = null;
+        super.onDestroyView();
     }
 
     private void bindInstances() {
+        bindInstances(null);
+    }
+
+    private void bindInstances(@Nullable String restoreKey) {
         if (mContainer == null) return;
-        if (mImportButton != null) mImportButton.setVisibility(View.VISIBLE);
-        if (mStatus != null) mStatus.setVisibility(View.VISIBLE);
+        Context context = requireContext().getApplicationContext();
+        mManagedKey = restoreKey;
+        mCover.select(context, restoreKey);
+        View root = requireView();
+        mImportButton.setVisibility(View.VISIBLE);
+        mStatus.setVisibility(View.VISIBLE);
+        root.<TextView>findViewById(R.id.bui_instance_heading).setText(R.string.bui_instances);
+        root.findViewById(R.id.bui_back_to_instances).setVisibility(View.GONE);
+        root.findViewById(R.id.bui_download_version).setVisibility(View.VISIBLE);
         final int generation = ++mLoadGeneration;
         if (mContainer.getChildCount() == 0) mStatus.setText(R.string.instance_manager_loading);
         PojavApplication.sExecutorService.execute(() -> {
             List<InstanceManager.InstanceRecord> records = InstanceManager.list();
+            Map<String, File> covers = new HashMap<>();
+            for (InstanceManager.InstanceRecord record : records) {
+                File cover = InstanceCover.file(context, record.key);
+                if (cover.isFile()) covers.put(record.key, cover);
+            }
             Tools.runOnUiThread(() -> {
                 if (!isAdded() || generation != mLoadGeneration) return;
-                renderInstances(records, generation);
+                if (restoreKey != null) {
+                    for (InstanceManager.InstanceRecord record : records) {
+                        if (restoreKey.equals(record.key)) {
+                            renderActionsPanel(record);
+                            return;
+                        }
+                    }
+                    mManagedKey = null;
+                    mCover.select(context, null);
+                }
+                renderInstances(records, covers, generation);
             });
         });
     }
 
-    private void renderInstances(List<InstanceManager.InstanceRecord> records, int generation) {
+    private void renderInstances(List<InstanceManager.InstanceRecord> records, Map<String, File> covers, int generation) {
         mContainer.removeAllViews();
         mStatus.setText(R.string.instance_manager_current_hint);
         String selectedKey = LauncherPreferences.DEFAULT_PREF.getString(
@@ -103,32 +162,40 @@ public class InstanceManagerFragment extends Fragment {
         Map<String, TextView> pendingSizeLabels = new HashMap<>();
         for (InstanceManager.InstanceRecord record : records) {
             boolean selected = record.key.equals(selectedKey);
-            TextView subtitle = addInstanceCard(record, selected, records.size() > 1);
+            TextView subtitle = addInstanceCard(record, selected, records.size() > 1, covers.get(record.key));
             if (InstanceManager.getCachedDirectorySize(record.gameDirectory()) < 0L) {
                 pendingSizeLabels.put(record.key, subtitle);
             }
         }
+        LauncherMotion.cards(mContainer);
         if (!pendingSizeLabels.isEmpty()) {
-            loadInstanceSizes(records, pendingSizeLabels, selectedKey, generation);
+            loadInstanceSizes(records, pendingSizeLabels, generation);
         }
     }
 
-    private TextView addInstanceCard(InstanceManager.InstanceRecord record, boolean selected, boolean canDelete) {
+    private String displayName(InstanceManager.InstanceRecord record) {
+        String name = firstNonEmpty(record.profile.name, record.profile.lastVersionId, getString(R.string.global_default));
+        return "(Default)".equalsIgnoreCase(name) ? getString(R.string.global_default) : name;
+    }
+
+    private TextView addInstanceCard(InstanceManager.InstanceRecord record, boolean selected,
+                                     boolean canDelete, @Nullable File cover) {
         LinearLayout card = new LinearLayout(requireContext());
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackgroundResource(selected ? R.drawable.bg_battly_launcher_play_small : R.drawable.bg_battly_form_panel);
+        boolean inline = getResources().getConfiguration().screenWidthDp >= 620
+                && getResources().getConfiguration().fontScale <= 1.15f;
+        card.setOrientation(inline ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(12), dp(11), dp(12), dp(11));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.setMargins(0, 0, 0, dp(10));
-        card.setLayoutParams(params);
 
         LinearLayout identity = new LinearLayout(requireContext());
         identity.setGravity(Gravity.CENTER_VERTICAL);
         identity.setOrientation(LinearLayout.HORIZONTAL);
         ImageView profileIcon = new ImageView(requireContext());
         profileIcon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        profileIcon.setImageDrawable(ProfileIconCache.fetchIcon(getResources(), record.key, record.profile.icon));
-        profileIcon.setBackgroundResource(R.drawable.bg_battly_profile_icon);
+        profileIcon.setImageDrawable(ProfileIconCache.fetchProfileIcon(getResources(), record.key, record.profile));
+        profileIcon.setBackgroundResource(R.drawable.bui_surface);
         profileIcon.setClipToOutline(true);
         LinearLayout.LayoutParams profileIconParams = new LinearLayout.LayoutParams(dp(48), dp(48));
         profileIconParams.setMargins(0, 0, dp(12), 0);
@@ -136,33 +203,44 @@ public class InstanceManagerFragment extends Fragment {
 
         LinearLayout labels = new LinearLayout(requireContext());
         labels.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text(firstNonEmpty(record.profile.name, record.profile.lastVersionId, "Instance"), 16, true);
+        TextView title = text(displayName(record), 16, true);
+        title.setMaxLines(2);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         labels.addView(title);
         long cachedSize = InstanceManager.getCachedDirectorySize(record.gameDirectory());
-        String summary = instanceSummary(record, selected, cachedSize);
+        String summary = instanceSummary(record, cachedSize);
         TextView subtitle = text(summary, 12, false);
         subtitle.setTextColor(0xFFC7D4DF);
         subtitle.setPadding(0, dp(3), 0, 0);
         labels.addView(subtitle);
         identity.addView(labels, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        card.addView(identity);
+        card.addView(identity, inline ? new LinearLayout.LayoutParams(0, -2, 1)
+                : new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout actions = new LinearLayout(requireContext());
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setPadding(0, dp(10), 0, 0);
-        addAction(actions, R.string.instance_use, () -> {
-            InstanceManager.select(record.key);
-            GamepadMapStore.invalidate();
-            bindInstances();
-        });
+        actions.setPadding(0, inline ? 0 : dp(10), 0, 0);
+        if (selected) {
+            TextView active = LauncherUi.label(requireContext(), getString(R.string.instance_active), 13, LauncherUi.MINT);
+            active.setCompoundDrawablesRelative(LauncherUi.icon(requireContext(), R.drawable.bui_check, 16, LauncherUi.MINT), null, null, null);
+            actions.addView(active);
+        } else {
+            Runnable select = () -> {
+                InstanceManager.select(record.key);
+                GamepadMapStore.invalidate();
+                bindInstances();
+            };
+            card.setOnClickListener(v -> select.run());
+            addAction(actions, R.string.instance_use, select);
+        }
         addAction(actions, R.string.instance_more, () -> showActions(record));
         if (canDelete) {
             ImageButton delete = new ImageButton(requireContext());
             delete.setImageResource(R.drawable.ic_delete_compact);
             delete.setScaleType(android.widget.ImageView.ScaleType.CENTER);
             delete.setColorFilter(0xFFFF9A9A);
-            delete.setBackgroundResource(R.drawable.bg_battly_launcher_chip);
+            delete.setBackgroundResource(R.drawable.bui_surface);
             delete.setContentDescription(getString(R.string.global_delete));
             delete.setPadding(0, 0, 0, 0);
             delete.setOnClickListener(v -> confirmDelete(record));
@@ -171,12 +249,28 @@ public class InstanceManagerFragment extends Fragment {
             actions.addView(delete, deleteParams);
         }
         card.addView(actions);
-        mContainer.addView(card);
+        if (selected || cover != null) {
+            android.widget.FrameLayout banner = new android.widget.FrameLayout(requireContext());
+            banner.setBackgroundResource(selected ? R.drawable.bui_selected : R.drawable.bui_surface);
+            banner.setClipToOutline(true);
+            ImageView landscape = new ImageView(requireContext());
+            landscape.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            landscape.setAlpha(0.52f);
+            banner.addView(landscape, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            InstanceCover.show(this, landscape, cover);
+            card.setMinimumHeight(dp(selected ? 104 : 88));
+            card.setBackgroundResource(R.drawable.bui_hero);
+            banner.addView(card, new android.widget.FrameLayout.LayoutParams(-1, -2));
+            mContainer.addView(banner, selected ? 0 : -1, params);
+        } else {
+            card.setBackgroundResource(R.drawable.bui_surface);
+            mContainer.addView(card, params);
+        }
         return subtitle;
     }
 
     private void loadInstanceSizes(List<InstanceManager.InstanceRecord> records,
-                                   Map<String, TextView> labels, String selectedKey, int generation) {
+                                   Map<String, TextView> labels, int generation) {
         PojavApplication.sExecutorService.execute(() -> {
             for (InstanceManager.InstanceRecord record : records) {
                 if (!labels.containsKey(record.key)) continue;
@@ -185,20 +279,19 @@ public class InstanceManagerFragment extends Fragment {
                     if (!isAdded() || generation != mLoadGeneration) return;
                     TextView label = labels.get(record.key);
                     if (label != null) {
-                        label.setText(instanceSummary(record, record.key.equals(selectedKey), size));
+                        label.setText(instanceSummary(record, size));
                     }
                 });
             }
         });
     }
 
-    private String instanceSummary(InstanceManager.InstanceRecord record, boolean selected, long sizeBytes) {
+    private String instanceSummary(InstanceManager.InstanceRecord record, long sizeBytes) {
         String storage = sizeBytes >= 0L
                 ? formatSize(sizeBytes)
                 : getString(R.string.instance_storage_calculating);
         return firstNonEmpty(record.profile.lastVersionId, getString(R.string.launcher_version_unknown))
-                + "  ·  " + storage
-                + (selected ? "  ·  " + getString(R.string.instance_active) : "");
+                + "  ·  " + storage;
     }
 
     private void showActions(InstanceManager.InstanceRecord record) {
@@ -207,34 +300,17 @@ public class InstanceManagerFragment extends Fragment {
 
     private void renderActionsPanel(InstanceManager.InstanceRecord record) {
         if (mContainer == null) return;
-        if (mImportButton != null) mImportButton.setVisibility(View.GONE);
+        mManagedKey = record.key;
+        mCover.select(requireContext(), record.key);
         mLoadGeneration++;
         mContainer.removeAllViews();
-        String name = firstNonEmpty(record.profile.name, record.profile.lastVersionId, "Instance");
-        mStatus.setVisibility(View.GONE);
-
-        LinearLayout summaryCard = new LinearLayout(requireContext());
-        summaryCard.setOrientation(LinearLayout.VERTICAL);
-        summaryCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-        summaryCard.setBackgroundResource(R.drawable.bg_battly_launcher_play);
-        LinearLayout.LayoutParams summaryParams = new LinearLayout.LayoutParams(-1, -2);
-        summaryParams.setMargins(0, 0, 0, dp(12));
-        mContainer.addView(summaryCard, summaryParams);
-
-        TextView title = text(name, 18, true);
-        summaryCard.addView(title);
-        TextView subtitle = text(instanceSummary(record, false, InstanceManager.getCachedDirectorySize(record.gameDirectory())), 12, false);
-        subtitle.setTextColor(0xFFD4E1E8);
-        subtitle.setPadding(0, dp(4), 0, 0);
-        summaryCard.addView(subtitle);
-
-        LinearLayout topActions = new LinearLayout(requireContext());
-        topActions.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        topActions.setOrientation(LinearLayout.HORIZONTAL);
-        addAction(topActions, R.string.launcher_nav_back, this::bindInstances);
-        LinearLayout.LayoutParams topActionParams = new LinearLayout.LayoutParams(-1, -2);
-        topActionParams.setMargins(0, 0, 0, dp(6));
-        mContainer.addView(topActions, topActionParams);
+        View root = requireView();
+        root.scrollTo(0, 0);
+        root.<TextView>findViewById(R.id.bui_instance_heading).setText(displayName(record));
+        root.findViewById(R.id.bui_back_to_instances).setVisibility(View.VISIBLE);
+        root.findViewById(R.id.bui_download_version).setVisibility(View.GONE);
+        mImportButton.setVisibility(View.GONE);
+        mStatus.setText(instanceSummary(record, InstanceManager.getCachedDirectorySize(record.gameDirectory())));
 
         String[] actions = getResources().getStringArray(R.array.instance_actions);
         GridLayout actionGrid = new GridLayout(requireContext());
@@ -246,6 +322,8 @@ public class InstanceManagerFragment extends Fragment {
             if (i == 11) continue;
             addActionCard(actionGrid, record, i, actions[i], actionDescription(i));
         }
+        addActionCard(actionGrid, record, ACTION_HISTORY, getString(R.string.brp_title), getString(R.string.brp_desc));
+        LauncherMotion.cards(actionGrid);
     }
 
     private void addActionCard(GridLayout grid, InstanceManager.InstanceRecord record,
@@ -253,9 +331,10 @@ public class InstanceManagerFragment extends Fragment {
         LinearLayout card = new LinearLayout(requireContext());
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.START);
-        card.setMinimumHeight(dp(128));
-        card.setPadding(dp(16), dp(16), dp(16), dp(16));
-        card.setBackgroundResource(R.drawable.bg_battly_form_panel);
+        card.setMinimumHeight(dp(105));
+        card.setPadding(dp(12), dp(12), dp(12), dp(12));
+        card.setBackgroundResource(R.drawable.bui_surface);
+        LauncherMotion.press(card);
         card.setClickable(true);
         card.setFocusable(true);
         card.setOnClickListener(v -> executeInstanceAction(record, actionIndex));
@@ -291,6 +370,7 @@ public class InstanceManagerFragment extends Fragment {
 
     private int actionIcon(int actionIndex) {
         switch (actionIndex) {
+            case ACTION_HISTORY: return R.drawable.bui_history;
             case 0: return R.drawable.minecraft_chest;
             case 1: return R.drawable.minecraft_name_tag;
             case 2: return R.drawable.minecraft_book;
@@ -327,6 +407,7 @@ public class InstanceManagerFragment extends Fragment {
 
     private void executeInstanceAction(InstanceManager.InstanceRecord record, int which) {
         switch (which) {
+            case ACTION_HISTORY: showHistory(record); break;
             case 0: promptDuplicate(record); break;
             case 1: promptRename(record); break;
             case 2: mPendingExportKey = record.key; mExportInstance.launch(safeName(record.profile.name) + ".battly.zip"); break;
@@ -340,6 +421,104 @@ public class InstanceManagerFragment extends Fragment {
             case 10: Tools.openPath(requireContext(), record.gameDirectory(), false); break;
             case 11: confirmDelete(record); break;
         }
+    }
+
+    private void showHistory(InstanceManager.InstanceRecord record) {
+        File game = record.gameDirectory();
+        historyTask(() -> {
+            boolean enabled = RestorePoints.isEnabled(game);
+            List<RestorePoints.Point> points = RestorePoints.list(game);
+            return () -> {
+                Context context = requireContext();
+                ScrollView scroll = new ScrollView(context);
+                LinearLayout rows = new LinearLayout(context);
+                rows.setOrientation(LinearLayout.VERTICAL);
+                rows.setPadding(dp(20), dp(6), dp(20), dp(8));
+                scroll.addView(rows);
+                CheckBox toggle = new CheckBox(context);
+                toggle.setChecked(enabled);
+                toggle.setText(R.string.brp_enable);
+                toggle.setTextColor(LauncherUi.MINT);
+                rows.addView(toggle, -1, -2);
+                TextView limits = text(getString(R.string.brp_limits, RestorePoints.MAX_POINTS,
+                        RestorePoints.HISTORY_MIB, RestorePoints.MAX_FILES, RestorePoints.POINT_MIB), 13, false);
+                limits.setTextColor(LauncherUi.MUTED);
+                limits.setPadding(0, dp(4), 0, dp(12));
+                rows.addView(limits);
+                if (points.isEmpty()) rows.addView(text(getString(R.string.brp_empty), 14, false));
+                AlertDialog dialog = Tools.showStyledDialog(Tools.createStyledDialogBuilder(context)
+                        .setTitle(R.string.brp_title).setView(scroll).setNegativeButton(android.R.string.cancel, null));
+                toggle.setOnCheckedChangeListener((button, checked) -> {
+                    dialog.dismiss();
+                    historyTask(() -> {
+                        RestorePoints.setEnabled(game, checked);
+                        return () -> showHistory(record);
+                    });
+                });
+                for (RestorePoints.Point point : points) {
+                    String date = DateFormat.getDateTimeInstance().format(new Date(point.created));
+                    TextView row = LauncherUi.label(context, point.label + "\n"
+                            + getString(R.string.brp_row, date, point.count(), formatSize(point.bytes)), 14, 0xffffffff);
+                    row.setMaxLines(4);
+                    row.setBackgroundResource(R.drawable.bui_surface);
+                    row.setPadding(dp(12), dp(10), dp(12), dp(10));
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+                    params.bottomMargin = dp(6);
+                    rows.addView(row, params);
+                    LauncherMotion.press(row);
+                    row.setOnClickListener(v -> {
+                        dialog.dismiss();
+                        historyTask(() -> {
+                            RestorePoints.Preview plan = RestorePoints.preview(game, point);
+                            return () -> confirmHistory(record, game, plan);
+                        });
+                    });
+                }
+            };
+        });
+    }
+
+    private void confirmHistory(InstanceManager.InstanceRecord record, File game, RestorePoints.Preview plan) {
+        if (plan.recover.isEmpty() && plan.remove.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.brp_unchanged, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        StringBuilder message = new StringBuilder(getString(R.string.brp_confirm, displayName(record)));
+        for (String path : plan.recover) message.append("\n\n").append(getString(R.string.brp_recover, path));
+        for (String path : plan.remove) message.append("\n\n").append(getString(R.string.brp_remove, path));
+        String backup = getString(R.string.brp_backup);
+        Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
+                .setTitle(R.string.brp_restore).setMessage(message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.brp_restore, (d, w) -> historyTask(() -> {
+                    RestorePoints.restore(game, plan, backup);
+                    InstanceManager.invalidateDirectorySize(game);
+                    return () -> {
+                        Toast.makeText(requireContext(), R.string.brp_success, Toast.LENGTH_SHORT).show();
+                        bindInstances(record.key);
+                    };
+                })));
+    }
+
+    private void historyTask(Callable<Runnable> task) {
+        int generation = mLoadGeneration;
+        AlertDialog loading = Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
+                .setMessage(R.string.global_wait).setCancelable(false));
+        PojavApplication.sExecutorService.execute(() -> {
+            Runnable result;
+            try {
+                result = task.call();
+            } catch (Exception failure) {
+                result = () -> Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
+                        .setTitle(R.string.brp_title).setMessage(R.string.brp_failure)
+                        .setPositiveButton(android.R.string.ok, null));
+            }
+            Runnable finish = result;
+            Tools.runOnUiThread(() -> {
+                if (loading.isShowing()) loading.dismiss();
+                if (isAdded() && generation == mLoadGeneration) finish.run();
+            });
+        });
     }
 
     private void showContentProfiles(InstanceManager.InstanceRecord record) {
@@ -361,10 +540,11 @@ public class InstanceManagerFragment extends Fragment {
 
     private void promptSaveContentProfile(InstanceManager.InstanceRecord record) {
         EditText input = new EditText(requireContext());
+        input.setSingleLine();
         input.setHint(R.string.content_profile_name);
         Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
                 .setTitle(R.string.content_profile_save)
-                .setView(input)
+                .setView(LauncherUi.dialogField(input))
                 .setPositiveButton(android.R.string.ok, (d, w) -> runTask(() ->
                         ContentProfileManager.save(record.profile, input.getText().toString()).getName(), R.string.content_profile_saved))
                 .setNegativeButton(android.R.string.cancel, null));
@@ -398,11 +578,12 @@ public class InstanceManagerFragment extends Fragment {
 
     private void promptDuplicate(InstanceManager.InstanceRecord record) {
         EditText input = new EditText(requireContext());
+        input.setSingleLine();
         String sourceName = firstNonEmpty(record.profile.name, getString(R.string.instance_default_name));
         input.setText(getString(R.string.instance_copy_name, sourceName));
         Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
                 .setTitle(R.string.instance_duplicate)
-                .setView(input)
+                .setView(LauncherUi.dialogField(input))
                 .setPositiveButton(android.R.string.ok, (d, w) -> runTask(() ->
                         InstanceManager.duplicate(record.key, input.getText().toString()), R.string.instance_duplicated))
                 .setNegativeButton(android.R.string.cancel, null));
@@ -410,10 +591,11 @@ public class InstanceManagerFragment extends Fragment {
 
     private void promptRename(InstanceManager.InstanceRecord record) {
         EditText input = new EditText(requireContext());
+        input.setSingleLine();
         input.setText(record.profile.name);
         Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
                 .setTitle(R.string.instance_rename)
-                .setView(input)
+                .setView(LauncherUi.dialogField(input))
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     InstanceManager.rename(record.key, input.getText().toString());
                     bindInstances();
@@ -495,7 +677,28 @@ public class InstanceManagerFragment extends Fragment {
     }
 
     private void showCrashDiagnosis(InstanceManager.InstanceRecord record) {
-        CrashAnalysisEngine.Report report = CrashAnalysisEngine.analyze(record.profile, -1, null);
+        View owner = getView();
+        int request = ++diagnosisRequest;
+        Toast.makeText(requireContext(), R.string.global_wait, Toast.LENGTH_SHORT).show();
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                CrashAnalysisEngine.Report report = CrashAnalysisEngine.analyze(record.profile, -1, null);
+                Tools.runOnUiThread(() -> {
+                    if (request == diagnosisRequest && isResumed() && owner == getView()) {
+                        showDiagnosisResult(record, report);
+                    }
+                });
+            } catch (RuntimeException error) {
+                Tools.runOnUiThread(() -> {
+                    if (request == diagnosisRequest && isResumed() && owner == getView()) {
+                        Tools.showError(requireContext(), error);
+                    }
+                });
+            }
+        });
+    }
+
+    private void showDiagnosisResult(InstanceManager.InstanceRecord record, CrashAnalysisEngine.Report report) {
         if (report.findings.isEmpty()) {
             Toast.makeText(requireContext(), R.string.crash_no_findings, Toast.LENGTH_SHORT).show();
             return;
@@ -509,10 +712,20 @@ public class InstanceManagerFragment extends Fragment {
                 .setTitle(R.string.crash_diagnosis_title)
                 .setItems(labels, (d, which) -> {
                     CrashAnalysisEngine.Finding finding = report.findings.get(which);
+                    if (finding.action == CrashAnalysisEngine.Action.OPEN_LOG) {
+                        Tools.swapFragment(requireActivity(), LogViewerFragment.class, LogViewerFragment.TAG, null);
+                        return;
+                    }
+                    if (!CrashAnalysisEngine.canApplyRecovery(finding)) {
+                        Toast.makeText(requireContext(), R.string.crash_recovery_manual, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    String manual = getString(R.string.crash_recovery_manual);
                     runTask(() -> {
                         boolean changed = CrashAnalysisEngine.applyRecovery(record.profile, finding);
-                        if (changed) LauncherProfiles.write();
-                        return String.valueOf(changed);
+                        if (!changed) throw new java.io.IOException(manual);
+                        LauncherProfiles.write();
+                        return record.key;
                     }, R.string.crash_recovery_applied);
                 }));
     }
@@ -525,11 +738,13 @@ public class InstanceManagerFragment extends Fragment {
     }
 
     private void confirmDelete(InstanceManager.InstanceRecord record) {
+        File cover = InstanceCover.file(requireContext(), record.key);
         Tools.showStyledDialog(Tools.createStyledDialogBuilder(requireContext())
                 .setTitle(R.string.global_delete)
                 .setMessage(R.string.instance_delete_confirm)
                 .setPositiveButton(R.string.global_delete, (d, w) -> runTask(() -> {
                     InstanceManager.delete(record.key, true);
+                    cover.delete();
                     return record.key;
                 }, R.string.instance_deleted))
                 .setNegativeButton(android.R.string.cancel, null));
@@ -608,9 +823,13 @@ public class InstanceManagerFragment extends Fragment {
     private void addAction(LinearLayout parent, int text, Runnable action) {
         Button button = new Button(requireContext());
         button.setText(text);
-        button.setTextColor(0xFFFFFFFF);
-        button.setTextSize(12);
-        button.setBackgroundResource(R.drawable.bg_battly_button_secondary);
+        boolean primary = text == R.string.instance_use;
+        button.setAllCaps(false);
+        button.setPadding(dp(12), 0, dp(12), 0);
+        button.setTextColor(primary ? 0xff0b2021 : LauncherUi.MINT);
+        button.setTextSize(13);
+        button.setBackgroundResource(primary ? R.drawable.bui_play : R.drawable.bui_surface);
+        LauncherMotion.press(button);
         button.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(42));
         params.setMargins(dp(8), 0, 0, 0);

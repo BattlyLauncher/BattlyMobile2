@@ -6,6 +6,14 @@ group = 'org.lwjgl.glfw'
 
 configurations.default.setCanBeResolved(true)
 
+// Packaging input only. Never put the desktop GLFW implementation on the game classpath.
+configurations {
+    glfw343Support {
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveBaseName = "lwjgl-glfw-classes"
@@ -30,7 +38,7 @@ jar {
     }
     if (gitUsed()){
       File versionFile = file("../app_pojavlauncher/src/main/assets/components/lwjgl3/version")
-        String lwjglPatchVersion = getGitHash(project.projectDir) + "-cacio-ctc-labymod-stable-fix18-solclient-real-ui-battly-r24-size-codecs"
+        String lwjglPatchVersion = getGitHash(project.projectDir) + "-cacio-ctc-labymod-stable-fix18-solclient-real-ui-battly-r29-forge-loading-state-frame-wait1"
       def writeVersionIfChanged = { File target, String value ->
           if (!target.isFile() || target.getText('UTF-8') != value) target.write(value, 'UTF-8')
       }
@@ -38,6 +46,7 @@ jar {
       writeVersionIfChanged(file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.3.3/version"), lwjglPatchVersion + "-3.3.3")
       writeVersionIfChanged(file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.4.1/version"), lwjglPatchVersion + "-3.4.1-native-r7-sdl3412")
       writeVersionIfChanged(file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.4.2/version"), lwjglPatchVersion + "-3.4.2-mojo5-sdl-input-r4")
+      writeVersionIfChanged(file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.4.3/version"), lwjglPatchVersion + "-3.4.3-mojo-r7-glfw")
     }
     from {
         configurations.default.collect {
@@ -50,10 +59,12 @@ jar {
 tasks.register("patchMergedLwjglModules") {
     dependsOn tasks.named("classes")
     inputs.files(sourceSets.main.output.classesDirs)
+    inputs.files(configurations.glfw343Support)
     inputs.files(
         file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.3.3/lwjgl-3.3.3-merged-modules.jar"),
         file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.4.1/lwjgl-3.4.1-merged-modules.jar"),
-        file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.4.2/lwjgl-3.4.2-merged-modules.jar")
+        file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.4.2/lwjgl-3.4.2-merged-modules.jar"),
+        file("../app_pojavlauncher/src/main/assets/components/lwjgl3/3.4.3/lwjgl-3.4.3-merged-modules.jar")
     )
     outputs.upToDateWhen { false }
 
@@ -76,7 +87,7 @@ tasks.register("patchMergedLwjglModules") {
                 }
             }
 
-            ["3.3.3", "3.4.1", "3.4.2"].each { version ->
+            ["3.3.3", "3.4.1", "3.4.2", "3.4.3"].each { version ->
                 File mergedJar = file("../app_pojavlauncher/src/main/assets/components/lwjgl3/${version}/lwjgl-${version}-merged-modules.jar")
                 if (!mergedJar.exists()) {
                     throw new GradleException("Missing LWJGL merged module: ${mergedJar}")
@@ -99,6 +110,21 @@ tasks.register("patchMergedLwjglModules") {
                     into stagingDir
                 }
 
+                if (version == "3.4.3") {
+                    // The SDL bundle omits types referenced by the Android GLFW bridge.
+                    copy {
+                        from(zipTree(configurations.glfw343Support.singleFile)) {
+                            include "org/lwjgl/glfw/GLFW*Callback*.class"
+                            include "org/lwjgl/glfw/GLFWAllocator*.class"
+                            include "org/lwjgl/glfw/GLFWGamepadState*.class"
+                            include "org/lwjgl/glfw/GLFWGammaRamp*.class"
+                            include "org/lwjgl/glfw/GLFWImage*.class"
+                            include "org/lwjgl/glfw/GLFWVidMode*.class"
+                        }
+                        into stagingDir
+                    }
+                }
+
                 sourceSets.main.output.classesDirs.files.each { classesDir ->
                     fileTree(classesDir).matching {
                         include "org/lwjgl/glfw/**"
@@ -118,6 +144,14 @@ tasks.register("patchMergedLwjglModules") {
                 delete outputJar
                 ant.zip(destfile: outputJar, basedir: stagingDir)
                 requireValidJar(outputJar, "LWJGL patched module output")
+                try (def zip = new java.util.zip.ZipFile(outputJar)) {
+                    ["GLFW", "CallbackBridge", "GLFWErrorCallback", "GLFWErrorCallbackI",
+                     "GLFWVidMode", "GLFWKeyCallback", "GLFWMouseButtonCallback"].each { type ->
+                        if (!zip.getEntry("org/lwjgl/glfw/${type}.class")) {
+                            throw new GradleException("LWJGL ${version} is missing GLFW type ${type}")
+                        }
+                    }
+                }
                 try {
                     java.nio.file.Files.move(
                             outputJar.toPath(),
@@ -147,5 +181,6 @@ java {
 }
 
 dependencies {
+    glfw343Support 'org.lwjgl:lwjgl-glfw:3.4.3'
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 }

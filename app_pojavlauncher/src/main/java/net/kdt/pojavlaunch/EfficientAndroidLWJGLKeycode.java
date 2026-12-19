@@ -15,7 +15,7 @@ public class EfficientAndroidLWJGLKeycode {
     //The value its LWJGL equivalent.
     private static final int KEYCODE_COUNT = 106;
     private static final int[] sAndroidKeycodes = new int[KEYCODE_COUNT];
-    private static final int[] sLwjglKeycodesReversed = new int[LwjglGlfwKeycode.GLFW_KEY_LAST];
+    private static final int[] sLwjglKeycodesReversed = new int[LwjglGlfwKeycode.GLFW_KEY_LAST + 1];
     private static final short[] sLwjglKeycodes = new short[KEYCODE_COUNT];
     private static String[] androidKeyNameArray; /* = new String[androidKeycodes.length]; */
     private static int mTmpCount = 0;
@@ -184,13 +184,27 @@ public class EfficientAndroidLWJGLKeycode {
         CallbackBridge.holdingNumlock = keyEvent.isNumLockOn();
         CallbackBridge.holdingShift = keyEvent.isShiftPressed();
 
-        char key = (char)(keyEvent.getUnicodeChar() != 0 ? keyEvent.getUnicodeChar() : '\u0000');
+        boolean down = keyEvent.getAction() == KeyEvent.ACTION_DOWN;
+        int unicode = printableCharacter(keyEvent);
+        // Send SDL text before keydown so the key that opens chat cannot type itself.
+        boolean separateText = MinecraftGLSurface.isSdlInputBridgeEnabled()
+                || !containsIndex(valueIndex) || unicode > Character.MAX_VALUE;
+        if (separateText && unicode != 0) CallbackBridge.sendPhysicalText(unicode, CallbackBridge.getCurrentMods());
+        if (!containsIndex(valueIndex)) return;
         sendKeyPress(
                 getValueByIndex(valueIndex),
-                key,
+                separateText ? '\u0000' : (char) unicode,
                 0,
                 CallbackBridge.getCurrentMods(),
-                keyEvent.getAction() == KeyEvent.ACTION_DOWN);
+                down);
+    }
+
+    public static int printableCharacter(KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN || event.isMetaPressed()
+                || (event.isCtrlPressed() && !event.isAltPressed())) return 0;
+        int codePoint = event.getUnicodeChar();
+        return Character.isValidCodePoint(codePoint) && !Character.isISOControl(codePoint)
+                ? codePoint : 0;
     }
 
     public static void execKeyIndex(int index){
@@ -206,6 +220,7 @@ public class EfficientAndroidLWJGLKeycode {
      * @param lwjglGlfwKeycode A GLFW key code macro (e.g., {@link LwjglGlfwKeycode#GLFW_KEY_W}).
      */
     public static char getLwjglChar(int lwjglGlfwKeycode){
+        if (lwjglGlfwKeycode <= 0 || lwjglGlfwKeycode >= sLwjglKeycodesReversed.length) return 0;
         int androidKeycode = sAndroidKeycodes[sLwjglKeycodesReversed[lwjglGlfwKeycode]];
         KeyEvent key = new KeyEvent(KeyEvent.ACTION_UP, androidKeycode);
         char charToSend;

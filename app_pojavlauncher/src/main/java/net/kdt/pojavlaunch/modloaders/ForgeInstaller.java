@@ -25,7 +25,7 @@ public class ForgeInstaller {
     private ForgeInstaller() {
     }
 
-    public static String install(Context context, File installerJar, boolean createProfile) throws IOException {
+    public static synchronized String install(Context context, File installerJar, boolean createProfile) throws IOException {
         long startedAt = System.currentTimeMillis();
         File workspace = ModloaderInstallUtils.createWorkspace("forge");
         extractInstallerEntry(installerJar, workspace, "install_profile.json", true);
@@ -107,14 +107,15 @@ public class ForgeInstaller {
             throw new IOException("Forge installer returned an invalid version.json");
         }
 
+        boolean keepMetadata = false;
         try {
             ForgeInstallationValidator.Status existing = ForgeInstallationValidator.inspect(
                     new File(Tools.DIR_GAME_NEW), forgeVersion.id);
-            if (!existing.forge || !existing.complete) {
-                throw new IOException("Forge installation is not complete yet");
+            keepMetadata = existing.forge && existing.forgeCoordinate != null;
+            if (keepMetadata && existing.complete) {
+                Logger.appendToLog("Forge installer: existing installation is complete, skipping processors");
+                return forgeVersion.id;
             }
-            Logger.appendToLog("Forge installer: existing installation is complete, skipping processors");
-            return forgeVersion.id;
         } catch (IOException ignored) {
             // Continue with processors when the installation is absent or incomplete.
         }
@@ -130,16 +131,43 @@ public class ForgeInstaller {
         Logger.appendToLog("Forge installer: library prefetch completed in "
                 + (System.currentTimeMillis() - prefetchStartedAt) + " ms");
 
-        String runtimeName = ModloaderInstallUtils.selectRuntimeForJar(installerJar, 8);
-        if (runtimeName == null) {
-            throw new IOException("No compatible runtime found for Forge installer");
+        File game = new File(Tools.DIR_GAME_NEW);
+        JsonObject metadata = JsonParser.parseString(versionJson).getAsJsonObject();
+        ForgeInstallationValidator.Status expected = ForgeInstallationValidator.inspectJson(game, metadata, Tools.DIR_CACHE);
+        if (expected.forge && expected.complete) {
+            // Only metadata or a downloadable library was damaged; no processing is needed.
+            if (!keepMetadata) ForgeProcessorWorkspace.writeMetadata(forgeVersion.id, versionJson);
+            return forgeVersion.id;
         }
+        String runtimeName = ModloaderInstallUtils.selectRuntimeForJar(installerJar, 8);
+        if (runtimeName == null) throw new IOException("No compatible runtime found for Forge installer");
 
+        JsonObject data = installProfile.getAsJsonObject("data");
+        boolean isolated = !expected.generated.isEmpty() && data != null && data.has("MC_SRG")
+                && data.has("MC_EXTRA") && data.has("PATCHED");
+        File destination = isolated ? new File(workspace, "client") : game;
+        try {
+            if (isolated) {
+                ForgeProcessorWorkspace.prepare(context, destination, forgeVersion.inheritsFrom,
+                        forgeVersion.libraries, profileLibraries);
+            }
+            runProcessors(context, installerJar, workspace, runtimeName, destination, metadata);
+            if (isolated) ForgeProcessorWorkspace.publish(destination, game, expected, data);
+            if (!keepMetadata) ForgeProcessorWorkspace.writeMetadata(forgeVersion.id, versionJson);
+            ForgeInstallationValidator.assertComplete(game, forgeVersion.id);
+        } finally {
+            if (isolated) org.apache.commons.io.FileUtils.deleteQuietly(destination);
+        }
+        return forgeVersion.id;
+    }
+
+    private static void runProcessors(Context context, File installerJar, File workspace,
+                                      String runtimeName, File destination, JsonObject metadata) throws IOException {
         IOException officialInstallerFailure = null;
         long officialStartedAt = System.currentTimeMillis();
         try {
             HeadlessInstallerRunner.run(context.getApplicationContext(), runtimeName, workspace,
-                    officialInstallerCommands(installerJar));
+                    officialInstallerCommands(installerJar, destination));
             Logger.appendToLog("Forge installer: official processors completed in "
                     + (System.currentTimeMillis() - officialStartedAt) + " ms");
         } catch (IOException exception) {
@@ -148,18 +176,16 @@ public class ForgeInstaller {
                     + exception.getMessage());
         }
 
-        ModloaderInstallUtils.writeVersionJson(forgeVersion.id, versionJson);
         try {
-            ForgeInstallationValidator.assertComplete(new File(Tools.DIR_GAME_NEW), forgeVersion.id);
+            ForgeInstallationValidator.assertComplete(destination, metadata);
         } catch (IOException incompleteInstallation) {
             try {
                 long fallbackStartedAt = System.currentTimeMillis();
                 HeadlessInstallerRunner.run(context.getApplicationContext(), runtimeName, workspace,
-                        compatibilityInstallerCommands(context, installerJar));
+                        compatibilityInstallerCommands(context, installerJar, destination));
                 Logger.appendToLog("Forge installer: compatibility processors completed in "
                         + (System.currentTimeMillis() - fallbackStartedAt) + " ms");
-                ModloaderInstallUtils.writeVersionJson(forgeVersion.id, versionJson);
-                ForgeInstallationValidator.assertComplete(new File(Tools.DIR_GAME_NEW), forgeVersion.id);
+                ForgeInstallationValidator.assertComplete(destination, metadata);
             } catch (IOException compatibilityFailure) {
                 if (officialInstallerFailure != null) {
                     compatibilityFailure.addSuppressed(officialInstallerFailure);
@@ -168,27 +194,26 @@ public class ForgeInstaller {
                 throw compatibilityFailure;
             }
         }
-        return forgeVersion.id;
     }
 
-    private static ArrayList<String> officialInstallerCommands(File installerJar) {
+    private static ArrayList<String> officialInstallerCommands(File installerJar, File destination) {
         ArrayList<String> commands = baseInstallerCommands();
         commands.add("-classpath");
         commands.add(installerJar.getAbsolutePath());
         commands.add("net.minecraftforge.installer.SimpleInstaller");
         commands.add("--installClient");
-        commands.add(Tools.DIR_GAME_NEW);
+        commands.add(destination.getAbsolutePath());
         return commands;
     }
 
-    private static ArrayList<String> compatibilityInstallerCommands(Context context, File installerJar)
+    private static ArrayList<String> compatibilityInstallerCommands(Context context, File installerJar, File destination)
             throws IOException {
         ArrayList<String> commands = baseInstallerCommands();
         commands.add("-classpath");
         commands.add(ModloaderInstallUtils.ensureForgeBootstrapper(context)
                 + ":" + installerJar.getAbsolutePath());
         commands.add("com.bangbang93.ForgeInstaller");
-        commands.add(Tools.DIR_GAME_NEW);
+        commands.add(destination.getAbsolutePath());
         return commands;
     }
 

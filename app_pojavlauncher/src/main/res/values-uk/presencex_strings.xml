@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX не вдалося прийняти активність. Перевірте зв\'язок у PresenceX.</string>
+    <string name="presencex_link">Підключити PresenceX</string>
+    <string name="presencex_enabled">Ділитися активністю Battly</string>
+    <string name="presencex_world">Ділитися назвами світів</string>
+    <string name="presencex_server">Ділитися адресами серверів</string>
+    <string name="presencex_open">Відкрити PresenceX</string>
+    <string name="presencex_unlink">Відключити PresenceX</string>
+    <string name="presencex_linked">Підключено</string>
+    <string name="presencex_not_linked">Не підключено</string>
+    <string name="presencex_unavailable">PresenceX не встановлено, недоступний або несумісний</string>
+    <string name="presencex_intro_title">Покажи свою гру в Discord</string>
+    <string name="presencex_intro_body">Нехай друзі бачать, що ти граєш у Minecraft, навіть із телефона. Зв\'яжи Battly з PresenceX, і твій профіль Discord показуватиме твою гру, поки ти граєш.\n\nОбидва застосунки створені TECNO BROS Studios і тепер працюють разом. Ти сам вирішуєш, чи ділитися також назвою світу або сервером.</string>
+    <string name="presencex_install">Установити PresenceX</string>
+    <string name="presencex_later">Не зараз</string>
+    <string name="presencex_description">Установіть PresenceX, увійдіть у Discord у цьому застосунку, а потім поверніться сюди, щоб підключити Battly. Ваші облікові дані Discord залишаються в PresenceX.</string>
+    <string name="presencex_enabled_summary">Оновлює вашу активність у Discord під час гри й відновлює попередній статус після виходу з Minecraft.</string>
+    <string name="presencex_world_summary">Типово вимкнено. Дозволити показ назв світів у Discord.</string>
+    <string name="presencex_server_summary">Типово вимкнено. Дозволити показ адрес серверів у Discord.</string>
+    <string name="presencex_unlink_confirm">Відключити Battly від PresenceX? Battly перестане оновлювати вашу активність у Discord. Ви зможете зв\'язати їх знову будь-коли.</string>
+</resources>

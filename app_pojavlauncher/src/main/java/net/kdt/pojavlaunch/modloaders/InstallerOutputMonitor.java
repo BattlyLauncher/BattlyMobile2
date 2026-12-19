@@ -11,6 +11,7 @@ final class InstallerOutputMonitor {
     enum State {
         RUNNING,
         SUCCESS,
+        FAILED,
         UNSUPPORTED_RUNTIME
     }
 
@@ -26,6 +27,9 @@ final class InstallerOutputMonitor {
         }
         if (lower.contains("successfully installed client into launcher")) {
             return State.SUCCESS;
+        }
+        if (lower.contains("there was an error during installation")) {
+            return State.FAILED;
         }
         return State.RUNNING;
     }

@@ -1,0 +1,31 @@
+<resources>
+    <string name="battly_play_open">Battly+ в Google Play</string>
+    <string name="battly_play_subscribe">Выбрать тариф</string>
+    <string name="battly_play_manage">Управлять подпиской в Google Play</string>
+    <string name="battly_play_restore">Восстановить покупку</string>
+    <string name="battly_play_loading">Проверяем подписку в Google Play…</string>
+    <string name="battly_play_unavailable">Подписки в Google Play временно недоступны.</string>
+    <string name="battly_play_pending">Ожидаем подтверждения платежа. Battly+ станет доступен, как только Google Play подтвердит оплату.</string>
+    <string name="battly_play_verify_error">Не удалось подтвердить покупку для этого аккаунта Battly. Проверьте, в тот ли аккаунт вы вошли, и нажмите «Восстановить покупку».</string>
+    <string name="battly_play_already_plus">У этого аккаунта Battly уже есть доступ к Battly+.</string>
+    <string name="battly_play_no_purchase">В этом аккаунте Google Play нет покупок Battly+.</string>
+    <string name="battly_play_restored">Покупка Battly+ восстановлена.</string>
+    <string name="battly_play_shared_access">Чтобы пользоваться Battly+ на мобильном устройстве и ПК, войдите на обоих устройствах в один и тот же аккаунт Battly. Управлять подпиской Google Play можно в Battly Mobile.</string>
+    <string name="battly_play_monthly">%1$s в месяц</string>
+    <string name="battly_play_yearly">%1$s в год</string>
+    <string name="battly_play_tagline">Играйте с друзьями.</string>
+    <string name="battly_play_pick">Выберите тариф</string>
+    <string name="battly_play_membership">Ваша подписка</string>
+    <string name="battly_play_month">На месяц</string>
+    <string name="battly_play_year">На год</string>
+    <string name="battly_play_month_note">Оплата раз в месяц</string>
+    <string name="battly_play_year_note">Оплата раз в год</string>
+    <string name="battly_play_current_plan">Текущий тариф</string>
+    <string name="battly_play_continue_month">Выбрать месячный тариф</string>
+    <string name="battly_play_continue_year">Выбрать годовой тариф</string>
+    <string name="battly_play_invites">До 50 приглашений на комнату</string>
+    <string name="battly_play_rooms">Комнаты открыты до 12 часов</string>
+    <string name="battly_play_capes">Свои плащи</string>
+    <string name="battly_play_crossplatform">Одна подписка для мобильных устройств и ПК.</string>
+    <string name="battly_play_terms">Подписка продлевается автоматически. Отменить её можно в Google Play.</string>
+</resources>

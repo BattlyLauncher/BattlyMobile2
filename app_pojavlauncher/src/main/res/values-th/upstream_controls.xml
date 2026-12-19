@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">วิ่งไปที่ขอบของจอยสติ๊ก</string>
+    <string name="joystick_sprint_threshold">เกณฑ์การวิ่ง: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">เกณฑ์การวิ่ง</string>
+</resources>

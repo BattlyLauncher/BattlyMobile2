@@ -19,7 +19,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import net.kdt.pojavlaunch.R;
-import net.kdt.pojavlaunch.Tools;
 
 import org.json.JSONObject;
 import org.webrtc.AudioSource;
@@ -70,13 +69,15 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     private final Map<String, AudioTrack> remoteTracks = new HashMap<>();
     private final Map<String, AudioTrackSink> remoteTrackSinks = new HashMap<>();
     private final Map<String, VoiceActivityDetector> voiceDetectors = new HashMap<>();
-    private final Map<String, String> usernames = new HashMap<>();
-    private final Set<String> speakingUsers = new HashSet<>();
+    private final Map<String, String> usernames = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<String> speakingUsers = java.util.Collections.newSetFromMap(
+            new java.util.concurrent.ConcurrentHashMap<>());
     private final Set<String> connectedVoiceUsers = new HashSet<>();
     private final Map<String, List<IceCandidate>> pendingIceCandidates = new HashMap<>();
     private final Set<String> remoteDescriptionUsers = new HashSet<>();
-    private final Set<String> locallySilenced = new HashSet<>();
-    private final Map<String, Integer> userVolumes = new HashMap<>();
+    private final Set<String> locallySilenced = java.util.Collections.newSetFromMap(
+            new java.util.concurrent.ConcurrentHashMap<>());
+    private final Map<String, Integer> userVolumes = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String, Runnable> peerRecoveries = new HashMap<>();
     private final List<PendingVoiceSignal> pendingVoiceSignals = new ArrayList<>();
     private final Handler recoveryHandler = new Handler(Looper.getMainLooper());
@@ -92,18 +93,27 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     private final AudioManager.OnAudioFocusChangeListener audioFocusListener = focusChange -> { };
     private int previousAudioMode = AudioManager.MODE_NORMAL;
     private boolean previousSpeakerphoneOn;
-    private boolean joined;
-    private boolean joining;
-    private boolean muted;
-    private boolean deafened;
-    private VoiceActivityDetector localVoiceDetector;
-    private WeakReference<Activity> pendingActivity = new WeakReference<>(null);
+    private volatile boolean joined;
+    private volatile boolean joining;
+    private volatile boolean muted;
+    private volatile boolean deafened;
+    private volatile VoiceActivityDetector localVoiceDetector;
+    private volatile WeakReference<Activity> pendingActivity = new WeakReference<>(null);
+    private final Set<Integer> gameMicrophones = new HashSet<>();
+    private final Map<Integer, Object> pendingGameMicrophoneReleases = new HashMap<>();
+    private volatile boolean gameMicrophoneBusy;
+    private WeakReference<Activity> resumeAfterGameMicrophone = new WeakReference<>(null);
 
     static void join(Activity activity) {
         BattlyWorldsModeration.authorize(activity,"voice",()->joinAuthorized(activity));
     }
 
     private static void joinAuthorized(Activity activity) {
+        if (INSTANCE.gameMicrophoneBusy) {
+            android.widget.Toast.makeText(activity, R.string.battlyworlds_voice_game_microphone,
+                    android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         if (INSTANCE.joined || INSTANCE.joining) {
             BattlyWorldsRealtimeClient.ensureAuthenticated();
             return;
@@ -121,7 +131,7 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
             return;
         }
         BattlyWorldsRealtimeClient.ensureAuthenticated();
-        INSTANCE.continuePendingJoin();
+        runVoice(INSTANCE::continuePendingJoin);
     }
 
     private static void requestMicrophonePermission(Activity activity) {
@@ -130,24 +140,22 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
                     MICROPHONE_PERMISSION_REQUEST);
             return;
         }
-        androidx.appcompat.app.AlertDialog dialog = Tools.createStyledDialogBuilder(activity)
-                .setTitle(R.string.battlyworlds_microphone_title)
-                .setMessage(R.string.battlyworlds_microphone_explanation)
-                .setNegativeButton(R.string.battlyworlds_microphone_not_now, (d, which) -> {
-                    INSTANCE.cancelPendingJoin();
-                })
-                .setPositiveButton(R.string.battlyworlds_microphone_continue, (d, which) -> {
-                    BattlyWorldsPreferences.markMicrophoneExplanationShown(activity);
-                    ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO},
-                            MICROPHONE_PERMISSION_REQUEST);
-                })
-                .create();
-        Tools.styleDialog(dialog);
+        BattlyWorldsPanel dialog = new BattlyWorldsPanel(activity, R.string.battlyworlds_microphone_title,
+                R.drawable.ic_battly_mic, 474);
+        dialog.message(activity.getString(R.string.battlyworlds_microphone_explanation));
+        dialog.setOnCancelListener(d -> runVoice(INSTANCE::cancelPendingJoin));
+        dialog.footerAction(R.string.battlyworlds_microphone_not_now, 0, false, dialog::cancel);
+        dialog.confirm(R.string.battlyworlds_microphone_continue, () -> {
+            BattlyWorldsPreferences.markMicrophoneExplanationShown(activity);
+            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO},
+                    MICROPHONE_PERMISSION_REQUEST);
+        });
         dialog.show();
     }
 
     static void autoJoin(Activity activity) {
         if (activity == null || activity.isFinishing()
+                || INSTANCE.gameMicrophoneBusy
                 || !BattlyWorldsPreferences.shouldAutoJoinVoice(activity)) return;
         join(activity);
     }
@@ -156,16 +164,80 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
         if (granted) {
             INSTANCE.pendingActivity = new WeakReference<>(activity);
             BattlyWorldsRealtimeClient.ensureAuthenticated();
-            INSTANCE.continuePendingJoin();
+            runVoice(INSTANCE::continuePendingJoin);
         } else {
-            INSTANCE.cancelPendingJoin();
+            runVoice(INSTANCE::cancelPendingJoin);
             emitError(activity.getString(net.kdt.pojavlaunch.R.string.battlyworlds_voice_permission));
         }
     }
 
     static void leave() {
-        runVoice(INSTANCE::leaveInternal);
+        runVoice(() -> {
+            INSTANCE.resumeAfterGameMicrophone.clear();
+            INSTANCE.leaveInternal();
+        });
     }
+
+    static boolean acquireGameMicrophone(int handle) {
+        java.util.concurrent.Future<Boolean> acquisition = VOICE_EXECUTOR.submit(() -> {
+            synchronized (INSTANCE) {
+                INSTANCE.pendingGameMicrophoneReleases.remove(handle);
+                if (!INSTANCE.gameMicrophones.add(handle)) return true;
+                INSTANCE.gameMicrophoneBusy = true;
+                if (INSTANCE.gameMicrophones.size() == 1 && (INSTANCE.joined || INSTANCE.joining)) {
+                    Activity activity = INSTANCE.pendingActivity.get();
+                    if (activity == null) activity = BattlyWorldsManager.getAttachedActivity();
+                    INSTANCE.resumeAfterGameMicrophone = new WeakReference<>(activity);
+                    INSTANCE.leaveInternal();
+                    Log.i(TAG, "Voice paused: game mod owns microphone");
+                }
+                notifyChanged();
+                return true;
+            }
+        });
+        try { return acquisition.get(5, java.util.concurrent.TimeUnit.SECONDS); }
+        catch (Exception error) {
+            if (error instanceof InterruptedException) Thread.currentThread().interrupt();
+            // Cleanup is ordered after acquisition even if its caller timed out.
+            releaseGameMicrophone(handle);
+            Log.w(TAG, "Cannot hand microphone to game mod", error);
+            return false;
+        }
+    }
+
+    static void releaseGameMicrophone(int handle) {
+        runVoice(() -> INSTANCE.releaseGameMicrophoneInternal(handle));
+    }
+
+    private synchronized void releaseGameMicrophoneInternal(int handle) {
+        pendingGameMicrophoneReleases.remove(handle);
+        if (!gameMicrophones.remove(handle) || !gameMicrophones.isEmpty()) return;
+        gameMicrophoneBusy = false;
+        notifyChanged();
+        Activity activity = resumeAfterGameMicrophone.get();
+        resumeAfterGameMicrophone.clear();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        pendingActivity = new WeakReference<>(activity);
+        joining = true;
+        BattlyWorldsRealtimeClient.addListener(INSTANCE);
+        continuePendingJoin();
+    }
+
+    static void pauseGameMicrophone(int handle) {
+        runVoice(() -> {
+            if (!INSTANCE.gameMicrophones.contains(handle)) return;
+            Object token = new Object();
+            INSTANCE.pendingGameMicrophoneReleases.put(handle, token);
+            // JavaxMicrophone briefly starts/stops when opening and changing devices.
+            INSTANCE.recoveryHandler.postDelayed(() -> runVoice(() -> {
+                if (INSTANCE.pendingGameMicrophoneReleases.get(handle) == token) {
+                    INSTANCE.releaseGameMicrophoneInternal(handle);
+                }
+            }), 500);
+        });
+    }
+
+    static boolean isGameMicrophoneBusy() { return INSTANCE.gameMicrophoneBusy; }
 
     static void setMuted(boolean value) {
         INSTANCE.muted = value;
@@ -242,9 +314,7 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     static boolean isDeafened() { return INSTANCE.deafened; }
     static boolean isUserSilenced(String userId) { return INSTANCE.locallySilenced.contains(userId); }
     static boolean isUserSpeaking(String userId) {
-        synchronized (INSTANCE) {
-            return INSTANCE.speakingUsers.contains(userId);
-        }
+        return INSTANCE.speakingUsers.contains(userId);
     }
 
     static void addListener(Listener listener) {
@@ -255,6 +325,7 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     static void removeListener(Listener listener) { LISTENERS.remove(listener); }
 
     private synchronized boolean joinInternal(Activity activity) {
+        if (gameMicrophoneBusy) return false;
         if (joined) {
             joining = false;
             return true;
@@ -299,7 +370,7 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
             pendingActivity.clear();
             BattlyWorldsRealtimeClient.addListener(this);
             BattlyWorldsRealtimeClient.setVoiceState(muted, true);
-            onMembersChanged(BattlyWorldsRealtimeClient.getMembers());
+            updateMembers(BattlyWorldsRealtimeClient.getMembers());
             drainPendingVoiceSignals();
             BattlyWorldsVoiceSounds.prepare(appContext);
             BattlyWorldsVoiceSounds.playConnected(appContext);
@@ -376,11 +447,15 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     }
 
     @Override
-    public synchronized void onConnectionStateChanged(boolean authenticated, String error) {
+    public void onConnectionStateChanged(boolean authenticated, String error) {
+        runVoice(() -> updateConnectionState(authenticated, error));
+    }
+
+    private synchronized void updateConnectionState(boolean authenticated, String error) {
         if (authenticated) {
             if (joined) {
                 BattlyWorldsRealtimeClient.setVoiceState(muted, true);
-                onMembersChanged(BattlyWorldsRealtimeClient.getMembers());
+                updateMembers(BattlyWorldsRealtimeClient.getMembers());
             }
             continuePendingJoin();
             return;
@@ -406,7 +481,12 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     }
 
     @Override
-    public synchronized void onMembersChanged(List<BattlyWorldsRealtimeClient.Member> members) {
+    public void onMembersChanged(List<BattlyWorldsRealtimeClient.Member> members) {
+        List<BattlyWorldsRealtimeClient.Member> snapshot = new ArrayList<>(members);
+        runVoice(() -> updateMembers(snapshot));
+    }
+
+    private synchronized void updateMembers(List<BattlyWorldsRealtimeClient.Member> members) {
         if (!joined) return;
         String ownId = BattlyWorldsRealtimeClient.getCurrentUserId();
         String ownChannel = BattlyWorldsRealtimeClient.getCurrentVoiceChannel();
@@ -432,7 +512,11 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     }
 
     @Override
-    public synchronized void onVoiceState(String userId, boolean remoteMuted, boolean connected) {
+    public void onVoiceState(String userId, boolean remoteMuted, boolean connected) {
+        runVoice(() -> updateVoiceState(userId, connected));
+    }
+
+    private synchronized void updateVoiceState(String userId, boolean connected) {
         if (!joined || userId.equals(BattlyWorldsRealtimeClient.getCurrentUserId())) return;
         if (connected) {
             if (connectedVoiceUsers.add(userId)) {
@@ -445,7 +529,7 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
             }
             removePeer(userId);
         }
-        onMembersChanged(BattlyWorldsRealtimeClient.getMembers());
+        updateMembers(BattlyWorldsRealtimeClient.getMembers());
     }
 
     private void ensurePeerNegotiation(String userId) {
@@ -462,22 +546,20 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
     }
 
     @Override
-    public synchronized void onVoiceChannelChanged(String voiceChannel) {
+    public void onVoiceChannelChanged(String voiceChannel) {
+        runVoice(this::updateVoiceChannel);
+    }
+
+    private synchronized void updateVoiceChannel() {
         if (!joined) return;
         resetRemotePeers();
         BattlyWorldsRealtimeClient.setVoiceState(muted, true);
-        onMembersChanged(BattlyWorldsRealtimeClient.getMembers());
+        updateMembers(BattlyWorldsRealtimeClient.getMembers());
     }
 
     @Override
-    public synchronized void onVoiceSignal(String from, JSONObject signal) {
+    public void onVoiceSignal(String from, JSONObject signal) {
         if (from.isEmpty()) return;
-        if (!joined) {
-            if (joining && pendingVoiceSignals.size() < 64) {
-                pendingVoiceSignals.add(new PendingVoiceSignal(from, signal));
-            }
-            return;
-        }
         JSONObject signalCopy;
         try {
             signalCopy = new JSONObject(signal.toString());
@@ -487,6 +569,9 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
         runVoice(() -> {
             synchronized (BattlyWorldsVoiceManager.this) {
                 if (joined) handleVoiceSignal(from, signalCopy);
+                else if (joining && pendingVoiceSignals.size() < 64) {
+                    pendingVoiceSignals.add(new PendingVoiceSignal(from, signalCopy));
+                }
             }
         });
     }
@@ -654,13 +739,11 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
             Log.i(TAG, "ICE " + userId + ": " + state);
             if (state == PeerConnection.IceConnectionState.CONNECTED
                     || state == PeerConnection.IceConnectionState.COMPLETED) {
-                synchronized (BattlyWorldsVoiceManager.this) {
-                    cancelPeerRecovery(userId);
-                }
+                runVoice(() -> cancelPeerRecovery(userId));
             } else if (state == PeerConnection.IceConnectionState.DISCONNECTED) {
-                schedulePeerRecovery(userId, 3500L);
+                runVoice(() -> schedulePeerRecovery(userId, 3500L));
             } else if (state == PeerConnection.IceConnectionState.FAILED) {
-                schedulePeerRecovery(userId, 900L);
+                runVoice(() -> schedulePeerRecovery(userId, 900L));
                 Context context = appContext;
                 if (context != null) {
                     emitError(context.getString(
@@ -709,17 +792,14 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
         }
     }
 
-    private synchronized void loadPersistentState(Context context) {
+    private void loadPersistentState(Context context) {
         appContext = context.getApplicationContext();
         muted = BattlyWorldsPreferences.isVoiceMuted(appContext);
         deafened = BattlyWorldsPreferences.isVoiceDeafened(appContext);
     }
 
     private void onLocalAudioSamples(byte[] data) {
-        VoiceActivityDetector detector;
-        synchronized (this) {
-            detector = localVoiceDetector;
-        }
+        VoiceActivityDetector detector = localVoiceDetector;
         if (detector != null && !muted) detector.process(data);
     }
 
@@ -730,7 +810,7 @@ final class BattlyWorldsVoiceManager implements BattlyWorldsRealtimeClient.Liste
         }
     }
 
-    private synchronized void setSpeakingState(String userId, boolean speaking) {
+    private void setSpeakingState(String userId, boolean speaking) {
         if (userId == null || userId.isEmpty()) return;
         boolean changed = speaking ? speakingUsers.add(userId) : speakingUsers.remove(userId);
         if (!changed) return;

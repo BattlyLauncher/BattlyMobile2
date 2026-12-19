@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.4.0 - 2026-12-19
+
+- El inicio muestra tu skin en 3D. Puedes cambiar la pose, elegir otra skin en el Marketplace y buscar ajustes por nombre.
+- Battly Replay guarda los últimos segundos de partida desde el menú lateral. En Battly Studio puedes posar con un amigo y haceros una foto.
+- Battly Worlds permite compartir los mods y las texturas de una sala. Los invitados descargan los archivos de Modrinth o CurseForge sin modificar sus instancias.
+- Ahora puedes vincular Microsoft con Battly para jugar con tu cuenta de Minecraft y conservar tus amigos, tus salas y Battly+.
+- Workspace permite elegir dependencias, filtrar por versión y cargador e importar mods, mundos, texturas, shaders y datapacks.
+- Puedes cambiar de perfil de controles durante la partida. También se han corregido fallos de escritura, captura del ratón y movimiento de cámara con mando.
+- Horizon usa los controles de Battly. En Minecraft Java se han corregido problemas de renderizado con Sodium, LTW y MobileGlues.
+- Corregidos fallos al instalar Pixelmon, cargar Better MC y entrar en mundos de Horror OneBlock. Battly también detecta y repara archivos dañados de Forge.
+
 ## 2.2.8 - 2026-10-22
 
 - Corregidos el movimiento relativo del ratón físico, su captura al entrar en un mundo y la separación de eventos de ratón y mando.

@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">النمط</string>
+    <string name="control_style_all">تطبيق على الكل</string>
+    <string name="control_style_accent">لون التمييز</string>
+</resources>

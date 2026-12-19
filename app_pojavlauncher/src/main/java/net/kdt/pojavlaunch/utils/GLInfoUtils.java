@@ -14,7 +14,7 @@ import java.util.Locale;
 
 public class GLInfoUtils {
     public static String GLES_VERSION_PREFIX = "OpenGL ES ";
-    private static GLInfo info;
+    private static volatile GLInfo info;
 
     private static int getMajorGLVersion(String versionString) {
         if(versionString.startsWith(GLES_VERSION_PREFIX)) {
@@ -123,12 +123,15 @@ public class GLInfoUtils {
             return false;
         }
 
-        info = queryInfo(contextGLVersion);
-
-        EGL14.eglMakeCurrent(eglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
-        EGL14.eglDestroyContext(eglDisplay, context);
-        EGL14.eglTerminate(eglDisplay);
-        return true;
+        try {
+            info = queryInfo(contextGLVersion);
+            return true;
+        } finally {
+            EGL14.eglMakeCurrent(eglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
+            EGL14.eglDestroySurface(eglDisplay, surface);
+            EGL14.eglDestroyContext(eglDisplay, context);
+            EGL14.eglTerminate(eglDisplay);
+        }
     }
 
     /**

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Obligatoriskt</string>
+    <string name="workspace_dep_optional">Valfritt</string>
+    <string name="workspace_dep_missing">Ingen kompatibel version</string>
+    <string name="workspace_dep_warning">Vissa beroenden saknas. Modden kanske inte fungerar.</string>
+</resources>

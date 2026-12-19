@@ -118,10 +118,15 @@ public class DownloadUtils {
 
     public static void downloadFileMonitored(String urlInput, File outputFile, @Nullable byte[] buffer,
                                              Tools.DownloaderFeedback monitor) throws IOException {
+        downloadFileMonitored(urlInput, outputFile, buffer, monitor, false);
+    }
+
+    public static void downloadFileMonitored(String urlInput, File outputFile, @Nullable byte[] buffer,
+                                             Tools.DownloaderFeedback monitor, boolean refresh) throws IOException {
         IOException lastError = null;
         for (int attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt++) {
             try {
-                downloadFileMonitoredAttempt(urlInput, outputFile, buffer, monitor, true);
+                downloadFileMonitoredAttempt(urlInput, outputFile, buffer, monitor, true, refresh);
                 return;
             } catch (IOException exception) {
                 lastError = exception;
@@ -137,7 +142,7 @@ public class DownloadUtils {
     private static void downloadFileMonitoredAttempt(String urlInput, File outputFile,
                                                      @Nullable byte[] buffer,
                                                      Tools.DownloaderFeedback monitor,
-                                                     boolean allowReset) throws IOException {
+                                                     boolean allowReset, boolean refresh) throws IOException {
         URL url = new URL(urlInput);
         if (!isHttp(url)) {
             downloadFileMonitoredUrlConnection(url, outputFile, buffer, monitor, allowReset);
@@ -146,14 +151,19 @@ public class DownloadUtils {
         FileUtils.ensureParentDirectory(outputFile);
         long existing = outputFile.isFile() ? outputFile.length() : 0L;
         Request.Builder requestBuilder = requestBuilder(urlInput);
+        if (refresh) requestBuilder.header("Cache-Control", "no-cache");
         if (existing > 0) requestBuilder.header("Range", "bytes=" + existing + "-");
         try (Response response = HTTP_CLIENT.newCall(requestBuilder.build()).execute()) {
             int code = response.code();
-            if (code == 416 && allowReset) {
+            boolean badRange = code == HttpURLConnection.HTTP_PARTIAL
+                    && !response.header("Content-Range", "").startsWith("bytes " + existing + "-");
+            if ((code == 416 || badRange) && existing > 0 && allowReset) {
                 if (!outputFile.delete()) throw new IOException("Unable to reset partial download");
-                downloadFileMonitoredAttempt(urlInput, outputFile, buffer, monitor, false);
+                response.close();
+                downloadFileMonitoredAttempt(urlInput, outputFile, buffer, monitor, false, true);
                 return;
             }
+            if (badRange) throw new IOException("Unexpected Content-Range for " + outputFile.getName());
             ResponseBody body = requireSuccessfulBody(response, urlInput);
             boolean append = code == HttpURLConnection.HTTP_PARTIAL && existing > 0;
             long overall = append ? existing : 0L;
@@ -318,7 +328,8 @@ public class DownloadUtils {
             downloadFile(downloadFunction);
             fileOkay = verifyFile(outputFile, sha1);
         }
-        if(!fileOkay) throw new SHA1VerificationException("SHA1 verifcation failed after 5 download attempts");
+        if(!fileOkay) throw new SHA1VerificationException("SHA-1 verification failed for " + outputFile.getName()
+                + " after " + attempts + " download attempts");
         return result;
     }
 
@@ -449,16 +460,30 @@ public class DownloadUtils {
                 || "https".equalsIgnoreCase(url.getProtocol());
     }
 
+    /** Reports bytes read separately from the file offset, which may include a resumed part. */
+    public interface ByteProgress extends Tools.DownloaderFeedback {
+        void onBytes(long offset, long total, int received);
+
+        @Override default void updateProgress(int curr, int max) {
+            onBytes(curr, max, 0);
+        }
+    }
+
     private static void copyMonitored(InputStream input, OutputStream output, byte[] buffer,
                                       Tools.DownloaderFeedback monitor, long initial,
                                       long expectedLength) throws IOException {
         int count;
         long overall = initial;
         while ((count = input.read(buffer)) != -1) {
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Download interrupted");
             overall += count;
             output.write(buffer, 0, count);
-            monitor.updateProgress((int) Math.min(Integer.MAX_VALUE, overall),
-                    (int) Math.min(Integer.MAX_VALUE, expectedLength));
+            if (monitor instanceof ByteProgress) {
+                ((ByteProgress) monitor).onBytes(overall, expectedLength, count);
+            } else {
+                monitor.updateProgress((int) Math.min(Integer.MAX_VALUE, overall),
+                        (int) Math.min(Integer.MAX_VALUE, expectedLength));
+            }
         }
         if (expectedLength >= 0 && overall < expectedLength) {
             throw new EOFException("Download ended at " + overall + " of "

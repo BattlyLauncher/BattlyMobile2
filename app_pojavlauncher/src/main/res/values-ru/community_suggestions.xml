@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">Моды для старых версий Minecraft</string>
+    <string name="workspace_search_id_hint">Поиск по названию, ссылке на проект или ID</string>
+    <string name="game_guest_directory_error">Не удалось создать гостевую папку Battly Worlds.</string>
+    <string name="game_settings_handle">Кнопка настроек в игре</string>
+    <string name="game_settings_handle_show">Показать плавающую кнопку</string>
+    <string name="game_settings_handle_hide">Скрыть плавающую кнопку</string>
+    <string name="game_settings_handle_reset">Сбросить положение</string>
+    <string name="game_settings_handle_recover">Чтобы открыть настройки, проведите пальцем от правого края экрана к центру.</string>
+    <string name="mouse_menu_speed">Скорость мыши в меню</string>
+    <string name="mouse_menu_speed_summary">При значении 0 мышь работает как раньше. При других значениях в меню используется игровой курсор. Чувствительность камеры при этом не меняется.</string>
+    <string name="community_whats_new_intro">Изменения в Battly Worlds, поиске контента и управлении в игре.</string>
+    <string name="community_whats_new_worlds">Когда вы открываете приглашение из лаунчера, Minecraft использует отдельную гостевую папку. Выбранный экземпляр остаётся без изменений.</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">Ищите проекты по ID или вставьте ссылку с Modrinth или CurseForge.</string>
+    <string name="community_whats_new_controls_title">Клавиатура и мышь</string>
+    <string name="community_whats_new_controls">Вводимый текст виден над клавиатурой. Кнопку настроек можно переместить или скрыть, а скорость мыши в меню настроить отдельно.</string>
+    <string name="community_whats_new_ornithe">На экране версий можно установить загрузчик Ornithe для старых версий Minecraft.</string>
+    <string name="community_whats_new_java_title">Загрузка Java</string>
+    <string name="community_whats_new_java">Если GitHub недоступен, Battly может скачать Java со своих серверов.</string>
+    <string name="community_whats_new_start">Посмотреть, что нового</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">موتور بومی · تجربی</string>
+    <string name="horizon_compatibility">موتور آزمایشی Android. حالت‌های Fabric و Forge پشتیبانی نمی‌شوند. پشتیبانی از گیم پد ناقص است.</string>
+    <string name="horizon_unavailable">این ساخت یا دستگاه Android نمی تواند Horizon را اجرا کند.</string>
+</resources>

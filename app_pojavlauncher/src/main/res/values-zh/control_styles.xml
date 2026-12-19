@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">样式</string>
+    <string name="control_style_all">应用到全部</string>
+    <string name="control_style_accent">强调色</string>
+</resources>

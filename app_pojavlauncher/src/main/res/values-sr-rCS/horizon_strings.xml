@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Изворни мотор · Експериментално</string>
+    <string name="horizon_compatibility">Експериментални мотор Android. Fabric и Forge модови нису подржани. Подршка за гамепад је непотпуна.</string>
+    <string name="horizon_unavailable">Ова верзија или Android уређај не може да покреће Horizon.</string>
+</resources>

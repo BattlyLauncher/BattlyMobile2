@@ -1,0 +1,24 @@
+<resources>
+    <string name="download_version_ornithe" translatable="false">Ornithe</string>
+    <string name="download_version_ornithe_desc">Mods for older Minecraft versions</string>
+    <string name="workspace_search_id_hint">Search by name, project link or ID</string>
+    <string name="game_guest_directory_error">Could not create the Battly Worlds guest folder.</string>
+    <string name="game_settings_handle">In-game settings button</string>
+    <string name="game_settings_handle_show">Show floating button</string>
+    <string name="game_settings_handle_hide">Hide floating button</string>
+    <string name="game_settings_handle_reset">Reset position</string>
+    <string name="game_settings_handle_recover">Swipe in from the right edge to open settings.</string>
+    <string name="mouse_menu_speed">Mouse speed in menus</string>
+    <string name="mouse_menu_speed_summary">0 uses the existing mouse behavior. Other values use the game cursor in menus and do not change camera sensitivity.</string>
+    <string name="community_whats_new_title" translatable="false">@string/battly_whats_new_title</string>
+    <string name="community_whats_new_intro">Updates to Battly Worlds, content search and in-game controls.</string>
+    <string name="community_whats_new_worlds">When you open an invitation from the launcher, Minecraft uses a separate guest folder. Your selected instance stays as it is.</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">Find projects by ID or paste a Modrinth or CurseForge link.</string>
+    <string name="community_whats_new_controls_title">Keyboard and mouse</string>
+    <string name="community_whats_new_controls">See what you type above the keyboard, move or hide the settings button, and adjust mouse speed in menus separately.</string>
+    <string name="community_whats_new_ornithe">Install the Ornithe loader for older Minecraft releases from the versions screen.</string>
+    <string name="community_whats_new_java_title">Java downloads</string>
+    <string name="community_whats_new_java">Battly can download Java from its own servers when GitHub is unavailable.</string>
+    <string name="community_whats_new_start">Explore the update</string>
+</resources>

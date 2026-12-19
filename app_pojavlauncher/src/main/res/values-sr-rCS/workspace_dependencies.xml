@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Обавезно</string>
+    <string name="workspace_dep_optional">Опционо</string>
+    <string name="workspace_dep_missing">Нема компатибилне верзије</string>
+    <string name="workspace_dep_warning">Неке зависности недостају. Мод можда неће радити.</string>
+</resources>

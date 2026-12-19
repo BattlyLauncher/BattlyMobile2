@@ -1,0 +1,313 @@
+diff --git a/crates/horizon-client/src/android_main.rs b/crates/horizon-client/src/android_main.rs
+index 90df0ca..924ef48 100644
+--- a/crates/horizon-client/src/android_main.rs
++++ b/crates/horizon-client/src/android_main.rs
+@@ -6,6 +6,8 @@
+ mod game;
+ #[path = "android/game_launch.rs"]
+ mod game_launch;
++#[path = "android/battly_host.rs"]
++mod battly_host;
+ #[path = "android/launcher.rs"]
+ mod launcher;
+ // Share the desktop launcher's actual search, compatibility checks, downloads,
+@@ -87,20 +89,16 @@ mod backend {
+ 
+ use std::cell::RefCell;
+ pub(crate) fn keyboard_mouse_input() -> bool {
+-    horizon_client::android_runtime::active_input() == catalog::InputHost::KeyboardMouse
++    true
+ }
+ pub(crate) fn configure_input_mode(mode: catalog::InputHost) {
+     horizon_client::android_runtime::configure_input(mode);
+ }
+ pub(crate) fn touch_visible() -> bool {
+-    horizon_client::android_runtime::active_input() == catalog::InputHost::Touch
++    false
+ }
+ pub(crate) fn touch_input(touch: bool) {
+-    horizon_client::android_runtime::note_input(if touch {
+-        catalog::InputHost::Touch
+-    } else {
+-        catalog::InputHost::KeyboardMouse
+-    });
++    let _ = touch;
+ }
+ pub(crate) fn save_input_mode() {
+     APP.with(|app| {
+@@ -260,10 +258,11 @@ fn android_main(app: AndroidApp) {
+             log::error!("Cannot unpack engine data: {error}");
+         }
+     }
+-    let mut launcher = launcher::Launcher::new(home.clone());
+-    let result = android_event_loop()
+-        .map_err(|e| -> Box<dyn std::error::Error> { e.into() })
+-        .and_then(|events| events.run_app(&mut launcher).map_err(Into::into));
++    let result = battly_host::game(&home).and_then(|mut game| {
++        android_event_loop()
++            .map_err(|e| -> Box<dyn std::error::Error> { e.into() })
++            .and_then(|events| events.run_app(&mut game).map_err(Into::into))
++    });
+     if let Err(error) = result {
+         log::error!("Horizon: {error}");
+         diagnostics::record_error(&error.to_string());
+@@ -273,9 +272,13 @@ fn android_main(app: AndroidApp) {
+     // Winit permits one EventLoop per process. NativeActivity otherwise keeps
+     // this process cached after Quit, making the next launch fail. run_app's
+     // exiting callback has completed the world save before we get here.
+-    drop(launcher);
+     diagnostics::finish();
+     platform::finish();
+     APP.with(|slot| *slot.borrow_mut() = None);
+-    std::process::exit(0);
++    // This is the dedicated :horizon process. exit(3) runs global destructors
++    // while Android's HWUI threads can still be drawing the controls. They
++    // then abort on destroyed mutexes. The game and diagnostics are closed.
++    unsafe extern "C" { fn _exit(status: i32) -> !; }
++    // SAFETY: bionic's _exit terminates this process without running atexit.
++    unsafe { _exit(0) }
+ }
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index 6cd0e3e..c2c319e 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -2201,6 +2201,8 @@ struct Game<'a> {
+     /// The game mode; `creative` mirrors `mode == Creative`.
+     mode: horizon_client::command::args::GameMode,
+     keys: HashSet<KeyCode>,
++    // Keep a touch shorter than one simulation tick until movement samples it.
++    battly_taps: HashSet<KeyCode>,
+     // Physical input is separate from remapped and toggled movement keys.
+     physical_keys: HashSet<KeyCode>,
+     physical_buttons: HashSet<MouseButton>,
+@@ -6894,7 +6896,7 @@ impl Game<'_> {
+         let stick = self.pad_move();
+         if self.riding.is_some() && self.player.is_some() {
+             let playing = self.screen == Screen::Playing && !self.dialog_open();
+-            let held = |k| playing && self.keys.contains(&k);
++            let held = |k| playing && (self.keys.contains(&k) || self.battly_taps.contains(&k));
+             let keys = Keys {
+                 forward: held(KeyCode::KeyW),
+                 backward: held(KeyCode::KeyS),
+@@ -6931,7 +6933,7 @@ impl Game<'_> {
+             return Ok(());
+         }
+         let playing = self.screen == Screen::Playing && self.sleeping.is_none() && !dialog;
+-        let held = |k| playing && self.keys.contains(&k);
++        let held = |k| playing && (self.keys.contains(&k) || self.battly_taps.contains(&k));
+         let keys = Keys {
+             forward: held(KeyCode::KeyW),
+             backward: held(KeyCode::KeyS),
+@@ -6943,6 +6945,7 @@ impl Game<'_> {
+             analog: None,
+         }
+         .with_stick(stick.filter(|_| playing));
++        self.battly_taps.clear();
+         self.rope_rot_old = (self.yaw, self.pitch);
+         if !riding {
+             self.previous_position = player.position;
+@@ -16156,7 +16159,7 @@ impl Game<'_> {
+                 horizon_client::android_gamepad::InputMode::Touch
+                     | horizon_client::android_gamepad::InputMode::Controller
+             )
+-            && matches!(&event, WindowEvent::KeyboardInput { event, .. }
++            && matches!(&event, WindowEvent::KeyboardInput { event, is_synthetic: false, .. }
+                 if event.state == ElementState::Pressed
+                     && !matches!(event.logical_key, winit::keyboard::Key::Named(winit::keyboard::NamedKey::Escape | winit::keyboard::NamedKey::BrowserBack)))
+         {
+@@ -18037,6 +18040,7 @@ impl<'a> Game<'a> {
+                 horizon_client::command::args::GameMode::Survival
+             },
+             keys: HashSet::new(),
++            battly_taps: HashSet::new(),
+             physical_keys: HashSet::new(),
+             physical_buttons: HashSet::new(),
+             right_click_emulation: Default::default(),
+@@ -20122,6 +20126,14 @@ impl Loading {
+         }
+     }
+     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
++        #[cfg(target_os = "android")]
++        if let Some(id) = self.window.as_ref().map(|w| w.id()) {
++            for input in crate::battly_host::drain() {
++                if let Some(event) = input.window_event() {
++                    self.window_event(event_loop, id, event);
++                }
++            }
++        }
+         #[cfg(target_os = "android")]
+         self.menu_android_keyboard();
+         #[cfg(target_os = "android")]
+diff --git a/crates/horizon-client/src/game/android_input.rs b/crates/horizon-client/src/game/android_input.rs
+index 6e2dab6..c97fb2d 100644
+--- a/crates/horizon-client/src/game/android_input.rs
++++ b/crates/horizon-client/src/game/android_input.rs
+@@ -6,6 +6,7 @@ use horizon_client::{
+     touch_ui::{Action, Gesture},
+ };
+ use winit::event::{Touch, TouchPhase};
++include!("../android/battly_input.rs");
+ 
+ impl Game<'_> {
+     pub(crate) fn android_apply_display_scale(&mut self) {
+diff --git a/crates/horizon-client/src/game/control.rs b/crates/horizon-client/src/game/control.rs
+index e2cd6aa..ca6787c 100644
+--- a/crates/horizon-client/src/game/control.rs
++++ b/crates/horizon-client/src/game/control.rs
+@@ -114,6 +114,8 @@ impl Game<'_> {
+         }
+     }
+     pub(super) fn poll_control(&mut self, event_loop: &dyn EventLoopCtl) {
++        #[cfg(target_os = "android")]
++        self.battly_poll(event_loop);
+         if let Some((deadline, reply)) = self.pending_bench.take() {
+             if Instant::now() >= deadline {
+                 let _ = reply.send(self.frame_stats.summary().to_string());
+diff --git a/crates/horizon-client/src/game/options.rs b/crates/horizon-client/src/game/options.rs
+index 0ddd82a..dc6bcb1 100644
+--- a/crates/horizon-client/src/game/options.rs
++++ b/crates/horizon-client/src/game/options.rs
+@@ -307,9 +307,7 @@ impl Game<'_> {
+             match e {
+                 #[cfg(target_os = "android")]
+                 Event::TouchControls => {
+-                    self.android_release_touch_keys(true);
+-                    self.pad.touch.open_editor();
+-                    self.dragging = false;
++                    crate::battly_host::open_controls();
+                 }
+                 Event::ButtonClick => self.audio.play_button_click(),
+                 Event::Changed => {
+diff --git a/crates/horizon-client/src/game/remote.rs b/crates/horizon-client/src/game/remote.rs
+index 8554dc2..09b4215 100644
+--- a/crates/horizon-client/src/game/remote.rs
++++ b/crates/horizon-client/src/game/remote.rs
+@@ -5558,7 +5558,7 @@ impl Game<'_> {
+             .as_ref()
+             .is_some_and(|r| r.level_load.is_active());
+         let playing = self.screen == Screen::Playing && !loading && !self.dialog_open();
+-        let held = |k| playing && self.keys.contains(&k);
++        let held = |k| playing && (self.keys.contains(&k) || self.battly_taps.contains(&k));
+         let mut keys = Keys {
+             forward: held(KeyCode::KeyW),
+             backward: held(KeyCode::KeyS),
+@@ -5570,6 +5570,7 @@ impl Game<'_> {
+             analog: None,
+         }
+         .with_stick(stick.filter(|_| playing));
++        self.battly_taps.clear();
+         // On a server (not this game's own server thread), the stick moves as the keys it sets do
+         // (`KeyboardInput.tick`: 8 directions, full speed). The server only hears those keys
+         // (`ServerboundPlayerInputPacket`), and an anticheat that predicts from them pulls back
+diff --git a/crates/horizon-client/src/game/startup_menu.rs b/crates/horizon-client/src/game/startup_menu.rs
+index d7773ec..e8d7a84 100644
+--- a/crates/horizon-client/src/game/startup_menu.rs
++++ b/crates/horizon-client/src/game/startup_menu.rs
+@@ -551,9 +551,7 @@ impl Loading {
+             match event {
+                 #[cfg(target_os = "android")]
+                 Event::TouchControls => {
+-                    let size = self.menu_size();
+-                    self.menu.controls.viewport(size[0], size[1]);
+-                    self.menu.controls.open_editor();
++                    crate::battly_host::open_controls();
+                 }
+                 Event::Changed => {
+                     self.save_menu_settings();
+@@ -1694,8 +1692,10 @@ impl Loading {
+         );
+         #[cfg(target_os = "android")]
+         {
+-            self.menu.touch.draw(batch, &gui.atlas, true);
+-            if self.menu.touch.virtual_mouse {
++            if crate::touch_visible() {
++                self.menu.touch.draw(batch, &gui.atlas, true);
++            }
++            if crate::touch_visible() && self.menu.touch.virtual_mouse {
+                 horizon_client::touch_ui::draw_pointer(batch, &gui.atlas, self.menu.cursor);
+             }
+         }
+diff --git a/crates/horizon-client/src/official_install.rs b/crates/horizon-client/src/official_install.rs
+index 69ff64c..e66c007 100644
+--- a/crates/horizon-client/src/official_install.rs
++++ b/crates/horizon-client/src/official_install.rs
+@@ -479,10 +479,7 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
+         crate::resource_install::extract(&home.join("engine-data.zip"), &stage)?;
+         report(InstallStage::WorldData, 0, 0);
+         crate::android_resources::rebuild(&stage)?;
+-        report(InstallStage::Controls, 0, 0);
+-        crate::android_resources::controls_with_progress(&stage, |done, total| {
+-            report(InstallStage::Controls, done, total)
+-        })?;
++        // Battly supplies the complete Android control overlay.
+         report(InstallStage::Finalize, 0, 0);
+         fs::write(stage.join("android-downloads-v2.json"), b"{\"schema\":2}")?;
+         // Android can evict cache files under storage pressure. The verified
+diff --git a/third_party/winit/src/platform_impl/android/mod.rs b/third_party/winit/src/platform_impl/android/mod.rs
+index e675bed..dd0287c 100644
+--- a/third_party/winit/src/platform_impl/android/mod.rs
++++ b/third_party/winit/src/platform_impl/android/mod.rs
+@@ -215,6 +215,33 @@ impl RedrawRequester {
+ #[derive(Debug, Clone, Eq, PartialEq, Hash)]
+ pub struct KeyEventExtra {}
+ 
++impl event::KeyEvent {
++    /// Battly buttons are physical bindings, not a second IME commit.
++    pub fn battly_button(code: crate::keyboard::KeyCode, down: bool, label: Option<char>) -> Self {
++        use crate::keyboard::{Key, KeyCode::*, KeyLocation, NamedKey, NativeKey, PhysicalKey};
++        let logical_key = match code {
++            Escape => Key::Named(NamedKey::Escape),
++            Enter | NumpadEnter => Key::Named(NamedKey::Enter),
++            Space => Key::Named(NamedKey::Space),
++            Tab => Key::Named(NamedKey::Tab),
++            Backspace => Key::Named(NamedKey::Backspace),
++            _ => match label {
++                Some(c) => Key::Character(c.to_string().into()),
++                None => Key::Unidentified(NativeKey::Unidentified),
++            },
++        };
++        Self {
++            state: if down { event::ElementState::Pressed } else { event::ElementState::Released },
++            physical_key: PhysicalKey::Code(code),
++            logical_key,
++            location: KeyLocation::Standard,
++            repeat: false,
++            text: label.filter(|_| down).map(|c| c.to_string().into()),
++            platform_specific: KeyEventExtra {},
++        }
++    }
++}
++
+ pub struct EventLoop<T: 'static> {
+     pub(crate) android_app: AndroidApp,
+     window_target: event_loop::ActiveEventLoop,
+@@ -465,6 +492,14 @@ impl<T: 'static> EventLoop<T> {
+         match event {
+             InputEvent::MotionEvent(motion_event) => {
+                 let source = motion_event.source();
++                // Battly owns touchscreen/stylus events in its Android control overlay.
++                let bits = u32::from(source);
++                if bits & 0x1002 == 0x1002 || bits & 0x4002 == 0x4002 {
++                    return InputStatus::Unhandled;
++                }
++                if bits & 0x01000010 == 0x01000010 || bits & 0x401 == 0x401 {
++                    return InputStatus::Unhandled;
++                }
+                 if matches!(
+                     source,
+                     Source::Mouse | Source::MouseRelative | Source::Touchpad
+@@ -638,6 +673,14 @@ impl<T: 'static> EventLoop<T> {
+                 // Keep controller buttons separate from keyboard bindings and IME.
+                 // A hardware phone D-pad remains a keyboard, not a gamepad.
+                 let source = u32::from(key.source());
++                let code = u32::from(key.key_code());
++                if matches!(code, 4 | 125) && source & 0x2002 == 0x2002 {
++                    return InputStatus::Handled;
++                }
++                if code == 4 { return InputStatus::Unhandled; }
++                if source & 0x401 == 0x401 || source & 0x01000010 == 0x01000010 {
++                    return InputStatus::Unhandled;
++                }
+                 if source & 0x401 == 0x401
+                     || source & 0x01000010 == 0x01000010
+                     || GAMEPAD_DEVICES.lock().unwrap().contains(&key.device_id())

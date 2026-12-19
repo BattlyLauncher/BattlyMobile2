@@ -388,7 +388,7 @@
     <string name="crash_no_findings">هیچ الگوی خرابی شناخته شده ای در آخرین گزارش ها یافت نشد.</string>
     <string name="crash_recovery_applied">عملیات بازیابی تکمیل شد</string>
     <string name="crash_recovery_manual">این موضوع نیاز به تغییر دستی دارد. گزارش را برای جزئیات باز کنید.</string>
-    <string name="credits_version">نسخه 2.2.9</string>
+    <string name="credits_version">نسخه 2.4.0</string>
     <string name="ctrl_like_btn">مانند</string>
     <string name="ctrl_liked_added">به کنترل‌های پسندیده اضافه شد.</string>
     <string name="ctrl_liked_btn">پسندید</string>
@@ -449,8 +449,8 @@
     <string name="java_runtime_download_progress">دانلود Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">نصب Java 8</string>
     <string name="java_runtime_download_waiting">آماده سازی دانلود Java 8...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">موبایل 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">موبایل 2.4.0</string>
     <string name="launcher_status_battly">حساب Battly</string>
     <string name="launcher_status_battly_plus">حساب Battly+</string>
     <string name="library_analyze_mods">تحلیل کنید</string>
@@ -599,12 +599,18 @@
     <string name="battly_plus_app_icon_title">آیکون برنامه</string>
     <string name="battly_plus_app_icon_desc">Battly+ به شما امکان می دهد نماد نشان داده شده در لانچر Android را انتخاب کنید. تغییر بلافاصله اعمال می شود.</string>
     <string name="battly_plus_app_icon_default">کلاسیک Battly</string>
-    <string name="battly_plus_app_icon_custom_1">نماد Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">نماد Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">نماد Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">نماد Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">نماد Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">نماد Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">مرجان</string>
+    <string name="battly_plus_app_icon_custom_2">نعناع</string>
+    <string name="battly_plus_app_icon_custom_3">انبه</string>
+    <string name="battly_plus_app_icon_custom_4">زنبق</string>
+    <string name="battly_plus_app_icon_custom_5">مروارید</string>
+    <string name="battly_plus_app_icon_custom_6">کبالت</string>
+    <string name="battly_plus_app_icon_custom_7">کریپر</string>
+    <string name="battly_plus_app_icon_custom_8">الماس</string>
+    <string name="battly_plus_app_icon_custom_9">ماگما</string>
+    <string name="battly_plus_app_icon_custom_10">آمتیست</string>
+    <string name="battly_plus_app_icon_custom_11">ساکورا</string>
+    <string name="battly_language_restart">برای اعمال تغییر زبان، Battly را دوباره راه‌اندازی کنید.</string>
     <string name="battly_plus_app_icon_selected">انتخاب شده</string>
     <string name="battly_plus_app_icon_choose">استفاده از آیکون</string>
     <string name="battly_plus_app_icon_applied">نماد Battly به روز شد.</string>
@@ -693,7 +699,7 @@
     <string name="battlyworlds_friend_request_message">درخواست دوستی به %1$s ارسال شود؟</string>
     <string name="battlyworlds_friend_request_sent">درخواست دوستی به %1$s ارسال شد.</string>
     <string name="battlyworlds_friend_request_title">ارسال درخواست دوستی</string>
-    <string name="battlyworlds_guest_connected_simple">Multiplayer را باز کنید و به لابی BattlyWorlds بپیوندید.</string>
+    <string name="battlyworlds_guest_connected_simple">Multiplayer را باز کنید و به BattlyWorlds بپیوندید.</string>
     <string name="battlyworlds_guest_hint_simple">اگر سرور ظاهر نشد، چند ثانیه صبر کنید و Multiplayer را رفرش کنید.</string>
     <string name="battlyworlds_guest_url">آدرس پشتیبان: %1$s</string>
     <string name="battlyworlds_host">میزبان</string>
@@ -718,7 +724,7 @@
     <string name="battlyworlds_join">بپیوندید</string>
     <string name="battlyworlds_join_hint">کد دعوت</string>
     <string name="battlyworlds_join_status_preparing">در حال آماده سازی اتصال خصوصی LAN...</string>
-    <string name="battlyworlds_join_status_ready">متصل شد. در Multiplayer به سرور BattlyWorlds Lobby LAN بپیوندید.</string>
+    <string name="battlyworlds_join_status_ready">متصل شد. در Multiplayer به سرور BattlyWorlds LAN بپیوندید.</string>
     <string name="battlyworlds_join_status_title">پیوستن به BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">دعوت کنید</string>
     <string name="battlyworlds_lan_prompt_message">از BattlyWorlds برای دعوت دوستان بدون اشتراک گذاری شبکه خود استفاده کنید.</string>
@@ -728,8 +734,8 @@
     <string name="battlyworlds_logs_live">لاگ های زنده</string>
     <string name="battlyworlds_logs_saved">ذخیره شده به عنوان %1$s.</string>
     <string name="battlyworlds_logs_search_hint">جستجوی سیاهههای مربوط</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">فراداده Terracotta در دسترس نیست</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">فراداده LAN در دسترس نیست</string>
     <string name="battlyworlds_mode_guest">مهمان</string>
     <string name="battlyworlds_mode_host">میزبان</string>
     <string name="battlyworlds_nothing_to_copy">هنوز کد دعوت یا آدرسی برای کپی وجود ندارد.</string>
@@ -748,7 +754,7 @@
     <string name="battlyworlds_short_code_failed">کد دعوت کوتاه ایجاد نشد.</string>
     <string name="battlyworlds_state_exception">نوع خطای BattlyWorlds %1$d</string>
     <string name="battlyworlds_state_guest_connecting">در حال اتصال برای دعوت…</string>
-    <string name="battlyworlds_state_guest_ok">متصل شد. از چند نفره استفاده کنید و به لابی Terracotta بپیوندید. پشتیبان گیری: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">متصل شد. از چند نفره استفاده کنید و به BattlyWorlds بپیوندید. پشتیبان گیری: %1$s</string>
     <string name="battlyworlds_state_guest_starting">شروع مجازی LAN…</string>
     <string name="battlyworlds_state_host_ok">آماده است. کد دعوت: %1$s</string>
     <string name="battlyworlds_state_host_scanning">به دنبال دنیای LAN. دنیای خود را به LAN در Minecraft باز کنید.</string>
@@ -761,7 +767,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds تا زمانی که Google به VPNService دسترسی ندهد غیرفعال می‌ماند. کد همچنان گنجانده شده است، اما این ویژگی در حال حاضر نمی تواند شروع شود.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds به طور موقت غیرفعال است.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds به طور موقت غیرفعال شد</string>
-    <string name="battlyworlds_tip">ابتدا میزبانی کنید، سپس جهان را به روی LAN باز کنید. مهمانان باید به سرور لابی Terracotta در Multiplayer بپیوندند.</string>
+    <string name="battlyworlds_tip">ابتدا میزبانی کنید، سپس جهان را به روی LAN باز کنید. مهمانان باید به سرور BattlyWorlds در Multiplayer بپیوندند.</string>
     <string name="battlyworlds_tip_simple">میزبان یک اتاق یا با یک کد ملحق شوید. Battly LAN مجازی را در پس‌زمینه مدیریت می‌کند.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds برای ایجاد LAN مجازی به مجوز VPN نیاز دارد.</string>
     <string name="content_download_downloading">دانلود %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -927,7 +933,7 @@
     <string name="installer_internal_fallback">نصب‌کننده پشتیبانی‌نشده، رابط کاربری قدیمی Java را باز می‌کند</string>
     <string name="installer_internal_running">در حال تجزیه و تحلیل نصب کننده…</string>
     <string name="installer_internal_success">%1$s مستقیماً در Battly نصب شده است</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         لانچر مبتنی بر PojavLauncher و Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;اعتبارها&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1207,11 +1213,11 @@
 
     <string name="battlyworlds_auto_lan_summary">پیشنهاد میزبانی با Battly Worlds پس از باز کردن یک جهان به LAN</string>
     <string name="battlyworlds_auto_lan_title">جهان های LAN را به طور خودکار شناسایی کنید</string>
-    <string name="battlyworlds_close_on_exit_summary">Terracotta را قطع کنید و با بسته شدن بازی اتاق فعال را منقضی کنید</string>
+    <string name="battlyworlds_close_on_exit_summary">Battly Worlds را قطع کنید و با بسته شدن بازی اتاق فعال را منقضی کنید</string>
     <string name="battlyworlds_close_on_exit_title">هنگام خروج از Minecraft اتاق را ببندید</string>
     <string name="battlyworlds_connection_alerts_summary">هنگامی که اتصال مجازی LAN تغییر می کند، اعلان ها را نشان دهید</string>
     <string name="battlyworlds_connection_alerts_title">هشدارهای اتصال</string>
-    <string name="battlyworlds_connection_status_summary">گره: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">گره: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">وضعیت اتصال</string>
     <string name="battlyworlds_connection_test_failed">نمی توان به %1$s\n%2$s رسید</string>
     <string name="battlyworlds_connection_test_ok">گره: %1$s\nتأخیر: %2$d ms\n%3$s</string>
@@ -1221,7 +1227,7 @@
     <string name="battlyworlds_default_visibility_summary">انتخاب کنید اتاق‌های جدید خصوصی یا عمومی شروع شوند</string>
     <string name="battlyworlds_default_visibility_title">اتاق پیش فرض</string>
     <string name="battlyworlds_diagnostics_empty">هیچ گزارش Battly Worlds هنوز در دسترس نیست.</string>
-    <string name="battlyworlds_diagnostics_summary">گزارش های Terracotta را باز کنید، جستجو کنید و به اشتراک بگذارید</string>
+    <string name="battlyworlds_diagnostics_summary">گزارش های Battly Worlds را باز کنید، جستجو کنید و به اشتراک بگذارید</string>
     <string name="battlyworlds_diagnostics_title">تشخیص جهانی Battly</string>
     <string name="battlyworlds_duration_hours">ساعت %1$d</string>
     <string name="battlyworlds_duration_summary">ساعت %1$d انتخاب شده · محدودیت حساب: ساعت %2$d</string>
@@ -1286,7 +1292,7 @@
     <string name="customctrl_voice_microphone_off">میکروفون خاموش</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO OFF</string>
-    <string name="battlyworlds_member_joined">به اتاق Battly Worlds پیوست</string>
+    <string name="battlyworlds_member_joined">به اتاق پیوست</string>
     <string name="battlyworlds_voice_title">چت صوتی</string>
     <string name="battlyworlds_voice_description">در این اتاق Battly Worlds با مردم صحبت کنید. صدا مستقیماً بین شرکت کنندگان ارسال می شود.</string>
     <string name="battlyworlds_voice_join">به صدا بپیوندید</string>
@@ -1364,7 +1370,7 @@
     <string name="world_install_button">جهان را نصب کنید</string>
     <string name="world_install_success">%1$s در این نمونه نصب شده است</string>
 
-    <string name="battly_whats_new_transition_desc">نمونه های شما در جای خود باقی می مانند. قبل از استفاده از افزونه های خارجی قابل اعتماد در تنظیمات مجوز دهید.</string>
+    <string name="battly_whats_new_transition_desc">نمونه ها و تنظیمات شما در جای خود باقی می مانند.</string>
     <string name="download_action_import_mods_title">وارد کردن مدهای خارجی</string>
     <string name="download_action_import_mods_subtitle">یک یا چند فایل jar. را انتخاب کنید و آنها را به نمونه انتخاب شده اضافه کنید.</string>
     <string name="library_installed_show_more">نمایش %1$d بیشتر</string>
@@ -1374,20 +1380,20 @@
     <string name="library_import_mods_success">مودهای %1$d را به %2$s وارد کرد.</string>
     <string name="library_import_mods_partial">مودهای %1$d وارد شده به %2$s · فایل‌های %3$d وارد نشد.</string>
     <string name="library_import_mods_error">حالت‌های انتخابی وارد نشدند.</string>
-    <string name="battly_whats_new_action_start">کاوش 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">پاسخ‌های ورود به سیستم باید با یک درخواست معلق مطابقت داشته باشند، پس از مدت کوتاهی منقضی شوند و فقط یک بار قابل پذیرش هستند.</string>
-    <string name="battly_whats_new_compatibility_title">ورود امن تر Discord</string>
-    <string name="battly_whats_new_controllers_desc">اشتراک گذاری یک پوشه دیگر اجازه دسترسی به پوشه های دیگر را خارج از مجوزی که شما داده اید را نمی دهد.</string>
-    <string name="battly_whats_new_controllers_title">به اشتراک گذاری فایل محافظت شده</string>
-    <string name="battly_whats_new_desc">نصب ایمن‌تر modpack، اشتراک‌گذاری فایل و مجوز افزونه خارجی.</string>
-    <string name="battly_whats_new_instances_desc">محتویات بایگانی و فایل‌های دانلود شده بدون تغییر نمونه‌های دیگر، در داخل نمونه اختصاص داده شده خود باقی می‌مانند.</string>
-    <string name="battly_whats_new_instances_title">نصب modpack محافظت شده</string>
-    <string name="battly_whats_new_recovery_desc">تجزیه و تحلیل استفاده با شروع Battly فعال می شود، به جز در حالت آفلاین. یادداشت‌های انتشار و پیام‌های افزونه ترجمه شده‌اند.</string>
-    <string name="battly_whats_new_recovery_title">آمار و ترجمه</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 آماده است</string>
-    <string name="battly_whats_new_worlds_desc">افزونه های خارجی قبل از استفاده نیاز به مجوز دارند. افزونه های نصب شده قبلی باید یک بار دیگر مجوز بگیرند.</string>
-    <string name="battly_whats_new_worlds_title">مجوزهای افزونه شما</string>
+    <string name="battly_whats_new_action_start">به روز رسانی را کاوش کنید</string>
+    <string name="battly_whats_new_workspace_desc">بر اساس نسخه و بارگذار مود فیلتر کن یا مود، دنیا، شیدر، بافت و بستهٔ داده وارد کن. با Battly+ می‌توانی نصب‌ها را در صف بگذاری.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">چیدمان دکمه‌ها را در فروشگاه ببین و وسط بازی پروفایل PvP را عوض کن. عملکرد صفحه‌کلید، ماوس، دسته و کنترل لمسی Horizon را بهبود دادیم.</string>
+    <string name="battly_whats_new_controllers_title">کنترل مناسب هر بازی</string>
+    <string name="battly_whats_new_desc">صفحهٔ اصلی و منوها تازه شده‌اند. از فروشگاه یک اسکین انتخاب کن، ژست سه‌بعدی آن را تغییر بده و تنظیمات را با نام پیدا کن.</string>
+    <string name="battly_whats_new_replay_desc">از منوی کناری چند ثانیهٔ آخر بازی را به شکل کلیپ ذخیره کن. در Studio با یکی از دوستانت ژست بگیر و عکس دونفره بگیر.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">در Studio با یکی از دوستانت ژست بگیر و عکس دونفره بگیر.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 آماده است</string>
+    <string name="battly_whats_new_worlds_desc">مودها و بافت‌های دنیایت را بدون تغییر نسخه‌های بازی دوستانت به اشتراک بگذار. با Microsoft بازی می‌کنی؟ حساب Battly را وصل کن.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">پوسته و شنل Battly</string>
     <string name="battly_appearance_subtitle">ظاهر کامل Minecraft خود را از موبایل پیش نمایش و مدیریت کنید.</string>
     <string name="battly_capes_title">شنل های Battly</string>
@@ -1413,8 +1419,8 @@
     <string name="native_plugins_bundled_category">وابستگی های Android در Battly گنجانده شده است</string>
     <string name="native_plugins_bundled_ready">نسخه %1$s · آماده</string>
 
-    <string name="battly_whats_new_native_title">وابستگی های بومی همچنان در دسترس هستند</string>
-    <string name="battly_whats_new_native_desc">کتابخانه های داخلی به طور خودکار کار می کنند. مجوزهای افزونه های خارجی به هویت امضای APK مرتبط می شوند.</string>
+    <string name="battly_whats_new_native_title">سازگاری با مودپک‌های بیشتر</string>
+    <string name="battly_whats_new_native_desc">خطاهای نصب Pixelmon، بارگذاری Better MC و ورود به دنیاهای Horror OneBlock را برطرف کردیم.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">فعالیت روزانه · موبایل</string>

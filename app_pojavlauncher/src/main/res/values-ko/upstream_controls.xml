@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">조이스틱 가장자리에서 질주</string>
+    <string name="joystick_sprint_threshold">스프린트 임계값: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">스프린트 임계값</string>
+</resources>

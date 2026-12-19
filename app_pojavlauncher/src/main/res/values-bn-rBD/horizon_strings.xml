@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">নেটিভ ইঞ্জিন · পরীক্ষামূলক</string>
+    <string name="horizon_compatibility">পরীক্ষামূলক Android ইঞ্জিন। Fabric এবং Forge মোড সমর্থিত নয়। গেমপ্যাড সমর্থন অসম্পূর্ণ।</string>
+    <string name="horizon_unavailable">এই বিল্ড বা Android ডিভাইস Horizon চালাতে পারে না।</string>
+</resources>

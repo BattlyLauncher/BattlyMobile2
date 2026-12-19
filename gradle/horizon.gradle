@@ -1,0 +1,140 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+// Native engine code is bundled at build time, never downloaded for execution on a phone.
+def horizonAbis = project.findProperty('battlyDebugAbi')
+        ? [project.property('battlyDebugAbi').toString().trim()].findAll { it in ['arm64-v8a', 'x86_64'] }
+        : ['arm64-v8a', 'x86_64']
+def horizonEnabled = !horizonAbis.isEmpty() &&
+        providers.gradleProperty('horizonEnabled').map { it.toBoolean() }.orElse(true).get()
+def horizonRoot = layout.buildDirectory.dir("generated/horizon/${horizonAbis.join('-')}").get().asFile
+def horizonLock = rootProject.file('gradle/horizon-engine.json')
+def horizonNative = providers.gradleProperty('horizonNativeDir').orElse('build/horizon-native/jniLibs').get()
+def horizonMirror = providers.gradleProperty('horizonAndroidMirror').getOrElse('').trim()
+
+android.defaultConfig.buildConfigField 'boolean', 'HORIZON_ENABLED', horizonEnabled.toString()
+if (horizonEnabled) {
+    android.sourceSets.main.jniLibs.srcDir new File(horizonRoot, 'jniLibs')
+    android.sourceSets.main.assets.srcDir new File(horizonRoot, 'assets')
+    def prepareHorizon = tasks.register('prepareHorizonEngine') {
+        inputs.file horizonLock
+        inputs.files rootProject.fileTree('native/horizon'), rootProject.file('tools/horizon/build_native.py')
+        inputs.property 'abis', horizonAbis.join(',')
+        inputs.property 'nativeDirectory', horizonNative
+        inputs.property 'mirror', horizonMirror
+        if (providers.gradleProperty('horizonNativeDir').isPresent()) {
+            inputs.files rootProject.fileTree(horizonNative) { include '**/*.so', '**/build.json' }
+        }
+        outputs.dir horizonRoot
+        doLast {
+            def lock = new JsonSlurper().parse(horizonLock)
+            def bridgeDigest = MessageDigest.getInstance('SHA-256')
+            bridgeDigest.update(lock.source_revision.toString().getBytes('UTF-8'))
+            ['battly-host.patch', 'battly_host.rs', 'battly_input.rs'].each {
+                bridgeDigest.update(rootProject.file("native/horizon/${it}").bytes)
+            }
+            def expectedBridge = bridgeDigest.digest().encodeHex().toString()
+            if (!providers.gradleProperty('horizonNativeDir').isPresent()) {
+                def command = ['python', rootProject.file('tools/horizon/build_native.py').absolutePath,
+                               '--ndk', new File(android.sdkDirectory, "ndk/${android.ndkVersion}").absolutePath]
+                horizonAbis.each { command.addAll(['--abi', it]) }
+                exec { commandLine command }
+            }
+            def cache = rootProject.file('build/horizon-downloads')
+            cache.mkdirs()
+            horizonAbis.each { abi ->
+                String expected = lock.sha256[abi]
+                if (expected == null) throw new GradleException("Unsupported Horizon ABI: ${abi}")
+                File archive = new File(cache, "Horizon-Android-${lock.version}-${abi}.apk")
+                def hash = { File f ->
+                    def digest = MessageDigest.getInstance('SHA-256')
+                    f.withInputStream { stream ->
+                        byte[] buffer = new byte[65536]
+                        int count
+                        while ((count = stream.read(buffer)) != -1) digest.update(buffer, 0, count)
+                    }
+                    digest.digest().encodeHex().toString()
+                }
+                if (!archive.isFile() || hash(archive) != expected) {
+                    File partial = new File(cache, archive.name + '.partial')
+                    def sources = ["${lock.release}/${archive.name}"]
+                    if (horizonMirror) sources.add("${horizonMirror.replaceAll('/+$', '')}/${archive.name}")
+                    sources.add("${lock.release_api}/${lock.asset_ids[abi]}")
+                    def failures = []
+                    for (String source : sources) {
+                      try {
+                        def url = new URL(source)
+                        if (url.protocol != 'https') throw new IOException('Horizon downloads require HTTPS')
+                        def connection = url.openConnection()
+                        connection.connectTimeout = 30000
+                        connection.readTimeout = 120000
+                        connection.setRequestProperty('User-Agent', 'Battly-Horizon-Build')
+                        connection.setRequestProperty('Accept', 'application/octet-stream')
+                        connection.inputStream.withCloseable { input ->
+                            partial.withOutputStream { output ->
+                                byte[] buffer = new byte[65536]
+                                long total = 0
+                                int count
+                                while ((count = input.read(buffer)) != -1) {
+                                    total += count
+                                    if (total > 100L * 1024 * 1024) throw new IOException('Horizon artifact exceeds limit')
+                                    output.write(buffer, 0, count)
+                                }
+                            }
+                        }
+                        if (hash(partial) != expected) throw new GradleException('Horizon SHA-256 mismatch')
+                        java.nio.file.Files.move(partial.toPath(), archive.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                        if (failures) logger.lifecycle("Horizon ${abi}: verified download via ${url.host}")
+                        break
+                      } catch (IOException | GradleException failure) {
+                        failures.add(failure)
+                      } finally {
+                        partial.delete()
+                      }
+                    }
+                    if (failures.size() == sources.size()) {
+                        def failure = new GradleException("Could not download verified Horizon data for ${abi}")
+                        failures.each { failure.addSuppressed(it) }
+                        throw failure
+                    }
+                }
+                new ZipFile(archive).withCloseable { zip ->
+                    def entries = [
+                            'assets/engine-data.zip': 'assets/engine-data.zip',
+                            'assets/LICENSE.txt': 'assets/licenses/horizon/LICENSE.txt',
+                            'assets/THIRD_PARTY_NOTICES.md': 'assets/licenses/horizon/THIRD_PARTY_NOTICES.md'
+                    ]
+                    entries.each { source, target ->
+                        def entry = zip.getEntry(source)
+                        if (entry == null || entry.size < 0 || entry.size > 256L * 1024 * 1024)
+                            throw new GradleException("Missing or invalid Horizon component: ${source}")
+                        File output = new File(horizonRoot, target)
+                        output.parentFile.mkdirs()
+                        zip.getInputStream(entry).withCloseable { input ->
+                            output.withOutputStream { out -> out << input }
+                        }
+                    }
+                }
+                File nativeLibrary = rootProject.file("${horizonNative}/${abi}/libhorizon_android.so")
+                File provenance = new File(nativeLibrary.parentFile, 'build.json')
+                if (!nativeLibrary.isFile() || !provenance.isFile())
+                    throw new GradleException("Build Battly's Horizon native host for ${abi}; upstream launcher libraries are not accepted")
+                def metadata = new JsonSlurper().parse(provenance)
+                if (metadata.host_api != 1 || metadata.source != lock.source_revision
+                        || metadata.bridge != expectedBridge || hash(nativeLibrary) != metadata.sha256)
+                    throw new GradleException("Unverified Battly Horizon native host for ${abi}")
+                byte[] header = new byte[20]
+                nativeLibrary.withDataInputStream { it.readFully(header) }
+                int machine = (header[18] & 255) | ((header[19] & 255) << 8)
+                def machines = ['arm64-v8a': 183, 'armeabi-v7a': 40, 'x86': 3, 'x86_64': 62]
+                int elfClass = abi in ['arm64-v8a', 'x86_64'] ? 2 : 1
+                if ((header[0] & 255) != 127 || header[1] != 69 || header[2] != 76 || header[3] != 70
+                        || header[4] != elfClass || header[5] != 1 || machine != machines[abi])
+                    throw new GradleException("Horizon ELF architecture mismatch for ${abi}")
+                copy { from nativeLibrary; into new File(horizonRoot, "jniLibs/${abi}") }
+            }
+        }
+    }
+    tasks.named('preBuild').configure { dependsOn prepareHorizon }
+}

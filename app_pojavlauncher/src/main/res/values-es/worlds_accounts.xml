@@ -1,0 +1,16 @@
+<resources>
+    <string name="worlds_view_inventory">Ver mods y texturas de la sala (%1$d)</string>
+    <string name="worlds_catalog_busy">No se pudo comprobar %1$s. Inténtalo más tarde.</string>
+    <string name="worlds_unavailable_file">No hay una descarga exacta de %1$s en Modrinth ni en CurseForge. Desactívalo antes de abrir la sala.</string>
+    <string name="worlds_content_unsupported">Este servidor aún no permite compartir los archivos de la sala.</string>
+    <string name="worlds_shared_files">Mods y texturas de la sala</string>
+    <string name="worlds_content_confirm">%1$d archivos (%2$s) para %3$s. Battly los descargará y comprobará en una carpeta de invitado independiente. Los mods ejecutan código en tu dispositivo. Entra solo si confías en ellos.</string>
+    <string name="worlds_download_join">Descargar y entrar</string>
+    <string name="worlds_rejoin_launcher">Entra desde Battly Worlds en el launcher para cargar los archivos de esta sala.</string>
+    <string name="worlds_content_scanning">Comprobando mods y texturas…</string>
+    <string name="account_link_battly">Vincular cuenta de Battly</string>
+    <string name="account_unlink_battly">Desvincular a %1$s</string>
+    <string name="account_link_explain">¿Quieres jugar a Minecraft como %1$s y usar la cuenta %2$s para Battly Worlds, Social, skins y Battly+ en este dispositivo?</string>
+    <string name="account_link_none">Primero inicia sesión con una cuenta de Battly. Después podrás elegirla aquí.</string>
+    <string name="account_link_failed">Vuelve a iniciar sesión con ambas cuentas antes de vincularlas.</string>
+</resources>

@@ -1,141 +1,158 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.kdt.DefocusableScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_battly_form_panel"
-    android:fillViewport="true">
+    android:background="#101A21"
+    android:fillViewport="true"
+    android:overScrollMode="ifContentScrolls"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="28dp"
-        android:paddingTop="20dp"
-        android:paddingEnd="28dp"
-        android:paddingBottom="24dp">
+        android:paddingStart="13dp"
+        android:paddingEnd="13dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp">
 
-        <LinearLayout
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BuiPageTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/bg_battly_form_section"
-            android:orientation="vertical"
-            android:padding="18dp">
+            android:minHeight="32dp"
+            android:paddingStart="4dp"
+            android:drawablePadding="8dp"
+            android:text="@string/launcher_versions_button"
+            android:textSize="16sp"
+            app:drawableStartCompat="@drawable/bui_box"
+            app:drawableTint="#92EFD2" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/create_profile_vanilla_like_versions"
-                android:textColor="#FFFFFFFF"
-                android:textSize="16sp" />
+        <GridLayout
+            android:id="@+id/profile_type_base_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alignmentMode="alignBounds"
+            android:columnCount="2"
+            android:orientation="horizontal">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/vanilla_profile"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_battly_button_primary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/create_profile_vanilla"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/minecraft_grass_block"
+                android:text="@string/create_profile_vanilla" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/optifine_profile"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/create_profile_optifine"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
-        </LinearLayout>
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/ic_loader_optifine"
+                android:text="@string/download_version_optifine" />
 
-        <LinearLayout
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/horizon_profile"
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/ic_loader_horizon"
+                android:text="@string/horizon_title" />
+        </GridLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BuiPageTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_battly_form_section"
-            android:orientation="vertical"
-            android:padding="18dp">
+            android:minHeight="32dp"
+            android:paddingStart="4dp"
+            android:drawablePadding="8dp"
+            android:text="@string/create_profile_modded_versions"
+            android:textSize="16sp"
+            app:drawableStartCompat="@drawable/bui_boxes"
+            app:drawableTint="#92EFD2" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/create_profile_modded_versions"
-                android:textColor="#FFFFFFFF"
-                android:textSize="16sp" />
+        <GridLayout
+            android:id="@+id/profile_type_modded_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alignmentMode="alignBounds"
+            android:columnCount="2"
+            android:orientation="horizontal">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/modded_profile_fabric"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/modloader_dl_install_fabric"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/ic_fabric"
+                android:text="@string/download_version_fabric" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/modded_profile_quilt"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/modloader_dl_install_quilt"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/ic_quilt"
+                android:text="@string/download_version_quilt" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/modded_profile_ornithe"
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/ic_loader_ornithe"
+                android:text="@string/download_version_ornithe" />
+
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/modded_profile_forge"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/modloader_dl_install_forge"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/ic_loader_forge"
+                android:text="@string/download_version_forge" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/modded_profile_neoforge"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/modloader_dl_install_neoforge"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/ic_loader_neoforge"
+                android:text="@string/download_version_neoforge" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/modded_profile_modpack"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/modpack_install_button"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/minecraft_chest"
+                android:contentDescription="@string/modpack_install_button"
+                android:text="@string/bui_modpacks" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/modded_profile_bta"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_battly_button_secondary"
-                android:fontFamily="@font/noto_sans_bold"
-                android:text="@string/create_bta_profile"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFFFF" />
-        </LinearLayout>
-
+                style="@style/BuiAction"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="3dp"
+                android:drawableStart="@drawable/minecraft_filled_map"
+                android:contentDescription="@string/create_bta_profile"
+                android:text="@string/bui_bta" />
+        </GridLayout>
     </LinearLayout>
-</com.kdt.DefocusableScrollView>
+</ScrollView>

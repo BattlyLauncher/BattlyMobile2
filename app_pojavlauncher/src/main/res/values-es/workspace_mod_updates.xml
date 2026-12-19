@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_updates_check">Buscar actualizaciones de mods</string>
+    <string name="workspace_updates_checking">Comprobando archivos…</string>
+    <string name="workspace_updates_profile">No se pudo comprobar la carpeta de mods, el cargador o la versión de Minecraft de esta instancia.</string>
+    <string name="workspace_updates_skipped">JAR activos sin verificar: %1$d</string>
+    <string name="workspace_updates_partial">No se pudieron consultar todos los resultados.</string>
+    <string name="workspace_updates_none">No se encontraron actualizaciones estables para %1$s y Minecraft %2$s.</string>
+    <string name="workspace_updates_all">Todos</string>
+    <string name="workspace_updates_clear">Ninguno</string>
+    <string name="workspace_updates_review">Revisar</string>
+    <string name="workspace_updates_limit">Selecciona menos mods. El punto de restauración admite hasta %1$d rutas y %2$d MiB. La copia para deshacer también debe caber.</string>
+    <string name="workspace_updates_confirm">¿Actualizar los mods seleccionados (%1$d) para %2$s y Minecraft %3$s? Battly guardará antes una copia de los originales. Las dependencias no se instalarán automáticamente.</string>
+    <string name="workspace_updates_history">Se activará el historial de restauración de esta instancia y seguirá activo después de actualizar.</string>
+    <string name="workspace_updates_apply">Actualizar mods</string>
+    <string name="workspace_updates_enable">Activar y actualizar</string>
+    <string name="workspace_updates_applying">Verificando archivos y guardando una copia…</string>
+    <string name="workspace_updates_failed">No se pudo completar la actualización. Comprueba la conexión, el espacio libre y si hay archivos con el mismo nombre.</string>
+    <string name="workspace_updates_point">Antes de actualizar mods (%1$d)</string>
+    <string name="workspace_updates_done">Mods actualizados</string>
+    <string name="workspace_updates_saved">Los archivos anteriores están en el historial de restauración de esta instancia.</string>
+    <string name="workspace_updates_undo">Deshacer actualización</string>
+    <string name="workspace_updates_recover">No se pudieron restaurar todos los archivos. Revisa el historial de restauración de la instancia antes de jugar.</string>
+    <string name="workspace_updates_preview">¿Restaurar estos archivos?\n%1$s\n\nArchivos que se eliminarán:\n%2$s</string>
+    <string name="workspace_updates_restored">Se han restaurado los mods anteriores.</string>
+</resources>

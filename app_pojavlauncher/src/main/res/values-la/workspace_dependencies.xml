@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">required</string>
+    <string name="workspace_dep_optional">Libitum</string>
+    <string name="workspace_dep_missing">Non compatible version</string>
+    <string name="workspace_dep_warning">Quaedam clientelae desunt. Sit mod laboris nisi ut.</string>
+</resources>

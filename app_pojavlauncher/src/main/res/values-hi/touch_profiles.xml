@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">कंट्रोल प्रोफ़ाइल</string>
+    <string name="touch_profiles_desc">डिफ़ॉल्ट लेआउट चुनें या कॉपी सेव करें।</string>
+    <string name="touch_profiles_session">इस सत्र के लिए कंट्रोल बदलें।</string>
+    <string name="touch_profile_copy">नई प्रोफ़ाइल के रूप में सेव करें</string>
+    <string name="touch_profile_unsaved">प्रोफ़ाइल बदलने से पहले बदलाव सेव करें?</string>
+    <string name="touch_profile_discard">खारिज करें</string>
+</resources>

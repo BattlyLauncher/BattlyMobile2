@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">aboneler</string>
+    <string name="creator_approx">%1$s\'deki yaklaşık sayım</string>
+    <string name="creator_youtube_update">YouTube · Yaklaşık sayı · %1$s</string>
+    <string name="creator_unavailable">Bu cihazda YouTube açılamadı.</string>
+</resources>

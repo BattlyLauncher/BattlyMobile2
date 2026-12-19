@@ -56,15 +56,8 @@ public final class BattlyHomeHubDialog {
 
         AlertDialog dialog = Tools.createStyledDialogBuilder(activity).setView(root).create();
         worlds.setOnClickListener(v -> {
-            BattlyWorldsDiscovery.markCurrentCampaignSeen(activity);
-            if (onDiscoveryChanged != null) onDiscoveryChanged.run();
             dialog.dismiss();
-            if (!BattlyWorldsFeature.ENABLED) {
-                BattlyWorldsFeature.showDisabledDialog(activity);
-                return;
-            }
-            BattlyWorldsTrailerDialog.showIfNeeded(activity, () -> Tools.swapFragment(activity,
-                    BattlyWorldsFragment.class, BattlyWorldsFragment.TAG, null));
+            openWorlds(activity, onDiscoveryChanged);
         });
         skins.setOnClickListener(v -> {
             dialog.dismiss();
@@ -72,6 +65,17 @@ public final class BattlyHomeHubDialog {
         });
         Tools.styleDialog(dialog);
         dialog.show();
+    }
+
+    public static void openWorlds(FragmentActivity activity, Runnable onDiscoveryChanged) {
+        BattlyWorldsDiscovery.markCurrentCampaignSeen(activity);
+        if (onDiscoveryChanged != null) onDiscoveryChanged.run();
+        if (!BattlyWorldsFeature.ENABLED) {
+            BattlyWorldsFeature.showDisabledDialog(activity);
+            return;
+        }
+        BattlyWorldsTrailerDialog.showIfNeeded(activity, () -> Tools.swapFragment(activity,
+                BattlyWorldsFragment.class, BattlyWorldsFragment.TAG, null));
     }
 
     private static View option(Activity activity, int iconRes, int titleRes, int descriptionRes,
@@ -92,7 +96,6 @@ public final class BattlyHomeHubDialog {
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setPadding(dp(activity, 14), 0, dp(activity, 8), 0);
         TextView title = label(activity, titleRes, 16, true, Color.WHITE);
-        if (titleRes == R.string.battly_appearance_title) NewFeatureBadge.apply(title);
         copy.addView(title);
         copy.addView(label(activity, descriptionRes, 12, false, 0xFFC6D6E3));
         row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));

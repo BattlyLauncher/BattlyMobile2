@@ -1,0 +1,10 @@
+<resources>
+    <string name="studio_shot_free">Free</string>
+    <string name="studio_shot_buddies">Buddies</string>
+    <string name="studio_shot_five">High five</string>
+    <string name="studio_distance_label">Distance</string>
+    <string name="studio_zoom_label">Zoom</string>
+    <string name="studio_pose_hug">Big hug</string>
+    <string name="studio_pose_cheer">Celebration</string>
+    <string name="studio_pose_lean">Head tilt</string>
+</resources>

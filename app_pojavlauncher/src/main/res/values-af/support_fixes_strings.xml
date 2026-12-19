@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Onversoenbare weergawe-mods</string>
+    <string name="render_mod_conflict_message">Sodium en VulkanMod vervang dieselfde Minecraft-weergawekode en kan nie saam loop nie. Deaktiveer VulkanMod om Sodium en sy byvoegings te behou. Sy lêer sal gehou word sodat jy dit later weer kan aktiveer. Dit is nie die lanseerder se Vulkan-weergawe nie.</string>
+</resources>

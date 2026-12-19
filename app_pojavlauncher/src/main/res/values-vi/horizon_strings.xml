@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Động cơ gốc · Thử nghiệm</string>
+    <string name="horizon_compatibility">Động cơ Android thử nghiệm. Các mod Fabric và Forge không được hỗ trợ. Hỗ trợ gamepad chưa đầy đủ.</string>
+    <string name="horizon_unavailable">Bản dựng này hoặc thiết bị Android không thể chạy Horizon.</string>
+</resources>

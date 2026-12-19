@@ -99,7 +99,9 @@ public class GamepadMapperFragment extends Fragment implements
         mMappingRecycler.requestFocus();
         mInputManager = null;
         mModeSpinner = view.findViewById(R.id.gamepad_remapper_mode_spinner);
-        ArrayAdapter<String> mGrabStateAdapter = new ArrayAdapter<>(view.getContext(), R.layout.support_simple_spinner_dropdown_item);
+        ArrayAdapter<String> mGrabStateAdapter = new ArrayAdapter<>(view.getContext(),
+                R.layout.item_bui_controller_selection);
+        mGrabStateAdapter.setDropDownViewResource(R.layout.item_bui_controller_dropdown);
         mGrabStateAdapter.addAll(getString(R.string.controller_mode_menu), getString(R.string.controller_mode_game));
         mModeSpinner.setAdapter(mGrabStateAdapter);
         mModeSpinner.setSelection(0);
@@ -107,7 +109,9 @@ public class GamepadMapperFragment extends Fragment implements
 
         mDeviceLabel = view.findViewById(R.id.gamepad_controller_device);
         mStyleSpinner = view.findViewById(R.id.gamepad_controller_style_spinner);
-        ArrayAdapter<String> styleAdapter = new ArrayAdapter<>(view.getContext(), R.layout.support_simple_spinner_dropdown_item);
+        ArrayAdapter<String> styleAdapter = new ArrayAdapter<>(view.getContext(),
+                R.layout.item_bui_controller_selection);
+        styleAdapter.setDropDownViewResource(R.layout.item_bui_controller_dropdown);
         styleAdapter.addAll(getString(R.string.controller_style_auto), getString(R.string.controller_style_xbox),
                 getString(R.string.controller_style_playstation), getString(R.string.controller_style_switch),
                 getString(R.string.controller_style_generic));
@@ -119,7 +123,8 @@ public class GamepadMapperFragment extends Fragment implements
 
         mInputModeSpinner = view.findViewById(R.id.gamepad_input_mode_spinner);
         ArrayAdapter<String> inputModeAdapter = new ArrayAdapter<>(view.getContext(),
-                R.layout.support_simple_spinner_dropdown_item);
+                R.layout.item_bui_controller_selection);
+        inputModeAdapter.setDropDownViewResource(R.layout.item_bui_controller_dropdown);
         inputModeAdapter.addAll(getString(R.string.controller_input_mode_battly),
                 getString(R.string.controller_input_mode_native));
         mInputModeSpinner.setAdapter(inputModeAdapter);
@@ -175,9 +180,11 @@ public class GamepadMapperFragment extends Fragment implements
             downLabels[i] = getString(R.string.controller_scroll_down_control, labels[i]);
         }
         ArrayAdapter<String> upAdapter = new ArrayAdapter<>(requireContext(),
-                R.layout.support_simple_spinner_dropdown_item, upLabels);
+                R.layout.item_bui_controller_selection, upLabels);
+        upAdapter.setDropDownViewResource(R.layout.item_bui_controller_dropdown);
         ArrayAdapter<String> downAdapter = new ArrayAdapter<>(requireContext(),
-                R.layout.support_simple_spinner_dropdown_item, downLabels);
+                R.layout.item_bui_controller_selection, downLabels);
+        downAdapter.setDropDownViewResource(R.layout.item_bui_controller_dropdown);
         GamepadMap map = mModeSpinner != null && mModeSpinner.getSelectedItemPosition() == 1
                 ? GamepadMapStore.getGameMap() : GamepadMapStore.getMenuMap();
         mUpdatingScrollSelectors = true;
@@ -266,7 +273,7 @@ public class GamepadMapperFragment extends Fragment implements
         refreshScrollSelectors();
         if (device == null) {
             mDeviceLabel.setText(mRequestedStyle == ControllerTypeResolver.Style.AUTO
-                    ? R.string.controller_device_waiting
+                    ? R.string.controller_setup_waiting
                     : R.string.controller_device_manual);
         } else {
             mDeviceLabel.setText(getString(R.string.controller_device_detected, device.getName()));

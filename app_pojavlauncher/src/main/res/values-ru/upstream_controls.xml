@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Бег на краю джойстика</string>
+    <string name="joystick_sprint_threshold">Порог спринта: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Порог спринта</string>
+</resources>

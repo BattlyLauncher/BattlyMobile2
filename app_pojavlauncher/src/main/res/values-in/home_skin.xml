@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">Tampilkan skin 3D saya di Beranda</string>
+    <string name="home_pose_title">Edit pose</string>
+    <string name="home_pose_classic">Klasik</string>
+    <string name="home_pose_wave">Melambai</string>
+    <string name="home_pose_ready">Siap</string>
+    <string name="home_pose_victory">Menang</string>
+    <string name="home_pose_flight">Terbang</string>
+    <string name="home_pose_turn">Putaran</string>
+    <string name="home_pose_head">Kemiringan kepala</string>
+    <string name="home_pose_right">Lengan kanan</string>
+    <string name="home_pose_left">Lengan kiri</string>
+    <string name="home_pose_prev">Pose sebelumnya</string>
+    <string name="home_pose_next">Pose berikutnya</string>
+    <string name="home_skin_random">Pose acak saat membuka Beranda</string>
+    <string name="home_skin_animate">Animasikan skin di Beranda</string>
+</resources>

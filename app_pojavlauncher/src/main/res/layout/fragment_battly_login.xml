@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_battly_form_panel"
+    android:background="@drawable/bui_surface"
     android:fillViewport="true">
 
     <LinearLayout
@@ -20,7 +20,7 @@
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_battly_profile_icon"
+            android:background="@drawable/bui_surface"
             android:contentDescription="@null"
             android:padding="8dp"
             android:src="@drawable/logo" />
@@ -28,7 +28,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/noto_sans_bold"
+            android:fontFamily="@font/poppins_bold"
             android:text="@string/auth_method_battly"
             android:textColor="#FFFFFFFF"
             android:textSize="22sp" />
@@ -56,7 +56,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_battly_form_field"
+            android:background="@drawable/bui_field"
             android:fontFamily="@font/noto_sans_bold"
             android:hint="@string/battly_login_username_hint"
             android:imeOptions="flagNoExtractUi|actionNext"
@@ -82,7 +82,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_battly_form_field"
+            android:background="@drawable/bui_field"
             android:fontFamily="@font/noto_sans_bold"
             android:hint="@string/battly_login_password_hint"
             android:imeOptions="flagNoExtractUi|actionDone"
@@ -108,11 +108,11 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_battly_button_primary"
+            android:background="@drawable/bui_play"
             android:fontFamily="@font/noto_sans_bold"
             android:text="@string/battly_login_button"
             android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
+            android:textColor="#0B2021"
             android:textSize="16sp" />
 
         <LinearLayout
@@ -126,7 +126,7 @@
                 android:layout_width="0dp"
                 android:layout_height="50dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_secondary"
+                android:background="@drawable/bui_surface"
                 android:fontFamily="@font/noto_sans_bold"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
@@ -144,7 +144,7 @@
                 android:layout_width="0dp"
                 android:layout_height="50dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_battly_button_secondary"
+                android:background="@drawable/bui_surface"
                 android:fontFamily="@font/noto_sans_bold"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
@@ -159,7 +159,7 @@
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_battly_button_secondary"
+            android:background="@drawable/bui_surface"
             android:fontFamily="@font/noto_sans_bold"
             android:text="@string/battly_register_button"
             android:textAllCaps="false"

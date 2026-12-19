@@ -1,97 +1,87 @@
 package net.kdt.pojavlaunch.battlyworlds;
 
+import static net.kdt.pojavlaunch.battlyworlds.BattlyWorldsPanel.ACTIVE;
+import static net.kdt.pojavlaunch.battlyworlds.BattlyWorldsPanel.DANGER;
+import static net.kdt.pojavlaunch.battlyworlds.BattlyWorldsPanel.SURFACE;
+import static net.kdt.pojavlaunch.utils.LauncherUi.MINT;
+import static net.kdt.pojavlaunch.utils.LauncherUi.MUTED;
+
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.widget.SwitchCompat;
 
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.battlyworlds.BattlyWorldsRealtimeClient.Member;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
-import java.util.List;
+import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.List;
 
 final class BattlyWorldsVoiceDialog implements BattlyWorldsVoiceManager.Listener,
         BattlyWorldsRealtimeClient.PartyInviteListener {
     private final Activity activity;
+    private final BattlyWorldsPanel dialog;
     private final LinearLayout participants;
+    private final TextView empty;
     private final TextView connect;
     private final TextView microphone;
     private final TextView deafen;
     private final TextView roomMode;
     private final TextView partyMode;
     private final TextView modeDescription;
-    private final AlertDialog dialog;
+    private final TextView description;
+    private final NumberFormat percent = NumberFormat.getPercentInstance();
 
     BattlyWorldsVoiceDialog(Activity activity) {
         this.activity = activity;
-        LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(12), dp(18), dp(16));
+        dialog = new BattlyWorldsPanel(activity, R.string.battlyworlds_voice_title,
+                R.drawable.ic_battly_mic, 650);
+        dialog.tool(R.drawable.battlyworlds_report_flag, R.string.battlyworlds_report,
+                () -> BattlyWorldsModeration.chooseReport(activity));
+        dialog.tool(R.drawable.bui_settings, R.string.battlyworlds_voice_overlay_settings,
+                this::showOverlaySettings);
 
-        TextView title = text(R.string.battlyworlds_voice_title, 20, true);
-        root.addView(title);
-        TextView description = text(R.string.battlyworlds_voice_description, 13, false);
-        description.setTextColor(0xFFC6D6E3);
-        description.setPadding(0, dp(4), 0, dp(12));
-        root.addView(description);
+        LinearLayout modes = dialog.row();
+        roomMode = dialog.action(R.string.battlyworlds_voice_room_mode, R.drawable.bui_globe, false);
+        partyMode = dialog.action(R.string.battlyworlds_voice_party_mode, R.drawable.bui_users_round, false);
+        modes.addView(roomMode, dialog.weight(0));
+        modes.addView(partyMode, dialog.weight(6));
+        dialog.body.addView(modes, dialog.full(4));
+        modeDescription = dialog.text(0, 12, MUTED);
+        dialog.body.addView(modeDescription, dialog.full(6));
 
-        LinearLayout actions = new LinearLayout(activity);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        connect = action(R.string.battlyworlds_voice_join, R.drawable.ic_social_join);
-        microphone = action(R.string.battlyworlds_voice_mute, R.drawable.ic_battly_mic);
-        deafen = action(R.string.battlyworlds_voice_deafen, R.drawable.ic_battly_headphones);
-        actions.addView(connect, weight(0));
-        actions.addView(microphone, weight(8));
-        actions.addView(deafen, weight(8));
-        root.addView(actions);
+        connect = dialog.action(R.string.battlyworlds_voice_join, R.drawable.ic_social_join, true);
+        microphone = dialog.action(R.string.battlyworlds_voice_mute, R.drawable.ic_battly_mic, false);
+        deafen = dialog.action(R.string.battlyworlds_voice_deafen, R.drawable.ic_battly_headphones, false);
+        LinearLayout actions = dialog.row();
+        if (dialog.narrow()) dialog.body.addView(connect, dialog.full(8));
+        else actions.addView(connect, dialog.weight(0));
+        actions.addView(microphone, dialog.weight(dialog.narrow() ? 0 : 6));
+        actions.addView(deafen, dialog.weight(6));
+        dialog.body.addView(actions, dialog.full(8));
+        description = dialog.text(0, 12, MUTED);
+        dialog.body.addView(description, dialog.full(7));
 
-        LinearLayout modes = new LinearLayout(activity);
-        modes.setOrientation(LinearLayout.HORIZONTAL);
-        modes.setPadding(0, dp(10), 0, 0);
-        roomMode = action(R.string.battlyworlds_voice_room_mode, R.drawable.ic_battly_worlds_line);
-        partyMode = action(R.string.battlyworlds_voice_party_mode, R.drawable.ic_battly_social);
-        modes.addView(roomMode, weight(0));
-        modes.addView(partyMode, weight(8));
-        root.addView(modes);
-        modeDescription = text(0, 12, false);
-        modeDescription.setTextColor(0xFF9FB8C5);
-        modeDescription.setPadding(0, dp(6), 0, 0);
-        root.addView(modeDescription);
-        TextView overlaySettings = action(R.string.battlyworlds_voice_overlay_settings,
-                R.drawable.ic_battly_settings_line);
-        LinearLayout.LayoutParams overlayParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        overlayParams.topMargin = dp(8);
-        root.addView(overlaySettings, overlayParams);
-        overlaySettings.setOnClickListener(v -> showOverlaySettings());
-
-        TextView report = action(R.string.battlyworlds_report, R.drawable.ic_social_join);
-        report.setOnClickListener(v -> BattlyWorldsModeration.chooseReport(activity));
-        root.addView(report);
-        TextView membersTitle = text(R.string.battlyworlds_voice_participants, 14, true);
-        membersTitle.setPadding(0, dp(14), 0, dp(6));
-        root.addView(membersTitle);
-        participants = new LinearLayout(activity);
-        participants.setOrientation(LinearLayout.VERTICAL);
-        root.addView(participants, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        ScrollView contentScroll = new ScrollView(activity);
-        contentScroll.setFillViewport(true);
-        contentScroll.setOverScrollMode(ScrollView.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        contentScroll.addView(root, new ScrollView.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView heading = dialog.text(R.string.battlyworlds_voice_participants, 14, Color.WHITE);
+        LauncherUi.title(heading);
+        dialog.body.addView(heading, dialog.full(12));
+        participants = dialog.column();
+        dialog.body.addView(participants, dialog.full(0));
+        empty = dialog.text(R.string.battlyworlds_voice_no_participants, 13, MUTED);
+        dialog.body.addView(empty, dialog.full(5));
 
         connect.setOnClickListener(v -> {
             if (BattlyWorldsVoiceManager.isJoined()) BattlyWorldsVoiceManager.leave();
@@ -103,11 +93,6 @@ final class BattlyWorldsVoiceDialog implements BattlyWorldsVoiceManager.Listener
                 !BattlyWorldsVoiceManager.isDeafened()));
         roomMode.setOnClickListener(v -> switchToRoom());
         partyMode.setOnClickListener(v -> showPartySelector());
-
-        dialog = new AlertDialog.Builder(activity, R.style.BattlyDialog)
-                .setView(contentScroll)
-                .setNegativeButton(R.string.global_cancel, null)
-                .create();
         dialog.setOnDismissListener(ignored -> {
             BattlyWorldsVoiceManager.removeListener(this);
             BattlyWorldsRealtimeClient.removeListener(this);
@@ -119,18 +104,13 @@ final class BattlyWorldsVoiceDialog implements BattlyWorldsVoiceManager.Listener
         BattlyWorldsVoiceManager.addListener(this);
         BattlyWorldsRealtimeClient.addListener(this);
         refresh();
-        if (dialog.getWindow() != null) {
-            int available = activity.getResources().getDisplayMetrics().widthPixels - dp(32);
-            int availableHeight = activity.getResources().getDisplayMetrics().heightPixels - dp(32);
-            dialog.getWindow().setLayout(Math.min(available, dp(620)), availableHeight);
-        }
     }
 
     @Override public void onVoiceChanged() { activity.runOnUiThread(this::refresh); }
     @Override public void onVoiceError(String message) {
         activity.runOnUiThread(() -> Toast.makeText(activity, message, Toast.LENGTH_LONG).show());
     }
-    @Override public void onMembersChanged(List<BattlyWorldsRealtimeClient.Member> members) {
+    @Override public void onMembersChanged(List<Member> members) {
         activity.runOnUiThread(() -> renderMembers(members));
     }
     @Override public void onVoiceChannelChanged(String voiceChannel) {
@@ -141,28 +121,32 @@ final class BattlyWorldsVoiceDialog implements BattlyWorldsVoiceManager.Listener
     }
 
     private void refresh() {
+        if (!dialog.isShowing()) return;
         boolean joined = BattlyWorldsVoiceManager.isJoined();
         boolean joining = BattlyWorldsVoiceManager.isJoining();
-        connect.setText(joined ? R.string.battlyworlds_voice_leave
-                : joining ? R.string.battlyworlds_voice_connecting : R.string.battlyworlds_voice_join);
-        connect.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                joined ? R.drawable.ic_close_white : R.drawable.ic_social_join, 0, 0, 0);
+        boolean muted = BattlyWorldsVoiceManager.isMuted();
+        boolean deafened = BattlyWorldsVoiceManager.isDeafened();
+        boolean busy = BattlyWorldsVoiceManager.isGameMicrophoneBusy();
+        description.setVisibility(busy || !joined ? View.VISIBLE : View.GONE);
+        description.setText(busy ? R.string.battlyworlds_voice_game_microphone : R.string.battlyworlds_voice_description);
+        description.setTextColor(busy ? DANGER : MUTED);
+        updateAction(connect, joined ? R.string.battlyworlds_voice_leave
+                        : joining ? R.string.battlyworlds_voice_connecting : R.string.battlyworlds_voice_join,
+                joined ? R.drawable.ic_close_white : R.drawable.ic_social_join,
+                joined ? SURFACE : MINT, joined ? DANGER : 0xff0b2021);
         connect.setEnabled(!joining);
         connect.setAlpha(joining ? 0.65f : 1f);
-        microphone.setText(BattlyWorldsVoiceManager.isMuted()
-                ? R.string.battlyworlds_voice_unmute : R.string.battlyworlds_voice_mute);
-        microphone.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                BattlyWorldsVoiceManager.isMuted() ? R.drawable.ic_battly_mic_off
-                        : R.drawable.ic_battly_mic, 0, 0, 0);
-        deafen.setText(BattlyWorldsVoiceManager.isDeafened()
-                ? R.string.battlyworlds_voice_undeafen : R.string.battlyworlds_voice_deafen);
+        updateAction(microphone, muted ? R.string.battlyworlds_voice_unmute : R.string.battlyworlds_voice_mute,
+                muted ? R.drawable.ic_battly_mic_off : R.drawable.ic_battly_mic, SURFACE, muted ? DANGER : Color.WHITE);
+        updateAction(deafen, deafened ? R.string.battlyworlds_voice_undeafen : R.string.battlyworlds_voice_deafen,
+                R.drawable.ic_battly_headphones, SURFACE, deafened ? DANGER : Color.WHITE);
         microphone.setEnabled(joined);
         deafen.setEnabled(joined);
         microphone.setAlpha(joined ? 1f : 0.45f);
         deafen.setAlpha(joined ? 1f : 0.45f);
         boolean inParty = !"room".equals(BattlyWorldsRealtimeClient.getCurrentVoiceChannel());
-        roomMode.setBackground(background(inParty ? 0xCC1E343D : 0xDD287762));
-        partyMode.setBackground(background(inParty ? 0xDD287762 : 0xCC1E343D));
+        selectMode(roomMode, R.drawable.bui_globe, !inParty);
+        selectMode(partyMode, R.drawable.bui_users_round, inParty);
         roomMode.setEnabled(joined && inParty);
         partyMode.setEnabled(joined);
         modeDescription.setText(inParty ? R.string.battlyworlds_voice_party_active
@@ -170,80 +154,123 @@ final class BattlyWorldsVoiceDialog implements BattlyWorldsVoiceManager.Listener
         renderMembers(BattlyWorldsRealtimeClient.getMembers());
     }
 
-    private void renderMembers(List<BattlyWorldsRealtimeClient.Member> members) {
-        participants.removeAllViews();
+    private void updateAction(TextView button, int label, int icon, int fill, int ink) {
+        if (Integer.valueOf(label).equals(button.getTag())) return;
+        button.setTag(label);
+        button.setText(label);
+        dialog.style(button, icon, fill, ink);
+    }
+
+    private void selectMode(TextView button, int icon, boolean selected) {
+        if (button.isSelected() == selected) return;
+        button.setSelected(selected);
+        dialog.style(button, icon, selected ? ACTIVE : SURFACE, selected ? MINT : Color.WHITE);
+    }
+
+    // Speaking events arrive during slider gestures. Keep each row attached while its user stays put.
+    private void renderMembers(List<Member> members) {
+        if (!dialog.isShowing()) return;
         String ownId = BattlyWorldsRealtimeClient.getCurrentUserId();
-        String ownChannel = BattlyWorldsRealtimeClient.getCurrentVoiceChannel();
-        for (BattlyWorldsRealtimeClient.Member member : members) {
-            if (member.userId.equals(ownId) || !member.voiceConnected
-                    || !ownChannel.equals(member.voiceChannel)) continue;
-            LinearLayout row = new LinearLayout(activity);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(12), dp(8), dp(8), dp(8));
-            row.setBackground(background(0x9930434D));
+        String channel = BattlyWorldsRealtimeClient.getCurrentVoiceChannel();
+        int index = 0;
+        for (Member member : members) {
+            if (member.userId.equals(ownId) || !member.voiceConnected || !channel.equals(member.voiceChannel)) continue;
+            MemberRow row = (MemberRow) participants.getChildAt(index);
+            if (row == null || !row.id.equals(member.userId)) {
+                if (row != null) participants.removeViewAt(index);
+                row = new MemberRow(member);
+                participants.addView(row, index, dialog.full(6));
+            }
+            row.bind(member);
+            index++;
+        }
+        if (index < participants.getChildCount()) {
+            participants.removeViews(index, participants.getChildCount() - index);
+        }
+        empty.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
+    }
 
-            boolean speaking = BattlyWorldsVoiceManager.isUserSpeaking(member.userId);
-            FrameLayout avatarFrame = new FrameLayout(activity);
-            avatarFrame.setPadding(dp(2), dp(2), dp(2), dp(2));
-            avatarFrame.setBackground(avatarBorder(speaking));
-            ImageView avatar = new ImageView(activity);
+    private final class MemberRow extends LinearLayout {
+        final String id;
+        final TextView name;
+        final ImageView avatar;
+        final SeekBar volume;
+        final SwitchCompat silence;
+        final TextView value;
+        boolean tracking;
+
+        MemberRow(Member member) {
+            super(BattlyWorldsVoiceDialog.this.activity);
+            id = member.userId;
+            setGravity(Gravity.CENTER_VERTICAL);
+            setPadding(dp(9), dp(4), dp(4), dp(4));
+            setBackground(LauncherUi.shape(activity, SURFACE, 0, 6));
+            avatar = new ImageView(activity);
             avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            avatar.setBackground(LauncherUi.shape(activity, BattlyWorldsPanel.LINE, 0, 6));
             avatar.setClipToOutline(true);
-            avatar.setBackground(background(0xFF20343E));
-            avatarFrame.addView(avatar, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             BattlyWorldsAvatarLoader.load(avatar, member.username);
-            row.addView(avatarFrame, new LinearLayout.LayoutParams(dp(42), dp(42)));
-
-            LinearLayout memberInfo = new LinearLayout(activity);
-            memberInfo.setOrientation(LinearLayout.VERTICAL);
-            memberInfo.setPadding(dp(10), 0, dp(8), 0);
-            TextView name = text(0, 14, true);
-            name.setText(member.username + (member.muted ? " · " + activity.getString(R.string.battlyworlds_voice_muted) : ""));
-            memberInfo.addView(name);
-            TextView reportMember = text(R.string.battlyworlds_report,12,false);
-            reportMember.setMinHeight(dp(40));reportMember.setGravity(Gravity.CENTER_VERTICAL);
-            reportMember.setOnClickListener(v -> BattlyWorldsModeration.showReport(activity,member));memberInfo.addView(reportMember);
-            LinearLayout volumeRow = new LinearLayout(activity);
-            volumeRow.setGravity(Gravity.CENTER_VERTICAL);
-            SeekBar volume = new SeekBar(activity);
-            volume.setMax(100);
-            volume.setProgress(BattlyWorldsVoiceManager.getUserVolume(member.userId));
-            TextView volumeValue = text(0, 11, false);
-            volumeValue.setText(volume.getProgress() + "%");
-            volumeValue.setMinWidth(dp(42));
-            volumeValue.setGravity(Gravity.END);
-            volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override public void onProgressChanged(SeekBar seekBar, int value, boolean fromUser) {
-                    volumeValue.setText(value + "%");
-                    if (fromUser) BattlyWorldsVoiceManager.setUserVolume(member.userId, value);
+            addView(avatar, dp(36), dp(36));
+            LinearLayout info = dialog.column();
+            addView(info, dialog.weight(9));
+            LinearLayout identity = dialog.row();
+            name = LauncherUi.label(activity, member.username, 14, Color.WHITE);
+            identity.addView(name, dialog.weight(0));
+            silence = dialog.toggle(R.string.battlyworlds_voice_silence_user);
+            silence.setChecked(BattlyWorldsVoiceManager.isUserSilenced(id));
+            silence.setOnCheckedChangeListener((button, checked) -> {
+                if (checked != BattlyWorldsVoiceManager.isUserSilenced(id)) {
+                    BattlyWorldsVoiceManager.setUserSilenced(id, checked);
                 }
-                @Override public void onStartTrackingTouch(SeekBar seekBar) { }
-                @Override public void onStopTrackingTouch(SeekBar seekBar) { }
             });
-            volumeRow.addView(volume, new LinearLayout.LayoutParams(0, dp(30), 1f));
-            volumeRow.addView(volumeValue);
-            memberInfo.addView(volumeRow);
-            row.addView(memberInfo, new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            SwitchCompat silence = new SwitchCompat(activity);
-            silence.setText(R.string.battlyworlds_voice_silence_user);
-            silence.setTextColor(0xFFC6D6E3);
-            silence.setChecked(BattlyWorldsVoiceManager.isUserSilenced(member.userId));
-            silence.setEnabled(member.voiceConnected && BattlyWorldsVoiceManager.isJoined());
-            silence.setOnCheckedChangeListener((button, checked) ->
-                    BattlyWorldsVoiceManager.setUserSilenced(member.userId, checked));
-            row.addView(silence);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.bottomMargin = dp(6);
-            participants.addView(row, params);
+            if (dialog.narrow()) {
+                silence.setContentDescription(silence.getText());
+                silence.setText(null);
+            }
+            identity.addView(silence);
+            identity.addView(dialog.iconButton(R.drawable.battlyworlds_report_flag, R.string.battlyworlds_report,
+                    () -> BattlyWorldsModeration.showReport(activity, member)));
+            info.addView(identity);
+            LinearLayout mixer = dialog.row();
+            volume = dialog.slider(100);
+            volume.setContentDescription(member.username);
+            value = dialog.text(0, 12, MINT);
+            value.setMinWidth(dp(46));
+            value.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override public void onProgressChanged(SeekBar bar, int level, boolean fromUser) {
+                    value.setText(percent.format(level / 100d));
+                    if (fromUser) BattlyWorldsVoiceManager.setUserVolume(id, level);
+                }
+                @Override public void onStartTrackingTouch(SeekBar bar) { tracking = true; }
+                @Override public void onStopTrackingTouch(SeekBar bar) { tracking = false; }
+            });
+            mixer.addView(volume, new LayoutParams(0, dp(36), 1f));
+            mixer.addView(value);
+            mixer.setPadding(0, 0, dp(10), 0);
+            info.addView(mixer);
         }
-        if (participants.getChildCount() == 0) {
-            TextView empty = text(R.string.battlyworlds_voice_no_participants, 13, false);
-            empty.setTextColor(0xFF9FB8C5);
-            participants.addView(empty);
+
+        void bind(Member member) {
+            boolean speaking = BattlyWorldsVoiceManager.isUserSpeaking(id);
+            name.setTextColor(speaking ? MINT : Color.WHITE);
+            name.setText(member.muted ? activity.getString(R.string.battlyworlds_invite_friend_row,
+                    member.username, activity.getString(R.string.battlyworlds_voice_muted)) : member.username);
+            if (speaking != avatar.isActivated()) {
+                avatar.setActivated(speaking);
+                setBackground(LauncherUi.shape(activity, SURFACE, speaking ? MINT : 0, 6));
+            }
+            silence.setEnabled(BattlyWorldsVoiceManager.isJoined());
+            silence.setChecked(BattlyWorldsVoiceManager.isUserSilenced(id));
+            if (!tracking) {
+                volume.setProgress(BattlyWorldsVoiceManager.getUserVolume(id));
+                value.setText(percent.format(volume.getProgress() / 100d));
+            }
         }
+    }
+
+    private int dp(int value) {
+        return dialog.dp(value);
     }
 
     private void switchToRoom() {
@@ -255,148 +282,104 @@ final class BattlyWorldsVoiceDialog implements BattlyWorldsVoiceManager.Listener
     }
 
     private void showPartySelector() {
-        List<BattlyWorldsRealtimeClient.Member> available = new ArrayList<>();
+        List<Member> available = new ArrayList<>();
         String ownId = BattlyWorldsRealtimeClient.getCurrentUserId();
-        for (BattlyWorldsRealtimeClient.Member member : BattlyWorldsRealtimeClient.getMembers()) {
+        for (Member member : BattlyWorldsRealtimeClient.getMembers()) {
             if (!member.userId.equals(ownId)) available.add(member);
         }
         if (available.isEmpty()) {
             Toast.makeText(activity, R.string.battlyworlds_voice_party_empty, Toast.LENGTH_LONG).show();
             return;
         }
-        String[] names = new String[available.size()];
-        boolean[] selected = new boolean[available.size()];
-        for (int i = 0; i < available.size(); i++) names[i] = available.get(i).username;
-        new AlertDialog.Builder(activity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_voice_party_create)
-                .setMultiChoiceItems(names, selected, (dialog, which, checked) -> selected[which] = checked)
-                .setNegativeButton(R.string.global_cancel, null)
-                .setPositiveButton(R.string.battlyworlds_voice_party_invite, (dialog, which) -> {
-                    List<String> ids = new ArrayList<>();
-                    for (int i = 0; i < selected.length; i++) if (selected[i]) ids.add(available.get(i).userId);
-                    BattlyWorldsRealtimeClient.createVoiceParty(ids, (success, value) ->
-                            activity.runOnUiThread(() -> {
-                                Toast.makeText(activity, success
-                                                ? R.string.battlyworlds_voice_party_created
-                                                : R.string.battlyworlds_voice_party_error,
-                                        Toast.LENGTH_LONG).show();
-                                refresh();
-                            }));
-                }).show();
+        BattlyWorldsPanel picker = new BattlyWorldsPanel(activity, R.string.battlyworlds_voice_party_create,
+                R.drawable.bui_users_round, 486);
+        List<String> ids = new ArrayList<>();
+        for (Member member : available) {
+            LinearLayout row = picker.user(member.username);
+            CheckBox selected = new CheckBox(activity);
+            selected.setContentDescription(member.username);
+            selected.setButtonTintList(ColorStateList.valueOf(MINT));
+            selected.setOnCheckedChangeListener((button, checked) -> {
+                if (checked) ids.add(member.userId);
+                else ids.remove(member.userId);
+                row.setBackground(LauncherUi.shape(activity, checked ? ACTIVE : SURFACE, checked ? MINT : 0, 6));
+            });
+            row.addView(selected);
+            row.setOnClickListener(v -> selected.toggle());
+            picker.body.addView(row);
+        }
+        picker.cancelAction();
+        picker.confirm(R.string.battlyworlds_voice_party_invite, () ->
+                BattlyWorldsRealtimeClient.createVoiceParty(ids, (success, value) ->
+                        activity.runOnUiThread(() -> {
+                            Toast.makeText(activity, success
+                                            ? R.string.battlyworlds_voice_party_created
+                                            : R.string.battlyworlds_voice_party_error,
+                                    Toast.LENGTH_LONG).show();
+                            refresh();
+                        })));
+        picker.show();
     }
 
     private void showPartyInvite(String partyId, String fromUsername) {
-        new AlertDialog.Builder(activity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_voice_party_invitation)
-                .setMessage(activity.getString(R.string.battlyworlds_voice_party_invitation_message,
-                        fromUsername))
-                .setNegativeButton(R.string.global_cancel, null)
-                .setPositiveButton(R.string.battlyworlds_voice_party_join, (dialog, which) ->
-                        BattlyWorldsRealtimeClient.joinVoiceParty(partyId, (success, value) ->
-                                activity.runOnUiThread(() -> {
-                                    if (!success) Toast.makeText(activity,
-                                            R.string.battlyworlds_voice_party_error,
-                                            Toast.LENGTH_LONG).show();
-                                    refresh();
-                                }))).show();
+        BattlyWorldsPanel invite = new BattlyWorldsPanel(activity, R.string.battlyworlds_voice_party_invitation,
+                R.drawable.bui_users_round, 450);
+        invite.message(activity.getString(R.string.battlyworlds_voice_party_invitation_message, fromUsername));
+        invite.cancelAction();
+        invite.confirm(R.string.battlyworlds_voice_party_join, () ->
+                BattlyWorldsRealtimeClient.joinVoiceParty(partyId, (success, value) ->
+                        activity.runOnUiThread(() -> {
+                            if (!success) Toast.makeText(activity, R.string.battlyworlds_voice_party_error,
+                                    Toast.LENGTH_LONG).show();
+                            refresh();
+                        })));
+        invite.show();
     }
 
     private void showOverlaySettings() {
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(18), dp(8), dp(18), dp(4));
-        TextView help = text(R.string.battlyworlds_voice_overlay_drag_help, 13, false);
-        help.setTextColor(0xFFC6D6E3);
-        content.addView(help);
-
-        LinearLayout opacityRow = new LinearLayout(activity);
-        opacityRow.setGravity(Gravity.CENTER_VERTICAL);
-        opacityRow.setPadding(0, dp(12), 0, 0);
-        TextView opacityLabel = text(R.string.battlyworlds_voice_overlay_opacity, 13, true);
-        TextView opacityValue = text(0, 12, false);
-        SeekBar opacity = new SeekBar(activity);
-        opacity.setMax(75);
+        BattlyWorldsPanel settings = new BattlyWorldsPanel(activity,
+                R.string.battlyworlds_voice_overlay_settings, R.drawable.bui_sliders_horizontal, 538);
+        settings.body.addView(settings.text(R.string.battlyworlds_voice_overlay_drag_help, 13, MUTED),
+                settings.full(4));
+        LinearLayout opacityRow = settings.row();
+        TextView opacityLabel = settings.text(R.string.battlyworlds_voice_overlay_opacity, 13, Color.WHITE);
+        TextView opacityValue = settings.text(0, 13, MINT);
+        opacityRow.addView(opacityLabel, settings.weight(0));
+        opacityRow.addView(opacityValue);
+        settings.body.addView(opacityRow, settings.full(8));
+        SeekBar opacity = settings.slider(75);
+        opacity.setContentDescription(opacityLabel.getText());
         int current = BattlyWorldsPreferences.getVoiceOverlayOpacity(activity);
         opacity.setProgress(current - 25);
-        opacityValue.setText(current + "%");
-        opacityValue.setGravity(Gravity.END);
-        opacityValue.setMinWidth(dp(46));
+        opacityValue.setText(percent.format(current / 100d));
+        FrameLayout editor = BattlyWorldsVoiceOverlay.createPositionEditor(activity,
+                activity.getString(R.string.battlyworlds_voice_overlay_preview));
+        editor.setBackground(LauncherUi.shape(activity, SURFACE, BattlyWorldsPanel.LINE, 6));
+        View preview = editor.getChildAt(0);
+        preview.setAlpha(current / 100f);
         opacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
                 int value = progress + 25;
-                opacityValue.setText(value + "%");
+                opacityValue.setText(percent.format(value / 100d));
+                preview.setAlpha(value / 100f);
                 if (fromUser) {
                     BattlyWorldsPreferences.setVoiceOverlayOpacity(activity, value);
                     BattlyWorldsVoiceOverlay.refreshAppearance(activity);
                 }
             }
-            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
-            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
-        opacityRow.addView(opacityLabel);
-        opacityRow.addView(opacity, new LinearLayout.LayoutParams(0, dp(36), 1f));
-        opacityRow.addView(opacityValue);
-        content.addView(opacityRow);
-
-        FrameLayout editor = BattlyWorldsVoiceOverlay.createPositionEditor(activity,
-                activity.getString(R.string.battlyworlds_voice_overlay_preview));
-        LinearLayout.LayoutParams editorParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(190));
-        editorParams.topMargin = dp(10);
-        content.addView(editor, editorParams);
-        AlertDialog settings = new AlertDialog.Builder(activity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_voice_overlay_settings)
-                .setView(content)
-                .setNeutralButton(R.string.battlyworlds_voice_overlay_reset, (dialog, which) ->
-                        BattlyWorldsVoiceOverlay.resetPosition(activity))
-                .setPositiveButton(android.R.string.ok, null)
-                .create();
+        settings.body.addView(opacity, ViewGroup.LayoutParams.MATCH_PARENT, dp(36));
+        int height = Math.max(108, Math.min(190,
+                activity.getResources().getConfiguration().screenHeightDp - 224));
+        settings.body.addView(editor, ViewGroup.LayoutParams.MATCH_PARENT, dp(height));
+        settings.footerAction(R.string.battlyworlds_voice_overlay_reset, R.drawable.bui_rotate_ccw,
+                false, () -> {
+                    BattlyWorldsVoiceOverlay.resetPosition(activity);
+                    settings.dismiss();
+                });
+        settings.done();
         settings.show();
-    }
-
-    private TextView action(int textRes, int iconRes) {
-        TextView view = text(textRes, 13, true);
-        view.setGravity(Gravity.CENTER);
-        view.setPadding(dp(12), dp(10), dp(12), dp(10));
-        view.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0);
-        view.setCompoundDrawablePadding(dp(8));
-        view.setBackground(background(0xCC1E343D));
-        return view;
-    }
-
-    private TextView text(int textRes, int size, boolean bold) {
-        TextView view = new TextView(activity);
-        if (textRes != 0) view.setText(textRes);
-        view.setTextColor(0xFFFFFFFF);
-        view.setTextSize(size);
-        if (bold) view.setTypeface(Typeface.DEFAULT_BOLD);
-        return view;
-    }
-
-    private LinearLayout.LayoutParams weight(int leftMargin) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        params.leftMargin = dp(leftMargin);
-        return params;
-    }
-
-    private static GradientDrawable background(int color) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(color);
-        drawable.setCornerRadius(12);
-        drawable.setStroke(1, 0x558ADBC6);
-        return drawable;
-    }
-
-    private static GradientDrawable avatarBorder(boolean speaking) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(0x00203038);
-        drawable.setCornerRadius(10);
-        drawable.setStroke(speaking ? 3 : 1, speaking ? 0xFF72E3BE : 0x665D7782);
-        return drawable;
-    }
-
-    private int dp(int value) {
-        return Math.round(value * activity.getResources().getDisplayMetrics().density);
     }
 }

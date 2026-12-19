@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Sprint a la vora del joystick</string>
+    <string name="joystick_sprint_threshold">Llindar d\'esprint: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Llindar d\'esprint</string>
+</resources>

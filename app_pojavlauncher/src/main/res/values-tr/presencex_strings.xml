@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX etkinliği kabul edemedi. PresenceX içindeki bağlantıyı kontrol et.</string>
+    <string name="presencex_link">PresenceX\'i bağla</string>
+    <string name="presencex_enabled">Battly etkinliğini paylaş</string>
+    <string name="presencex_world">Dünya adlarını paylaş</string>
+    <string name="presencex_server">Sunucu adreslerini paylaş</string>
+    <string name="presencex_open">PresenceX\'i aç</string>
+    <string name="presencex_unlink">PresenceX bağlantısını kes</string>
+    <string name="presencex_linked">Bağlı</string>
+    <string name="presencex_not_linked">Bağlı değil</string>
+    <string name="presencex_unavailable">PresenceX yüklü değil, kullanılamıyor veya uyumlu değil</string>
+    <string name="presencex_intro_title">Oyununu Discord\'a taşı</string>
+    <string name="presencex_intro_body">Telefondan oynarken bile arkadaşların Minecraft oynadığını görsün. Battly\'yi PresenceX\'e bağla, oynarken Discord profilinde oyunun görünsün.\n\nİki uygulama da TECNO BROS Studios tarafından geliştirildi ve artık birlikte çalışıyor. Dünya adını veya sunucuyu da paylaşıp paylaşmayacağını sen seçersin.</string>
+    <string name="presencex_install">PresenceX\'i yükle</string>
+    <string name="presencex_later">Şimdi değil</string>
+    <string name="presencex_description">PresenceX\'i yükle, oradan Discord\'a giriş yap ve Battly\'yi bağlamak için buraya dön. Discord giriş bilgilerin PresenceX\'te kalır.</string>
+    <string name="presencex_enabled_summary">Oynarken Discord etkinliğini günceller ve Minecraft\'tan çıktığında önceki durumunu geri yükler.</string>
+    <string name="presencex_world_summary">Varsayılan olarak kapalı. Dünya adlarının Discord\'da görünmesine izin ver.</string>
+    <string name="presencex_server_summary">Varsayılan olarak kapalı. Sunucu adreslerinin Discord\'da görünmesine izin ver.</string>
+    <string name="presencex_unlink_confirm">Battly ile PresenceX bağlantısı kesilsin mi? Battly, Discord etkinliğini güncellemeyi durduracak. İstediğin zaman yeniden bağlayabilirsin.</string>
+</resources>

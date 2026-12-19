@@ -8,6 +8,7 @@ import net.kdt.pojavlaunch.JMinecraftVersionList;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.TransferProgress;
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
@@ -111,10 +112,13 @@ public class OptiFineDownloadTask implements Runnable, Tools.DownloaderFeedback,
         return mDownloaderThrowable == null;
     }
 
+    private final TransferProgress.Meter transferMeter = new TransferProgress.Meter();
+
     @Override
     public void updateProgress(int curr, int max) {
-        int progress100 = (int)(((float)curr / (float)max)*100f);
-        ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, progress100, R.string.of_dl_progress, mOptiFineVersion.versionName);
+        TransferProgress sample = transferMeter.sample(curr, max);
+        if (sample != null) ProgressKeeper.submitTransfer(ProgressLayout.INSTALL_MODPACK, sample,
+                R.string.of_dl_progress, mOptiFineVersion.versionName);
     }
 
     @Override

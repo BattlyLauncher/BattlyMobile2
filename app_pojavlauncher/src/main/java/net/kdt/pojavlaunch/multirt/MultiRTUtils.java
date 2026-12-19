@@ -10,6 +10,7 @@ import android.util.Log;
 import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.Architecture;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.utils.MathUtils;
 
@@ -69,7 +70,7 @@ public class MultiRTUtils {
     public static String getExactJreName(int majorVersion) {
         List<Runtime> runtimes = getRuntimes();
         for (Runtime r : runtimes)
-            if (r.javaVersion == majorVersion)
+            if (r.javaVersion == majorVersion && isUsableForLaunch(r))
                 return r.name;
 
         return null;
@@ -78,13 +79,20 @@ public class MultiRTUtils {
     public static String getNearestJreName(int majorVersion) {
         List<Runtime> runtimes = getRuntimes();
         MathUtils.RankedValue<Runtime> nearestRankedRuntime = MathUtils.findNearestPositive(majorVersion, runtimes,
-                (runtime) -> runtime.javaVersion);
+                (runtime) -> isUsableForLaunch(runtime) ? runtime.javaVersion : 0);
         if (nearestRankedRuntime == null)
             return null;
         Runtime nearestRuntime = nearestRankedRuntime.value;
         if (nearestRuntime == null)
             return null;
         return nearestRuntime.name;
+    }
+
+    public static boolean isUsableForLaunch(Runtime runtime) {
+        return runtime != null && runtime.name != null && runtime.arch != null
+                && Architecture.archAsInt(runtime.arch) == Architecture.getDeviceArchitecture()
+                && RuntimeLaunchFiles.complete(new File(RUNTIME_FOLDER, runtime.name),
+                        runtime.javaVersion, runtime.arch);
     }
 
     public static void installRuntimeNamed(String nativeLibDir, InputStream runtimeInputStream, String name)
@@ -223,7 +231,8 @@ public class MultiRTUtils {
                 int javaVersionInt;
                 if (javaVersionSplit[0].equals("1")) {
                     // Legacy pre-Java 9 versioning: e.g. "1.8.0_392"
-                    javaVersionInt = Integer.parseInt(javaVersionSplit[1].split("-")[0]);
+                    javaVersionInt = javaVersionSplit.length > 1
+                            ? Integer.parseInt(javaVersionSplit[1].split("-")[0]) : 0;
                 } else {
                     // Modern versioning, may include pre-release suffix e.g. "25-ea", "21.0.1-ea"
                     javaVersionInt = Integer.parseInt(javaVersionSplit[0].split("-")[0]);
@@ -232,7 +241,7 @@ public class MultiRTUtils {
             } else {
                 returnRuntime = new Runtime(name);
             }
-        } catch (IOException e) {
+        } catch (IOException | NumberFormatException e) {
             returnRuntime = new Runtime(name);
         }
         sCache.put(name, returnRuntime);

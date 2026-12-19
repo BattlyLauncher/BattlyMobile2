@@ -18,9 +18,7 @@ import java.util.regex.Pattern;
 /** Deterministic local crash diagnosis. Uploading is handled separately and only on user action. */
 public final class CrashAnalysisEngine {
     private static final int MAX_LOG_CHARS = 2_000_000;
-    private static final Pattern MOD_JAR = Pattern.compile("(?:from mod |from )([^\\s/\\\\]+\\.jar)", Pattern.CASE_INSENSITIVE);
-    private static final Pattern MIXIN_CONFIG = Pattern.compile(
-            "(?:mixin apply failed |mixin apply for mod )([^\\s.:]+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LOG_LINE = Pattern.compile("[^\\r\\n]+");
     private static final Pattern FORGE_LANGUAGE_MISMATCH = Pattern.compile(
             "Mod File ([^\\r\\n]+?\\.jar) needs language provider javafml:([0-9]+) or above.*?found ([0-9.]+)",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
@@ -30,17 +28,30 @@ public final class CrashAnalysisEngine {
 
     public static Report analyze(MinecraftProfile profile, int exitCode, String details) {
         StringBuilder log = new StringBuilder();
-        appendFile(log, new File(Tools.DIR_GAME_HOME, "latestlog.txt"));
+        File latestLog = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
+        appendFile(log, latestLog);
         File gameDir = profile == null ? new File(Tools.DIR_GAME_HOME) : Tools.getGameDirPath(profile);
         File crashDir = new File(gameDir, "crash-reports");
         File latestCrash = newest(crashDir);
-        appendFile(log, latestCrash);
+        // A previous crash report can outlive many launches. Never derive actions from it.
+        int launchEnd = log.length();
+        if (latestCrash != null && (!latestLog.isFile()
+                || latestCrash.lastModified() >= latestLog.lastModified()
+                || log.indexOf(latestCrash.getName()) >= 0)) appendFile(log, latestCrash);
         if (details != null) log.append('\n').append(details);
         String source = log.toString();
         String lower = source.toLowerCase(Locale.ROOT);
         List<Finding> findings = new ArrayList<>();
         ModCompatibilityAnalyzer.Analysis modCompatibility =
                 ModCompatibilityAnalyzer.analyze(source);
+        Finding agent = findAgentFailure(lower);
+        if (agent != null) findings.add(agent);
+        CrashModDiagnosis modDiagnosis = null;
+        if (profile != null && exitCode != 0 && agent == null) {
+            String launch = launchEnd == source.length() ? source
+                    : log.substring(0, launchEnd) + "\n" + (details == null ? "" : details);
+            modDiagnosis = CrashModDiagnosis.detect(launch, modCompatibility);
+        }
 
         if (modCompatibility.detected) {
             findings.add(new Finding(Severity.HIGH, "mod_dependencies",
@@ -55,7 +66,7 @@ public final class CrashAnalysisEngine {
                 "required lwjgl sdl module is missing")) {
             findings.add(new Finding(Severity.HIGH, "lwjgl_sdl",
                     "The LWJGL SDL module required by this Minecraft version is missing",
-                    "Restart Battly so it can repair the LWJGL 3.4.1 component, then launch the game again.",
+                    "Restart Battly so it can repair the LWJGL component for this version, then launch the game again.",
                     Action.OPEN_LOG, null));
         }
         if (containsAny(lower,
@@ -81,35 +92,25 @@ public final class CrashAnalysisEngine {
                     modFile + " is for a newer Forge version",
                     "This mod requires Forge " + forgeMismatch.group(2)
                             + " or newer, but this instance uses Forge " + forgeMismatch.group(3)
-                            + ". Install its Minecraft 1.16.5 build or disable it.",
-                    Action.DISABLE_SUSPECT_MOD, modFile));
+                            + ". Install a build for this instance or disable it.",
+                    Action.OPEN_LOG, modFile));
         }
-        if (containsAny(lower, "outofmemoryerror", "could not reserve enough space", "java heap space")) {
-            findings.add(new Finding(Severity.HIGH, "memory", "Minecraft ran out of memory",
-                    "Lower the allocated RAM or close background apps.", Action.LOWER_MEMORY, null));
-        }
+        Finding memory = findMemoryFailure(lower);
+        if (memory != null) findings.add(memory);
         if (!modCompatibility.detected && containsAny(lower,
-                "mixintweaker", "mixinapplyerror", "mixintransformererror",
+                "mixinapplyerror", "mixintransformererror",
                 "invalidmixinexception", "invalidinjectionexception", "mixin apply failed")) {
-            String suspectMod = findSuspectMod(gameDir, source);
             findings.add(new Finding(Severity.HIGH, "mixin", "A mod or its Mixin dependency is incompatible",
-                    suspectMod == null
-                            ? "Disable the mod named immediately before the first Mixin error, or install its build for this exact Minecraft version."
-                            : "Disable " + suspectMod + " or install its build for this exact Minecraft and loader version.",
-                    Action.DISABLE_SUSPECT_MOD, suspectMod));
+                    "Check the first Mixin error and the mod builds for this Minecraft and loader version.",
+                    Action.OPEN_LOG, null));
         }
-        if (!modCompatibility.detected && !hasFinding(findings, "lwjgl_sdl") && containsAny(lower,
-                "failed to locate library", "unsatisfiedlinkerror", "loading native libraries",
-                "liblwjgl", "libglfw")) {
+        Finding nativeFailure = findNativeFailure(lower);
+        if (nativeFailure != null) {
+            findings.add(nativeFailure);
+        } else if (!modCompatibility.detected && !hasFinding(findings, "lwjgl_sdl")
+                && hasNativeGraphicsFailure(lower)) {
             findings.add(new Finding(Severity.HIGH, "native", "Native graphics libraries could not be loaded",
                     "Switch renderer and clear the LWJGL native cache.", Action.RESET_RENDERER, null));
-        }
-        if (containsAny(lower, "wrong elf class", "unexpected e_machine", "bad elf magic",
-                "is for em_386 instead of em_aarch64")) {
-            findings.add(new Finding(Severity.HIGH, "native_architecture",
-                    "A native library was built for a different CPU architecture",
-                    "Repair the instance and renderer files. Do not copy native libraries from another device.",
-                    Action.RESET_RENDERER, null));
         }
         if (containsAny(lower, "glfw error 65542", "failed to create opengl context",
                 "could not create gl context", "failed to create window", "egl_bad_match",
@@ -119,13 +120,13 @@ public final class CrashAnalysisEngine {
                     "Reset the renderer to Automatic. If it repeats, select Holy GL4ES for old versions or Zink/MobileGlues for modern versions.",
                     Action.RESET_RENDERER, null));
         }
-        if (!modCompatibility.detected && containsAny(lower, "incompatible mod set", "incompatible mods found",
-                "mod resolution encountered", "requires version", "depends on version")
+        if (!modCompatibility.detected && (containsAny(lower, "incompatible mod set", "incompatible mods found",
+                "mod resolution encountered") || (modDiagnosis != null && modDiagnosis.missingDependency != null))
                 && !hasFinding(findings, "forge_version")) {
             findings.add(new Finding(Severity.HIGH, "mod_dependencies",
                     "One or more mods have incompatible or missing dependencies",
                     "Open the full log, then install the required dependency version or disable the conflicting mod.",
-                    Action.DISABLE_SUSPECT_MOD, findSuspectJar(source)));
+                    Action.OPEN_LOG, null));
         }
         if (lower.contains("pose stack not empty")) {
             findings.add(new Finding(Severity.HIGH, "mod_render_state",
@@ -146,15 +147,18 @@ public final class CrashAnalysisEngine {
                     "Check the connection, disable DNS or VPN filters temporarily, and repair the instance.",
                     Action.OPEN_LOG, null));
         }
-        if (containsAny(lower, "shader compilation", "couldn't compile", "glsl", "texture2d is removed")) {
-            findings.add(new Finding(Severity.MEDIUM, "shader", "The selected shader is incompatible with this renderer",
-                    "Disable the shader pack or use a desktop OpenGL renderer.", Action.DISABLE_SHADERS, null));
-        }
-        if (containsAny(lower, "unsupportedclassversionerror", "class file version")) {
+        Finding shaderFailure = findShaderFailure(lower);
+        if (shaderFailure != null) findings.add(shaderFailure);
+        if (containsAny(lower, "unsupportedclassversionerror", "only recognizes class file versions up to")) {
+            int requiredJava = requiredJavaVersion(source);
             findings.add(new Finding(Severity.HIGH, "java", "The selected Java runtime is incompatible",
-                    "Use the Java version recommended for this Minecraft version.", Action.RESET_JAVA, null));
+                    requiredJava > 0
+                            ? "A mod requires Java " + requiredJava
+                                    + " or newer. Select a compatible runtime for this instance, or install a mod build for its current Java version."
+                            : "Select a Java runtime compatible with both this Minecraft version and its installed mods.",
+                    Action.OPEN_INSTANCE, null));
         }
-        if (containsAny(lower, "accessdeniedexception", "permission denied", "read-only file system")) {
+        if (hasStorageFailure(lower)) {
             findings.add(new Finding(Severity.HIGH, "storage", "Minecraft could not write to its instance directory",
                     "Repair the instance path and check free storage.", Action.OPEN_INSTANCE, null));
         }
@@ -163,14 +167,120 @@ public final class CrashAnalysisEngine {
                     "Open the complete log for the first Caused by section.", Action.OPEN_LOG, null));
         }
         return new Report(exitCode, latestCrash, Collections.unmodifiableList(findings),
-                modCompatibility);
+                modCompatibility, modDiagnosis);
+    }
+
+    static boolean hasStorageFailure(String lower) {
+        // Crash Assistant's helper can fail to chown Android's cache while Minecraft runs normally.
+        return containsAny(lower.replace("error changing dalvik-cache ownership : permission denied", ""),
+                "accessdeniedexception", "permission denied", "read-only file system");
+    }
+
+    static Finding findAgentFailure(String lower) {
+        if (!containsAny(lower, "classnotfoundexception: net.kdt.patch.lwjglpatchagent",
+                "noclassdeffounderror: net/kdt/patch/lwjglpatchagent")
+                || !containsAny(lower, "processing of -javaagent failed", "processjavastart failed",
+                        "failed to load premain-class")) return null;
+        return new Finding(Severity.HIGH, "lwjgl_agent", "Java could not load Battly's LWJGL component",
+                "Restart Battly to restore the component. If this happens again, update Battly and share the log.",
+                Action.OPEN_LOG, null);
+    }
+
+    static Finding findNativeFailure(String lower) {
+        if (!containsAny(lower, "wrong elf class", "unexpected e_machine", "bad elf magic")
+                && !(lower.contains("is for em_") && lower.contains("instead of em_"))) return null;
+        return new Finding(Severity.HIGH, "native_architecture",
+                "A native library is invalid or built for a different CPU",
+                "Check the library named in the log and install a compatible build for this device.",
+                Action.OPEN_LOG, null);
+    }
+
+    static Finding findMemoryFailure(String lower) {
+        if (containsAny(lower, "uncaught exception of type std::bad_alloc",
+                "uncaught exception of type std::__ndk1::bad_alloc",
+                "terminate called after throwing an instance of 'std::bad_alloc'")) {
+            return new Finding(Severity.HIGH, "native_memory", "A native memory allocation failed",
+                    "Close other apps and lower the game resolution before retrying.", Action.OPEN_LOG, null);
+        }
+        // Exhausting an existing heap is different from failing to reserve it at startup.
+        if (containsAny(lower, "java heap space", "gc overhead limit exceeded")) {
+            return new Finding(Severity.HIGH, "java_heap", "Java heap exhausted",
+                    "Reduce render distance or remove resource-heavy mods.", Action.OPEN_LOG, null);
+        }
+        if (containsAny(lower, "could not reserve enough space for object heap", "could not reserve enough space for the java heap")) {
+            return new Finding(Severity.HIGH, "memory", "Java could not reserve the requested heap",
+                    "Close other apps or reduce the RAM allocated to Minecraft.", Action.LOWER_MEMORY, null);
+        }
+        if (containsAny(lower, "outofmemoryerror", "could not reserve enough space")) {
+            return new Finding(Severity.HIGH, "memory_other", "Minecraft ran out of memory",
+                    "Close other apps and check the log before adjusting memory.", Action.OPEN_LOG, null);
+        }
+        return null;
+    }
+
+    static Finding findShaderFailure(String source) {
+        String lower = source.toLowerCase(Locale.ROOT);
+        if (lower.contains("a required function is missing: spv")) {
+            return new Finding(Severity.HIGH, "spirv_tooling",
+                    "Minecraft's native SPIR-V tools are incompatible",
+                    "Update Battly Launcher and check the full log if the crash repeats.",
+                    Action.OPEN_LOG, null);
+        }
+        boolean compilationFailed = false;
+        if (!lower.contains("shader")) return null;
+        Matcher lines = LOG_LINE.matcher(lower);
+        while (lines.find()) {
+            String line = lines.group();
+            boolean failure = containsAny(line, "shader compilation failed", "shader compile failed",
+                    "failed to compile shader", "failed to compile vertex shader",
+                    "failed to compile fragment shader", "couldn't compile shader",
+                    "could not compile shader");
+            if (containsAny(line, "failed to load shader pack", "failed to compile shader pack",
+                    "failed to load shaderpack", "failed to compile shaderpack")
+                    || (failure && containsAny(line, "shader pack", "shaderpack"))) {
+                return new Finding(Severity.MEDIUM, "shader", "A shader pack failed to load or compile",
+                        "Disable the failing shader pack and check the log for details.", Action.DISABLE_SHADERS, null);
+            }
+            compilationFailed |= failure;
+        }
+        return compilationFailed ? new Finding(Severity.MEDIUM, "shader_compiler",
+                "A shader failed to compile",
+                "Check the full log to identify the failing shader and renderer.", Action.OPEN_LOG, null) : null;
+    }
+
+    static boolean hasNativeGraphicsFailure(String source) {
+        if (source == null) return false;
+        String lower = source.toLowerCase(Locale.ROOT);
+        if (!containsAny(lower, "unsatisfiedlinkerror", "failed to locate", "failed to load", "dlopen")) return false;
+        Matcher lines = LOG_LINE.matcher(lower);
+        while (lines.find()) {
+            String line = lines.group();
+            boolean failure = containsAny(line, "unsatisfiedlinkerror", "failed to locate", "failed to load")
+                    || (line.contains("dlopen") && line.contains("failed"));
+            if (failure && containsAny(line, "liblwjgl", "libglfw", "libgl4es", "libmobileglues",
+                    "libegl", "libgles", "org.lwjgl", "org/lwjgl")) return true;
+        }
+        return false;
+    }
+
+    static int requiredJavaVersion(String source) {
+        if (source == null) return 0;
+        Matcher mismatch = Pattern.compile("UnsupportedClassVersionError:[^\\r\\n]*class file version (\\d+)",
+                Pattern.CASE_INSENSITIVE).matcher(source);
+        if (!mismatch.find()) return 0;
+        try {
+            int major = Integer.parseInt(mismatch.group(1));
+            return major >= 49 && major <= 100 ? major - 44 : 0;
+        } catch (NumberFormatException invalid) {
+            return 0;
+        }
     }
 
     public static boolean applyRecovery(@NonNull MinecraftProfile profile, @NonNull Finding finding) throws IOException {
         File gameDir = Tools.getGameDirPath(profile);
         switch (finding.action) {
             case LOWER_MEMORY:
-                if (LauncherPreferences.DEFAULT_PREF == null) return false;
+                if (LauncherPreferences.DEFAULT_PREF == null || LauncherPreferences.PREF_RAM_ALLOCATION <= 512) return false;
                 int loweredMemory = Math.max(512, LauncherPreferences.PREF_RAM_ALLOCATION - 256);
                 LauncherPreferences.DEFAULT_PREF.edit().putInt("allocation", loweredMemory).apply();
                 LauncherPreferences.PREF_RAM_ALLOCATION = loweredMemory;
@@ -180,17 +290,7 @@ public final class CrashAnalysisEngine {
                 deleteMatching(new File(Tools.DIR_CACHE.getAbsolutePath()), "lwjgl_");
                 return true;
             case DISABLE_SHADERS:
-                File options = new File(gameDir, "options.txt");
-                if (!options.isFile()) return false;
-                String content = Tools.read(options.getAbsolutePath())
-                        .replaceAll("(?m)^shaderPack=.*$", "shaderPack=OFF");
-                Tools.write(options.getAbsolutePath(), content);
-                return true;
-            case DISABLE_SUSPECT_MOD:
-                if (!Tools.isValidString(finding.relatedFile)) return false;
-                File mod = new File(new File(gameDir, "mods"), finding.relatedFile);
-                if (!mod.isFile()) return false;
-                return mod.renameTo(new File(mod.getParentFile(), mod.getName() + ".disabledmod"));
+                return ShaderRuntimeDetector.disableSelectedPack(gameDir);
             case RESET_JAVA:
                 profile.javaDir = null;
                 return true;
@@ -203,12 +303,11 @@ public final class CrashAnalysisEngine {
         if (finding == null) return false;
         switch (finding.action) {
             case LOWER_MEMORY:
+                return LauncherPreferences.PREF_RAM_ALLOCATION > 512;
             case RESET_RENDERER:
             case DISABLE_SHADERS:
             case RESET_JAVA:
                 return true;
-            case DISABLE_SUSPECT_MOD:
-                return Tools.isValidString(finding.relatedFile);
             default:
                 return false;
         }
@@ -217,8 +316,8 @@ public final class CrashAnalysisEngine {
     private static void appendFile(StringBuilder destination, File file) {
         if (file == null || !file.isFile() || destination.length() >= MAX_LOG_CHARS) return;
         try {
-            String value = Tools.read(file.getAbsolutePath());
             int remaining = MAX_LOG_CHARS - destination.length();
+            String value = LogTailReader.readUtf8Tail(file, remaining);
             destination.append('\n').append(value, 0, Math.min(value.length(), remaining));
         } catch (IOException ignored) {
         }
@@ -231,28 +330,6 @@ public final class CrashAnalysisEngine {
             if (newest == null || file.lastModified() > newest.lastModified()) newest = file;
         }
         return newest;
-    }
-
-    private static String findSuspectJar(String source) {
-        Matcher matcher = MOD_JAR.matcher(source);
-        String last = null;
-        while (matcher.find()) last = matcher.group(1);
-        return last;
-    }
-
-    private static String findSuspectMod(File gameDir, String source) {
-        String jar = findSuspectJar(source);
-        if (Tools.isValidString(jar)) return jar;
-        Matcher matcher = MIXIN_CONFIG.matcher(source);
-        String modId = null;
-        while (matcher.find()) modId = matcher.group(1);
-        if (!Tools.isValidString(modId)) return null;
-        final String normalizedModId = modId.toLowerCase(Locale.ROOT);
-        File modsDir = new File(gameDir, "mods");
-        File[] candidates = modsDir.listFiles(file -> file.isFile()
-                && file.getName().toLowerCase(Locale.ROOT).startsWith(normalizedModId)
-                && file.getName().toLowerCase(Locale.ROOT).endsWith(".jar"));
-        return candidates != null && candidates.length == 1 ? candidates[0].getName() : null;
     }
 
     private static boolean containsAny(String source, String... needles) {
@@ -301,13 +378,15 @@ public final class CrashAnalysisEngine {
         public final File crashReport;
         public final List<Finding> findings;
         public final ModCompatibilityAnalyzer.Analysis modCompatibility;
+        public final CrashModDiagnosis modDiagnosis;
 
         Report(int exitCode, File crashReport, List<Finding> findings,
-               ModCompatibilityAnalyzer.Analysis modCompatibility) {
+               ModCompatibilityAnalyzer.Analysis modCompatibility, CrashModDiagnosis modDiagnosis) {
             this.exitCode = exitCode;
             this.crashReport = crashReport;
             this.findings = findings;
             this.modCompatibility = modCompatibility;
+            this.modDiagnosis = modDiagnosis;
         }
     }
 }

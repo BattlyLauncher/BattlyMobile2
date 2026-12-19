@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Mods de renderizado incompatibles</string>
+    <string name="render_mod_conflict_message">Sodium y VulkanMod reemplazan el mismo código de Minecraft y no pueden usarse juntos. Desactiva VulkanMod para conservar Sodium y sus complementos. El archivo se conservará para que puedas volver a activarlo. Esto no es el renderizador Vulkan del launcher.</string>
+    <string name="physics_droid_title">Physics Mod necesita soporte para Android</string>
+    <string name="physics_droid_message">Este Physics Mod incluye PhysX para x86_64, pero tu móvil usa ARM64. ¿Quieres instalar Physics Droid para Forge desde CurseForge en esta instancia y volver a intentarlo?</string>
+    <string name="pack_files_missing">Faltan archivos del modpack</string>
+    <string name="pack_repair_message">El modpack necesita estos archivos. ¿Quieres descargar los disponibles desde CurseForge en esta instancia y volver a intentarlo?\n\n%1$s</string>
+    <string name="pack_manual_message">Antes de jugar, añade estos archivos a las carpetas indicadas de esta instancia:\n\n%1$s</string>
+    <string name="pack_repair_download">Descargar de CurseForge</string>
+    <string name="pack_repair_checking">Comprobando las versiones de los archivos…</string>
+    <string name="pack_repair_progress">%1$d de %2$d · %3$s</string>
+</resources>

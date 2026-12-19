@@ -1,5 +1,12 @@
 [
   {
+    "id": "31",
+    "title": "Battly Mobile 2.4.0",
+    "content": "Lihat tampilan baru beranda dan menu. Pilih skin dari Marketplace, atur pose 3D, lalu cari pengaturan berdasarkan nama.\n\n**Yang baru:**\n\n- Battly Replay + Studio: Simpan beberapa detik terakhir permainan sebagai klip dari menu samping. Di Studio, berposelah bersama teman untuk foto berdua.\n- Battly Worlds: Bagikan mod dan tekstur duniamu tanpa mengubah instans temanmu. Main dengan Microsoft? Tautkan akun Battly kamu.\n- Battly Workspace: Filter menurut versi dan pemuat mod atau impor mod, dunia, shader, tekstur, dan paket data. Dengan Battly+ kamu bisa mengantrekan beberapa instalasi.\n- Pratinjau tata letak di Marketplace dan ganti profil PvP saat bermain. Kami meningkatkan respons keyboard, mouse, kontroler, dan kontrol sentuh Horizon.\n- Kami memperbaiki kesalahan saat memasang Pixelmon, memuat Better MC, dan memasuki dunia Horror OneBlock.\n\nTerima kasih atas masukan dan saran kalian!",
+    "author": "Battly Staff - 1ly4s0",
+    "publish_date": "2026-12-19 00:00:00"
+  },
+  {
     "id": "27",
     "title": "Battly Mobile 2.2.9 sekarang tersedia",
     "content": "Pembaruan ini berfokus pada peningkatan keamanan berkas, modpack, dan plugin eksternal.\n\n## Yang baru\n- Perlindungan saat memasang dan mengimpor modpack ditingkatkan agar berkasnya tidak memengaruhi instans lain.\n- Izin berbagi berkas diperbaiki. Akses ke satu folder tidak lagi memberikan akses ke folder lain.\n- Plugin native eksternal kini memerlukan izin di Battly sebelum digunakan.\n- Keamanan login Discord dan pemulihannya saat Android membuat ulang layar ditingkatkan.\n- Peningkatan stabilitas dan kompatibilitas secara umum.\n\nPlugin eksternal yang sudah terpasang harus diberi izin ulang satu kali melalui Pengaturan.\n\nTerima kasih telah terus mengirim laporan dan membantu menyempurnakan Battly :heart:",

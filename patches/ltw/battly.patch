@@ -1,5 +1,5 @@
 diff --git a/ltw/src/main/tinywrapper/glsl_optimizer/src/code/GlslConvert.cpp b/ltw/src/main/tinywrapper/glsl_optimizer/src/code/GlslConvert.cpp
-index abea51a..b962fbf 100644
+index abea51a..fabd1d3 100644
 --- a/ltw/src/main/tinywrapper/glsl_optimizer/src/code/GlslConvert.cpp
 +++ b/ltw/src/main/tinywrapper/glsl_optimizer/src/code/GlslConvert.cpp
 @@ -228,6 +228,12 @@ char * GlslConvert::Optimize(
@@ -15,6 +15,26 @@ index abea51a..b962fbf 100644
  					// Do optimization post-link
                      apply_optimizations(ir, linked, &compileOptions, (gl_shader_stage) vShaderType);
  
+@@ -387,12 +393,13 @@ void GlslConvert::InitContext(struct gl_context* ctx, ApiTarget api, int vGlslVe
+ 	ctx->Const.Program[MESA_SHADER_COMPUTE].MaxCombinedUniformComponents = 1024;
+ 	ctx->Const.Program[MESA_SHADER_COMPUTE].MaxInputComponents = 0; /* not used */
+ 	ctx->Const.Program[MESA_SHADER_COMPUTE].MaxOutputComponents = 0; /* not used */
+-	ctx->Const.Program[MESA_SHADER_COMPUTE].MaxAtomicBuffers = 8;
+-	ctx->Const.Program[MESA_SHADER_COMPUTE].MaxAtomicCounters = 8;
+-	ctx->Const.Program[MESA_SHADER_COMPUTE].MaxImageUniforms = 8;
+-	ctx->Const.Program[MESA_SHADER_COMPUTE].MaxUniformBlocks = 64;
+-    ctx->Const.Program[MESA_SHADER_FRAGMENT].MaxUniformBlocks = 64;
+-    ctx->Const.Program[MESA_SHADER_VERTEX].MaxUniformBlocks = 64;
++    for (auto & stage : ctx->Const.Program) {
++        stage.MaxUniformBlocks = 64;
++        stage.MaxShaderStorageBlocks = 16;
++        stage.MaxImageUniforms = 8;
++        stage.MaxAtomicBuffers = 8;
++        stage.MaxAtomicCounters = 8;
++    }
+ 
+ 	switch (ctx->Const.GLSLVersion) {
+ 	case 100:
 diff --git a/ltw/src/main/tinywrapper/of_buffer_copier.c b/ltw/src/main/tinywrapper/of_buffer_copier.c
 index edbc14e..e3a3dd5 100644
 --- a/ltw/src/main/tinywrapper/of_buffer_copier.c
@@ -35,3 +55,129 @@ index edbc14e..e3a3dd5 100644
      es3_functions.glBindFramebuffer(GL_DRAW_FRAMEBUFFER, current_context->draw_framebuffer);
  }
  
+diff --git a/ltw/src/main/tinywrapper/swizzle.c b/ltw/src/main/tinywrapper/swizzle.c
+index 9c1def1..46e4f44 100644
+--- a/ltw/src/main/tinywrapper/swizzle.c
++++ b/ltw/src/main/tinywrapper/swizzle.c
+@@ -28,14 +28,22 @@ static void swizzle_process_endianness(GLenum* swizzle) {
+     swizzle[3] = orig_swizzle[0];
+ }
+ 
++static GLenum texture_parameter_target(GLenum target) {
++    // Image uploads address one face; texture parameters belong to the whole cube.
++    if(target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X && target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z)
++        return GL_TEXTURE_CUBE_MAP;
++    return target;
++}
++
+ static texture_swizzle_track_t* get_swizzle_track(GLenum target) {
+-    GLint texture;
++    GLint texture = 0;
+     GLenum getter = get_textarget_query_param(target);
+     if(getter == 0) return NULL;
+     es3_functions.glGetIntegerv(getter, &texture);
+     texture_swizzle_track_t* track = unordered_map_get(current_context->texture_swztrack_map, (void*)texture);
+     if(track == NULL) {
+-        track = malloc(sizeof(texture_swizzle_track_t));
++        track = calloc(1, sizeof(texture_swizzle_track_t));
++        if(track == NULL) return NULL;
+         es3_functions.glGetTexParameteriv(target, GL_TEXTURE_SWIZZLE_R, (GLint*)&track->original_swizzle[0]);
+         es3_functions.glGetTexParameteriv(target, GL_TEXTURE_SWIZZLE_G, (GLint*)&track->original_swizzle[1]);
+         es3_functions.glGetTexParameteriv(target, GL_TEXTURE_SWIZZLE_B, (GLint*)&track->original_swizzle[2]);
+@@ -57,6 +65,7 @@ static void apply_swizzles(GLenum target, texture_swizzle_track_t* track) {
+ }
+ 
+ INTERNAL void swizzle_process_upload(GLenum target, GLenum* format, GLenum* type) {
++    target = texture_parameter_target(target);
+     texture_swizzle_track_t* track = get_swizzle_track(target);
+     if(track == NULL) return;
+     bool apply_upload_bgra = false;
+@@ -90,6 +99,7 @@ INTERNAL void swizzle_process_swizzle_param(GLenum target, GLenum swizzle_param,
+         default:
+             return;
+     }
++    target = texture_parameter_target(target);
+     texture_swizzle_track_t* track = get_swizzle_track(target);
+     if(track == NULL) return;
+     switch(swizzle_param) {
+@@ -105,4 +115,4 @@ INTERNAL void swizzle_process_swizzle_param(GLenum target, GLenum swizzle_param,
+             apply_swizzles(target, track);
+             break;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/ltw/src/main/tinywrapper/egl.c b/ltw/src/main/tinywrapper/egl.c
+index cb71b5b..0c5ffd8 100644
+--- a/ltw/src/main/tinywrapper/egl.c
++++ b/ltw/src/main/tinywrapper/egl.c
+@@ -138,6 +138,8 @@ void build_extension_string(context_t* context) {
+ }
+ 
+ static void find_esversion(context_t* context) {
++    const char* renderer = (const char*) es3_functions.glGetString(GL_RENDERER);
++    context->angle_renderer = renderer && strstr(renderer, "ANGLE");
+     const char* version = (const char*) es3_functions.glGetString(GL_VERSION);
+     const char* shader_version = (const char*) es3_functions.glGetString(GL_SHADING_LANGUAGE_VERSION);
+ 
+diff --git a/ltw/src/main/tinywrapper/egl.h b/ltw/src/main/tinywrapper/egl.h
+index 10912f5..30c9faf 100644
+--- a/ltw/src/main/tinywrapper/egl.h
++++ b/ltw/src/main/tinywrapper/egl.h
+@@ -69,6 +69,7 @@ typedef struct {
+ typedef struct {
+     EGLContext phys_context;
+     bool context_rdy;
++    bool angle_renderer;
+     bool es31, es32, buffer_storage, buffer_texture_ext, multidraw_indirect, timer_query, base_instance;
+     GLint shader_version;
+     basevertex_renderer_t basevertex;
+diff --git a/ltw/src/main/tinywrapper/es3_overrides.h b/ltw/src/main/tinywrapper/es3_overrides.h
+index b818a11..750443c 100644
+--- a/ltw/src/main/tinywrapper/es3_overrides.h
++++ b/ltw/src/main/tinywrapper/es3_overrides.h
+@@ -35,6 +35,7 @@ void glDepthRange(GLdouble nearVal,
+                   GLdouble farVal);
+ 
+ GLESOVERRIDE(glClearDepth)
++GLESOVERRIDE(glClear)
+ GLESOVERRIDE(glMapBuffer)
+ GLESOVERRIDE(glGetTexLevelParameteriv)
+ GLESOVERRIDE(glGetTexLevelParameterfv)
+@@ -136,4 +137,4 @@ GLESOVERRIDE(glTexBufferRange)
+ GLESOVERRIDE(glMapBufferRange)
+ GLESOVERRIDE(glFlushMappedBufferRange)
+ GLESOVERRIDE(glMultiDrawElementsIndirect)
+-GLESOVERRIDE(glMultiDrawArraysIndirect)
+\ No newline at end of file
++GLESOVERRIDE(glMultiDrawArraysIndirect)
+diff --git a/ltw/src/main/tinywrapper/framebuffer.c b/ltw/src/main/tinywrapper/framebuffer.c
+index 3a34122..174096d 100644
+--- a/ltw/src/main/tinywrapper/framebuffer.c
++++ b/ltw/src/main/tinywrapper/framebuffer.c
+@@ -19,6 +19,25 @@ static framebuffer_t* get_framebuffer(GLenum target) {
+     return unordered_map_get(current_context->framebuffer_map, (void*)fb);
+ }
+ 
++void glClear(GLbitfield mask) {
++    if (!current_context) return;
++    es3_functions.glClear(mask);
++    if (mask != GL_DEPTH_BUFFER_BIT || !current_context->angle_renderer) return;
++    framebuffer_t* fb = get_framebuffer(GL_DRAW_FRAMEBUFFER);
++    if (!fb || fb->nbuffers != 1 || fb->virt_drawbuffers[0] != GL_NONE) return;
++    // A partial clear makes ANGLE commit the deferred depth clear before
++    // Minecraft detaches the texture and reuses it for the first-person pass.
++    if (!es3_functions.glIsEnabled(GL_SCISSOR_TEST)) {
++        GLint box[4];
++        es3_functions.glGetIntegerv(GL_SCISSOR_BOX, box);
++        es3_functions.glEnable(GL_SCISSOR_TEST);
++        es3_functions.glScissor(0, 0, 1, 1);
++        es3_functions.glClear(GL_DEPTH_BUFFER_BIT);
++        es3_functions.glScissor(box[0], box[1], box[2], box[3]);
++        es3_functions.glDisable(GL_SCISSOR_TEST);
++    }
++}
++
+ static GLuint get_attachment_idx(GLenum attachment) {
+     if(attachment == GL_DEPTH_ATTACHMENT ||
+         attachment == GL_STENCIL_ATTACHMENT ||

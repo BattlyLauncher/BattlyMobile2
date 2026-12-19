@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">不相容的渲染模式</string>
+    <string name="render_mod_conflict_message">Sodium 和 VulkanMod 取代相同的 Minecraft 渲染程式碼，不能一起運作。停用 VulkanMod 以保留 Sodium 及其插件。它的檔案將被保留，以便您稍後可以再次啟用它。這不是啟動器的 Vulkan 渲染器。</string>
+</resources>

@@ -49,7 +49,7 @@ public class ControllerThreeView extends WebView {
                     WebResourceResponse response = new WebResourceResponse(
                             mimeType(assetPath),
                             null,
-                            getContext().getAssets().open(assetPath));
+                            ControllerArtwork.open(getContext().getAssets(), assetPath));
                     response.setResponseHeaders(Collections.singletonMap(
                             "Access-Control-Allow-Origin", "*"));
                     return response;

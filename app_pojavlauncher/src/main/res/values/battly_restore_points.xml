@@ -1,0 +1,16 @@
+<resources>
+    <string name="brp_title">Restore points</string>
+    <string name="brp_desc">Undo changes to mods, packs, shaders and settings.</string>
+    <string name="brp_enable">Save changes for this game folder</string>
+    <string name="brp_limits">Battly keeps up to %1$d points or %2$d MiB, replacing the oldest first. Each point can hold %3$d files or %4$d MiB. Larger installs need history turned off. Worlds and accounts are excluded. Turning this off keeps existing points.</string>
+    <string name="brp_empty">No changes saved yet.</string>
+    <string name="brp_row">%1$s · Files: %2$d · %3$s</string>
+    <string name="brp_restore">Restore files</string>
+    <string name="brp_confirm">Close Minecraft before restoring files in %1$s. This will replace later edits to the listed files. Battly will save their current state first.</string>
+    <string name="brp_recover">Restore: %1$s</string>
+    <string name="brp_remove">Remove from this folder: %1$s</string>
+    <string name="brp_backup">Before restoring files</string>
+    <string name="brp_success">Files restored. The previous state is in your history.</string>
+    <string name="brp_unchanged">There are no files to change.</string>
+    <string name="brp_failure">Could not complete the operation. Check free space and file sizes, then reopen the history. If any files changed during the restore, use the point saved just before it.</string>
+</resources>

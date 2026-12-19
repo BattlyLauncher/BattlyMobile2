@@ -74,6 +74,9 @@ public final class ControlPerformanceWidget extends ControlButton {
 
     private void updateStatsText() {
         int fps = PerformanceHudStats.getFps();
+        if (net.kdt.pojavlaunch.BuildConfig.DEBUG && android.util.Log.isLoggable("BattlyBench", android.util.Log.DEBUG)) {
+            android.util.Log.d("BattlyBench", "fps=" + fps + " cpu=" + android.os.Process.getElapsedCpuTime());
+        }
         int ping = PerformanceHudStats.getPingMs();
         if (displayedFps == fps && displayedPing == ping) return;
         displayedFps = fps;

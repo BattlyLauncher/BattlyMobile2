@@ -2,40 +2,85 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="72dp"
-    android:background="@drawable/bg_battly_form_panel"
+    android:layout_height="wrap_content"
+    android:minHeight="56dp"
+    android:background="@drawable/bui_surface"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="14dp"
-    android:paddingEnd="8dp"
-    android:elevation="3dp"
-    android:clickable="false">
+    android:paddingStart="11dp"
+    android:paddingEnd="3dp"
+    android:stateListAnimator="@animator/bui_press">
 
-    <fr.spse.extended_view.ExtendedTextView
-        android:id="@+id/profile_item_label"
+    <ImageView
+        android:id="@+id/profile_item_icon"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="10dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="match_parent"
         android:layout_weight="1"
-        android:drawablePadding="11dp"
-        android:ellipsize="end"
-        android:gravity="center_vertical"
-        android:maxLines="2"
-        android:textColor="#FFFFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        app:drawableStartIntegerScaling="true"
-        app:drawableStartSize="32dp" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="7dp"
+        android:paddingBottom="7dp">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/profile_item_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            app:fontFamily="@font/poppins_bold" />
+
+        <TextView
+            android:id="@+id/profile_item_details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#C4CFD5"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/profile_item_check"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@string/bui_selected"
+        android:src="@drawable/bui_check"
+        app:tint="#92EFD2" />
+
+    <ImageButton
+        android:id="@+id/profile_item_edit"
+        android:layout_width="42dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/global_edit"
+        android:focusable="false"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_edit_profile"
+        android:stateListAnimator="@animator/bui_press"
+        app:tint="#C4CFD5" />
 
     <ImageButton
         android:id="@+id/profile_item_delete"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:background="@drawable/bg_battly_launcher_chip"
+        android:layout_width="42dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/global_delete"
         android:focusable="false"
-        android:focusableInTouchMode="false"
-        android:padding="0dp"
-        android:scaleType="center"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_delete_compact"
-        app:tint="#FFFF9A9A" />
+        android:stateListAnimator="@animator/bui_press"
+        app:tint="#FF9A9A" />
 </LinearLayout>

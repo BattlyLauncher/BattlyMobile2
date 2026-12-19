@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">abonați</string>
+    <string name="creator_approx">Număr aproximativ la %1$s</string>
+    <string name="creator_youtube_update">YouTube · Număr aproximativ · %1$s</string>
+    <string name="creator_unavailable">Nu s-a putut deschide YouTube pe acest dispozitiv.</string>
+</resources>

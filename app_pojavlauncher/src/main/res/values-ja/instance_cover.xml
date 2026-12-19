@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">カバーを変更</string>
+    <string name="instance_cover_reset">カバーを元に戻す</string>
+    <string name="instance_cover_error">カバーを保存できませんでした。もう一度お試しください。</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX गतिविधि स्वीकार नहीं कर सका। PresenceX में लिंक की जाँच करें।</string>
+    <string name="presencex_link">PresenceX लिंक करें</string>
+    <string name="presencex_enabled">Battly गतिविधि साझा करें</string>
+    <string name="presencex_world">दुनिया के नाम साझा करें</string>
+    <string name="presencex_server">सर्वर के पते साझा करें</string>
+    <string name="presencex_open">PresenceX खोलें</string>
+    <string name="presencex_unlink">PresenceX अनलिंक करें</string>
+    <string name="presencex_linked">लिंक किया गया</string>
+    <string name="presencex_not_linked">लिंक नहीं है</string>
+    <string name="presencex_unavailable">PresenceX इंस्टॉल नहीं है, उपलब्ध नहीं है या संगत नहीं है</string>
+    <string name="presencex_intro_title">अपना खेल Discord पर लाएँ</string>
+    <string name="presencex_intro_body">अपने दोस्तों को दिखाएँ कि आप Minecraft खेल रहे हैं, भले ही फ़ोन से खेल रहे हों। Battly को PresenceX से जोड़ें और खेलते समय आपकी Discord प्रोफ़ाइल पर आपका खेल दिखाई देगा।\n\nदोनों ऐप TECNO BROS Studios के हैं और अब साथ काम करते हैं। दुनिया का नाम या सर्वर भी साझा करना है या नहीं, यह आप तय करते हैं।</string>
+    <string name="presencex_install">PresenceX इंस्टॉल करें</string>
+    <string name="presencex_later">अभी नहीं</string>
+    <string name="presencex_description">PresenceX इंस्टॉल करें, उसमें Discord में साइन इन करें और फिर Battly लिंक करने के लिए यहाँ लौटें। आपकी Discord लॉगिन जानकारी PresenceX में ही रहती है।</string>
+    <string name="presencex_enabled_summary">खेलते समय आपकी Discord गतिविधि अपडेट करता है और Minecraft छोड़ने पर आपकी पिछली उपस्थिति बहाल करता है।</string>
+    <string name="presencex_world_summary">डिफ़ॉल्ट रूप से बंद। Discord पर दुनिया के नाम दिखाने की अनुमति दें।</string>
+    <string name="presencex_server_summary">डिफ़ॉल्ट रूप से बंद। Discord पर सर्वर के पते दिखाने की अनुमति दें।</string>
+    <string name="presencex_unlink_confirm">Battly को PresenceX से अनलिंक करें? Battly आपकी Discord गतिविधि अपडेट करना बंद कर देगा। आप इन्हें कभी भी फिर से लिंक कर सकते हैं।</string>
+</resources>

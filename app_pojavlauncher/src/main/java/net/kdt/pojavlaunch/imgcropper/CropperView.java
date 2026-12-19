@@ -14,8 +14,6 @@ import android.view.View;
 import androidx.annotation.CallSuper;
 import androidx.annotation.Nullable;
 
-import net.kdt.pojavlaunch.Tools;
-
 import top.defaults.checkerboarddrawable.CheckerboardDrawable;
 
 public class CropperView extends View {
@@ -46,8 +44,9 @@ public class CropperView extends View {
     }
     protected void init() {
         setBackground(new CheckerboardDrawable.Builder().build());
-        mSelectionPadding = Tools.dpToPx(24);
-        mHighlightThickness = Tools.dpToPx(3);
+        float density = getResources().getDisplayMetrics().density;
+        mSelectionPadding = 24 * density;
+        mHighlightThickness = 3 * density;
         mSelectionPaint = new Paint();
         mSelectionPaint.setColor(Color.DKGRAY);
         mSelectionPaint.setStrokeWidth(mHighlightThickness);

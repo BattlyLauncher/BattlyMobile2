@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Natív motor · Kísérleti</string>
+    <string name="horizon_compatibility">Kísérleti Android motor. A Fabric és Forge modok nem támogatottak. A gamepad támogatása nem teljes.</string>
+    <string name="horizon_unavailable">Ez a build vagy a Android eszköz nem tudja futtatni a Horizon-t.</string>
+</resources>

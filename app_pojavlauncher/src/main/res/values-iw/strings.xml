@@ -446,12 +446,18 @@
     <string name="battly_plus_api_error">Battly+ לא הצליח להתחבר ל-API. HTTP %1$d.</string>
     <string name="battly_plus_app_icon_applied">סמל Battly עודכן.</string>
     <string name="battly_plus_app_icon_choose">השתמש בסמל</string>
-    <string name="battly_plus_app_icon_custom_1">סמל Battly 1</string>
-    <string name="battly_plus_app_icon_custom_2">סמל Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">סמל Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">סמל Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">סמל Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">סמל Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">אלמוג</string>
+    <string name="battly_plus_app_icon_custom_2">נענע</string>
+    <string name="battly_plus_app_icon_custom_3">מנגו</string>
+    <string name="battly_plus_app_icon_custom_4">איריס</string>
+    <string name="battly_plus_app_icon_custom_5">פנינה</string>
+    <string name="battly_plus_app_icon_custom_6">קובלט</string>
+    <string name="battly_plus_app_icon_custom_7">קריפר</string>
+    <string name="battly_plus_app_icon_custom_8">יהלום</string>
+    <string name="battly_plus_app_icon_custom_9">מאגמה</string>
+    <string name="battly_plus_app_icon_custom_10">אמטיסט</string>
+    <string name="battly_plus_app_icon_custom_11">סאקורה</string>
+    <string name="battly_language_restart">כדי להחיל את שינוי השפה, יש להפעיל מחדש את Battly.</string>
     <string name="battly_plus_app_icon_default">קלאסי Battly</string>
     <string name="battly_plus_app_icon_desc">Battly+ lets you pick the icon shown in Android launcher. השינוי מיושם באופן מיידי.</string>
     <string name="battly_plus_app_icon_selected">נבחר</string>
@@ -591,7 +597,7 @@
     <string name="battlyworlds_friend_request_message">לשלוח בקשת חברות אל %1$s?</string>
     <string name="battlyworlds_friend_request_sent">בקשת חברות נשלחה אל %1$s.</string>
     <string name="battlyworlds_friend_request_title">שלח בקשת חברות</string>
-    <string name="battlyworlds_guest_connected_simple">פתח את Multiplayer והצטרף ל-BattlyWorlds לובי.</string>
+    <string name="battlyworlds_guest_connected_simple">פתח את Multiplayer והצטרף ל-BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">אם השרת לא מופיע, המתן מספר שניות ורענן את Multiplayer.</string>
     <string name="battlyworlds_guest_url">כתובת גיבוי: %1$s</string>
     <string name="battlyworlds_host">מארח</string>
@@ -617,7 +623,7 @@
     <string name="battlyworlds_join">הצטרף</string>
     <string name="battlyworlds_join_hint">קוד הזמנה</string>
     <string name="battlyworlds_join_status_preparing">מכין את החיבור הפרטי LAN...</string>
-    <string name="battlyworlds_join_status_ready">מחובר. ב-Multiplayer, הצטרף לשרת BattlyWorlds Lobby LAN.</string>
+    <string name="battlyworlds_join_status_ready">מחובר. ב-Multiplayer, הצטרף לשרת BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">מצטרף ל-BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">הזמן</string>
     <string name="battlyworlds_lan_prompt_message">השתמש ב-BattlyWorlds כדי להזמין חברים מבלי לשתף את הרשת שלך.</string>
@@ -627,8 +633,8 @@
     <string name="battlyworlds_logs_live">יומנים חיים</string>
     <string name="battlyworlds_logs_saved">נשמר בתור %1$s.</string>
     <string name="battlyworlds_logs_search_hint">חפש ביומנים</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">מטא נתונים של Terracotta אינם זמינים</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">מטא נתונים של LAN אינם זמינים</string>
     <string name="battlyworlds_mode_guest">אורח</string>
     <string name="battlyworlds_mode_host">מארח</string>
     <string name="battlyworlds_nothing_to_copy">אין עדיין קוד הזמנה או כתובת להעתקה.</string>
@@ -648,7 +654,7 @@
     <string name="battlyworlds_short_code_failed">לא ניתן ליצור את קוד ההזמנה הקצר.</string>
     <string name="battlyworlds_state_exception">סוג שגיאה BattlyWorlds %1$d</string>
     <string name="battlyworlds_state_guest_connecting">מתחבר להזמנה...</string>
-    <string name="battlyworlds_state_guest_ok">מחובר. השתמש ב-Multiplayer והצטרף ללובי Terracotta. גיבוי: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">מחובר. השתמש ב-Multiplayer והצטרף ל-BattlyWorlds. גיבוי: %1$s</string>
     <string name="battlyworlds_state_guest_starting">מפעיל את LAN הווירטואלי...</string>
     <string name="battlyworlds_state_host_ok">מוכן. קוד הזמנה: %1$s</string>
     <string name="battlyworlds_state_host_scanning">מחפש את העולם LAN. פתח את העולם שלך ל-LAN ב-Minecraft.</string>
@@ -661,7 +667,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds יישאר מושבת עד ש-Google יעניק גישה ל-VPNService. הקוד עדיין כלול, אבל התכונה לא יכולה להתחיל כרגע.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds מושבת זמנית.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds מושבת זמנית</string>
-    <string name="battlyworlds_tip">תחילה מארח, ואז פתח את העולם ל-LAN. על האורחים להצטרף לשרת הלובי Terracotta ב-Multiplayer.</string>
+    <string name="battlyworlds_tip">תחילה מארח, ואז פתח את העולם ל-LAN. על האורחים להצטרף לשרת BattlyWorlds ב-Multiplayer.</string>
     <string name="battlyworlds_tip_simple">אירח חדר או הצטרף עם קוד. Battly מטפל ב-LAN הוירטואלי ברקע.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds זקוק להרשאת VPN כדי ליצור את ה-LAN הוירטואלי.</string>
@@ -717,7 +723,7 @@
     <string name="credits_primary_development">פיתוח עיקרי</string>
     <string name="credits_section_title">קרדיטים</string>
     <string name="credits_unaffiliated">אפליקציה זו אינה מזוהה עם Minecraft, Mojang או Microsoft.</string>
-    <string name="credits_version">גרסה 2.2.9</string>
+    <string name="credits_version">גרסה 2.4.0</string>
     <string name="ctrl_applied_success">הפקד "%1$s" הוחל בהצלחה.</string>
     <string name="ctrl_apply_btn">החל שליטה</string>
     <string name="ctrl_apply_msg">להוריד ולהחיל את "%1$s" בתור פריסת הבקרה שלך?</string>
@@ -911,7 +917,7 @@
     <string name="java_runtime_download_progress">הורדת Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">התקנת Java 8</string>
     <string name="java_runtime_download_waiting">מכין הורדה של Java 8...</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         משגר מבוסס על PojavLauncher ו-Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;קרדיטים&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -922,11 +928,11 @@
         • GNU GPLv3 ורכיבי צד שלישי הכלולים בפרויקט.&lt;br/&gt;
         • OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j ועוד תחת הרישיונות המקוריים שלהם.&lt;br/&gt;&lt;br/&gt;
         אפליקציה זו אינה מזוהה עם Minecraft, Mojang או Microsoft.</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">הורד</string>
     <string name="launcher_download_modpack">ייבוא modpack</string>
     <string name="launcher_execute">שחק</string>
-    <string name="launcher_mobile_badge">נייד 2.2.9</string>
+    <string name="launcher_mobile_badge">נייד 2.4.0</string>
     <string name="launcher_nav_back">תחזור אחורה</string>
     <string name="launcher_nav_home">תחזור הביתה</string>
     <string name="launcher_nav_workspace">Battly סביבת עבודה</string>
@@ -1327,11 +1333,11 @@
 
     <string name="battlyworlds_auto_lan_summary">הצע אירוח עם Battly Worlds לאחר פתיחת עולם ל-LAN</string>
     <string name="battlyworlds_auto_lan_title">זיהוי עולמות LAN באופן אוטומטי</string>
-    <string name="battlyworlds_close_on_exit_summary">נתק את Terracotta ופג תוקפו של החדר הפעיל עם סגירת המשחק</string>
+    <string name="battlyworlds_close_on_exit_summary">נתק את Battly Worlds ופג תוקפו של החדר הפעיל עם סגירת המשחק</string>
     <string name="battlyworlds_close_on_exit_title">סגור את החדר כשיוצאים מ-Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">הצג התראות כאשר החיבור הווירטואלי LAN משתנה</string>
     <string name="battlyworlds_connection_alerts_title">התראות חיבור</string>
-    <string name="battlyworlds_connection_status_summary">צומת: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">צומת: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">מצב חיבור</string>
     <string name="battlyworlds_connection_test_failed">לא ניתן היה להגיע ל-%1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">צומת: %1$s\nהשהייה: %2$d ms\n%3$s</string>
@@ -1341,7 +1347,7 @@
     <string name="battlyworlds_default_visibility_summary">בחר אם חדרים חדשים יתחילו פרטיים או ציבוריים</string>
     <string name="battlyworlds_default_visibility_title">חדר ברירת מחדל</string>
     <string name="battlyworlds_diagnostics_empty">אין עדיין יומני Battly Worlds זמינים.</string>
-    <string name="battlyworlds_diagnostics_summary">פתח, חפש ושתף יומני Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">פתח, חפש ושתף יומני Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">אבחון Battly Worlds</string>
     <string name="battlyworlds_duration_hours">%1$d שעות</string>
     <string name="battlyworlds_duration_summary">%1$d שעות נבחרו · מגבלת חשבון: %2$d שעות</string>
@@ -1406,7 +1412,7 @@
     <string name="customctrl_voice_microphone_off">מיקרופון כבוי</string>
     <string name="customctrl_voice_audio_on">אודיו</string>
     <string name="customctrl_voice_audio_off">אודיו כבוי</string>
-    <string name="battlyworlds_member_joined">הצטרף לחדר Battly Worlds</string>
+    <string name="battlyworlds_member_joined">הצטרף לחדר</string>
     <string name="battlyworlds_voice_title">צ\'אט קולי</string>
     <string name="battlyworlds_voice_description">דבר עם אנשים בחדר הזה של עולמות Battly. השמע נשלח ישירות בין המשתתפים.</string>
     <string name="battlyworlds_voice_join">הצטרף לקול</string>
@@ -1484,7 +1490,7 @@
     <string name="world_install_button">התקן עולם</string>
     <string name="world_install_success">%1$s מותקן במופע זה</string>
 
-    <string name="battly_whats_new_transition_desc">המופעים שלך נשארים במקומם. אשר תוספים חיצוניים מהימנים בהגדרות לפני השימוש בהם.</string>
+    <string name="battly_whats_new_transition_desc">המופעים וההגדרות שלך נשארים במקומם.</string>
     <string name="download_action_import_mods_title">ייבוא מודים חיצוניים</string>
     <string name="download_action_import_mods_subtitle">בחר קובץ \'.jar\' אחד או יותר והוסף אותם למופע שנבחר.</string>
     <string name="library_installed_show_more">הצג עוד %1$d</string>
@@ -1494,20 +1500,20 @@
     <string name="library_import_mods_success">יבוא מודים של %1$d לתוך %2$s.</string>
     <string name="library_import_mods_partial">אודי %1$d מיובאים לתוך %2$s · לא ניתן לייבא קבצי %3$d.</string>
     <string name="library_import_mods_error">לא ניתן לייבא את המודים שנבחרו.</string>
-    <string name="battly_whats_new_action_start">חקור את 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">תשובות התחברות חייבות להתאים לבקשה ממתינה, לפוג לאחר זמן קצר וניתן להתקבל רק פעם אחת.</string>
-    <string name="battly_whats_new_compatibility_title">כניסה בטוחה יותר של Discord</string>
-    <string name="battly_whats_new_controllers_desc">שיתוף תיקיה אחת כבר לא מאפשר גישה לתיקיות אחרות מחוץ להרשאה שהענקת.</string>
-    <string name="battly_whats_new_controllers_title">שיתוף קבצים מוגן</string>
-    <string name="battly_whats_new_desc">התקנה בטוחה יותר של modpack, שיתוף קבצים והרשאת תוסף חיצוני.</string>
-    <string name="battly_whats_new_instances_desc">תוכן ארכיון וקבצים שהורדו נשארים בתוך המופע שהוקצה להם, מבלי לשנות מופעים אחרים.</string>
-    <string name="battly_whats_new_instances_title">התקנת modpack מוגנת</string>
-    <string name="battly_whats_new_recovery_desc">ניתוח שימוש מופעל כאשר Battly מתחיל, למעט במצב לא מקוון. הערות שחרור והודעות תוספים תורגמו.</string>
-    <string name="battly_whats_new_recovery_title">סטטיסטיקה ותרגומים</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 מוכן</string>
-    <string name="battly_whats_new_worlds_desc">תוספים חיצוניים צריכים אישור לפני השימוש. יש לאשר פעם אחת תוספים שהותקנו בעבר.</string>
-    <string name="battly_whats_new_worlds_title">הרשאות הפלאגין שלך</string>
+    <string name="battly_whats_new_action_start">חקור את העדכון</string>
+    <string name="battly_whats_new_workspace_desc">סננו לפי גרסה וטוען מודים או ייבאו מודים, עולמות, שיידרים, טקסטורות וחבילות נתונים. עם Battly+ אפשר להוסיף התקנות לתור.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">צפו בפריסות בחנות ועברו בין פרופילי PvP תוך כדי משחק. שיפרנו את המקלדת, העכבר, הבקר ופקדי המגע של Horizon.</string>
+    <string name="battly_whats_new_controllers_title">שליטה לכל משחק</string>
+    <string name="battly_whats_new_desc">חידשנו את מסך הבית ואת התפריטים. אפשר לבחור סקין בחנות, לשנות את התנוחה שלו בתלת־ממד ולחפש הגדרות לפי שם.</string>
+    <string name="battly_whats_new_replay_desc">אפשר לשמור את השניות האחרונות של המשחק כקליפ מתפריט הצד. ב־Studio אפשר לבחור תנוחה עם חבר ולהצטלם ביחד.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">ב־Studio אפשר לבחור תנוחה עם חבר ולהצטלם ביחד.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 מוכן</string>
+    <string name="battly_whats_new_worlds_desc">אפשר לשתף את המודים והטקסטורות של העולם בלי לשנות את התקנות המשחק של החברים. משחקים עם Microsoft? קשרו את חשבון Battly שלכם.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">סקינים ושכמיות של Battly</string>
     <string name="battly_appearance_subtitle">הצג תצוגה מקדימה ונהל את המראה המלא שלך Minecraft מהנייד.</string>
     <string name="battly_capes_title">שכמיות Battly</string>
@@ -1533,8 +1539,8 @@
     <string name="native_plugins_bundled_category">תלות של Android כלולות ב-Battly</string>
     <string name="native_plugins_bundled_ready">גרסה %1$s · מוכן</string>
 
-    <string name="battly_whats_new_native_title">תלות מקומית נשארת זמינה</string>
-    <string name="battly_whats_new_native_desc">ספריות מובנות פועלות באופן אוטומטי. הרשאות עבור תוספים חיצוניים מקושרות לזהות החתימה של APK.</string>
+    <string name="battly_whats_new_native_title">תמיכה בעוד חבילות מודים</string>
+    <string name="battly_whats_new_native_desc">תיקנו שגיאות בהתקנת Pixelmon, בטעינת Better MC ובכניסה לעולמות של Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">פעילות יומיומית · נייד</string>

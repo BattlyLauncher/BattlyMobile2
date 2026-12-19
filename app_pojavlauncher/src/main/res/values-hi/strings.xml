@@ -176,7 +176,7 @@
     <string name="crash_no_findings">नवीनतम लॉग में कोई ज्ञात क्रैश पैटर्न नहीं मिला।</string>
     <string name="crash_recovery_applied">पुनर्प्राप्ति कार्रवाई पूर्ण हो गई</string>
     <string name="crash_recovery_manual">इस समस्या में मैन्युअल परिवर्तन की आवश्यकता है. विवरण के लिए लॉग खोलें.</string>
-    <string name="credits_version">संस्करण 2.2.9</string>
+    <string name="credits_version">संस्करण 2.4.0</string>
     <string name="ctrl_like_btn">जैसे</string>
     <string name="ctrl_liked_added">पसंदीदा नियंत्रणों में जोड़ा गया.</string>
     <string name="ctrl_liked_btn">पसंद आया</string>
@@ -237,8 +237,8 @@
     <string name="java_runtime_download_progress">डाउनलोड हो रहा है Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Java 8 स्थापित करना</string>
     <string name="java_runtime_download_waiting">Java 8 डाउनलोड तैयार किया जा रहा है...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">मोबाइल 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">मोबाइल 2.4.0</string>
     <string name="launcher_status_battly">Battly खाता</string>
     <string name="launcher_status_battly_plus">Battly+ खाता</string>
     <string name="library_analyze_mods">विश्लेषण करें</string>
@@ -393,12 +393,18 @@
     <string name="battly_plus_app_icon_title">ऐप आइकन</string>
     <string name="battly_plus_app_icon_desc">Battly+ आपको Android लॉन्चर में दिखाए गए आइकन को चुनने देता है। परिवर्तन तुरंत लागू किया जाता है.</string>
     <string name="battly_plus_app_icon_default">क्लासिक Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly आइकन 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly आइकन 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly आइकन 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly आइकन 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly आइकन 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly आइकन 6</string>
+    <string name="battly_plus_app_icon_custom_1">मूँगा</string>
+    <string name="battly_plus_app_icon_custom_2">पुदीना</string>
+    <string name="battly_plus_app_icon_custom_3">आम</string>
+    <string name="battly_plus_app_icon_custom_4">आइरिस</string>
+    <string name="battly_plus_app_icon_custom_5">मोती</string>
+    <string name="battly_plus_app_icon_custom_6">कोबाल्ट</string>
+    <string name="battly_plus_app_icon_custom_7">क्रीपर</string>
+    <string name="battly_plus_app_icon_custom_8">हीरा</string>
+    <string name="battly_plus_app_icon_custom_9">मैग्मा</string>
+    <string name="battly_plus_app_icon_custom_10">जमुनिया</string>
+    <string name="battly_plus_app_icon_custom_11">सकुरा</string>
+    <string name="battly_language_restart">भाषा बदलने के लिए Battly को फिर से शुरू करें।</string>
     <string name="battly_plus_app_icon_selected">चयनित</string>
     <string name="battly_plus_app_icon_choose">आइकन का उपयोग करें</string>
     <string name="battly_plus_app_icon_applied">Battly आइकन अपडेट किया गया।</string>
@@ -487,7 +493,7 @@
     <string name="battlyworlds_friend_request_message">%1$s को मित्र अनुरोध भेजें?</string>
     <string name="battlyworlds_friend_request_sent">मित्र अनुरोध %1$s पर भेजा गया।</string>
     <string name="battlyworlds_friend_request_title">मित्रता अनुरोध भेजें</string>
-    <string name="battlyworlds_guest_connected_simple">मल्टीप्लेयर खोलें और BattlyWorlds लॉबी में शामिल हों।</string>
+    <string name="battlyworlds_guest_connected_simple">मल्टीप्लेयर खोलें और BattlyWorlds में शामिल हों।</string>
     <string name="battlyworlds_guest_hint_simple">यदि सर्वर दिखाई नहीं देता है, तो कुछ सेकंड प्रतीक्षा करें और मल्टीप्लेयर को रीफ्रेश करें।</string>
     <string name="battlyworlds_guest_url">बैकअप पता: %1$s</string>
     <string name="battlyworlds_host">मेज़बान</string>
@@ -512,7 +518,7 @@
     <string name="battlyworlds_join">सम्मिलित हों</string>
     <string name="battlyworlds_join_hint">कोड आमंत्रित करें</string>
     <string name="battlyworlds_join_status_preparing">निजी LAN कनेक्शन तैयार किया जा रहा है...</string>
-    <string name="battlyworlds_join_status_ready">जुड़ा हुआ. मल्टीप्लेयर में, BattlyWorlds लॉबी LAN सर्वर से जुड़ें।</string>
+    <string name="battlyworlds_join_status_ready">जुड़ा हुआ. मल्टीप्लेयर में, BattlyWorlds LAN सर्वर से जुड़ें।</string>
     <string name="battlyworlds_join_status_title">BattlyWorlds से जुड़ना</string>
     <string name="battlyworlds_lan_prompt_action">आमंत्रित करें</string>
     <string name="battlyworlds_lan_prompt_message">अपना नेटवर्क साझा किए बिना मित्रों को आमंत्रित करने के लिए BattlyWorlds का उपयोग करें।</string>
@@ -522,8 +528,8 @@
     <string name="battlyworlds_logs_live">लाइव लॉग</string>
     <string name="battlyworlds_logs_saved">%1$s के रूप में सहेजा गया।</string>
     <string name="battlyworlds_logs_search_hint">लॉग खोजें</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta मेटाडेटा अनुपलब्ध है</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN मेटाडेटा अनुपलब्ध है</string>
     <string name="battlyworlds_mode_guest">अतिथि</string>
     <string name="battlyworlds_mode_host">मेज़बान</string>
     <string name="battlyworlds_nothing_to_copy">कॉपी करने के लिए अभी तक कोई आमंत्रण कोड या पता नहीं है।</string>
@@ -542,7 +548,7 @@
     <string name="battlyworlds_short_code_failed">संक्षिप्त आमंत्रण कोड नहीं बनाया जा सका.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds त्रुटि प्रकार %1$d</string>
     <string name="battlyworlds_state_guest_connecting">आमंत्रित करने के लिए कनेक्ट किया जा रहा है...</string>
-    <string name="battlyworlds_state_guest_ok">जुड़ा हुआ. मल्टीप्लेयर का उपयोग करें और Terracotta लॉबी में शामिल हों। बैकअप: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">जुड़ा हुआ. मल्टीप्लेयर का उपयोग करें और BattlyWorlds में शामिल हों। बैकअप: %1$s</string>
     <string name="battlyworlds_state_guest_starting">वर्चुअल LAN प्रारंभ हो रहा है...</string>
     <string name="battlyworlds_state_host_ok">तैयार. आमंत्रण कोड: %1$s</string>
     <string name="battlyworlds_state_host_scanning">LAN दुनिया की तलाश में। Minecraft में LAN के लिए अपनी दुनिया खोलें।</string>
@@ -555,7 +561,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds तब तक अक्षम रहेगा जब तक Google VPNService को एक्सेस नहीं दे देता। कोड अभी भी शामिल है, लेकिन सुविधा अभी प्रारंभ नहीं हो सकती.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds अस्थायी रूप से अक्षम है।</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds अस्थायी रूप से अक्षम</string>
-    <string name="battlyworlds_tip">पहले होस्ट करें, फिर दुनिया को LAN पर खोलें। मेहमानों को मल्टीप्लेयर में Terracotta लॉबी सर्वर से जुड़ना चाहिए।</string>
+    <string name="battlyworlds_tip">पहले होस्ट करें, फिर दुनिया को LAN पर खोलें। मेहमानों को मल्टीप्लेयर में BattlyWorlds सर्वर से जुड़ना चाहिए।</string>
     <string name="battlyworlds_tip_simple">एक रूम होस्ट करें या एक कोड के साथ जुड़ें। Battly पृष्ठभूमि में वर्चुअल LAN को संभालता है।</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds को वर्चुअल LAN बनाने के लिए वीपीएन अनुमति की आवश्यकता है।</string>
     <string name="content_download_downloading">डाउनलोड हो रहा है %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -723,7 +729,7 @@
     <string name="installer_internal_fallback">असमर्थित इंस्टॉलर, लीगेसी Java UI खोल रहा है</string>
     <string name="installer_internal_running">इंस्टॉलर का विश्लेषण किया जा रहा है...</string>
     <string name="installer_internal_success">%1$s सीधे Battly के अंदर स्थापित किया गया</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         PojavLauncher और बोर्डवॉक पर आधारित लॉन्चर।&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;क्रेडिट&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1006,11 +1012,11 @@
 
     <string name="battlyworlds_auto_lan_summary">LAN पर वर्ल्ड खोलने के बाद Battly वर्ल्ड्स के साथ होस्टिंग का सुझाव दें</string>
     <string name="battlyworlds_auto_lan_title">LAN दुनिया का स्वचालित रूप से पता लगाएं</string>
-    <string name="battlyworlds_close_on_exit_summary">Terracotta को डिस्कनेक्ट करें और गेम बंद होने पर सक्रिय रूम समाप्त करें</string>
+    <string name="battlyworlds_close_on_exit_summary">Battly Worlds को डिस्कनेक्ट करें और गेम बंद होने पर सक्रिय रूम समाप्त करें</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft से बाहर निकलते समय कमरा बंद कर लें</string>
     <string name="battlyworlds_connection_alerts_summary">वर्चुअल LAN कनेक्शन बदलने पर सूचनाएं दिखाएं</string>
     <string name="battlyworlds_connection_alerts_title">कनेक्शन अलर्ट</string>
-    <string name="battlyworlds_connection_status_summary">नोड: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">नोड: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">कनेक्शन की स्थिति</string>
     <string name="battlyworlds_connection_test_failed">%1$s\n%2$s तक नहीं पहुंच सका</string>
     <string name="battlyworlds_connection_test_ok">नोड: %1$s\nविलंबता: %2$d एमएस\n%3$s</string>
@@ -1020,7 +1026,7 @@
     <string name="battlyworlds_default_visibility_summary">चुनें कि नए कमरे निजी या सार्वजनिक रूप से शुरू होंगे या नहीं</string>
     <string name="battlyworlds_default_visibility_title">डिफ़ॉल्ट कमरा</string>
     <string name="battlyworlds_diagnostics_empty">अभी तक कोई Battly वर्ल्ड्स लॉग उपलब्ध नहीं है।</string>
-    <string name="battlyworlds_diagnostics_summary">Terracotta लॉग खोलें, खोजें और साझा करें</string>
+    <string name="battlyworlds_diagnostics_summary">Battly Worlds लॉग खोलें, खोजें और साझा करें</string>
     <string name="battlyworlds_diagnostics_title">Battly वर्ल्ड्स डायग्नोस्टिक्स</string>
     <string name="battlyworlds_duration_hours">%1$d घंटे</string>
     <string name="battlyworlds_duration_summary">%1$d घंटे चयनित · खाता सीमा: %2$d घंटे</string>
@@ -1085,7 +1091,7 @@
     <string name="customctrl_voice_microphone_off">माइक बंद</string>
     <string name="customctrl_voice_audio_on">ऑडियो</string>
     <string name="customctrl_voice_audio_off">ऑडियो बंद</string>
-    <string name="battlyworlds_member_joined">Battly वर्ल्ड्स रूम में शामिल हुए</string>
+    <string name="battlyworlds_member_joined">रूम में शामिल हुए</string>
     <string name="battlyworlds_voice_title">वॉयस चैट</string>
     <string name="battlyworlds_voice_description">इस Battly वर्ल्ड्स रूम में लोगों से बात करें। ऑडियो सीधे प्रतिभागियों के बीच भेजा जाता है।</string>
     <string name="battlyworlds_voice_join">आवाज मिलाओ</string>
@@ -1163,21 +1169,21 @@
     <string name="world_install_button">विश्व स्थापित करें</string>
     <string name="world_install_success">इस उदाहरण में %1$s स्थापित है</string>
 
-    <string name="battly_whats_new_action_start">2.2.9 का अन्वेषण करें</string>
-    <string name="battly_whats_new_compatibility_desc">लॉगिन प्रतिक्रियाएँ लंबित अनुरोध से मेल खानी चाहिए, थोड़े समय के बाद समाप्त होनी चाहिए और केवल एक बार स्वीकार की जा सकती हैं।</string>
-    <string name="battly_whats_new_compatibility_title">सुरक्षित Discord साइन-इन</string>
-    <string name="battly_whats_new_controllers_desc">एक फ़ोल्डर साझा करना अब आपके द्वारा दी गई अनुमति के बाहर अन्य फ़ोल्डरों तक पहुंच की अनुमति नहीं देता है।</string>
-    <string name="battly_whats_new_controllers_title">संरक्षित फ़ाइल साझाकरण</string>
-    <string name="battly_whats_new_desc">सुरक्षित मॉडपैक इंस्टॉलेशन, फ़ाइल शेयरिंग और बाहरी प्लगइन प्राधिकरण।</string>
-    <string name="battly_whats_new_instances_desc">संग्रहित सामग्री और डाउनलोड की गई फ़ाइलें अन्य उदाहरणों को संशोधित किए बिना, उनके निर्दिष्ट उदाहरण के अंदर रहती हैं।</string>
-    <string name="battly_whats_new_instances_title">संरक्षित मॉडपैक स्थापना</string>
-    <string name="battly_whats_new_recovery_desc">ऑफ़लाइन मोड को छोड़कर, Battly प्रारंभ होने पर उपयोग विश्लेषण सक्रिय हो जाता है। रिलीज़ नोट्स और प्लगइन संदेशों का अनुवाद किया गया है।</string>
-    <string name="battly_whats_new_recovery_title">सांख्यिकी और अनुवाद</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_desc">आपके उदाहरण यथावत बने रहेंगे. विश्वसनीय बाहरी प्लगइन्स का उपयोग करने से पहले उन्हें सेटिंग्स में अधिकृत करें।</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 तैयार है</string>
-    <string name="battly_whats_new_worlds_desc">बाहरी प्लगइन्स को उपयोग से पहले प्राधिकरण की आवश्यकता होती है। पहले स्थापित प्लगइन्स को एक बार फिर से अधिकृत किया जाना चाहिए।</string>
-    <string name="battly_whats_new_worlds_title">आपकी प्लगइन अनुमतियाँ</string>
+    <string name="battly_whats_new_action_start">अपडेट देखें</string>
+    <string name="battly_whats_new_workspace_desc">वर्शन और मॉड लोडर के हिसाब से फ़िल्टर करें या मॉड, दुनिया, शेडर, टेक्सचर और डेटा पैक इंपोर्ट करें। Battly+ में कई इंस्टॉलेशन कतार में लगा सकते हैं।</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Marketplace में बटनों का लेआउट देखें और खेलते हुए PvP प्रोफ़ाइल बदलें। कीबोर्ड, माउस, कंट्रोलर और Horizon के टच कंट्रोल अब बेहतर हैं।</string>
+    <string name="battly_whats_new_controllers_title">हर गेम के लिए कंट्रोल</string>
+    <string name="battly_whats_new_desc">होम स्क्रीन और मेन्यू का नया रूप देखें। Marketplace से स्किन चुनें, उसे 3D पोज़ दें और नाम से सेटिंग खोजें।</string>
+    <string name="battly_whats_new_replay_desc">साइड मेन्यू से गेम के आखिरी कुछ सेकंड की क्लिप सेव करें। Studio में दोस्त के साथ पोज़ दें और साथ में फ़ोटो लें।</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Studio में दोस्त के साथ पोज़ दें और साथ में फ़ोटो लें।</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_desc">आपके इंस्टेंस और सेटिंग्स पहले जैसे ही हैं।</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 तैयार है</string>
+    <string name="battly_whats_new_worlds_desc">दोस्तों के गेम इंस्टेंस बदले बिना अपनी दुनिया के मॉड और टेक्सचर शेयर करें। Microsoft से खेलते हैं? अपना Battly खाता लिंक करें।</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
 
     <string name="download_action_import_mods_title">बाहरी मॉड आयात करें</string>
     <string name="download_action_import_mods_subtitle">एक या अधिक `.jar` फ़ाइलें चुनें और उन्हें चयनित उदाहरण में जोड़ें।</string>
@@ -1213,8 +1219,8 @@
     <string name="native_plugins_bundled_category">Android निर्भरताएँ Battly के साथ शामिल हैं</string>
     <string name="native_plugins_bundled_ready">संस्करण %1$s · तैयार</string>
 
-    <string name="battly_whats_new_native_title">मूल निर्भरताएँ उपलब्ध रहती हैं</string>
-    <string name="battly_whats_new_native_desc">अंतर्निहित लाइब्रेरी स्वचालित रूप से काम करती हैं। बाहरी प्लगइन्स के लिए अनुमतियाँ एपीके हस्ताक्षर पहचान से जुड़ी हुई हैं।</string>
+    <string name="battly_whats_new_native_title">अब और भी मॉडपैक चलेंगे</string>
+    <string name="battly_whats_new_native_desc">Pixelmon इंस्टॉल करने, Better MC लोड करने और Horror OneBlock की दुनिया में जाने पर आने वाली गड़बड़ियाँ ठीक कर दी हैं।</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">दैनिक गतिविधि · मोबाइल</string>

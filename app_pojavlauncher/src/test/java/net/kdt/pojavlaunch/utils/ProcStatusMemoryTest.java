@@ -18,6 +18,15 @@ public class ProcStatusMemoryTest {
         assertEquals(4608, memory.rssAnonMb);
         assertEquals(307, memory.rssFileMb);
         assertEquals(128, memory.swapMb);
+        assertEquals(4736, memory.anonAndSwapMb);
+    }
+
+    @Test
+    public void vitalsAddsOnlyAnonymousAndSwapBeforeRounding() {
+        assertEquals(2, ProcStatusMemory.parse(
+                "VmRSS: 7000 kB\nRssFile: 4000 kB\nRssAnon: 1536 kB\nVmSwap: 512 kB\n").anonAndSwapMb);
+        assertEquals(-1, ProcStatusMemory.parse("RssAnon: 524288 kB\n").anonAndSwapMb);
+        assertEquals(-1, ProcStatusMemory.parse("VmSwap: 0 kB\n").anonAndSwapMb);
     }
 
     @Test

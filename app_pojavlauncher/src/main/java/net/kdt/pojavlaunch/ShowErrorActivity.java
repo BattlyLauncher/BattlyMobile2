@@ -15,6 +15,11 @@ import net.kdt.pojavlaunch.utils.NotificationUtils;
 import java.io.Serializable;
 
 public class ShowErrorActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        net.kdt.pojavlaunch.utils.LocaleUtils.configureActivity(this);
+        super.attachBaseContext(base);
+    }
+
 
     private static final String ERROR_ACTIVITY_REMOTE_TASK = "remoteTask";
 

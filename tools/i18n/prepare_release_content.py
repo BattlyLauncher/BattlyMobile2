@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import translate_battly_strings as i18n
 
@@ -17,7 +18,7 @@ FEEDS = {"de": "de", "fr": "fr", "hi": "hi", "id": "id", "ja": "ja",
 def content(copy):
     return (copy["intro"] + "\n\n**" + copy["heading"] + ":**\n\n"
             + "\n".join("- " + item for item in copy["bullets"])
-            + "\n\n" + copy["thanks"] + "\n\n@here & @everyone")
+            + "\n\n" + copy["thanks"])
 
 
 def replace_strings(path, values, previous, version):
@@ -68,6 +69,33 @@ def main():
         replace_strings(path, panel, release["previous_version"], version)
         print(f"Panel: {path.parent.name}", flush=True)
 
+    for filename in release.get("localized_resource_files", []):
+        source = i18n.RES_DIR / "values" / filename
+        values = i18n.parse_strings(source)
+        for qualifier, target in i18n.LOCALES.items():
+            path = i18n.RES_DIR / f"values-{qualifier}" / filename
+            if qualifier == "es":
+                current = i18n.parse_strings(path)
+                if not values.keys() <= current.keys():
+                    raise ValueError(f"Missing manual Spanish strings in {path}")
+                continue
+            translated = translate(values, target)
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n', encoding="utf-8")
+            replace_strings(path, translated, release["previous_version"], version)
+        print(f"Resources: {filename}", flush=True)
+
+    # English variants and the two fictional locales use explicit English fallback.
+    for filename in [*release.get("localized_resource_files", []), "presencex_strings.xml"]:
+        values = i18n.parse_strings(i18n.RES_DIR / "values" / filename)
+        for qualifier in ("en-rGB", "lol-rAA", "rpr"):
+            path = i18n.RES_DIR / f"values-{qualifier}" / filename
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n', encoding="utf-8")
+            replace_strings(path, values, release["previous_version"], version)
+
     # Translate individual paragraphs and bullets so Markdown and mentions remain intact.
     fields = {"title": english["title"], "intro": english["intro"],
               "heading": english["heading"], "thanks": english["thanks"]}
@@ -87,6 +115,9 @@ def main():
         entry = dict(id=release["id"], title=copy["title"], content=content(copy),
                      author="Battly Staff - 1ly4s0", publish_date=release["publish_date"])
         entries = [entry] + [item for item in entries if str(item.get("id")) != release["id"]]
+        for item in entries:
+            item["content"] = item["content"].replace("@here", "").replace("@everyone", "")
+            item["content"] = re.sub(r"(?m)^\s*&\s*$", "", item["content"]).strip()
         path.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Feed: {locale}", flush=True)
     shutil.copyfile(NEWS / "mobile.en.json", NEWS / "mobile.json")

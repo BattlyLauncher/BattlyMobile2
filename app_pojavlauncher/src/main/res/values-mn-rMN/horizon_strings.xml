@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Төрөлхийн хөдөлгүүр · Туршилтын</string>
+    <string name="horizon_compatibility">Туршилтын Android хөдөлгүүр. Fabric болон Forge горимуудыг дэмждэггүй. Тоглоомын самбарын дэмжлэг бүрэн бус байна.</string>
+    <string name="horizon_unavailable">Энэ бүтээх эсвэл Android төхөөрөмж Horizon-г ажиллуулах боломжгүй.</string>
+</resources>

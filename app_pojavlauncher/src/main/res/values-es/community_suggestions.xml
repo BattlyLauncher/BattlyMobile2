@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">Mods para versiones antiguas de Minecraft</string>
+    <string name="workspace_search_id_hint">Buscar por nombre, enlace o ID</string>
+    <string name="game_guest_directory_error">No se pudo crear la carpeta de invitado de Battly Worlds.</string>
+    <string name="game_settings_handle">Botón de ajustes en el juego</string>
+    <string name="game_settings_handle_show">Mostrar botón flotante</string>
+    <string name="game_settings_handle_hide">Ocultar botón flotante</string>
+    <string name="game_settings_handle_reset">Restablecer posición</string>
+    <string name="game_settings_handle_recover">Desliza desde el borde derecho para abrir los ajustes.</string>
+    <string name="mouse_menu_speed">Velocidad del ratón en menús</string>
+    <string name="mouse_menu_speed_summary">Con 0, el ratón funciona como antes. Los demás valores usan el cursor del juego en los menús sin cambiar la sensibilidad de la cámara.</string>
+    <string name="community_whats_new_intro">Mejoras en Battly Worlds, el buscador de contenido y los controles del juego.</string>
+    <string name="community_whats_new_worlds">Al abrir una invitación desde el launcher, Minecraft usa una carpeta de invitado. La instancia que tenías seleccionada se queda como estaba.</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">Busca proyectos por ID o pega un enlace de Modrinth o CurseForge.</string>
+    <string name="community_whats_new_controls_title">Teclado y ratón</string>
+    <string name="community_whats_new_controls">Ve lo que escribes encima del teclado, mueve u oculta el botón de ajustes y ajusta por separado la velocidad del ratón en los menús.</string>
+    <string name="community_whats_new_ornithe">Instala Ornithe para versiones antiguas de Minecraft desde el panel de versiones.</string>
+    <string name="community_whats_new_java_title">Descargas de Java</string>
+    <string name="community_whats_new_java">Battly puede descargar Java desde sus propios servidores si GitHub falla.</string>
+    <string name="community_whats_new_start">Explorar la actualización</string>
+</resources>

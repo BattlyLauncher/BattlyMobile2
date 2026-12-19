@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/BuiPage"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:paddingBottom="12dp">
+
+    <LinearLayout
+        android:id="@+id/wardrobe_stage"
+        android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="36" android:orientation="vertical">
+
+        <net.kdt.pojavlaunch.fragments.WardrobePreview
+            android:id="@+id/wardrobe_preview"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/wardrobe_option" style="@style/BuiAction"
+            android:layout_width="match_parent" android:layout_height="40dp"
+            android:layout_marginTop="8dp" android:maxLines="1"
+            android:letterSpacing="0" android:visibility="gone"
+            app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/wardrobe_details"
+        android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_marginStart="14dp" android:layout_weight="64"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="40dp"
+            android:gravity="center_vertical" android:baselineAligned="false">
+
+            <LinearLayout
+                android:id="@+id/wardrobe_tabs"
+                android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:padding="2dp"
+                android:background="@drawable/bg_battly_popup">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/wardrobe_skins" style="@style/BuiAction"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                    android:fontFamily="@font/poppins_bold" android:letterSpacing="0"
+                    android:maxLines="1" android:text="@string/skin_tab"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/wardrobe_capes" style="@style/BuiAction"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                    android:fontFamily="@font/poppins_bold" android:letterSpacing="0"
+                    android:maxLines="1" android:text="@string/capes_tab"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/wardrobe_market" style="@style/BuiAction"
+                    android:layout_width="0dp" android:layout_weight="1.45" android:layout_height="match_parent"
+                    android:fontFamily="@font/poppins_bold" android:letterSpacing="0"
+                    android:maxLines="1" android:text="@string/skin_market"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp" />
+            </LinearLayout>
+
+            <FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp">
+                <ImageButton
+                    android:id="@+id/wardrobe_refresh"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:background="@drawable/bg_battly_popup"
+                    android:contentDescription="@string/battly_skins_refresh"
+                    app:srcCompat="@drawable/bui_refresh_cw" app:tint="#92EFD2" />
+                <ProgressBar
+                    android:id="@+id/wardrobe_loading" style="?android:attr/progressBarStyleSmall"
+                    android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+                    android:indeterminateTint="#92EFD2" android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <include layout="@layout/wardrobe_marketplace" />
+
+        <ScrollView
+            android:id="@+id/wardrobe_scroll"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:layout_marginTop="6dp" android:scrollbars="none">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/wardrobe_status"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="26dp" android:gravity="center_vertical" android:textSize="12sp"
+                    android:accessibilityLiveRegion="polite" android:textColor="#C4CFD5" />
+
+                <GridLayout
+                    android:id="@+id/wardrobe_skin_grid" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:alignmentMode="alignMargins" />
+                <GridLayout
+                    android:id="@+id/wardrobe_cape_grid" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:alignmentMode="alignMargins"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/wardrobe_help"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:paddingTop="6dp" android:paddingBottom="6dp"
+                    android:textSize="12sp" android:textColor="#C4CFD5" />
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="40dp"
+            android:id="@+id/wardrobe_actions" android:layout_marginTop="8dp" android:baselineAligned="false">
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/wardrobe_upload" style="@style/BuiAction"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.2"
+                android:letterSpacing="0" android:maxLines="1" android:text="@string/battly_skins_upload"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="13sp" />
+
+            <ImageButton
+                android:id="@+id/wardrobe_delete"
+                android:layout_width="40dp" android:layout_height="match_parent" android:layout_marginStart="6dp"
+                android:background="@drawable/bg_battly_popup" android:visibility="gone"
+                android:contentDescription="@string/battly_skins_delete"
+                app:srcCompat="@drawable/ic_delete_compact" app:tint="#FF9999" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/wardrobe_apply" style="@style/BuiAction.Primary"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_marginStart="6dp" android:visibility="gone"
+                android:letterSpacing="0" android:maxLines="1" android:text="@string/battly_skins_apply"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

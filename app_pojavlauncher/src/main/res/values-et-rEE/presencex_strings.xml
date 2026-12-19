@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX ei saanud tegevust vastu võtta. Kontrolli ühendust PresenceX-is.</string>
+    <string name="presencex_link">Ühenda PresenceX</string>
+    <string name="presencex_enabled">Jaga Battly tegevust</string>
+    <string name="presencex_world">Jaga maailmade nimesid</string>
+    <string name="presencex_server">Jaga serverite aadresse</string>
+    <string name="presencex_open">Ava PresenceX</string>
+    <string name="presencex_unlink">Katkesta PresenceX-i ühendus</string>
+    <string name="presencex_linked">Ühendatud</string>
+    <string name="presencex_not_linked">Ühendamata</string>
+    <string name="presencex_unavailable">PresenceX pole paigaldatud, saadaval või ühilduv</string>
+    <string name="presencex_intro_title">Too oma mäng Discordi</string>
+    <string name="presencex_intro_body">Lase sõpradel näha, et mängid Minecrafti, ka telefonist. Ühenda Battly PresenceX-iga ja sinu Discordi profiil näitab su mängu, kui mängid.\n\nMõlemad rakendused on loonud TECNO BROS Studios ja nüüd töötavad need koos. Sina valid, kas jagada ka maailma nime või serverit.</string>
+    <string name="presencex_install">Paigalda PresenceX</string>
+    <string name="presencex_later">Mitte praegu</string>
+    <string name="presencex_description">Paigalda PresenceX, logi seal Discordi sisse ja tule siis siia tagasi Battlyt ühendama. Sinu Discordi sisselogimisandmed jäävad PresenceX-i.</string>
+    <string name="presencex_enabled_summary">Uuendab mängimise ajal sinu Discordi tegevust ja taastab varasema oleku, kui Minecraftist lahkud.</string>
+    <string name="presencex_world_summary">Vaikimisi välja lülitatud. Luba maailmade nimede kuvamine Discordis.</string>
+    <string name="presencex_server_summary">Vaikimisi välja lülitatud. Luba serverite aadresside kuvamine Discordis.</string>
+    <string name="presencex_unlink_confirm">Kas katkestada Battly ühendus PresenceX-iga? Battly lõpetab sinu Discordi tegevuse uuendamise. Saad need igal ajal uuesti ühendada.</string>
+</resources>

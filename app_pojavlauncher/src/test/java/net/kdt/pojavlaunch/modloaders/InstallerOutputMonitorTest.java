@@ -6,6 +6,12 @@ import org.junit.Test;
 
 public class InstallerOutputMonitorTest {
     @Test
+    public void recognizesProcessorFailureWhenTheInstallerExitsWithoutAResultFile() {
+        assertEquals(InstallerOutputMonitor.State.FAILED, InstallerOutputMonitor.classify(
+                "Processor failed, invalid outputs:\nExpected: a\nActual: b\nThere was an error during installation"));
+    }
+
+    @Test
     public void recognizesForgeCompletionMarker() {
         assertEquals(InstallerOutputMonitor.State.SUCCESS,
                 InstallerOutputMonitor.classify(

@@ -45,7 +45,7 @@ public final class BattlyAccessManager {
     public static void checkFromPush(Context context) {
         // A push is only a wake-up signal; never trust a push payload as a ban decision.
         PojavApplication.sExecutorService.execute(() -> {
-            MinecraftAccount account = PojavProfile.getCurrentProfileContent(context, null);
+            MinecraftAccount account = PojavProfile.serviceProfile(context);
             BattlyAccessDecision decision = check(context, account == null ? "" : account.username, tokenFor(account));
             if (decision.state == BattlyAccessDecision.State.BANNED) notifyBlocked(context, decision);
             // FCM and Minecraft run in different Android processes. Broadcast only a
@@ -93,7 +93,7 @@ public final class BattlyAccessManager {
 
     static void receiveBan(Activity activity, String username, String token, BattlyAccessDecision decision) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
-        if (!token.equals(tokenFor(PojavProfile.getCurrentProfileContent(activity, null)))) return;
+        if (!token.equals(tokenFor(PojavProfile.serviceProfile(activity)))) return;
         REVISION.incrementAndGet();
         Context context = activity.getApplicationContext();
         PojavApplication.sExecutorService.execute(() -> {
@@ -105,7 +105,7 @@ public final class BattlyAccessManager {
     }
 
     public static void guard(Activity activity, Runnable allowed, Runnable denied) {
-        MinecraftAccount account = PojavProfile.getCurrentProfileContent(activity, null);
+        MinecraftAccount account = PojavProfile.serviceProfile(activity);
         String token = tokenFor(account);
         String username = token.isEmpty() || account == null ? "" : account.username;
         checkAsync(activity, username, token, false, allowed, denied);
@@ -142,7 +142,7 @@ public final class BattlyAccessManager {
                     denied.run();
                     return;
                 }
-                if (!login && !token.equals(tokenFor(PojavProfile.getCurrentProfileContent(context, null)))) {
+                if (!login && !token.equals(tokenFor(PojavProfile.serviceProfile(context)))) {
                     denied.run();
                     return;
                 }

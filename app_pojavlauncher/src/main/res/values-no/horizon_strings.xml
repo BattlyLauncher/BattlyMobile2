@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">Innebygd motor · Eksperimentell</string>
+    <string name="horizon_compatibility">Eksperimentell Android-motor. Fabric og Forge mods støttes ikke. Gamepad-støtte er ufullstendig.</string>
+    <string name="horizon_unavailable">Denne versjonen eller Android-enheten kan ikke kjøre Horizon.</string>
+</resources>

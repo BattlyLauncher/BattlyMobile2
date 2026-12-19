@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Estil</string>
+    <string name="control_style_all">Aplica a tots</string>
+    <string name="control_style_accent">Color de ressaltat</string>
+</resources>

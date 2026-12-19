@@ -134,8 +134,8 @@
     <string-array name="mg_renderer_values_md_base_vertex" translatable="false"><item></item><item>multibasevertex</item><item>multiindirect</item><item>compute</item><item>indirect</item><item>basevertex</item><item>unroll</item></string-array>
     <string-array name="mg_renderer_names_md_indirect"><item>@string/global_default</item><item>MultiIndirect</item><item>Indirect</item></string-array>
     <string-array name="mg_renderer_values_md_indirect" translatable="false"><item></item><item>multiindirect</item><item>indirect</item></string-array>
-    <string-array name="mg_renderer_names_depth_clear"><item>@string/global_off</item><item>@string/mg_renderer_depth_clear_mode_1</item><item>@string/mg_renderer_depth_clear_mode_2</item></string-array>
-    <string-array name="mg_renderer_values_depth_clear" translatable="false"><item>0</item><item>1</item><item>2</item></string-array>
+    <string-array name="mg_renderer_names_depth_clear"><item>@string/preference_renderer_auto</item><item>@string/global_off</item><item>@string/mg_renderer_depth_clear_mode_1</item><item>@string/mg_renderer_depth_clear_mode_2</item></string-array>
+    <string-array name="mg_renderer_values_depth_clear" translatable="false"><item>0</item><item>-1</item><item>1</item><item>2</item></string-array>
     <string-array name="mg_renderer_names_gl_version"><item>@string/global_default</item><item>OpenGL 3.2</item><item>OpenGL 3.3</item><item>OpenGL 4.0</item><item>OpenGL 4.3</item><item>OpenGL 4.6</item></string-array>
     <string-array name="mg_renderer_values_gl_version" translatable="false"><item>0</item><item>32</item><item>33</item><item>40</item><item>43</item><item>46</item></string-array>
     <string-array name="mg_renderer_names_hide_environment"><item>@string/global_off</item><item>@string/global_on</item></string-array>

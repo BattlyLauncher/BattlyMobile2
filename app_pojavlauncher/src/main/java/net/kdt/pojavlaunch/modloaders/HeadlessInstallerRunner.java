@@ -50,6 +50,12 @@ public class HeadlessInstallerRunner {
         while (!resultFile.exists()) {
             String installerOutput = readInstallerOutput(statusFile);
             InstallerOutputMonitor.State state = InstallerOutputMonitor.classify(installerOutput);
+            if (state == InstallerOutputMonitor.State.FAILED) {
+                context.stopService(intent);
+                cleanup(resultFile, statusFile);
+                throw new IOException(installerOutput.contains("Processor failed, invalid outputs")
+                        ? "Forge processor output checksum mismatch" : "Installer reported a failed installation");
+            }
             if (state == InstallerOutputMonitor.State.UNSUPPORTED_RUNTIME) {
                 context.stopService(intent);
                 cleanup(resultFile, statusFile);

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Uyumsuz oluşturma modları</string>
+    <string name="render_mod_conflict_message">Sodium ve VulkanMod, aynı Minecraft oluşturma kodunun yerine geçer ve birlikte çalışamaz. Sodium ve eklentilerini korumak için VulkanMod\'u devre dışı bırakın. Daha sonra tekrar etkinleştirebilmeniz için dosyası saklanacaktır. Bu, başlatıcının Vulkan oluşturucusu değil.</string>
+</resources>

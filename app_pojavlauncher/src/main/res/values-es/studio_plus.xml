@@ -1,0 +1,33 @@
+<resources>
+    <string name="studio_plus_reactions">Skin interactiva en Inicio</string>
+    <string name="studio_plus_duo">Foto en dúo</string>
+    <string name="studio_plus_remove">Volver a la foto individual</string>
+    <string name="studio_plus_change">Cambiar de amigo</string>
+    <string name="studio_plus_loading">Cargando…</string>
+    <string name="studio_plus_choose">Elige a un amigo</string>
+    <string name="studio_plus_self">Tú</string>
+    <string name="studio_plus_offline">Conéctate a internet para hacer una foto en dúo.</string>
+    <string name="studio_plus_login">Entra con tu cuenta de Battly para ver a tus amigos.</string>
+    <string name="studio_plus_empty">Aún no tienes amigos en Battly.</string>
+    <string name="studio_plus_friends_failed">No se han podido cargar tus amigos. Vuelve a intentarlo.</string>
+    <string name="studio_plus_skin_failed">No se ha podido cargar esta skin. Prueba con otro amigo.</string>
+    <string name="studio_plus_pose_high_five">Choca esos cinco</string>
+    <string name="studio_plus_pose_dance">Baile</string>
+    <string name="studio_plus_pose_selfie">Selfi</string>
+    <string name="studio_plus_item">Objeto en mano</string>
+    <string name="studio_plus_none">Ninguno</string>
+    <string name="studio_plus_flower">Girasol</string>
+    <string name="studio_plus_star">Estrella del Nether</string>
+    <string name="studio_plus_book">Libro</string>
+    <string name="studio_plus_grass">Bloque de césped</string>
+    <string name="studio_plus_expression">Expresión</string>
+    <string name="studio_plus_original">Original</string>
+    <string name="studio_plus_smile">Sonrisa</string>
+    <string name="studio_plus_surprise">Sorpresa</string>
+    <string name="studio_plus_hearts">Corazones</string>
+    <string name="studio_plus_light">Iluminación</string>
+    <string name="studio_plus_natural">Natural</string>
+    <string name="studio_plus_sunset">Atardecer</string>
+    <string name="studio_plus_moon">Luz de luna</string>
+    <string name="studio_plus_mint">Menta</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Nem kompatibilis megjelenítési módok</string>
+    <string name="render_mod_conflict_message">A Sodium és a VulkanMod ugyanazt a Minecraft renderelő kódot helyettesíti, és nem futhat együtt. A VulkanMod letiltása a Sodium és kiegészítői megőrzéséhez. A fájl megőrződik, így később újra engedélyezheti. Ez nem az indító Vulkan renderelője.</string>
+</resources>

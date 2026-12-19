@@ -513,12 +513,18 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="battly_plus_api_error">Battly+ konnte keine Verbindung zur API herstellen. HTTP %1$d.</string>
     <string name="battly_plus_app_icon_applied">Battly-Symbol aktualisiert.</string>
     <string name="battly_plus_app_icon_choose">Symbol verwenden</string>
-    <string name="battly_plus_app_icon_custom_1">Battly-Symbol 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly-Symbol 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly-Symbol 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly-Symbol 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly-Symbol 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly-Symbol 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koralle</string>
+    <string name="battly_plus_app_icon_custom_2">Minze</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Perle</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamant</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Amethyst</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Starte Battly neu, um die Sprache zu ändern.</string>
     <string name="battly_plus_app_icon_default">Klassischer Battly</string>
     <string name="battly_plus_app_icon_desc">Mit Battly+ können Sie das im Android-Launcher angezeigte Symbol auswählen. Die Änderung wird sofort übernommen.</string>
     <string name="battly_plus_app_icon_selected">Ausgewählt</string>
@@ -646,7 +652,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="battlyworlds_friend_request_message">Eine Freundschaftsanfrage an %1$s senden?</string>
     <string name="battlyworlds_friend_request_sent">Freundschaftsanfrage an %1$s gesendet.</string>
     <string name="battlyworlds_friend_request_title">Freundschaftsanfrage senden</string>
-    <string name="battlyworlds_guest_connected_simple">Öffnen Sie den Mehrspielermodus und treten Sie der BattlyWorlds-Lobby bei.</string>
+    <string name="battlyworlds_guest_connected_simple">Wähle im Mehrspielermenü BattlyWorlds aus.</string>
     <string name="battlyworlds_guest_hint_simple">Wenn der Server nicht angezeigt wird, warten Sie einige Sekunden und aktualisieren Sie den Multiplayer-Modus.</string>
     <string name="battlyworlds_guest_url">Backup-Adresse: %1$s</string>
     <string name="battlyworlds_host">Gastgeber</string>
@@ -672,7 +678,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="battlyworlds_join">Machen Sie mit</string>
     <string name="battlyworlds_join_hint">Einladungscode</string>
     <string name="battlyworlds_join_status_preparing">Die private LAN-Verbindung wird vorbereitet...</string>
-    <string name="battlyworlds_join_status_ready">Verbunden. Treten Sie im Mehrspielermodus dem BattlyWorlds Lobby-Server LAN bei.</string>
+    <string name="battlyworlds_join_status_ready">Verbunden. Wähle im Mehrspielermenü BattlyWorlds aus.</string>
     <string name="battlyworlds_join_status_title">Beitritt BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Einladen</string>
     <string name="battlyworlds_lan_prompt_message">Verwenden Sie BattlyWorlds, um Freunde einzuladen, ohne Ihr Netzwerk zu teilen.</string>
@@ -682,8 +688,8 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="battlyworlds_logs_live">Live-Protokolle</string>
     <string name="battlyworlds_logs_saved">Gespeichert als %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Protokolle durchsuchen</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta-Metadaten nicht verfügbar</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN-Metadaten nicht verfügbar</string>
     <string name="battlyworlds_mode_guest">Gast</string>
     <string name="battlyworlds_mode_host">Gastgeber</string>
     <string name="battlyworlds_nothing_to_copy">Es gibt noch keinen Einladungscode oder keine Adresse zum Kopieren.</string>
@@ -703,7 +709,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="battlyworlds_short_code_failed">Der kurze Einladungscode konnte nicht erstellt werden.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds Fehlertyp %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Verbindung wird hergestellt, um einzuladen …</string>
-    <string name="battlyworlds_state_guest_ok">Verbunden. Nutzen Sie den Mehrspielermodus und treten Sie der Terracotta-Lobby bei. Sicherung: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Verbunden. Wähle im Mehrspielermenü BattlyWorlds aus. Alternative Adresse: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Starten des virtuellen LAN…</string>
     <string name="battlyworlds_state_host_ok">Bereit. Einladungscode: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Auf der Suche nach der LAN-Welt. Öffnen Sie Ihre Welt für LAN in Minecraft.</string>
@@ -716,7 +722,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds bleibt deaktiviert, bis Google VPNService Zugriff gewährt. Der Code ist noch enthalten, aber die Funktion kann derzeit nicht gestartet werden.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds ist vorübergehend deaktiviert.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds vorübergehend deaktiviert</string>
-    <string name="battlyworlds_tip">Zuerst hosten, dann die Welt für LAN öffnen. Gäste sollten im Mehrspielermodus dem Terracotta-Lobbyserver beitreten.</string>
+    <string name="battlyworlds_tip">Erstelle einen Raum und öffne deine Welt im LAN. Gäste können im Mehrspielermenü BattlyWorlds auswählen.</string>
     <string name="battlyworlds_tip_simple">Hosten Sie einen Raum oder treten Sie mit einem Code bei. Battly verwaltet den virtuellen LAN im Hintergrund.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds benötigt eine VPN-Berechtigung, um den virtuellen LAN zu erstellen.</string>
@@ -772,7 +778,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="credits_primary_development">Hauptentwicklung</string>
     <string name="credits_section_title">Credits</string>
     <string name="credits_unaffiliated">Diese App ist nicht mit Minecraft, Mojang oder Microsoft verbunden.</string>
-    <string name="credits_version">Version 2.2.9</string>
+    <string name="credits_version">Version 2.4.0</string>
     <string name="ctrl_applied_success">Steuerung „%1$s“ erfolgreich angewendet.</string>
     <string name="ctrl_apply_btn">Kontrolle anwenden</string>
     <string name="ctrl_apply_msg">„%1$s“ herunterladen und als Steuerelementlayout anwenden?</string>
@@ -958,7 +964,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="instance_storage_calculating">Speicher wird berechnet…</string>
     <string name="instance_use">Benutzen</string>
     <string name="java_runtime_download_message">Battly lädt Java 8 nach der ersten Einrichtung herunter, anstatt es innerhalb der App zu versenden. Dadurch wird die App-Größe reduziert und ältere Minecraft-Versionen vorbereitet.</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launcher basierend auf PojavLauncher und Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Credits&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -969,11 +975,11 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
         • GNU GPLv3 und Komponenten von Drittanbietern im Projekt enthalten.&lt;br/&gt;
         • OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j und mehr unter ihren Originallizenzen.&lt;br/&gt;&lt;br/&gt;
         Diese App ist nicht mit Minecraft, Mojang oder Microsoft verbunden.</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">Herunterladen</string>
     <string name="launcher_download_modpack">Modpack importieren</string>
     <string name="launcher_execute">Spielen</string>
-    <string name="launcher_mobile_badge">Mobil 2.2.9</string>
+    <string name="launcher_mobile_badge">Mobil 2.4.0</string>
     <string name="launcher_nav_back">Geh zurück</string>
     <string name="launcher_nav_home">Rückkehr nach Hause</string>
     <string name="launcher_nav_workspace">Battly Arbeitsbereich</string>
@@ -1361,11 +1367,11 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
 
     <string name="battlyworlds_auto_lan_summary">Schlagen Sie vor, mit Battly Worlds zu hosten, nachdem Sie eine Welt für LAN geöffnet haben</string>
     <string name="battlyworlds_auto_lan_title">LAN-Welten automatisch erkennen</string>
-    <string name="battlyworlds_close_on_exit_summary">Trennen Sie Terracotta und verfallen Sie den aktiven Raum, wenn das Spiel endet</string>
+    <string name="battlyworlds_close_on_exit_summary">Trennen Sie Battly Worlds und verfallen Sie den aktiven Raum, wenn das Spiel endet</string>
     <string name="battlyworlds_close_on_exit_title">Schließen Sie den Raum, wenn Sie Minecraft verlassen</string>
     <string name="battlyworlds_connection_alerts_summary">Benachrichtigungen anzeigen, wenn sich die virtuelle LAN-Verbindung ändert</string>
     <string name="battlyworlds_connection_alerts_title">Verbindungswarnungen</string>
-    <string name="battlyworlds_connection_status_summary">Knoten: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Knoten: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Verbindungsstatus</string>
     <string name="battlyworlds_connection_test_failed">%1$s\n%2$s konnte nicht erreicht werden</string>
     <string name="battlyworlds_connection_test_ok">Knoten: %1$s\nLatenz: %2$d ms\n%3$s</string>
@@ -1375,7 +1381,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="battlyworlds_default_visibility_summary">Wählen Sie, ob neue Räume privat oder öffentlich beginnen</string>
     <string name="battlyworlds_default_visibility_title">Standardzimmer</string>
     <string name="battlyworlds_diagnostics_empty">Es sind noch keine Battly Worlds-Protokolle verfügbar.</string>
-    <string name="battlyworlds_diagnostics_summary">Öffnen, durchsuchen und teilen Sie Terracotta-Protokolle</string>
+    <string name="battlyworlds_diagnostics_summary">Öffnen, durchsuchen und teilen Sie Battly Worlds-Protokolle</string>
     <string name="battlyworlds_diagnostics_title">Battly Weltdiagnose</string>
     <string name="battlyworlds_duration_hours">%1$d Stunden</string>
     <string name="battlyworlds_duration_summary">%1$d Stunden ausgewählt · Kontolimit: %2$d Stunden</string>
@@ -1440,7 +1446,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="customctrl_voice_microphone_off">MIC AUS</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO AUS</string>
-    <string name="battlyworlds_member_joined">Dem Battly Worlds-Raum beigetreten</string>
+    <string name="battlyworlds_member_joined">Ist dem Raum beigetreten</string>
     <string name="battlyworlds_voice_title">Sprachchat</string>
     <string name="battlyworlds_voice_description">Sprechen Sie mit den Leuten in diesem Battly Worlds-Raum. Audio wird direkt zwischen den Teilnehmern gesendet.</string>
     <string name="battlyworlds_voice_join">Stimme beitreten</string>
@@ -1518,21 +1524,21 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="world_install_button">Welt installieren</string>
     <string name="world_install_success">%1$s wurde in dieser Instanz installiert</string>
 
-    <string name="battly_whats_new_action_start">Entdecken Sie 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Anmeldeantworten müssen mit einer ausstehenden Anfrage übereinstimmen, verfallen nach kurzer Zeit und können nur einmal akzeptiert werden.</string>
-    <string name="battly_whats_new_compatibility_title">Sicherere Discord-Anmeldung</string>
-    <string name="battly_whats_new_controllers_desc">Durch die Freigabe eines Ordners ist der Zugriff auf andere Ordner außerhalb der von Ihnen erteilten Berechtigung nicht mehr möglich.</string>
-    <string name="battly_whats_new_controllers_title">Geschützte Dateifreigabe</string>
-    <string name="battly_whats_new_desc">Sicherere Modpack-Installation, Dateifreigabe und externe Plugin-Autorisierung.</string>
-    <string name="battly_whats_new_instances_desc">Archivinhalte und heruntergeladene Dateien bleiben in ihrer zugewiesenen Instanz, ohne andere Instanzen zu ändern.</string>
-    <string name="battly_whats_new_instances_title">Geschützte Modpack-Installation</string>
-    <string name="battly_whats_new_recovery_desc">Die Nutzungsanalyse wird beim Start von Battly aktiviert, außer im Offline-Modus. Versionshinweise und Plugin-Meldungen wurden übersetzt.</string>
-    <string name="battly_whats_new_recovery_title">Statistiken und Übersetzungen</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_desc">Ihre Instanzen bleiben bestehen. Autorisieren Sie vertrauenswürdige externe Plugins in den Einstellungen, bevor Sie sie verwenden.</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 ist fertig</string>
-    <string name="battly_whats_new_worlds_desc">Externe Plugins benötigen vor der Verwendung eine Autorisierung. Zuvor installierte Plugins müssen einmalig erneut autorisiert werden.</string>
-    <string name="battly_whats_new_worlds_title">Ihre Plugin-Berechtigungen</string>
+    <string name="battly_whats_new_action_start">Update ansehen</string>
+    <string name="battly_whats_new_workspace_desc">Filtere nach Version und Modloader oder importiere Mods, Welten, Shader, Texturen und Datenpakete. Mit Battly+ kannst du Installationen einreihen.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Sieh dir Layouts im Marketplace an und wechsle im Spiel das PvP-Profil. Tastatur, Maus, Controller und die Touchsteuerung in Horizon reagieren besser.</string>
+    <string name="battly_whats_new_controllers_title">Steuerung für jede Runde</string>
+    <string name="battly_whats_new_desc">Entdecke die neue Startseite und die Menüs. Wähle einen Skin im Marketplace, leg seine 3D-Pose fest und suche Einstellungen nach Namen.</string>
+    <string name="battly_whats_new_replay_desc">Speichere die letzten Spielsekunden als Clip über das Seitenmenü. Posiere in Studio mit einem Freund für ein gemeinsames Foto.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Posiere in Studio mit einem Freund für ein gemeinsames Foto.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_desc">Deine Instanzen und Einstellungen bleiben erhalten.</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 ist bereit</string>
+    <string name="battly_whats_new_worlds_desc">Teile Mods und Texturen deiner Welt, ohne die Instanzen deiner Freunde zu ändern. Spielst du mit Microsoft? Verknüpfe dein Battly-Konto.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
 
     <string name="download_action_import_mods_title">Externe Mods importieren</string>
     <string name="download_action_import_mods_subtitle">Wählen Sie eine oder mehrere „.jar“-Dateien aus und fügen Sie sie der ausgewählten Instanz hinzu.</string>
@@ -1568,8 +1574,8 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="native_plugins_bundled_category">Android-Abhängigkeiten sind in Battly enthalten</string>
     <string name="native_plugins_bundled_ready">Version %1$s · Bereit</string>
 
-    <string name="battly_whats_new_native_title">Native Abhängigkeiten bleiben verfügbar</string>
-    <string name="battly_whats_new_native_desc">Integrierte Bibliotheken funktionieren automatisch. Berechtigungen für externe Plugins sind mit der APK-Signaturidentität verknüpft.</string>
+    <string name="battly_whats_new_native_title">Mehr kompatible Modpacks</string>
+    <string name="battly_whats_new_native_desc">Wir haben Fehler beim Installieren von Pixelmon, beim Laden von Better MC und beim Betreten von Welten in Horror OneBlock behoben.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Tägliche Aktivität · Mobil</string>

@@ -44,6 +44,7 @@ public class JREUtils {
 
     public static String LD_LIBRARY_PATH;
     public static String jvmLibraryPath;
+    private static volatile boolean concurrentGameGc;
 
     public static String findInLdLibPath(String libName) {
         if(Os.getenv("LD_LIBRARY_PATH")==null) {
@@ -270,6 +271,13 @@ public class JREUtils {
             if(runtimeRenderer.equals("opengles3_ltw")) {
                 envMap.put("LIBGL_ES", "3");
                 envMap.put("POJAVEXEC_EGL", "libltw.so");
+                if ("ranchu".equals(Build.HARDWARE) && Tools.iLwjglVersion >= 342) {
+                    File angle = new File(NATIVE_LIB_DIR, "libEGL_angle.so");
+                    if (angle.isFile()) {
+                        // Ranchu's GLES encoder can stall during the modern texture-atlas upload.
+                        envMap.put("LIBGL_EGL", angle.getAbsolutePath());
+                    }
+                }
                 // Recent LWJGL versions create their window through SDL3. LTW exports
                 // both the OpenGL and EGL entry points, so SDL must resolve both from it.
                 envMap.put("SDL_OPENGL_LIBRARY", "libltw.so");
@@ -445,7 +453,8 @@ public class JREUtils {
         // LWJGL's Android builds do not publish a separate Freetype native JAR.
         // Use the Android native bundled with Battly, matching Mojo's launch path.
         userArgs.add("-Dorg.lwjgl.freetype.libname="+ NATIVE_LIB_DIR +"/libfreetype.so");
-        userArgs.add("-Dorg.lwjgl.spvc.libname="+ NATIVE_LIB_DIR +"/libspirv-cross-c-shared.so");
+        String spvcDirectory = Tools.iLwjglVersion == 343 ? Tools.lwjglNativesDir : NATIVE_LIB_DIR;
+        userArgs.add("-Dorg.lwjgl.spvc.libname=" + spvcDirectory + "/libspirv-cross-c-shared.so");
         if (Tools.isValidString(Tools.lwjglNativesDir)) {
             addNativeLibraryOverride(userArgs, "org.lwjgl.shaderc.libname",
                     new File(Tools.lwjglNativesDir, "libshaderc.so"));
@@ -461,14 +470,14 @@ public class JREUtils {
         userArgs.add("-XX:ActiveProcessorCount=" + activeProcessorCount);
         if (lowMemoryWorkerLimits) {
             userArgs.add("-Dmax.bg.threads=1");
-            userArgs.add("-Djava.util.concurrent.ForkJoinPool.common.parallelism=1");
-            Logger.appendToLog("Info: Low-memory worker limits enabled: processors="
-                    + activeProcessorCount + ", backgroundWorkers=1");
+            // At parallelism 1 Java 21 CompletableFuture starts a new thread per async task.
+            userArgs.add("-Djava.util.concurrent.ForkJoinPool.common.parallelism=2");
+            Logger.appendToLog("Info: Low-memory worker limits enabled: memory=" + totalMemoryMb
+                    + "MB, processors=" + activeProcessorCount + ", backgroundWorkers=1, commonPool=2");
         }
         // Android uses a launcher-patched LWJGL build whose release identifier is
         // intentionally different from Mojang's desktop artifact.
         userArgs.add("-Dsodium.checks.issue2561=false");
-        userArgs.add("-Dorg.lwjgl.util.NoHashChecks=true");
         // The injector patches LWJGL 2 and is compiled for Java 8. Attaching it
         // to modern Java/LWJGL 3 launches can abort the VM before Minecraft starts.
         File lwjgl2Injector = new File(
@@ -507,6 +516,9 @@ public class JREUtils {
             Logger.appendToLog("Custom JVM arguments replaced " + replacedArgumentCount
                     + " launch option(s)");
         }
+        boolean allowConcurrentGc = JvmMemoryPolicy.configureIdleHeap(userArgs, mergedJvmArgs,
+                runtime.javaVersion, effectiveMaximumHeapMb, Architecture.is32BitsDevice(),
+                activeProcessorCount, totalMemoryMb);
         userArgs.addAll(mergedJvmArgs);
         if (usesDesktopErrorWindowLoader(JVMArgs)) {
             // Cacio may have added its own headless flag to JVMArgs. Apply this last so
@@ -526,9 +538,18 @@ public class JREUtils {
         JREUtils.setupExitMethod(activity.getApplication());
         JREUtils.initializeHooks();
         chdir(gameDirectory == null ? Tools.DIR_GAME_NEW : gameDirectory.getAbsolutePath());
+        userArgs = JvmSecurityPolicy.harden(userArgs, Architecture.getDeviceArchitecture()
+                == Architecture.ARCH_X86_64, runtime.javaVersion);
         userArgs.add(0,"java"); //argv[0] is the program name according to C standard.
 
-        final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+        final int exitCode;
+        concurrentGameGc = allowConcurrentGc;
+        try {
+            exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+        } finally {
+            concurrentGameGc = false;
+        }
+        net.kdt.pojavlaunch.presencex.PresenceX.stopGame(activity);
         Logger.appendToLog("Java Exit code: " + exitCode);
         boolean unexpected = net.kdt.pojavlaunch.LauncherActivity.openAfterGameExit(
                 activity, exitCode, null);
@@ -607,6 +628,8 @@ public class JREUtils {
             addHeadlessJvmArg(userArgs, "-Duser.language=", System.getProperty("user.language"));
             addHeadlessJvmArg(userArgs, "-Duser.timezone=", TimeZone.getDefault().getID());
             addHeadlessJvmArg(userArgs, "-Djdk.lang.Process.launchMechanism=", "FORK");
+            JvmSecurityPolicy.apply(userArgs, Architecture.getDeviceArchitecture()
+                    == Architecture.ARCH_X86_64, runtime.javaVersion);
             Logger.appendToLog("Launching headless installer in " + workDirectory.getAbsolutePath());
             Logger.appendToLog("Headless installer args: " + userArgs);
             userArgs.add(0, "java");
@@ -645,7 +668,7 @@ public class JREUtils {
                 "-Djava.home=" + runtimeHome,
                 "-Djava.io.tmpdir=" + Tools.DIR_CACHE.getAbsolutePath(),
                 "-Djna.tmpdir=" + nativeExtractDir.getAbsolutePath(),
-                "-Dorg.lwjgl.system.SharedLibraryExtractPath=" + nativeExtractDir.getAbsolutePath(),
+                "-Dorg.lwjgl.system.SharedLibraryExtractPath=" + getLwjglExtractDir(nativeExtractDir).getAbsolutePath(),
                 "-Dorg.lwjgl.system.SharedLibraryExtractDirectory=lwjgl",
                 "-Dio.netty.native.workdir=" + nativeExtractDir.getAbsolutePath(),
                 "-Djna.boot.library.path=" + NATIVE_LIB_DIR,
@@ -658,6 +681,9 @@ public class JREUtils {
                 "-Duser.timezone=" + TimeZone.getDefault().getID(),
 
                 "-Dorg.lwjgl.vulkan.libname=libvulkan.so",
+                // SDL's JNI callbacks are initialized on this exact APK library.
+                // A second copy extracted from a desktop/mod JAR is not initialized.
+                "-Dorg.lwjgl.sdl.libname=" + new File(NATIVE_LIB_DIR, "libSDL3.so").getAbsolutePath(),
                 //LWJGL 3 DEBUG FLAGS
                 //"-Dorg.lwjgl.util.Debug=true",
                 //"-Dorg.lwjgl.util.DebugFunctions=true",
@@ -699,6 +725,13 @@ public class JREUtils {
             return bridgeDimension;
         }
         return Tools.getDisplayFriendlyRes(displayFallback, LauncherPreferences.PREF_SCALE_FACTOR);
+    }
+
+    private static File getLwjglExtractDir(File cache) {
+        if (Tools.sLwjglVersion == null || Tools.lwjglNativesDir == null) return cache;
+        File selected = new File(cache, "lwjgl-" + Tools.sLwjglVersion + "-" + new File(Tools.lwjglNativesDir).getName());
+        ensureWritableDirectory(selected);
+        return selected;
     }
 
     private static File getNativeExtractDir() {
@@ -860,6 +893,11 @@ public class JREUtils {
     public static int getDetectedVersion() {
         return GLInfoUtils.getGlInfo().glesMajorVersion;
     }
+    static boolean trimHiddenGame() {
+        return nativeTrimHiddenGame(concurrentGameGc, Build.VERSION.SDK_INT >= 28);
+    }
+
+    private static native boolean nativeTrimHiddenGame(boolean collect, boolean purge);
     public static native int chdir(String path);
     public static native boolean dlopen(String libPath);
     public static native void setLdLibraryPath(String ldLibraryPath);
@@ -868,6 +906,7 @@ public class JREUtils {
     public static native void initializeHooks();
     public static native void setupExitMethod(Context context);
     public static native int getRendererFps();
+    public static native int getGameFps();
     public static native boolean probeSystemVulkan();
     // Obtain AWT screen pixels to render on Android SurfaceView
     public static native int[] renderAWTScreenFrame(/* Object canvas, int width, int height */);

@@ -25,6 +25,7 @@ static JavaVM *exitTrap_jvm;
 static int pfd[2];
 static pthread_t logger;
 static jmethodID logger_onEventLogged;
+static jmethodID logger_onLauncherLog;
 static volatile jobject logListener = NULL;
 static int latestlog_fd = -1;
 static pthread_mutex_t logfile_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -50,12 +51,10 @@ static void *logger_thread() {
     while((rsize = read(pfd[0], buf, sizeof(buf)-1)) > 0) {
         buf[rsize] = 0; // recordBuffer's session-token filter requires a terminated string.
         bool shouldRecordString = recordBuffer(buf, rsize); //record with newline int latestlog
-        if(buf[rsize-1]=='\n') {
-            rsize=rsize-1; //truncate
-        }
+        // Keep record boundaries for raw Java listeners. Logger trims legacy callbacks.
         buf[rsize]=0x00;
         if(shouldRecordString && logListener != NULL) {
-            writeString = (*env)->NewStringUTF(env, buf); //send to app without newline
+            writeString = (*env)->NewStringUTF(env, buf);
             (*env)->CallVoidMethod(env, logListener, logger_onEventLogged, writeString);
             (*env)->DeleteLocalRef(env, writeString);
         }
@@ -77,6 +76,7 @@ Java_net_kdt_pojavlaunch_Logger_begin(JNIEnv *env, __attribute((unused)) jclass 
     if(logger_onEventLogged == NULL) {
         jclass eventLogListener = (*env)->FindClass(env, "net/kdt/pojavlaunch/Logger$eventLogListener");
         logger_onEventLogged = (*env)->GetMethodID(env, eventLogListener, "onEventLogged", "(Ljava/lang/String;)V");
+        logger_onLauncherLog = (*env)->GetStaticMethodID(env, clazz, "onLauncherLog", "(Ljava/lang/String;)V");
     }
     jclass ioeClass = (*env)->FindClass(env, "java/io/IOException");
 
@@ -150,14 +150,14 @@ _Noreturn void nominal_exit(int code, bool is_signal) {
     while(1) {}
 }
 
-JNIEXPORT void JNICALL Java_net_kdt_pojavlaunch_Logger_appendToLog(JNIEnv *env, __attribute((unused)) jclass clazz, jstring text) {
+JNIEXPORT void JNICALL Java_net_kdt_pojavlaunch_Logger_appendToLog(JNIEnv *env, jclass clazz, jstring text) {
     jsize appendStringLength = (*env)->GetStringUTFLength(env, text);
     char newChars[appendStringLength+2];
     (*env)->GetStringUTFRegion(env, text, 0, (*env)->GetStringLength(env, text), newChars);
     newChars[appendStringLength] = '\n';
     newChars[appendStringLength+1] = 0;
-    if(recordBuffer(newChars, appendStringLength+1) && logListener != NULL) {
-        (*env)->CallVoidMethod(env, logListener, logger_onEventLogged, text);
+    if(recordBuffer(newChars, appendStringLength+1) && logListener != NULL && logger_onLauncherLog != NULL) {
+        (*env)->CallStaticVoidMethod(env, clazz, logger_onLauncherLog, text);
     }
 }
 

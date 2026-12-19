@@ -26,16 +26,20 @@ import java.io.IOException;
 /** Class getting the version list, and that's all really */
 public class AsyncVersionList {
     private static final Object VERSION_LIST_LOCK = new Object();
+    private static long lastForcedRefresh = -30_000L;
 
-    public void getVersionList(@Nullable VersionDoneListener listener, boolean secondPass){
+    public void getVersionList(@Nullable VersionDoneListener listener, boolean forceRefresh){
         sExecutorService.execute(() -> {
             JMinecraftVersionList versionList = null;
             synchronized (VERSION_LIST_LOCK) {
                 File versionFile = new File(Tools.DIR_CACHE + "/version_list.json");
                 try{
                     boolean offline = BattlyOfflineMode.isOffline(PojavApplication.getAppContext());
-                    if(!offline && (!versionFile.exists()
+                    long elapsed = android.os.SystemClock.elapsedRealtime();
+                    boolean forced = forceRefresh && elapsed - lastForcedRefresh >= 30_000L;
+                    if(!offline && (forced || !versionFile.exists()
                             || System.currentTimeMillis() > versionFile.lastModified() + 86400000)){
+                        if (forceRefresh) lastForcedRefresh = elapsed;
                         versionList = downloadVersionList(LauncherPreferences.PREF_VERSION_REPOS);
                     }
                 }catch (Exception e){
@@ -45,12 +49,14 @@ public class AsyncVersionList {
 
                 // Fallback when no network or not needed
                 if (versionList == null) {
-                    try {
-                        versionList = Tools.GLOBAL_GSON.fromJson(new JsonReader(new FileReader(versionFile)), JMinecraftVersionList.class);
+                    try (JsonReader reader = new JsonReader(new FileReader(versionFile))) {
+                        versionList = Tools.GLOBAL_GSON.fromJson(reader, JMinecraftVersionList.class);
                     } catch (FileNotFoundException e) {
                         Log.w("AsyncVersionList", "No cached version list is available yet");
                     } catch (JsonIOException | JsonSyntaxException e) {
                         Log.e("AsyncVersionList", "Saved version list is invalid; preserving it for recovery", e);
+                    } catch (IOException e) {
+                        Log.w("AsyncVersionList", "Unable to close cached version list", e);
                     }
                 }
             }
@@ -67,7 +73,11 @@ public class AsyncVersionList {
         try{
             Log.i("ExtVL", "Syncing to external: " + mirror);
             String jsonString = downloadString(mirror);
-            list = Tools.GLOBAL_GSON.fromJson(jsonString, JMinecraftVersionList.class);
+            JMinecraftVersionList downloaded = Tools.GLOBAL_GSON.fromJson(jsonString, JMinecraftVersionList.class);
+            if (downloaded == null || downloaded.versions == null || downloaded.versions.length == 0) {
+                throw new IOException("Downloaded version list is empty");
+            }
+            list = downloaded;
             Log.i("ExtVL","Downloaded the version list, len=" + list.versions.length);
 
             // Then save the version list

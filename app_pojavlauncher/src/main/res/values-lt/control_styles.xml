@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Stilius</string>
+    <string name="control_style_all">Taikyti visiems</string>
+    <string name="control_style_accent">Akcento spalva</string>
+</resources>

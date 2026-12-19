@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">更换封面</string>
+    <string name="instance_cover_reset">恢复默认封面</string>
+    <string name="instance_cover_error">无法保存封面，请重试。</string>
+</resources>

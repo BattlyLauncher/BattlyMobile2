@@ -7,7 +7,9 @@ import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,7 +25,6 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.kdt.SideDialogView;
 
@@ -33,10 +34,14 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.colorselector.ColorSelector;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDisplayUtils;
+import net.kdt.pojavlaunch.customcontrols.ControlDialog;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
 import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
+import net.kdt.pojavlaunch.customcontrols.JoystickSprint;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlDrawer;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+import net.kdt.pojavlaunch.customcontrols.buttons.ControlSkin;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleItemSelectedListener;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleSeekBarListener;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleTextWatcher;
@@ -76,9 +81,13 @@ public class EditControlSideDialog extends SideDialogView {
     private EditText mNameEditText, mDisplayValueEditText, mWidthEditText, mHeightEditText;
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private Switch mToggleSwitch, mPassthroughSwitch, mSwipeableSwitch, mForwardLockSwitch, mAbsoluteTrackingSwitch;
+    private View sprintSettings;
+    private Switch sprintSwitch;
+    private android.widget.SeekBar sprintThreshold;
+    private TextView sprintThresholdLabel;
     private Spinner mDisplaySpinner, mOrientationSpinner;
     private Button mIconPickerButton;
-    private final TextView[] mKeycodeTextviews = new TextView[4];
+    private View mContentFields, mMappingFields, mSizeFields;
     private SeekBar mStrokeWidthSeekbar, mCornerRadiusSeekbar, mAlphaSeekbar, mDeviceImageVisualSizeSeekbar;
     private TextView mStrokePercentTextView, mCornerRadiusPercentTextView, mAlphaPercentTextView,
             mDeviceImageVisualSizeValue;
@@ -90,9 +99,18 @@ public class EditControlSideDialog extends SideDialogView {
     private LinearLayout mDeviceImageVisualSizeLayout;
     private float mDeviceImageAspectRatio = 16f / 9f;
     // Decorative textviews
-    private TextView mDisplayTextView, mOrientationTextView, mMappingTextView, mNameTextView,
-            mCornerRadiusTextView, mVisibilityTextView, mSizeTextview, mSizeXTextView;
+    private TextView mOrientationTextView, mCornerRadiusTextView, mVisibilityTextView, mSizeTextview;
+    private enum ColorField {
+        BACKGROUND(R.string.customctrl_background_color),
+        STROKE(R.string.customctrl_stroke_color),
+        ACCENT(R.string.control_style_accent);
 
+        final int title;
+
+        ColorField(int title) { this.title = title; }
+    }
+    private ColorField colorField = ColorField.BACKGROUND;
+    private ControlStylePicker stylePicker;
     // Color selector related stuff
     private ColorSelector mColorSelector;
     private final ViewGroup mParent;
@@ -104,7 +122,15 @@ public class EditControlSideDialog extends SideDialogView {
 
     @Override
     protected void onInflate() {
+        TextView title = ControlEditorPanel.style(mDialogContent, R.string.customctrl_editor_title, R.drawable.bui_sliders_horizontal);
+        title.setCompoundDrawablesRelative(title.getCompoundDrawablesRelative()[0], null,
+                LauncherUi.icon(title.getContext(), R.drawable.ic_close_white, 20, LauncherUi.MINT), null);
+        title.setContentDescription(title.getText() + ", " + title.getContext().getString(R.string.mod_detail_close));
+        title.setOnClickListener(v -> {
+            if (mCurrentlyEditedButton != null) mCurrentlyEditedButton.getControlLayoutParent().removeEditWindow();
+        });
         bindLayout();
+        setupAdvancedOptions();
         buildColorSelector();
         loadAdapter();
         setupRealTimeListeners();
@@ -123,7 +149,7 @@ public class EditControlSideDialog extends SideDialogView {
      * Slide the layout into the visible screen area
      */
     public void appearColor(boolean fromRight, int color) {
-        mColorSelector.show(fromRight, color == -1 ? Color.WHITE : color);
+        mColorSelector.show(fromRight, color, colorField.title);
     }
 
     /**
@@ -156,7 +182,7 @@ public class EditControlSideDialog extends SideDialogView {
             boolean isAtRight = mCurrentlyEditedButton.getControlView().getX() + mCurrentlyEditedButton.getControlView().getWidth() / 2f < currentDisplayMetrics.widthPixels / 2f;
             appear(isAtRight);
             if (mColorSelector.isDisplaying()) {
-                Tools.runOnUiThread(() -> appearColor(isAtRight, mCurrentlyEditedButton.getProperties().bgColor));
+                Tools.runOnUiThread(() -> appearColor(isAtRight, currentColor()));
             }
         }
     }
@@ -172,11 +198,15 @@ public class EditControlSideDialog extends SideDialogView {
      */
     public void loadValues(ControlData data) {
         setDefaultVisibilitySetting();
+        stylePicker.bind(mCurrentlyEditedButton);
+        updateSwatch(mSelectBackgroundColor, data.bgColor);
+        updateSwatch(mSelectStrokeColor, data.strokeColor);
         mDeviceImageVisualSizeLayout.setVisibility(GONE);
         mOrientationTextView.setVisibility(GONE);
         mOrientationSpinner.setVisibility(GONE);
         mForwardLockSwitch.setVisibility(GONE);
         mAbsoluteTrackingSwitch.setVisibility(GONE);
+        sprintSettings.setVisibility(GONE);
 
         mNameEditText.setText(data.name);
         mDisplaySpinner.setSelection(ControlDisplayUtils.typeToIndex(ControlDisplayUtils.getType(data)));
@@ -218,12 +248,7 @@ public class EditControlSideDialog extends SideDialogView {
         mOrientationSpinner.setSelection(
                 ControlDrawerData.orientationToInt(data.orientation));
 
-        mMappingTextView.setVisibility(GONE);
-        for (int i = 0; i < mKeycodeSpinners.length; i++) {
-            mKeycodeSpinners[i].setVisibility(GONE);
-            mKeycodeTextviews[i].setVisibility(GONE);
-        }
-
+        mMappingFields.setVisibility(GONE);
         mOrientationTextView.setVisibility(VISIBLE);
         mOrientationSpinner.setVisibility(VISIBLE);
 
@@ -234,19 +259,8 @@ public class EditControlSideDialog extends SideDialogView {
 
     public void loadPerformanceValues(ControlData data) {
         loadValues(data);
-
-        mMappingTextView.setVisibility(GONE);
-        for (int i = 0; i < mKeycodeSpinners.length; i++) {
-            mKeycodeSpinners[i].setVisibility(GONE);
-            mKeycodeTextviews[i].setVisibility(GONE);
-        }
-
-        mNameTextView.setVisibility(GONE);
-        mNameEditText.setVisibility(GONE);
-        mDisplayTextView.setVisibility(GONE);
-        mDisplaySpinner.setVisibility(GONE);
-        mDisplayValueEditText.setVisibility(GONE);
-        mIconPickerButton.setVisibility(GONE);
+        mMappingFields.setVisibility(GONE);
+        mContentFields.setVisibility(GONE);
         mSwipeableSwitch.setVisibility(GONE);
         mPassthroughSwitch.setVisibility(GONE);
         mToggleSwitch.setVisibility(GONE);
@@ -277,20 +291,8 @@ public class EditControlSideDialog extends SideDialogView {
      */
     public void loadJoystickValues(ControlJoystickData data) {
         loadValues(data);
-
-        mMappingTextView.setVisibility(GONE);
-        for (int i = 0; i < mKeycodeSpinners.length; i++) {
-            mKeycodeSpinners[i].setVisibility(GONE);
-            mKeycodeTextviews[i].setVisibility(GONE);
-        }
-
-        mNameTextView.setVisibility(GONE);
-        mNameEditText.setVisibility(GONE);
-        mDisplayTextView.setVisibility(GONE);
-        mDisplaySpinner.setVisibility(GONE);
-        mDisplayValueEditText.setVisibility(GONE);
-        mIconPickerButton.setVisibility(GONE);
-
+        mMappingFields.setVisibility(GONE);
+        mContentFields.setVisibility(GONE);
         mCornerRadiusTextView.setVisibility(GONE);
         mCornerRadiusSeekbar.setVisibility(GONE);
         mCornerRadiusPercentTextView.setVisibility(GONE);
@@ -304,6 +306,12 @@ public class EditControlSideDialog extends SideDialogView {
 
         mAbsoluteTrackingSwitch.setVisibility(VISIBLE);
         mAbsoluteTrackingSwitch.setChecked(data.absolute);
+        sprintSettings.setVisibility(VISIBLE);
+        sprintSwitch.setChecked(data.swipeSprint);
+        int threshold = JoystickSprint.clamp(data.sprintThreshold);
+        sprintThreshold.setProgress(threshold - JoystickSprint.MIN_THRESHOLD);
+        sprintThreshold.setEnabled(data.swipeSprint);
+        sprintThresholdLabel.setText(mDialogContent.getContext().getString(R.string.joystick_sprint_threshold, threshold));
     }
 
     /**
@@ -315,9 +323,7 @@ public class EditControlSideDialog extends SideDialogView {
         // Size linked to the parent drawer depending on the drawer settings
         if(drawerOrientation != ControlDrawerData.Orientation.FREE){
             mSizeTextview.setVisibility(GONE);
-            mSizeXTextView.setVisibility(GONE);
-            mWidthEditText.setVisibility(GONE);
-            mHeightEditText.setVisibility(GONE);
+            mSizeFields.setVisibility(GONE);
         }
 
         // No conditional, already depends on the parent drawer visibility
@@ -328,42 +334,120 @@ public class EditControlSideDialog extends SideDialogView {
 
     private void loadAdapter() {
         //Initialize adapter for keycodes
-        mAdapter = new ArrayAdapter<>(mDialogContent.getContext(), R.layout.item_centered_textview);
+        mAdapter = new ArrayAdapter<>(mDialogContent.getContext(), R.layout.item_control_property);
         mSpecialArray = ControlData.buildSpecialButtonArray();
 
         mAdapter.addAll(mSpecialArray);
-        mAdapter.addAll(EfficientAndroidLWJGLKeycode.generateKeyName());
-        mAdapter.setDropDownViewResource(android.R.layout.simple_list_item_single_choice);
+        String[] names = EfficientAndroidLWJGLKeycode.generateKeyName().clone();
+        for (int i = 0; i < names.length; i++) {
+            if ("UNKNOWN".equals(names[i])) names[i] = mParent.getContext().getString(R.string.controller_action_unassigned);
+        }
+        mAdapter.addAll(names);
+        mAdapter.setDropDownViewResource(R.layout.item_control_property_choice);
 
         for (Spinner spinner : mKeycodeSpinners) {
             spinner.setAdapter(mAdapter);
         }
 
         // Orientation spinner
-        ArrayAdapter<ControlDrawerData.Orientation> adapter = new ArrayAdapter<>(mDialogContent.getContext(), android.R.layout.simple_spinner_item);
+        ArrayAdapter<ControlDrawerData.Orientation> adapter = new ArrayAdapter<>(mDialogContent.getContext(), R.layout.item_control_property);
         adapter.addAll(ControlDrawerData.getOrientations());
-        adapter.setDropDownViewResource(android.R.layout.simple_list_item_single_choice);
-
+        adapter.setDropDownViewResource(R.layout.item_control_property_choice);
         mOrientationSpinner.setAdapter(adapter);
 
-        mDisplayAdapter = new ArrayAdapter<>(mDialogContent.getContext(), android.R.layout.simple_spinner_item);
+        mDisplayAdapter = new ArrayAdapter<>(mDialogContent.getContext(), R.layout.item_control_property);
         mDisplayAdapter.add(mDialogContent.getContext().getString(R.string.customctrl_display_text));
         mDisplayAdapter.add(mDialogContent.getContext().getString(R.string.customctrl_display_emoji));
         mDisplayAdapter.add(mDialogContent.getContext().getString(R.string.customctrl_display_icon));
-        mDisplayAdapter.setDropDownViewResource(android.R.layout.simple_list_item_single_choice);
+        mDisplayAdapter.setDropDownViewResource(R.layout.item_control_property_choice);
         mDisplaySpinner.setAdapter(mDisplayAdapter);
     }
 
     private void setDefaultVisibilitySetting() {
-        for (int i = 0; i < ((ViewGroup)mDialogContent).getChildCount(); ++i) {
-            ((ViewGroup)mDialogContent).getChildAt(i).setVisibility(VISIBLE);
+        mContentFields.setVisibility(VISIBLE);
+        mMappingFields.setVisibility(VISIBLE);
+        mSizeFields.setVisibility(VISIBLE);
+        mSizeTextview.setVisibility(VISIBLE);
+        mSelectBackgroundColor.setVisibility(VISIBLE);
+        mSelectStrokeColor.setVisibility(VISIBLE);
+        mDialogContent.findViewById(R.id.editStrokeWidth_textView).setVisibility(VISIBLE);
+        mStrokeWidthSeekbar.setVisibility(VISIBLE);
+        mStrokePercentTextView.setVisibility(VISIBLE);
+        mCornerRadiusTextView.setVisibility(VISIBLE);
+        mCornerRadiusSeekbar.setVisibility(VISIBLE);
+        mCornerRadiusPercentTextView.setVisibility(VISIBLE);
+        mToggleSwitch.setVisibility(VISIBLE);
+        mPassthroughSwitch.setVisibility(VISIBLE);
+        mSwipeableSwitch.setVisibility(VISIBLE);
+        mVisibilityTextView.setVisibility(VISIBLE);
+        mDisplayInGameCheckbox.setVisibility(VISIBLE);
+        mDisplayInMenuCheckbox.setVisibility(VISIBLE);
+    }
+
+    private void setupAdvancedOptions() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            ColorStateList tint = new ColorStateList(new int[][]{
+                    {android.R.attr.state_checked}, {}
+            }, new int[]{LauncherUi.MINT, 0xff9caeb7});
+            for (Switch toggle : new Switch[]{mToggleSwitch, mPassthroughSwitch, mSwipeableSwitch,
+                    mForwardLockSwitch, mAbsoluteTrackingSwitch, sprintSwitch}) {
+                toggle.setThumbTintList(tint);
+                toggle.setTrackTintList(tint.withAlpha(90));
+            }
         }
-        for(Spinner s : mKeycodeSpinners) {
-            s.setVisibility(View.INVISIBLE);
+        TextView header = mDialogContent.findViewById(R.id.ctrl_advanced_toggle);
+        View fields = mDialogContent.findViewById(R.id.ctrl_advanced_fields);
+        header.setOnClickListener(v -> {
+            fields.setVisibility(fields.getVisibility() == VISIBLE ? GONE : VISIBLE);
+            updateAdvancedIcon(header, fields);
+        });
+        updateAdvancedIcon(header, fields);
+    }
+
+    private void updateAdvancedIcon(TextView header, View fields) {
+        int arrow = fields.getVisibility() == VISIBLE ? R.drawable.bui_chevron_down : R.drawable.bui_chevron_right;
+        header.setCompoundDrawablesRelative(header.getCompoundDrawablesRelative()[0], null,
+                LauncherUi.icon(header.getContext(), arrow, 17, LauncherUi.MINT), null);
+    }
+
+    private void updateSwatch(TextView row, int color) {
+        Context context = row.getContext();
+        GradientDrawable sample = new GradientDrawable();
+        sample.setCornerRadius(LauncherUi.dp(context, 5));
+        sample.setColor(color);
+        sample.setStroke(LauncherUi.dp(context, 1), 0x99ffffff);
+        int size = LauncherUi.dp(context, 22);
+        sample.setBounds(0, 0, size, size);
+        row.setCompoundDrawablesRelative(sample, null,
+                LauncherUi.icon(context, R.drawable.bui_chevron_right, 16, LauncherUi.MUTED), null);
+    }
+
+    private int currentColor() {
+        ControlData data = mCurrentlyEditedButton.getProperties();
+        switch (colorField) {
+            case ACCENT: return ControlSkin.accent(data);
+            case STROKE: return data.strokeColor;
+            default: return data.bgColor;
         }
     }
 
+    private void updateStyleFields(TextView accent, boolean custom) {
+        if (custom) updateSwatch(accent, ControlSkin.accent(mCurrentlyEditedButton.getProperties()));
+        int visibility = custom || mCurrentlyEditedButton.getProperties() instanceof ControlJoystickData ? GONE : VISIBLE;
+        mCornerRadiusTextView.setVisibility(visibility);
+        mCornerRadiusSeekbar.setVisibility(visibility);
+        mCornerRadiusPercentTextView.setVisibility(visibility);
+    }
+
     private void bindLayout() {
+        stylePicker = new ControlStylePicker(mDialogContent.findViewById(R.id.ctrl_style_fields),
+                this::updateStyleFields);
+        mDialogContent.findViewById(R.id.ctrl_style_accent).setOnClickListener(v -> {
+            colorField = ColorField.ACCENT;
+            mColorSelector.setAlphaEnabled(false);
+            mColorSelector.setColorSelectionListener(stylePicker::setAccent);
+            appearColor(isAtRight(), currentColor());
+        });
         mNameEditText = mDialogContent.findViewById(R.id.editName_editText);
         mDisplaySpinner = mDialogContent.findViewById(R.id.editDisplay_spinner);
         mDisplayValueEditText = mDialogContent.findViewById(R.id.editDisplayValue_editText);
@@ -375,14 +459,17 @@ public class EditControlSideDialog extends SideDialogView {
         mSwipeableSwitch = mDialogContent.findViewById(R.id.checkboxSwipeable);
         mForwardLockSwitch = mDialogContent.findViewById(R.id.checkboxForwardLock);
         mAbsoluteTrackingSwitch = mDialogContent.findViewById(R.id.checkboxAbsoluteFingerTracking);
+        sprintSettings = mDialogContent.findViewById(R.id.joystickSprintSettings);
+        sprintSwitch = mDialogContent.findViewById(R.id.joystickSprintEnabled);
+        sprintThreshold = mDialogContent.findViewById(R.id.joystickSprintThreshold);
+        sprintThresholdLabel = mDialogContent.findViewById(R.id.joystickSprintThresholdLabel);
         mKeycodeSpinners[0] = mDialogContent.findViewById(R.id.editMapping_spinner_1);
         mKeycodeSpinners[1] = mDialogContent.findViewById(R.id.editMapping_spinner_2);
         mKeycodeSpinners[2] = mDialogContent.findViewById(R.id.editMapping_spinner_3);
         mKeycodeSpinners[3] = mDialogContent.findViewById(R.id.editMapping_spinner_4);
-        mKeycodeTextviews[0] = mDialogContent.findViewById(R.id.mapping_1_textview);
-        mKeycodeTextviews[1] = mDialogContent.findViewById(R.id.mapping_2_textview);
-        mKeycodeTextviews[2] = mDialogContent.findViewById(R.id.mapping_3_textview);
-        mKeycodeTextviews[3] = mDialogContent.findViewById(R.id.mapping_4_textview);
+        mContentFields = mDialogContent.findViewById(R.id.ctrl_content_fields);
+        mMappingFields = mDialogContent.findViewById(R.id.ctrl_mapping_fields);
+        mSizeFields = mDialogContent.findViewById(R.id.ctrl_size_fields);
         mOrientationSpinner = mDialogContent.findViewById(R.id.editOrientation_spinner);
         mStrokeWidthSeekbar = mDialogContent.findViewById(R.id.editStrokeWidth_seekbar);
         mCornerRadiusSeekbar = mDialogContent.findViewById(R.id.editCornerRadius_seekbar);
@@ -400,14 +487,10 @@ public class EditControlSideDialog extends SideDialogView {
         mDisplayInMenuCheckbox = mDialogContent.findViewById(R.id.visibility_menu_checkbox);
 
         //Decorative stuff
-        mDisplayTextView = mDialogContent.findViewById(R.id.editDisplay_textView);
-        mMappingTextView = mDialogContent.findViewById(R.id.editMapping_textView);
         mOrientationTextView = mDialogContent.findViewById(R.id.editOrientation_textView);
-        mNameTextView = mDialogContent.findViewById(R.id.editName_textView);
         mCornerRadiusTextView = mDialogContent.findViewById(R.id.editCornerRadius_textView);
         mVisibilityTextView = mDialogContent.findViewById(R.id.visibility_textview);
         mSizeTextview = mDialogContent.findViewById(R.id.editSize_textView);
-        mSizeXTextView = mDialogContent.findViewById(R.id.editSize_x_textView);
     }
 
     /**
@@ -521,6 +604,22 @@ public class EditControlSideDialog extends SideDialogView {
             }
         });
 
+        sprintSwitch.setOnCheckedChangeListener((button, checked) -> {
+            sprintThreshold.setEnabled(checked);
+            if (!internalChanges && mCurrentlyEditedButton != null
+                    && mCurrentlyEditedButton.getProperties() instanceof ControlJoystickData) {
+                ((ControlJoystickData) mCurrentlyEditedButton.getProperties()).swipeSprint = checked;
+            }
+        });
+        sprintThreshold.setOnSeekBarChangeListener((SimpleSeekBarListener) (bar, progress, fromUser) -> {
+            int threshold = JoystickSprint.MIN_THRESHOLD + progress;
+            sprintThresholdLabel.setText(mDialogContent.getContext().getString(R.string.joystick_sprint_threshold, threshold));
+            if (fromUser && mCurrentlyEditedButton != null
+                    && mCurrentlyEditedButton.getProperties() instanceof ControlJoystickData) {
+                ((ControlJoystickData) mCurrentlyEditedButton.getProperties()).sprintThreshold = threshold;
+            }
+        });
+
         mAlphaSeekbar.setOnSeekBarChangeListener((SimpleSeekBarListener) (seekBar, progress, fromUser) -> {
             if (internalChanges) return;
             mCurrentlyEditedButton.getProperties().opacity = mAlphaSeekbar.getProgress() / 100f;
@@ -545,7 +644,6 @@ public class EditControlSideDialog extends SideDialogView {
 
         for (int i = 0; i < mKeycodeSpinners.length; ++i) {
             int finalI = i;
-            mKeycodeTextviews[i].setOnClickListener(v -> mKeycodeSpinners[finalI].performClick());
 
             mKeycodeSpinners[i].setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
                 // Side note, spinner listeners are fired later than all the other ones.
@@ -555,7 +653,6 @@ public class EditControlSideDialog extends SideDialogView {
                 } else {
                     mCurrentlyEditedButton.getProperties().keycodes[finalI] = EfficientAndroidLWJGLKeycode.getValueByIndex(mKeycodeSpinners[finalI].getSelectedItemPosition() - mSpecialArray.size());
                 }
-                mKeycodeTextviews[finalI].setText((String) mKeycodeSpinners[finalI].getSelectedItem());
             });
         }
 
@@ -581,18 +678,22 @@ public class EditControlSideDialog extends SideDialogView {
         });
 
         mSelectStrokeColor.setOnClickListener(v -> {
+            colorField = ColorField.STROKE;
             mColorSelector.setAlphaEnabled(false);
             mColorSelector.setColorSelectionListener(color -> {
                 mCurrentlyEditedButton.getProperties().strokeColor = color;
+                updateSwatch(mSelectStrokeColor, color);
                 mCurrentlyEditedButton.setBackground();
             });
             appearColor(isAtRight(), mCurrentlyEditedButton.getProperties().strokeColor);
         });
 
         mSelectBackgroundColor.setOnClickListener(v -> {
+            colorField = ColorField.BACKGROUND;
             mColorSelector.setAlphaEnabled(true);
             mColorSelector.setColorSelectionListener(color -> {
                 mCurrentlyEditedButton.getProperties().bgColor = color;
+                updateSwatch(mSelectBackgroundColor, color);
                 mCurrentlyEditedButton.setBackground();
             });
             appearColor(isAtRight(), mCurrentlyEditedButton.getProperties().bgColor);
@@ -610,10 +711,7 @@ public class EditControlSideDialog extends SideDialogView {
     }
 
     private void setDeviceImagePixelEditorVisible(boolean visible) {
-        int visibility = visible ? VISIBLE : GONE;
-        mWidthEditText.setVisibility(visibility);
-        mHeightEditText.setVisibility(visibility);
-        mSizeXTextView.setVisibility(visibility);
+        mSizeFields.setVisibility(visible ? VISIBLE : GONE);
     }
 
     private void updateDeviceImageVisualSizeFromView() {
@@ -631,66 +729,31 @@ public class EditControlSideDialog extends SideDialogView {
             List<ControlDisplayUtils.IconItem> allIcons = ControlDisplayUtils.listIconItems(context);
             ArrayList<ControlDisplayUtils.IconItem> visibleIcons = new ArrayList<>(allIcons);
 
-            EditText searchEditText = new EditText(context);
+            ControlDialog dialog = new ControlDialog(context, R.string.customctrl_icon_picker_title, R.drawable.bui_search);
+            EditText searchEditText = new EditText(dialog.getContext());
             searchEditText.setSingleLine(true);
             searchEditText.setHint(R.string.customctrl_icon_search_hint);
-            searchEditText.setTextColor(context.getResources().getColor(android.R.color.white));
-            searchEditText.setHintTextColor(0x99FFFFFF);
-            searchEditText.setPadding(
-                    (int) Tools.dpToPx(16),
-                    (int) Tools.dpToPx(8),
-                    (int) Tools.dpToPx(16),
-                    (int) Tools.dpToPx(8)
-            );
-
+            searchEditText.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                    | android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+            searchEditText.setTextColor(Color.WHITE);
+            searchEditText.setHintTextColor(LauncherUi.MUTED);
+            searchEditText.setTextSize(13);
+            searchEditText.setBackgroundResource(R.drawable.bui_field);
+            int inset = LauncherUi.dp(context, 10);
+            searchEditText.setPadding(inset, inset, inset, inset);
             ListView listView = new ListView(context);
             listView.setDivider(null);
             listView.setCacheColorHint(Color.TRANSPARENT);
 
-            ArrayAdapter<ControlDisplayUtils.IconItem> iconAdapter = new ArrayAdapter<ControlDisplayUtils.IconItem>(context, android.R.layout.simple_list_item_1, visibleIcons) {
+            ArrayAdapter<ControlDisplayUtils.IconItem> iconAdapter = new ArrayAdapter<ControlDisplayUtils.IconItem>(
+                    context, R.layout.item_control_icon, visibleIcons) {
                 @Override
                 public View getView(int position, View convertView, ViewGroup parent) {
-                    ImageView iconView;
-                    TextView nameTextView;
-                    TextView idTextView;
-
-                    LinearLayout row = new LinearLayout(context);
-                    row.setOrientation(LinearLayout.HORIZONTAL);
-                    row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-                    row.setPadding(
-                            (int) Tools.dpToPx(16),
-                            (int) Tools.dpToPx(8),
-                            (int) Tools.dpToPx(16),
-                            (int) Tools.dpToPx(8)
-                    );
-
-                    int iconSize = (int) Tools.dpToPx(34);
-                    iconView = new ImageView(context);
-                    iconView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-                    row.addView(iconView, new LinearLayout.LayoutParams(iconSize, iconSize));
-
-                    LinearLayout textContainer = new LinearLayout(context);
-                    textContainer.setOrientation(LinearLayout.VERTICAL);
-                    LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
-                            0,
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                            1f
-                    );
-                    textParams.setMarginStart((int) Tools.dpToPx(12));
-                    row.addView(textContainer, textParams);
-
-                    nameTextView = new TextView(context);
-                    nameTextView.setTextColor(context.getResources().getColor(android.R.color.white));
-                    nameTextView.setTextSize(15);
-                    nameTextView.setSingleLine(true);
-                    textContainer.addView(nameTextView);
-
-                    idTextView = new TextView(context);
-                    idTextView.setTextColor(0x99FFFFFF);
-                    idTextView.setTextSize(12);
-                    idTextView.setSingleLine(true);
-                    textContainer.addView(idTextView);
-
+                    View row = convertView != null ? convertView : android.view.LayoutInflater.from(context)
+                            .inflate(R.layout.item_control_icon, parent, false);
+                    ImageView iconView = row.findViewById(R.id.control_icon_image);
+                    TextView nameTextView = row.findViewById(R.id.control_icon_name);
+                    TextView idTextView = row.findViewById(R.id.control_icon_id);
                     ControlDisplayUtils.IconItem iconItem = getItem(position);
                     if (iconItem != null) {
                         iconView.setImageDrawable(ControlDisplayUtils.loadIcon(context, iconItem.iconName));
@@ -711,22 +774,12 @@ public class EditControlSideDialog extends SideDialogView {
 
             LinearLayout container = new LinearLayout(context);
             container.setOrientation(LinearLayout.VERTICAL);
-            int margin = (int) Tools.dpToPx(12);
-            container.setPadding(margin, 0, margin, 0);
-            container.addView(searchEditText, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            ));
-            container.addView(listView, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    (int) Tools.dpToPx(360)
-            ));
-
-            AlertDialog dialog = new AlertDialog.Builder(context, R.style.BattlyDialog)
-                    .setTitle(R.string.customctrl_icon_picker_title)
-                    .setView(container)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .create();
+            container.addView(searchEditText, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, LauncherUi.dp(context, 240), 1f);
+            listParams.topMargin = LauncherUi.dp(context, 6);
+            container.addView(listView, listParams);
+            dialog.body(container);
             listView.setOnItemClickListener((parent, view, position, id) -> {
                 ControlDisplayUtils.IconItem iconItem = visibleIcons.get(position);
                 internalChanges = true;
@@ -740,7 +793,6 @@ public class EditControlSideDialog extends SideDialogView {
                 refreshCurrentlyEditedButtonDisplay();
                 dialog.dismiss();
             });
-            dialog.setOnShowListener(dialogInterface -> Tools.styleDialog(dialog));
             dialog.show();
         } catch (IOException e) {
             Tools.showError(context, e);

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Mods de rendu incompatibles</string>
+    <string name="render_mod_conflict_message">Sodium et VulkanMod remplacent le même code de rendu Minecraft et ne peuvent pas fonctionner ensemble. Désactivez VulkanMod pour conserver Sodium et ses modules complémentaires. Son fichier sera conservé afin que vous puissiez le réactiver ultérieurement. Il ne s\'agit pas du moteur de rendu Vulkan du lanceur.</string>
+</resources>

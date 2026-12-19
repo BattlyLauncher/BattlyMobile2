@@ -1,0 +1,16 @@
+<resources>
+    <string name="brp_title">Puntos de restauración</string>
+    <string name="brp_desc">Deshaz cambios en mods, packs, shaders y ajustes.</string>
+    <string name="brp_enable">Guardar cambios en esta carpeta de juego</string>
+    <string name="brp_limits">Battly guarda hasta %1$d puntos o %2$d MiB y sustituye primero los más antiguos. Cada punto admite hasta %3$d archivos y %4$d MiB. Para instalar archivos más grandes, desactiva el historial. No incluye mundos ni cuentas. Al desactivarlo conservas los puntos guardados.</string>
+    <string name="brp_empty">Todavía no hay cambios guardados.</string>
+    <string name="brp_row">%1$s · Archivos: %2$d · %3$s</string>
+    <string name="brp_restore">Restaurar archivos</string>
+    <string name="brp_confirm">Cierra Minecraft antes de restaurar los archivos de %1$s. Se sustituirán los cambios posteriores en estos archivos. Battly guardará primero su estado actual.</string>
+    <string name="brp_recover">Restaurar: %1$s</string>
+    <string name="brp_remove">Retirar de esta carpeta: %1$s</string>
+    <string name="brp_backup">Antes de restaurar archivos</string>
+    <string name="brp_success">Archivos restaurados. Puedes recuperar el estado anterior desde el historial.</string>
+    <string name="brp_unchanged">No hay archivos que cambiar.</string>
+    <string name="brp_failure">No se pudo completar la operación. Comprueba el espacio libre y el tamaño de los archivos y vuelve a abrir el historial. Si la restauración quedó a medias, usa el punto que se guardó justo antes.</string>
+</resources>

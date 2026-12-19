@@ -46,6 +46,22 @@ public class ModConflictDetectorTest {
         assertNull(ModConflictDetector.findKryptonE4mc(game));
     }
 
+    @Test public void identifiesRenamedSodiumVulkanModsAndKeepsFilesUntilConfirmed() throws Exception {
+        File game = temporaryFolder.newFolder("renderers");
+        File mods = new File(game, "mods");
+        assertTrue(mods.mkdirs());
+        File sodium = fabricMod(mods, "optimized.jar", "sodium");
+        File vulkan = fabricMod(mods, "renderer.jar", "vulkanmod");
+        ModConflictDetector.Conflict conflict = ModConflictDetector.findSodiumVulkanMod(game);
+        assertNotNull(conflict);
+        assertTrue(sodium.isFile());
+        assertTrue(vulkan.isFile());
+        assertTrue(conflict.disableRecommended());
+        assertTrue(sodium.isFile());
+        assertTrue(new File(mods, "renderer.jar.disabledmod").isFile());
+        assertNull(ModConflictDetector.findSodiumVulkanMod(game));
+    }
+
     private static File fabricMod(File directory, String name, String id) throws Exception {
         File file = new File(directory, name);
         try (ZipOutputStream output = new ZipOutputStream(new FileOutputStream(file))) {

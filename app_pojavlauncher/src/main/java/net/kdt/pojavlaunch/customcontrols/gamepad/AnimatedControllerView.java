@@ -3,7 +3,6 @@ package net.kdt.pojavlaunch.customcontrols.gamepad;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
@@ -11,6 +10,7 @@ import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -20,8 +20,11 @@ import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.Nullable;
 
-import java.io.IOException;
-import java.io.InputStream;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.FitCenter;
+import com.bumptech.glide.request.target.CustomViewTarget;
+import com.bumptech.glide.request.transition.Transition;
+
 import java.util.Locale;
 
 /** Photo-accurate controller preview with animated input hotspots. */
@@ -30,7 +33,6 @@ public class AnimatedControllerView extends View {
         void onControlSelected(int mappingPosition);
     }
 
-    private static final String ASSET_ROOT = "controller3d/";
     private static final int HOTSPOT_COUNT = 20;
 
     private final Paint imagePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -91,23 +93,43 @@ public class AnimatedControllerView extends View {
         invalidate();
     }
 
+    private final CustomViewTarget<AnimatedControllerView, Bitmap> artwork =
+            new CustomViewTarget<AnimatedControllerView, Bitmap>(this) {
+                @Override public void onResourceReady(Bitmap bitmap, Transition<? super Bitmap> transition) {
+                    controllerBitmap = bitmap;
+                    invalidate();
+                }
+
+                @Override protected void onResourceCleared(Drawable placeholder) {
+                    controllerBitmap = null;
+                    invalidate();
+                }
+
+                @Override public void onLoadFailed(Drawable error) {
+                    loadedAsset = null;
+                }
+            };
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        loadControllerAsset();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        if (pulseAnimator != null) pulseAnimator.cancel();
+        Glide.with(getContext().getApplicationContext()).clear(artwork);
+        loadedAsset = null;
+        super.onDetachedFromWindow();
+    }
+
     private void loadControllerAsset() {
         String asset = assetForStyle();
-        if (asset.equals(loadedAsset) && controllerBitmap != null) {
-            invalidate();
-            return;
-        }
-        try (InputStream stream = getContext().getAssets().open(ASSET_ROOT + asset)) {
-            Bitmap decoded = BitmapFactory.decodeStream(stream);
-            if (decoded != null) {
-                controllerBitmap = decoded;
-                loadedAsset = asset;
-            }
-        } catch (IOException ignored) {
-            controllerBitmap = null;
-            loadedAsset = null;
-        }
-        invalidate();
+        if (!isAttachedToWindow() || asset.equals(loadedAsset)) return;
+        loadedAsset = asset;
+        Glide.with(getContext().getApplicationContext()).asBitmap()
+                .load("file:///android_asset/controller3d/" + asset)
+                .transform(new ControllerArtwork(asset), new FitCenter())
+                .into(artwork);
     }
 
     private String assetForStyle() {
@@ -134,10 +156,7 @@ public class AnimatedControllerView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (controllerBitmap == null) {
-            loadControllerAsset();
-            if (controllerBitmap == null) return;
-        }
+        if (controllerBitmap == null) return;
 
         float availableW = getWidth() * 0.96f;
         float availableH = getHeight() * 0.94f;
@@ -147,6 +166,9 @@ public class AnimatedControllerView extends View {
         float drawH = controllerBitmap.getHeight() * scale;
         float left = (getWidth() - drawW) * 0.5f;
         float top = (getHeight() - drawH) * 0.5f;
+        // Center the visible body, not the transparent margins. Hit testing uses this same rect.
+        if ("xbox-series.png".equals(loadedAsset)) top += drawH * .115f;
+        else if ("dualsense.png".equals(loadedAsset)) left += drawW * .059f;
         imageRect.set(left, top, left + drawW, top + drawH);
 
         canvas.save();
@@ -238,35 +260,35 @@ public class AnimatedControllerView extends View {
     }
 
     private static final float[][] XBOX_HOTSPOTS = new float[][]{
-            p(.745f,.325f,.045f), p(.815f,.255f,.045f), p(.675f,.255f,.045f), p(.745f,.185f,.045f),
-            p(.555f,.255f,.035f), p(.415f,.255f,.035f), p(.84f,.06f,.065f), p(.16f,.06f,.065f),
+            p(.728f,.255f,.045f), p(.793f,.177f,.045f), p(.664f,.177f,.045f), p(.728f,.095f,.045f),
+            p(.556f,.174f,.035f), p(.42f,.174f,.035f), p(.84f,.06f,.065f), p(.16f,.06f,.065f),
             p(.76f,.08f,.075f), p(.24f,.08f,.075f), null, null, null, null,
-            p(.615f,.48f,.075f), p(.245f,.23f,.085f), p(.36f,.41f,.04f), p(.36f,.57f,.04f),
-            p(.44f,.49f,.04f), p(.28f,.49f,.04f)
+            p(.611f,.35f,.075f), p(.247f,.174f,.085f), p(.365f,.31f,.04f), p(.365f,.43f,.04f),
+            p(.41f,.37f,.04f), p(.32f,.37f,.04f)
     };
 
     private static final float[][] SWITCH_HOTSPOTS = new float[][]{
-            p(.84f,.27f,.043f), p(.765f,.35f,.043f), p(.69f,.27f,.043f), p(.765f,.19f,.043f),
+            p(.845f,.319f,.043f), p(.768f,.414f,.043f), p(.69f,.319f,.043f), p(.768f,.228f,.043f),
             p(.61f,.16f,.032f), p(.365f,.16f,.032f), p(.85f,.04f,.07f), p(.15f,.04f,.07f),
             p(.76f,.055f,.075f), p(.24f,.055f,.075f), null, null, null, null,
-            p(.63f,.51f,.09f), p(.215f,.24f,.09f), p(.35f,.43f,.04f), p(.35f,.59f,.04f),
+            p(.632f,.502f,.09f), p(.207f,.322f,.09f), p(.35f,.43f,.04f), p(.35f,.59f,.04f),
             p(.43f,.51f,.04f), p(.27f,.51f,.04f)
     };
 
     private static final float[][] DUALSENSE_HOTSPOTS = new float[][]{
-            p(.77f,.455f,.04f), p(.835f,.385f,.04f), p(.705f,.385f,.04f), p(.77f,.315f,.04f),
-            p(.665f,.285f,.027f), p(.34f,.285f,.027f), p(.86f,.08f,.07f), p(.14f,.08f,.07f),
+            p(.706f,.412f,.04f), p(.768f,.324f,.04f), p(.646f,.324f,.04f), p(.706f,.237f,.04f),
+            p(.642f,.192f,.027f), p(.242f,.192f,.027f), p(.86f,.08f,.07f), p(.14f,.08f,.07f),
             p(.78f,.10f,.075f), p(.22f,.10f,.075f), null, null, null, null,
-            p(.615f,.655f,.08f), p(.39f,.655f,.08f), p(.25f,.315f,.038f), p(.25f,.455f,.038f),
-            p(.315f,.385f,.038f), p(.185f,.385f,.038f)
+            p(.582f,.486f,.08f), p(.30f,.486f,.08f), p(.175f,.266f,.038f), p(.175f,.392f,.038f),
+            p(.219f,.326f,.038f), p(.131f,.326f,.038f)
     };
 
     private static final float[][] DUALSHOCK_HOTSPOTS = new float[][]{
-            p(.79f,.49f,.045f), p(.855f,.40f,.045f), p(.725f,.40f,.045f), p(.79f,.31f,.045f),
+            p(.815f,.425f,.045f), p(.885f,.322f,.045f), p(.742f,.322f,.045f), p(.815f,.219f,.045f),
             p(.685f,.20f,.03f), p(.315f,.20f,.03f), p(.87f,.06f,.07f), p(.13f,.06f,.07f),
             p(.77f,.08f,.075f), p(.23f,.08f,.075f), null, null, null, null,
-            p(.62f,.66f,.08f), p(.38f,.66f,.08f), p(.21f,.31f,.04f), p(.21f,.49f,.04f),
-            p(.29f,.40f,.04f), p(.13f,.40f,.04f)
+            p(.666f,.524f,.08f), p(.35f,.524f,.08f), p(.202f,.244f,.04f), p(.202f,.405f,.04f),
+            p(.252f,.322f,.04f), p(.152f,.322f,.04f)
     };
 
     private int mappingForKeyCode(int keyCode) {

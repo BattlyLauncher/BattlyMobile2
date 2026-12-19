@@ -38,13 +38,71 @@ public class LwjglPatchAgent {
             "net/minecraft/client/gui/components/MultiLineEditBox";
 
     public static void premain(String agentArgs, Instrumentation inst) {
-        initializeAndroidAudioProvider();
+        boolean physicsOnly = "physx-only".equals(agentArgs);
+        if (!physicsOnly) initializeAndroidAudioProvider();
         inst.addTransformer(new ClassFileTransformer() {
             @Override
             public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
                                     ProtectionDomain protectionDomain, byte[] classfileBuffer) {
                 if (className == null) return null;
                 try {
+                    if ("de/fabmax/physxjni/Loader".equals(className)
+                            || "physx/physics/PxSceneFlagEnum".equals(className)) {
+                        return PhysXNativeTransformer.transform(className, classfileBuffer);
+                    }
+                    if (physicsOnly) return null;
+                    if ("com/esm/nightmare/NightmareMain".equals(className)) {
+                        return EpicSiegeTransformer.transform(classfileBuffer);
+                    }
+                    if ("net/minecraft/client/gui/components/ChatComponent".equals(className)) {
+                        return ChatHeadsTransformer.transform(classfileBuffer);
+                    }
+                    if (GraphicsCrashTransformer.END_DAY_HUD.equals(className)) {
+                        return GraphicsCrashTransformer.fixDayHudColor(classfileBuffer);
+                    }
+                    if (AtlasUploadTransformer.ATLAS.equals(className)
+                            && Boolean.getBoolean("battly.graphics.preloadLargeAtlas")) {
+                        return AtlasUploadTransformer.transform(classfileBuffer);
+                    }
+                    if ("net/minecraft/util/datafix/fixes/OptionsForceDefaultGraphicsApiFix".equals(className)
+                            && Boolean.getBoolean("battly.graphics.preserveOpenGl")) {
+                        return patchGraphicsOptionsMigration(classfileBuffer);
+                    }
+                    if (GraphicsCrashTransformer.VULKAN.equals(className) || GraphicsCrashTransformer.SODIUM.equals(className)) {
+                        return GraphicsCrashTransformer.transform(className, classfileBuffer,
+                                Boolean.getBoolean("battly.sodium.safeStaging"));
+                    }
+                    if (GraphicsCrashTransformer.SDL_INIT.equals(className)
+                            && System.getProperty("org.lwjgl.sdl.libname", "").endsWith("/libSDL3.so")) {
+                        return GraphicsCrashTransformer.prepareSdlBeforeInit(classfileBuffer);
+                    }
+                    if ((GraphicsCrashTransformer.SPV.equals(className)
+                            || GraphicsCrashTransformer.SPV_FUNCTIONS.equals(className))
+                            && System.getProperty("org.lwjgl.shaderc.libname", "").endsWith("/libshaderc.so")) {
+                        return GraphicsCrashTransformer.allowMissingSpirvTooling(className, classfileBuffer);
+                    }
+                    if ("dev/isxander/controlify/controllermanager/SDLControllerManager".equals(className)
+                            && System.getProperty("org.lwjgl.sdl.libname", "").endsWith("/libSDL3.so")) {
+                        return ControlifySdlTransformer.transform(classfileBuffer);
+                    }
+                    if ("net/minecraftforge/client/loading/ClientModLoader".equals(className)) {
+                        return ForgeLoadingStateTransformer.transform(classfileBuffer);
+                    }
+                    if ("net/minecraftforge/resource/ResourcePackLoader".equals(className)) {
+                        return ForgeResourcePackTransformer.transform(classfileBuffer);
+                    }
+                    if ("net/minecraft/client/Minecraft".equals(className) || "net/minecraft/class_310".equals(className)) {
+                        return GameFpsTransformer.transform(className, classfileBuffer);
+                    }
+                    if ("me/srrapero720/chloride/mixins/MixinPlugin".equals(className)) {
+                        return ChlorideJeiTransformer.transform(loader, classfileBuffer);
+                    }
+                    if ("net/minecraft/class_1071$1".equals(className)) {
+                        return BattlySkinTransformer.transform(loader, classfileBuffer);
+                    }
+                    if ("de/maxhenkel/voicechat/voice/client/microphone/MicrophoneManager".equals(className)) {
+                        return VoiceChatMicrophoneTransformer.transform(className, classfileBuffer);
+                    }
                     if (className.startsWith("de/maxhenkel/") && className.endsWith("/LibraryLoader")) {
                         byte[] codec = CodecNativeTransformer.transform(loader, className, classfileBuffer);
                         if (codec != null) return codec;
@@ -99,7 +157,44 @@ public class LwjglPatchAgent {
                 return null;
             }
         }, false);
-        System.out.println("[LwjglPatchAgent] Registered Android text input + ARM32 memory + GL + MixinEnvironment + LabyMod patchers.");
+        if (!physicsOnly) System.out.println("[LwjglPatchAgent] Registered Android text input + ARM32 memory + GL + MixinEnvironment + LabyMod patchers.");
+    }
+
+    static byte[] patchGraphicsOptionsMigration(byte[] original) {
+        ClassReader reader = new ClassReader(makeAsm96Readable(original));
+        ClassWriter writer = new ClassWriter(reader, 0);
+        final boolean[] changed = {false};
+        String dynamic = "Lcom/mojang/serialization/Dynamic;";
+        reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public void visit(int version, int access, String name, String signature,
+                              String superName, String[] interfaces) {
+                super.visit(readClassVersion(original), access, name, signature, superName, interfaces);
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor,
+                                             String signature, String[] exceptions) {
+                MethodVisitor method = super.visitMethod(access, name, descriptor, signature, exceptions);
+                if (!("(" + dynamic + ")" + dynamic).equals(descriptor)) return method;
+                return new MethodVisitor(Opcodes.ASM9, method) {
+                    private boolean graphicsKey;
+
+                    @Override
+                    public void visitLdcInsn(Object value) {
+                        if ("preferredGraphicsBackend".equals(value)) {
+                            graphicsKey = true;
+                        } else if (graphicsKey && "default".equals(value)) {
+                            value = "opengl";
+                            changed[0] = true;
+                            graphicsKey = false;
+                        }
+                        super.visitLdcInsn(value);
+                    }
+                };
+            }
+        }, 0);
+        return changed[0] ? writer.toByteArray() : null;
     }
 
     static byte[] patchTouchControllerTextConstraints(byte[] original) {
@@ -176,12 +271,12 @@ public class LwjglPatchAgent {
         return writer.toByteArray();
     }
 
-    private static int readClassVersion(byte[] classfileBuffer) {
+    static int readClassVersion(byte[] classfileBuffer) {
         if (classfileBuffer == null || classfileBuffer.length < 8) return 0;
         return ((classfileBuffer[6] & 0xff) << 8) | (classfileBuffer[7] & 0xff);
     }
 
-    private static byte[] makeAsm96Readable(byte[] classfileBuffer) {
+    static byte[] makeAsm96Readable(byte[] classfileBuffer) {
         int version = readClassVersion(classfileBuffer);
         if (version <= Opcodes.V22) return classfileBuffer;
         byte[] readable = classfileBuffer.clone();

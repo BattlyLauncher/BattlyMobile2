@@ -502,12 +502,18 @@
     <string name="battly_plus_api_error">Battly+ не удалось подключиться к API. HTTP %1$d.</string>
     <string name="battly_plus_app_icon_applied">Значок Battly обновлен.</string>
     <string name="battly_plus_app_icon_choose">Использовать значок</string>
-    <string name="battly_plus_app_icon_custom_1">Battly значок 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly значок 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly значок 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly значок 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly значок 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly значок 6</string>
+    <string name="battly_plus_app_icon_custom_1">Коралл</string>
+    <string name="battly_plus_app_icon_custom_2">Мята</string>
+    <string name="battly_plus_app_icon_custom_3">Манго</string>
+    <string name="battly_plus_app_icon_custom_4">Ирис</string>
+    <string name="battly_plus_app_icon_custom_5">Жемчуг</string>
+    <string name="battly_plus_app_icon_custom_6">Кобальт</string>
+    <string name="battly_plus_app_icon_custom_7">Крипер</string>
+    <string name="battly_plus_app_icon_custom_8">Алмаз</string>
+    <string name="battly_plus_app_icon_custom_9">Магма</string>
+    <string name="battly_plus_app_icon_custom_10">Аметист</string>
+    <string name="battly_plus_app_icon_custom_11">Сакура</string>
+    <string name="battly_language_restart">Перезапустите Battly, чтобы сменить язык.</string>
     <string name="battly_plus_app_icon_default">Классический Battly</string>
     <string name="battly_plus_app_icon_desc">Battly+ позволяет выбрать значок, отображаемый в средстве запуска Android. Изменение применяется немедленно.</string>
     <string name="battly_plus_app_icon_selected">Выбрано</string>
@@ -635,7 +641,7 @@
     <string name="battlyworlds_friend_request_message">Отправить запрос на добавление в друзья %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Запрос на добавление в друзья отправлен на адрес %1$s.</string>
     <string name="battlyworlds_friend_request_title">Отправить запрос на добавление в друзья</string>
-    <string name="battlyworlds_guest_connected_simple">Откройте мультиплеер и присоединитесь к лобби BattlyWorlds.</string>
+    <string name="battlyworlds_guest_connected_simple">Откройте мультиплеер и присоединитесь к BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Если сервер не появился, подождите несколько секунд и обновите мультиплеер.</string>
     <string name="battlyworlds_guest_url">Резервный адрес: %1$s</string>
     <string name="battlyworlds_host">Хост</string>
@@ -661,7 +667,7 @@
     <string name="battlyworlds_join">Присоединяйтесь</string>
     <string name="battlyworlds_join_hint">Пригласительный код</string>
     <string name="battlyworlds_join_status_preparing">Подготовка частного соединения LAN...</string>
-    <string name="battlyworlds_join_status_ready">Подключено. В сетевой игре присоединитесь к серверу BattlyWorlds лобби LAN.</string>
+    <string name="battlyworlds_join_status_ready">Подключено. В сетевой игре присоединитесь к серверу BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">Присоединение к BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Пригласить</string>
     <string name="battlyworlds_lan_prompt_message">Используйте BattlyWorlds, чтобы пригласить друзей, не делясь своей сетью.</string>
@@ -671,8 +677,8 @@
     <string name="battlyworlds_logs_live">Живые журналы</string>
     <string name="battlyworlds_logs_saved">Сохранено как %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Поиск журналов</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Метаданные Terracotta недоступны.</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Метаданные LAN недоступны.</string>
     <string name="battlyworlds_mode_guest">Гость</string>
     <string name="battlyworlds_mode_host">Хост</string>
     <string name="battlyworlds_nothing_to_copy">Пока нет ни кода приглашения, ни адреса для копирования.</string>
@@ -692,7 +698,7 @@
     <string name="battlyworlds_short_code_failed">Не удалось создать короткий код приглашения.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds тип ошибки %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Подключение для приглашения…</string>
-    <string name="battlyworlds_state_guest_ok">Подключено. Используйте мультиплеер и присоединяйтесь к лобби Terracotta. Резервная копия: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Подключено. Используйте мультиплеер и присоединяйтесь к BattlyWorlds. Резервная копия: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Запускаем виртуальный LAN…</string>
     <string name="battlyworlds_state_host_ok">Готов. Пригласительный код: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Ищем мир LAN. Откройте свой мир LAN в Minecraft.</string>
@@ -705,7 +711,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds останется отключенным до тех пор, пока Google не предоставит доступ VPNService. Код все еще включен, но функция не может быть запущена прямо сейчас.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds временно отключен.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds временно отключен</string>
-    <string name="battlyworlds_tip">Сначала создайте хост, а затем откройте мир для LAN. Гостям следует присоединиться к серверу лобби Terracotta в многопользовательской игре.</string>
+    <string name="battlyworlds_tip">Сначала создайте хост, а затем откройте мир для LAN. Гостям следует присоединиться к серверу BattlyWorlds в многопользовательской игре.</string>
     <string name="battlyworlds_tip_simple">Создайте комнату или присоединитесь с помощью кода. Battly обрабатывает виртуальный LAN в фоновом режиме.</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds требуется разрешение VPN для создания виртуального LAN.</string>
@@ -761,7 +767,7 @@
     <string name="credits_primary_development">Основное развитие</string>
     <string name="credits_section_title">Кредиты</string>
     <string name="credits_unaffiliated">Это приложение не связано с Minecraft, Mojang или Microsoft.</string>
-    <string name="credits_version">Версия 2.2.9</string>
+    <string name="credits_version">Версия 2.4.0</string>
     <string name="ctrl_applied_success">Элемент управления «%1$s» успешно применен.</string>
     <string name="ctrl_apply_btn">Применить контроль</string>
     <string name="ctrl_apply_msg">Загрузите и примените «%1$s» в качестве макета управления?</string>
@@ -947,7 +953,7 @@
     <string name="instance_storage_calculating">Расчет хранилища…</string>
     <string name="instance_use">Использование</string>
     <string name="java_runtime_download_message">Battly загружает Java 8 после первой установки вместо того, чтобы отправлять его внутри приложения. Это уменьшает размер приложения и подготавливает более старые версии Minecraft.</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Лаунчер на базе PojavLauncher и Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Кредиты&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -958,11 +964,11 @@
         • GNU GPLv3 и компоненты сторонних производителей, включенные в проект.&lt;br/&gt;
         • OpenJDK, LWJGL, GL4ES, LTW, Apache Commons, exp4j и другие по оригинальным лицензиям.&lt;br/&gt;&lt;br/&gt;
         Это приложение не связано с Minecraft, Mojang или Microsoft.</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">Скачать</string>
     <string name="launcher_download_modpack">Импортировать модпак</string>
     <string name="launcher_execute">Играть</string>
-    <string name="launcher_mobile_badge">Мобильная версия 2.2.9</string>
+    <string name="launcher_mobile_badge">Мобильная версия 2.4.0</string>
     <string name="launcher_nav_back">Вернуться назад</string>
     <string name="launcher_nav_home">Вернуться домой</string>
     <string name="launcher_nav_workspace">Battly Рабочая область</string>
@@ -1350,11 +1356,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Предложите хостинг с помощью Battly Worlds после открытия мира для LAN.</string>
     <string name="battlyworlds_auto_lan_title">Автоматическое обнаружение миров LAN</string>
-    <string name="battlyworlds_close_on_exit_summary">Отключите Terracotta и закройте активную комнату после закрытия игры.</string>
+    <string name="battlyworlds_close_on_exit_summary">Отключите Battly Worlds и закройте активную комнату после закрытия игры.</string>
     <string name="battlyworlds_close_on_exit_title">Закрывать комнату при выходе из Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Показывать уведомления при изменении виртуального соединения LAN.</string>
     <string name="battlyworlds_connection_alerts_title">Оповещения о подключении</string>
-    <string name="battlyworlds_connection_status_summary">Узел: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Узел: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Статус подключения</string>
     <string name="battlyworlds_connection_test_failed">Не удалось связаться с %1$s\n%2$s.</string>
     <string name="battlyworlds_connection_test_ok">Узел: %1$s\nЗадержка: %2$d мс\n%3$s</string>
@@ -1364,7 +1370,7 @@
     <string name="battlyworlds_default_visibility_summary">Выберите, будут ли новые комнаты начинаться с частного или общего доступа.</string>
     <string name="battlyworlds_default_visibility_title">Комната по умолчанию</string>
     <string name="battlyworlds_diagnostics_empty">Журналы Battly Worlds пока недоступны.</string>
-    <string name="battlyworlds_diagnostics_summary">Открывайте, ищите и делитесь журналами Terracotta.</string>
+    <string name="battlyworlds_diagnostics_summary">Открывайте, ищите и делитесь журналами Battly Worlds.</string>
     <string name="battlyworlds_diagnostics_title">Battly Диагностика чемпионата мира</string>
     <string name="battlyworlds_duration_hours">%1$d часов</string>
     <string name="battlyworlds_duration_summary">Выбрано %1$d часов · лимит аккаунта: %2$d часов</string>
@@ -1429,7 +1435,7 @@
     <string name="customctrl_voice_microphone_off">МИКРОФОН ВЫКЛ.</string>
     <string name="customctrl_voice_audio_on">АУДИО</string>
     <string name="customctrl_voice_audio_off">АУДИО ВЫКЛ.</string>
-    <string name="battlyworlds_member_joined">Присоединился к комнате Battly Worlds.</string>
+    <string name="battlyworlds_member_joined">Теперь в комнате</string>
     <string name="battlyworlds_voice_title">Голосовой чат</string>
     <string name="battlyworlds_voice_description">Поговорите с людьми в этой комнате Battly Worlds. Аудио передается напрямую между участниками.</string>
     <string name="battlyworlds_voice_join">Присоединяйтесь к голосу</string>
@@ -1507,21 +1513,21 @@
     <string name="world_install_button">Установить мир</string>
     <string name="world_install_success">%1$s установлен в этот экземпляр</string>
 
-    <string name="battly_whats_new_action_start">Исследуйте 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Ответы на вход должны соответствовать ожидающему запросу, срок действия истекает через короткое время и могут быть приняты только один раз.</string>
-    <string name="battly_whats_new_compatibility_title">Более безопасный вход в систему Discord</string>
-    <string name="battly_whats_new_controllers_desc">Совместное использование одной папки больше не обеспечивает доступ к другим папкам за пределами предоставленного вами разрешения.</string>
-    <string name="battly_whats_new_controllers_title">Защищенный обмен файлами</string>
-    <string name="battly_whats_new_desc">Более безопасная установка модпаков, обмен файлами и авторизация внешних плагинов.</string>
-    <string name="battly_whats_new_instances_desc">Содержимое архива и загруженные файлы остаются внутри назначенного им экземпляра без изменения других экземпляров.</string>
-    <string name="battly_whats_new_instances_title">Защищенная установка модпака</string>
-    <string name="battly_whats_new_recovery_desc">Аналитика использования активируется при запуске Battly, за исключением автономного режима. Примечания к выпуску и сообщения плагина были переведены.</string>
-    <string name="battly_whats_new_recovery_title">Статистика и переводы</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_desc">Ваши экземпляры останутся на месте. Авторизуйте доверенные внешние плагины в настройках перед их использованием.</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 готов</string>
-    <string name="battly_whats_new_worlds_desc">Внешние плагины требуют авторизации перед использованием. Ранее установленные плагины необходимо авторизовать еще раз.</string>
-    <string name="battly_whats_new_worlds_title">Разрешения вашего плагина</string>
+    <string name="battly_whats_new_action_start">Посмотреть изменения</string>
+    <string name="battly_whats_new_workspace_desc">Фильтруйте по версии и загрузчику или импортируйте моды, миры, шейдеры, текстуры и датапаки. С Battly+ можно ставить установки в очередь.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Оцените раскладки в Marketplace и меняйте профили PvP прямо в игре. Мы улучшили работу клавиатуры, мыши, геймпада и сенсорное управление в Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Управление для каждой игры</string>
+    <string name="battly_whats_new_desc">Мы обновили главный экран и меню. Выберите скин в Marketplace, задайте ему позу в 3D и ищите настройки по названию.</string>
+    <string name="battly_whats_new_replay_desc">Сохраните последние секунды игры в виде клипа через боковое меню. В Studio можно выбрать позу и сделать совместное фото с другом.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">В Studio можно выбрать позу и сделать совместное фото с другом.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_desc">Ваши сборки и настройки сохранены.</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 готов</string>
+    <string name="battly_whats_new_worlds_desc">Делитесь модами и текстурами своего мира, не меняя сборки друзей. Играете через Microsoft? Привяжите аккаунт Battly.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
 
     <string name="download_action_import_mods_title">Импортировать внешние моды</string>
     <string name="download_action_import_mods_subtitle">Выберите один или несколько файлов `.jar` и добавьте их в выбранный экземпляр.</string>
@@ -1557,8 +1563,8 @@
     <string name="native_plugins_bundled_category">Зависимости Android, включенные в Battly</string>
     <string name="native_plugins_bundled_ready">Версия %1$s · Готово</string>
 
-    <string name="battly_whats_new_native_title">Собственные зависимости остаются доступными</string>
-    <string name="battly_whats_new_native_desc">Встроенные библиотеки работают автоматически. Разрешения для внешних плагинов связаны с идентификатором подписи APK.</string>
+    <string name="battly_whats_new_native_title">Больше совместимых сборок</string>
+    <string name="battly_whats_new_native_desc">Исправили ошибки при установке Pixelmon, загрузке Better MC и входе в миры Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Ежедневная активность · Мобильный</string>

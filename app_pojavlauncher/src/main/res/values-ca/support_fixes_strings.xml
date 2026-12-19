@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Mods de renderització incompatibles</string>
+    <string name="render_mod_conflict_message">Sodiumum i VulkanMod substitueixen el mateix codi de representació Minecraft i no es poden executar junts. Desactiveu VulkanMod per mantenir Sodiumum i els seus complements. El seu fitxer es conservarà perquè el pugueu tornar a activar més tard. Aquest no és el renderitzador Vulkan del llançador.</string>
+</resources>

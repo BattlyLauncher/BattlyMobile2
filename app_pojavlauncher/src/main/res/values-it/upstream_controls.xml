@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Sprint a bordo del joystick</string>
+    <string name="joystick_sprint_threshold">Soglia sprint: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Soglia dello sprint</string>
+</resources>

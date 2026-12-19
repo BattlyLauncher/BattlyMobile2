@@ -1,0 +1,14 @@
+<resources>
+    <string name="bw_link_share_title">Compartir invitación de Battly Worlds</string>
+    <string name="bw_link_qr_description">Código QR de la sala %1$s</string>
+    <string name="bw_link_access">Cualquiera que reciba el enlace o el QR podrá usar la invitación.</string>
+    <string name="bw_link_share_text">Compartir enlace</string>
+    <string name="bw_link_share_qr">Compartir QR</string>
+    <string name="bw_link_qr_error">QR no disponible</string>
+    <string name="bw_link_share_failed">No se pudo compartir la invitación.</string>
+    <string name="bw_link_hint">Código de sala o enlace de invitación</string>
+    <string name="bw_link_confirm_launch">¿Quieres unirte a la sala %1$s? Battly abrirá Minecraft con la versión que tienes seleccionada. Entra solo si confías en quien te envió el enlace.</string>
+    <string name="bw_link_confirm_game">¿Quieres unirte a la sala %1$s? Entra solo si confías en quien te envió el enlace.</string>
+    <string name="bw_link_busy">Termina la partida o espera a que Battly acabe las tareas pendientes y vuelve a abrir la invitación.</string>
+    <string name="bw_link_unavailable">Para abrir el enlace, conéctate y activa las invitaciones de Battly Worlds.</string>
+</resources>

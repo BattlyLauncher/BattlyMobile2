@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX actionem accipere non potuit. Coniunctionem in PresenceX inspice.</string>
+    <string name="presencex_link">PresenceX coniunge</string>
+    <string name="presencex_enabled">Actionem Battly communica</string>
+    <string name="presencex_world">Nomina mundorum communica</string>
+    <string name="presencex_server">Inscriptiones ministrorum communica</string>
+    <string name="presencex_open">PresenceX aperi</string>
+    <string name="presencex_unlink">PresenceX disiunge</string>
+    <string name="presencex_linked">Coniunctum</string>
+    <string name="presencex_not_linked">Non coniunctum</string>
+    <string name="presencex_unavailable">PresenceX deest, praesto non est aut non congruit</string>
+    <string name="presencex_intro_title">Ludum tuum in Discord affer</string>
+    <string name="presencex_intro_body">Amici tui videant te Minecraft ludere, etiam ex telephono. Battly cum PresenceX coniunge et pagina tua in Discord ludum tuum ostendet dum ludis.\n\nUtraque applicatio a TECNO BROS Studios creata est et nunc una operantur. Tu eligis utrum etiam nomen mundi aut ministrum communices.</string>
+    <string name="presencex_install">PresenceX institue</string>
+    <string name="presencex_later">Non nunc</string>
+    <string name="presencex_description">PresenceX institue, ibi in Discord intra, deinde huc redi ut Battly coniungas. Notitiae tuae ad Discord ineundum in PresenceX manent.</string>
+    <string name="presencex_enabled_summary">Actionem tuam in Discord dum ludis renovat et statum priorem restituit cum Minecraft relinquis.</string>
+    <string name="presencex_world_summary">Initio inactivum. Sine ut nomina mundorum in Discord appareant.</string>
+    <string name="presencex_server_summary">Initio inactivum. Sine ut inscriptiones ministrorum in Discord appareant.</string>
+    <string name="presencex_unlink_confirm">Battly a PresenceX disiungere vis? Battly actionem tuam in Discord renovare desinet. Ea quovis tempore iterum coniungere potes.</string>
+</resources>

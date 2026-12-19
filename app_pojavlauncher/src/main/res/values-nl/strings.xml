@@ -368,7 +368,7 @@
     <string name="crash_no_findings">Er is geen bekend crashpatroon gevonden in de nieuwste logboeken.</string>
     <string name="crash_recovery_applied">Herstelactie voltooid</string>
     <string name="crash_recovery_manual">Dit probleem vereist een handmatige wijziging. Open het logboek voor meer informatie.</string>
-    <string name="credits_version">Versie 2.2.9</string>
+    <string name="credits_version">Versie 2.4.0</string>
     <string name="ctrl_like_btn">Zoals</string>
     <string name="ctrl_liked_added">Toegevoegd aan \'gelikete\' besturingselementen.</string>
     <string name="ctrl_liked_btn">Vond ik leuk</string>
@@ -429,8 +429,8 @@
     <string name="java_runtime_download_progress">Java %1$d (%2$.1f MB / %3$.1f MB) downloaden</string>
     <string name="java_runtime_download_title">Java installeren 8</string>
     <string name="java_runtime_download_waiting">Java 8 downloaden voorbereiden...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobiel 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobiel 2.4.0</string>
     <string name="launcher_status_battly">Battly-rekening</string>
     <string name="launcher_status_battly_plus">Battly+-rekening</string>
     <string name="library_analyze_mods">Analyseer</string>
@@ -579,12 +579,18 @@
     <string name="battly_plus_app_icon_title">App-pictogram</string>
     <string name="battly_plus_app_icon_desc">Met Battly+ kunt u het pictogram kiezen dat wordt weergegeven in het Android-opstartprogramma. De wijziging wordt onmiddellijk toegepast.</string>
     <string name="battly_plus_app_icon_default">Klassieke Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly-pictogram 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly-pictogram 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly-pictogram 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly-pictogram 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly-pictogram 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly-pictogram 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koraal</string>
+    <string name="battly_plus_app_icon_custom_2">Munt</string>
+    <string name="battly_plus_app_icon_custom_3">Mango</string>
+    <string name="battly_plus_app_icon_custom_4">Iris</string>
+    <string name="battly_plus_app_icon_custom_5">Parel</string>
+    <string name="battly_plus_app_icon_custom_6">Kobalt</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Diamant</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Amethist</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Start Battly opnieuw om de taal te wijzigen.</string>
     <string name="battly_plus_app_icon_selected">Geselecteerd</string>
     <string name="battly_plus_app_icon_choose">Pictogram gebruiken</string>
     <string name="battly_plus_app_icon_applied">Battly-pictogram bijgewerkt.</string>
@@ -673,7 +679,7 @@
     <string name="battlyworlds_friend_request_message">Een vriendschapsverzoek sturen naar %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Vriendschapsverzoek verzonden naar %1$s.</string>
     <string name="battlyworlds_friend_request_title">Vriendschapsverzoek versturen</string>
-    <string name="battlyworlds_guest_connected_simple">Open Multiplayer en sluit je aan bij de BattlyWorlds-lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Open Multiplayer en sluit je aan bij BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Als de server niet verschijnt, wacht dan een paar seconden en vernieuw Multiplayer.</string>
     <string name="battlyworlds_guest_url">Back-upadres: %1$s</string>
     <string name="battlyworlds_host">Gastheer</string>
@@ -698,7 +704,7 @@
     <string name="battlyworlds_join">Doe mee</string>
     <string name="battlyworlds_join_hint">Uitnodigingscode</string>
     <string name="battlyworlds_join_status_preparing">De privé LAN-verbinding voorbereiden...</string>
-    <string name="battlyworlds_join_status_ready">Verbonden. Sluit je in Multiplayer aan bij de BattlyWorlds Lobby LAN-server.</string>
+    <string name="battlyworlds_join_status_ready">Verbonden. Sluit je in Multiplayer aan bij de BattlyWorlds LAN-server.</string>
     <string name="battlyworlds_join_status_title">Deelnemen aan BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Uitnodigen</string>
     <string name="battlyworlds_lan_prompt_message">Gebruik BattlyWorlds om vrienden uit te nodigen zonder uw netwerk te delen.</string>
@@ -708,8 +714,8 @@
     <string name="battlyworlds_logs_live">Live logboeken</string>
     <string name="battlyworlds_logs_saved">Opgeslagen als %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Zoek logboeken</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta-metagegevens niet beschikbaar</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN-metagegevens niet beschikbaar</string>
     <string name="battlyworlds_mode_guest">Gast</string>
     <string name="battlyworlds_mode_host">Gastheer</string>
     <string name="battlyworlds_nothing_to_copy">Er is nog geen uitnodigingscode of adres om te kopiëren.</string>
@@ -728,7 +734,7 @@
     <string name="battlyworlds_short_code_failed">Kan de korte uitnodigingscode niet maken.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds-fouttype %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Verbinden om uit te nodigen…</string>
-    <string name="battlyworlds_state_guest_ok">Verbonden. Gebruik Multiplayer en sluit je aan bij de Terracotta Lobby. Back-up: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Verbonden. Gebruik Multiplayer en sluit je aan bij de BattlyWorlds. Back-up: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Virtuele LAN starten…</string>
     <string name="battlyworlds_state_host_ok">Klaar. Uitnodigingscode: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Op zoek naar de LAN-wereld. Open uw wereld voor LAN in Minecraft.</string>
@@ -741,7 +747,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds blijft uitgeschakeld totdat Google VPNService toegang verleent. De code is nog steeds inbegrepen, maar de functie kan nu niet starten.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds is tijdelijk uitgeschakeld.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds tijdelijk uitgeschakeld</string>
-    <string name="battlyworlds_tip">Host eerst en open vervolgens de wereld voor LAN. Gasten moeten lid worden van de Terracotta Lobby-server in Multiplayer.</string>
+    <string name="battlyworlds_tip">Host eerst en open vervolgens de wereld voor LAN. Gasten moeten lid worden van de BattlyWorlds-server in Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Host een kamer of word lid met een code. Battly verwerkt de virtuele LAN op de achtergrond.</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds heeft VPN-toestemming nodig om de virtuele LAN te maken.</string>
     <string name="content_download_downloading">%1$s (%2$.2f MB / %3$.2f MB) downloaden</string>
@@ -908,7 +914,7 @@
     <string name="installer_internal_fallback">Niet-ondersteund installatieprogramma, waardoor de verouderde Java-gebruikersinterface wordt geopend</string>
     <string name="installer_internal_running">Installateur analyseren…</string>
     <string name="installer_internal_success">%1$s direct in de Battly geïnstalleerd</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Launcher gebaseerd op PojavLauncher en Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Tegoeden&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1187,11 +1193,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Stel hosting voor met Battly Worlds nadat je een wereld hebt geopend voor LAN</string>
     <string name="battlyworlds_auto_lan_title">Detecteer LAN-werelden automatisch</string>
-    <string name="battlyworlds_close_on_exit_summary">Ontkoppel Terracotta en laat de actieve kamer vervallen wanneer het spel wordt afgesloten</string>
+    <string name="battlyworlds_close_on_exit_summary">Ontkoppel Battly Worlds en laat de actieve kamer vervallen wanneer het spel wordt afgesloten</string>
     <string name="battlyworlds_close_on_exit_title">Sluit de kamer af bij het verlaten van Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Toon meldingen wanneer de virtuele LAN-verbinding verandert</string>
     <string name="battlyworlds_connection_alerts_title">Verbindingswaarschuwingen</string>
-    <string name="battlyworlds_connection_status_summary">Knooppunt: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Knooppunt: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Verbindingsstatus</string>
     <string name="battlyworlds_connection_test_failed">Kon %1$s niet bereiken\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Knooppunt: %1$s\nLatentie: %2$d ms\n%3$s</string>
@@ -1201,7 +1207,7 @@
     <string name="battlyworlds_default_visibility_summary">Kies of nieuwe kamers privé of openbaar beginnen</string>
     <string name="battlyworlds_default_visibility_title">Standaard kamer</string>
     <string name="battlyworlds_diagnostics_empty">Er zijn nog geen Battly Worlds-logboeken beschikbaar.</string>
-    <string name="battlyworlds_diagnostics_summary">Open, zoek en deel Terracotta-logboeken</string>
+    <string name="battlyworlds_diagnostics_summary">Open, zoek en deel Battly Worlds-logboeken</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds-diagnostiek</string>
     <string name="battlyworlds_duration_hours">%1$d uur</string>
     <string name="battlyworlds_duration_summary">%1$d uren geselecteerd · accountlimiet: %2$d uren</string>
@@ -1266,7 +1272,7 @@
     <string name="customctrl_voice_microphone_off">MICROFOON UIT</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">AUDIO UIT</string>
-    <string name="battlyworlds_member_joined">Is lid geworden van de Battly Worlds-kamer</string>
+    <string name="battlyworlds_member_joined">Is nu in de kamer</string>
     <string name="battlyworlds_voice_title">Voicechat</string>
     <string name="battlyworlds_voice_description">Praat met mensen in deze Battly Worlds-kamer. Audio wordt rechtstreeks tussen deelnemers verzonden.</string>
     <string name="battlyworlds_voice_join">Sluit je aan bij stem</string>
@@ -1344,7 +1350,7 @@
     <string name="world_install_button">Wereld installeren</string>
     <string name="world_install_success">%1$s geïnstalleerd in deze instantie</string>
 
-    <string name="battly_whats_new_transition_desc">Uw exemplaren blijven op hun plaats. Autoriseer vertrouwde externe plug-ins in Instellingen voordat u ze gebruikt.</string>
+    <string name="battly_whats_new_transition_desc">Uw instanties en instellingen blijven op hun plaats.</string>
     <string name="download_action_import_mods_title">Importeer externe mods</string>
     <string name="download_action_import_mods_subtitle">Kies een of meer `.jar`-bestanden en voeg deze toe aan de geselecteerde instantie.</string>
     <string name="library_installed_show_more">Laat %1$d meer zien</string>
@@ -1354,20 +1360,20 @@
     <string name="library_import_mods_success">Geïmporteerde %1$d-mods in %2$s.</string>
     <string name="library_import_mods_partial">Geïmporteerde %1$d-mods in %2$s · %3$d-bestanden konden niet worden geïmporteerd.</string>
     <string name="library_import_mods_error">De geselecteerde mods konden niet worden geïmporteerd.</string>
-    <string name="battly_whats_new_action_start">Verken 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Inlogreacties moeten overeenkomen met een in behandeling zijnd verzoek, verlopen na korte tijd en kunnen slechts één keer worden geaccepteerd.</string>
-    <string name="battly_whats_new_compatibility_title">Veiliger inloggen bij Discord</string>
-    <string name="battly_whats_new_controllers_desc">Als u één map deelt, krijgt u niet langer toegang tot andere mappen buiten de toestemming die u heeft verleend.</string>
-    <string name="battly_whats_new_controllers_title">Beveiligd delen van bestanden</string>
-    <string name="battly_whats_new_desc">Veiligere modpack-installatie, bestandsdeling en autorisatie van externe plug-ins.</string>
-    <string name="battly_whats_new_instances_desc">Archiefinhoud en gedownloade bestanden blijven binnen hun toegewezen exemplaar, zonder andere exemplaren te wijzigen.</string>
-    <string name="battly_whats_new_instances_title">Beschermde modpack-installatie</string>
-    <string name="battly_whats_new_recovery_desc">Gebruiksanalyses worden geactiveerd wanneer Battly start, behalve in de offlinemodus. Releaseopmerkingen en plug-inberichten zijn vertaald.</string>
-    <string name="battly_whats_new_recovery_title">Statistieken en vertalingen</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 is klaar</string>
-    <string name="battly_whats_new_worlds_desc">Externe plug-ins hebben vóór gebruik autorisatie nodig. Eerder geïnstalleerde plug-ins moeten eenmalig opnieuw worden geautoriseerd.</string>
-    <string name="battly_whats_new_worlds_title">Uw plug-inrechten</string>
+    <string name="battly_whats_new_action_start">Ontdek de update</string>
+    <string name="battly_whats_new_workspace_desc">Filter op versie en modloader of importeer mods, werelden, shaders, textures en datapacks. Met Battly+ zet je installaties in de wachtrij.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Bekijk indelingen in de Marketplace en wissel tijdens het spelen van PvP-profiel. Toetsenbord, muis, controller en de aanraakbediening van Horizon reageren beter.</string>
+    <string name="battly_whats_new_controllers_title">Bediening voor elk spel</string>
+    <string name="battly_whats_new_desc">Ontdek het nieuwe startscherm en de menu’s. Kies een skin uit de Marketplace, stel een 3D-pose in en zoek instellingen op naam.</string>
+    <string name="battly_whats_new_replay_desc">Bewaar de laatste seconden van je spel als clip via het zijmenu. Ga in Studio samen met een vriend op de foto.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Ga in Studio samen met een vriend op de foto.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 is klaar</string>
+    <string name="battly_whats_new_worlds_desc">Deel de mods en textures van je wereld zonder de instanties van je vrienden te wijzigen. Speel je via Microsoft? Koppel je Battly-account.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly huiden en capes</string>
     <string name="battly_appearance_subtitle">Bekijk en beheer uw volledige Minecraft-optreden vanaf mobiel.</string>
     <string name="battly_capes_title">Battly-capes</string>
@@ -1393,8 +1399,8 @@
     <string name="native_plugins_bundled_category">Android-afhankelijkheden opgenomen in Battly</string>
     <string name="native_plugins_bundled_ready">Versie %1$s · Klaar</string>
 
-    <string name="battly_whats_new_native_title">Native afhankelijkheden blijven beschikbaar</string>
-    <string name="battly_whats_new_native_desc">Ingebouwde bibliotheken werken automatisch. Machtigingen voor externe plug-ins zijn gekoppeld aan de APK-ondertekeningsidentiteit.</string>
+    <string name="battly_whats_new_native_title">Meer geschikte modpacks</string>
+    <string name="battly_whats_new_native_desc">We hebben fouten opgelost bij het installeren van Pixelmon, het laden van Better MC en het betreden van werelden in Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Dagelijkse activiteit · Mobiel</string>

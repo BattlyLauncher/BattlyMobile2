@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Шаардлагатай</string>
+    <string name="workspace_dep_optional">Нэмэлт</string>
+    <string name="workspace_dep_missing">Тохиромжтой хувилбар байхгүй</string>
+    <string name="workspace_dep_warning">Зарим хамаарал байхгүй байна. Мод ажиллахгүй байж магадгүй.</string>
+</resources>

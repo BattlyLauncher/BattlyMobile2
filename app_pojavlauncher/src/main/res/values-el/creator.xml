@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">συνδρομητές</string>
+    <string name="creator_approx">Καταμέτρηση κατά προσέγγιση στο %1$s</string>
+    <string name="creator_youtube_update">YouTube · Κατά προσέγγιση αριθμός · %1$s</string>
+    <string name="creator_unavailable">Δεν ήταν δυνατό το άνοιγμα του YouTube σε αυτήν τη συσκευή.</string>
+</resources>

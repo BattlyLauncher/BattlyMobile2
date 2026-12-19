@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">Ganti sampul</string>
+    <string name="instance_cover_reset">Pulihkan sampul bawaan</string>
+    <string name="instance_cover_error">Sampul gagal disimpan. Coba lagi.</string>
+</resources>

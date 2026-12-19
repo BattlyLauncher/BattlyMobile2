@@ -62,7 +62,7 @@ public final class WorldManager {
         InstanceManager.invalidateDirectorySize(gameDirectory);
     }
 
-    public static WorldInfo readInfo(File directory) {
+    private static MutableInfo readMetadata(File directory) {
         MutableInfo info = new MutableInfo();
         try (DataInputStream input = new DataInputStream(new BufferedInputStream(
                 new GZIPInputStream(new FileInputStream(new File(directory, "level.dat")))))) {
@@ -73,6 +73,17 @@ public final class WorldManager {
             }
         } catch (Throwable ignored) {
         }
+        return info;
+    }
+
+    /** The Workspace picker only needs the name, not a recursive size scan of every save. */
+    public static String displayName(File directory) {
+        String name = readMetadata(directory).levelName;
+        return Tools.isValidString(name) ? name : directory.getName();
+    }
+
+    public static WorldInfo readInfo(File directory) {
+        MutableInfo info = readMetadata(directory);
         String displayName = Tools.isValidString(info.levelName) ? info.levelName : directory.getName();
         long size = directorySize(directory);
         return new WorldInfo(directory, displayName, info.lastPlayed, info.gameType,

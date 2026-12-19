@@ -7,6 +7,7 @@ import com.kdt.mcgui.ProgressLayout;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.TransferProgress;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.Logger;
 
@@ -58,10 +59,13 @@ public class ForgeDownloadTask implements Runnable, Tools.DownloaderFeedback {
         }
     }
 
+    private final TransferProgress.Meter transferMeter = new TransferProgress.Meter();
+
     @Override
     public void updateProgress(int curr, int max) {
-        int progress100 = max > 0 ? (int)(((float)curr / (float)max)*100f) : 0;
-        ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, progress100, R.string.forge_dl_progress, mFullVersion);
+        TransferProgress sample = transferMeter.sample(curr, max);
+        if (sample != null) ProgressKeeper.submitTransfer(ProgressLayout.INSTALL_MODPACK, sample,
+                R.string.forge_dl_progress, mFullVersion);
     }
 
     private void downloadForge() {

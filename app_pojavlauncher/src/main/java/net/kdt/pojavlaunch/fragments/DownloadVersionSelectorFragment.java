@@ -18,6 +18,10 @@ public class DownloadVersionSelectorFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        View horizon = view.findViewById(R.id.download_version_horizon);
+        horizon.setVisibility(net.kdt.pojavlaunch.horizon.HorizonRuntime.isAvailable(view.getContext())
+                ? View.VISIBLE : View.GONE);
+        bindInstall(view, R.id.download_version_horizon, HorizonInstallFragment.class, HorizonInstallFragment.TAG, null);
         bindInstall(view, R.id.download_version_vanilla, VanillaInstallFragment.class, VanillaInstallFragment.TAG, null);
         bindInstall(view, R.id.download_version_forge, ForgeInstallFragment.class, ForgeInstallFragment.TAG, null);
         bindInstall(view, R.id.download_version_fabric, FabricInstallFragment.class, FabricInstallFragment.TAG, null);
@@ -25,6 +29,7 @@ public class DownloadVersionSelectorFragment extends Fragment {
         bindInstall(view, R.id.download_version_optifine, OptiFineInstallFragment.class, OptiFineInstallFragment.TAG, null);
         bindInstall(view, R.id.download_version_neoforge, NeoForgeInstallFragment.class, NeoForgeInstallFragment.TAG, null);
         bindInstall(view, R.id.download_version_legacyfabric, LegacyFabricInstallFragment.class, LegacyFabricInstallFragment.TAG, null);
+        bindInstall(view, R.id.download_version_ornithe, OrnitheInstallFragment.class, OrnitheInstallFragment.TAG, null);
 
         View clients = view.findViewById(R.id.download_version_clients);
         clients.setOnClickListener(v -> Tools.swapFragment(requireActivity(), BattlyClientInstallFragment.class, BattlyClientInstallFragment.TAG, null));

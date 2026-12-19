@@ -1,49 +1,39 @@
 package net.kdt.pojavlaunch.battlyworlds;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.core.widget.TextViewCompat;
 import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.gson.JsonObject;
-import com.bumptech.glide.Glide;
 
-import net.burningtnt.terracotta.TerracottaAndroidAPI;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.PojavProfile;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.utils.BattlyRewardedInterstitialHelper;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 
 import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_IGNORE_NOTCH;
@@ -55,17 +45,16 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class BattlyWorldsDialog {
-    private static final int PANEL = 0xF21A2A33;
-    private static final int PANEL_SOFT = 0x8030434D;
-    private static final int TEXT_MAIN = 0xFFFFFFFF;
-    private static final int TEXT_MUTED = 0xFFC6D6E3;
-    private static final int ACCENT = 0xFF8ADBC6;
+    private static final int TEXT_MAIN = 0xffffffff;
+    private static final int TEXT_MUTED = LauncherUi.MUTED;
+    private static final int ACCENT = LauncherUi.MINT;
     private static final String PLUS_URL = "https://battlylauncher.com/plus"
             + "?utm_source=battly_worlds_mobile&utm_medium=app&utm_campaign=plus_invites_50";
 
     private final Activity mActivity;
     private final boolean mAutoHost;
-    private final AlertDialog mDialog;
+    private final BattlyWorldsPanel mDialog;
+    private BattlyWorldsPanel mSharePanel;
     private final TextView mStatus;
     private final TextView mResult;
     private final TextView mHint;
@@ -77,12 +66,15 @@ public final class BattlyWorldsDialog {
     private final TextView mDisconnectButton;
     private final ImageButton mCopyButton;
     private final SwitchCompat mPublicRoomToggle;
-    private final LinearLayout mVisibilityControl;
+    private final LinearLayout mRoomActions;
+    private final TextView mReport;
     private JsonObject mCurrentState;
     private String mHostRealCode = "";
     private String mHostShortCode = "";
     private boolean mAutoHostConsumed;
     private boolean mShortCodeLoading;
+    private String mInventoryError;
+    private List<String> mSharedFiles = Collections.emptyList();
     private boolean mRoomPublic;
     private boolean mUpdatingVisibility;
     private boolean mBusy;
@@ -100,167 +92,79 @@ public final class BattlyWorldsDialog {
         mActivity = activity;
         mAutoHost = autoHost;
 
-        LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(22), dp(18), dp(22), dp(18));
+        mDialog = new BattlyWorldsPanel(activity, R.string.bui_worlds, R.drawable.bui_globe, 624);
+        mDialog.tool(R.drawable.ic_battly_mic, R.string.battlyworlds_voice_title,
+                () -> new BattlyWorldsVoiceDialog(mActivity).show());
+        mDialog.tool(R.drawable.ic_battly_logs_line, R.string.battlyworlds_logs, this::showLogs);
+        LinearLayout body = mDialog.body;
 
-        LinearLayout header = new LinearLayout(activity);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-
-        TextView title = new TextView(activity);
-        title.setText(R.string.battlyworlds_title);
-        title.setTextSize(22);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(TEXT_MAIN);
-        header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        ImageButton logs = iconButton(R.drawable.ic_battly_logs_line);
-        ImageButton voice = iconButton(R.drawable.ic_battly_mic);
-        ImageButton stop = iconButton(R.drawable.ic_close_white);
-        mCopyButton = iconButton(R.drawable.ic_battly_copy_line);
-        logs.setContentDescription(activity.getString(R.string.battlyworlds_logs));
-        voice.setContentDescription(activity.getString(R.string.battlyworlds_voice_title));
-        stop.setContentDescription(activity.getString(R.string.global_cancel));
-        mCopyButton.setContentDescription(activity.getString(R.string.global_copy));
-        logs.setOnClickListener(v -> showLogs());
-        voice.setOnClickListener(v -> new BattlyWorldsVoiceDialog(mActivity).show());
-        stop.setOnClickListener(v -> closeOnly());
-        mCopyButton.setOnClickListener(v -> copyCurrentResult());
-
-        mVisibilityControl = new LinearLayout(activity);
-        mVisibilityControl.setGravity(Gravity.CENTER_VERTICAL);
-        mVisibilityControl.setPadding(dp(18), 0, dp(4), 0);
-        mVisibilityControl.setBackground(round(0x263C4E58, dp(12), 0x448ADBC6, 1));
-        LinearLayout.LayoutParams visibilityParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(36));
-        visibilityParams.setMargins(dp(8), 0, 0, 0);
-
-        mPublicRoomToggle = new SwitchCompat(activity);
-        mPublicRoomToggle.setText(R.string.battlyworlds_room_private_short);
-        mPublicRoomToggle.setTextColor(TEXT_MAIN);
-        mPublicRoomToggle.setTextSize(11);
-        mPublicRoomToggle.setTypeface(Typeface.DEFAULT_BOLD);
-        mPublicRoomToggle.setShowText(false);
-        mPublicRoomToggle.setButtonTintList(ColorStateList.valueOf(ACCENT));
-        mPublicRoomToggle.setThumbTintList(ColorStateList.valueOf(ACCENT));
-        mPublicRoomToggle.setTrackTintList(new ColorStateList(
-                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
-                new int[]{0x668ADBC6, 0x44556670}));
+        LinearLayout status = mDialog.row();
+        mStatus = mDialog.text(0, 16, TEXT_MAIN);
+        LauncherUi.title(mStatus);
+        status.addView(mStatus, mDialog.weight(0));
+        mPublicRoomToggle = mDialog.toggle(R.string.battlyworlds_room_private_short);
         mPublicRoomToggle.setEnabled(false);
         mPublicRoomToggle.setOnCheckedChangeListener((button, checked) -> {
             if (mUpdatingVisibility) return;
             updateRoomVisibility(checked);
         });
-        mVisibilityControl.addView(mPublicRoomToggle);
-        mVisibilityControl.setOnClickListener(v -> {
-            if (mPublicRoomToggle.isEnabled()) mPublicRoomToggle.toggle();
-        });
+        body.addView(status, mDialog.full(4));
+        if (mDialog.narrow()) body.addView(mPublicRoomToggle, mDialog.full(0));
+        else status.addView(mPublicRoomToggle);
 
-        header.addView(mVisibilityControl, visibilityParams);
-        header.addView(voice);
-        header.addView(logs);
-        header.addView(mCopyButton);
-        header.addView(stop);
-        root.addView(header);
-
-        TextView description = new TextView(activity);
-        description.setText(R.string.battlyworlds_description_simple);
-        description.setTextColor(TEXT_MUTED);
-        description.setTextSize(14);
-        description.setPadding(0, dp(8), 0, dp(14));
-        root.addView(description);
-
-        mPlanSummary = new TextView(activity);
-        mPlanSummary.setTextColor(ACCENT);
-        mPlanSummary.setTypeface(Typeface.DEFAULT_BOLD);
-        mPlanSummary.setTextSize(12);
-        mPlanSummary.setGravity(Gravity.CENTER_VERTICAL);
-        mPlanSummary.setPadding(dp(12), dp(8), dp(12), dp(8));
-        mPlanSummary.setBackground(round(0x223D5A60, dp(14), 0x338ADBC6, 1));
-        Drawable planLogo = activity.getDrawable(R.drawable.logo);
-        Drawable planChevron = activity.getDrawable(R.drawable.ic_battly_chevron);
-        if (planLogo != null) planLogo.setBounds(0, 0, dp(22), dp(22));
-        if (planChevron != null) planChevron.setBounds(0, 0, dp(15), dp(15));
-        mPlanSummary.setCompoundDrawablesRelative(planLogo, null, planChevron, null);
-        mPlanSummary.setCompoundDrawablePadding(dp(8));
-        mPlanSummary.setOnClickListener(v -> openPlusSubscription());
-        LinearLayout.LayoutParams planParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        planParams.setMargins(0, 0, 0, dp(10));
-        root.addView(mPlanSummary, planParams);
-
-        LinearLayout stateCard = new LinearLayout(activity);
-        stateCard.setOrientation(LinearLayout.HORIZONTAL);
-        stateCard.setGravity(Gravity.CENTER_VERTICAL);
-        stateCard.setPadding(dp(12), dp(8), dp(12), dp(8));
-        stateCard.setBackground(round(PANEL_SOFT, dp(18), 0x22495D68, 1));
-
-        ImageView icon = new ImageView(activity);
-        icon.setImageResource(R.drawable.logo);
-        icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        icon.setClipToOutline(false);
-        stateCard.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
-
-        LinearLayout stateTexts = new LinearLayout(activity);
-        stateTexts.setOrientation(LinearLayout.VERTICAL);
-        stateTexts.setPadding(dp(12), 0, 0, 0);
-        mStatus = new TextView(activity);
-        mStatus.setTextColor(TEXT_MAIN);
-        mStatus.setTextSize(16);
-        mStatus.setTypeface(Typeface.DEFAULT_BOLD);
-        mResult = new TextView(activity);
-        mResult.setTextColor(TEXT_MUTED);
-        mResult.setTextSize(12);
-        mResult.setSingleLine(true);
-        mResult.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout details = mDialog.row();
+        details.setBackground(LauncherUi.shape(activity, BattlyWorldsPanel.SURFACE, 0, 6));
+        details.setPadding(dp(12), dp(4), dp(4), dp(4));
+        details.setMinimumHeight(dp(44));
+        mResult = mDialog.text(0, 14, TEXT_MUTED);
         mResult.setTextIsSelectable(true);
-        stateTexts.addView(mStatus);
-        stateTexts.addView(mResult);
-        stateCard.addView(stateTexts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        root.addView(stateCard);
+        details.addView(mResult, mDialog.weight(0));
+        mCopyButton = mDialog.iconButton(R.drawable.ic_battly_copy_line,
+                R.string.global_copy, this::copyCurrentResult);
+        mCopyButton.setColorFilter(ACCENT);
+        details.addView(mCopyButton);
+        body.addView(details, mDialog.full(5));
 
-        mHint = new TextView(activity);
-        mHint.setTextColor(0xFF9FB8C5);
-        mHint.setTextSize(12);
-        mHint.setPadding(0, dp(10), 0, dp(6));
-        root.addView(mHint);
+        mHint = mDialog.text(R.string.battlyworlds_tip_simple, 13, TEXT_MUTED);
+        body.addView(mHint, mDialog.full(7));
 
-        LinearLayout actions = new LinearLayout(activity);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setGravity(Gravity.CENTER);
-        actions.setPadding(0, dp(8), 0, 0);
-
-        mInviteButton = primaryAction(activity.getString(R.string.battlyworlds_invite_friend),
-                R.drawable.ic_social_add);
-        mShareButton = secondaryAction(activity.getString(R.string.battlyworlds_share),
-                android.R.drawable.ic_menu_share);
-        mJoinButton = secondaryAction(activity.getString(R.string.battlyworlds_join),
-                R.drawable.ic_social_join);
-        mHostButton = primaryAction(activity.getString(R.string.battlyworlds_host),
-                R.drawable.ic_battly_worlds_line);
-        mDisconnectButton = primaryAction(activity.getString(R.string.battlyworlds_disconnect),
-                R.drawable.ic_close_white);
-        mDisconnectButton.setVisibility(View.GONE);
-
+        mRoomActions = mDialog.row();
+        mInviteButton = mDialog.action(R.string.battlyworlds_invite_friend, R.drawable.ic_social_add, true);
+        mShareButton = mDialog.action(R.string.battlyworlds_share, R.drawable.bui_share_2, false);
         mInviteButton.setOnClickListener(v -> askInviteFriend());
         mShareButton.setOnClickListener(v -> shareCurrentInvite());
+        mRoomActions.addView(mInviteButton, mDialog.weight(0));
+        mRoomActions.addView(mShareButton, mDialog.weight(8));
+        body.addView(mRoomActions, mDialog.full(10));
+
+        LinearLayout actions = mDialog.row();
+        mJoinButton = mDialog.action(R.string.battlyworlds_join_code, R.drawable.ic_social_join, false);
+        mHostButton = mDialog.action(R.string.battlyworlds_host, R.drawable.bui_globe, true);
+        mDisconnectButton = mDialog.action(R.string.battlyworlds_disconnect, R.drawable.ic_close_white, false);
+        mDisconnectButton.setTextColor(BattlyWorldsPanel.DANGER);
         mJoinButton.setOnClickListener(v -> askJoinCode());
         mHostButton.setOnClickListener(v -> startHost());
         mDisconnectButton.setOnClickListener(v -> disconnectRoom());
+        actions.addView(mJoinButton, mDialog.weight(0));
+        actions.addView(mHostButton, mDialog.weight(8));
+        actions.addView(mDisconnectButton, mDialog.weight(0));
+        mReport = mDialog.action(R.string.battlyworlds_report, R.drawable.battlyworlds_report_flag, false);
+        mReport.setOnClickListener(v -> BattlyWorldsModeration.chooseReport(mActivity));
+        actions.addView(mReport, mDialog.weight(8));
+        body.addView(actions, mDialog.full(8));
 
-        actions.addView(mInviteButton, weightedActionParams(0));
-        actions.addView(mShareButton, weightedActionParams(7));
-        actions.addView(mJoinButton, weightedActionParams(7));
-        actions.addView(mHostButton, weightedActionParams(7));
-        actions.addView(mDisconnectButton, weightedActionParams(7));
-        root.addView(actions);
-
-        mDialog = new AlertDialog.Builder(activity, R.style.BattlyDialog)
-                .setView(root)
-                .create();
-        mDialog.setOnDismissListener(dialog -> BattlyWorldsManager.removeStateListener(mStateListener));
+        mPlanSummary = mDialog.text(0, 12, TEXT_MUTED);
+        mPlanSummary.setPadding(dp(10), dp(9), dp(10), dp(9));
+        mPlanSummary.setBackground(LauncherUi.shape(activity, BattlyWorldsPanel.SURFACE, 0, 6));
+        mPlanSummary.setCompoundDrawablesRelative(LauncherUi.icon(activity, R.drawable.logo, 22, 0),
+                null, LauncherUi.icon(activity, R.drawable.bui_chevron_right, 16, TEXT_MUTED), null);
+        mPlanSummary.setCompoundDrawablePadding(dp(9));
+        mPlanSummary.setOnClickListener(v -> openPlusSubscription());
+        body.addView(mPlanSummary, mDialog.full(10));
+        mDialog.setOnDismissListener(dialog -> {
+            if (mSharePanel != null) mSharePanel.dismiss();
+            BattlyWorldsManager.removeStateListener(mStateListener);
+        });
     }
 
     public void show() {
@@ -281,8 +185,6 @@ public final class BattlyWorldsDialog {
             mDialog.show();
             Window window = mDialog.getWindow();
             if (window != null) {
-                int available = mActivity.getResources().getDisplayMetrics().widthPixels - dp(32);
-                window.setLayout(Math.min(available, dp(700)), ViewGroup.LayoutParams.WRAP_CONTENT);
                 centerDialogWindow(window);
             }
             if (mAutoHost && !mAutoHostConsumed) {
@@ -320,9 +222,6 @@ public final class BattlyWorldsDialog {
         }, "BattlyWorlds Host").start();
     }
 
-    private void closeOnly() {
-        mDialog.dismiss();
-    }
 
     private void disconnectRoom() {
         if (mBusy) return;
@@ -332,33 +231,41 @@ public final class BattlyWorldsDialog {
         mCurrentState = null;
         mHostRealCode = "";
         mHostShortCode = "";
+        mInventoryError = null;
         mRoomPublic = false;
         setBusy(false);
     }
 
     private void askJoinCode() {
-        EditText input = new EditText(mActivity);
-        input.setSingleLine(true);
+        BattlyWorldsPanel dialog = new BattlyWorldsPanel(mActivity, R.string.battlyworlds_join_code,
+                R.drawable.ic_social_join, 430);
+        EditText input = dialog.field(R.string.bw_link_hint, R.drawable.bui_globe);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setHint(R.string.battlyworlds_join_hint);
-
-        AlertDialog dialog = new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_join)
-                .setView(input)
-                .setNegativeButton(R.string.global_cancel, null)
-                .setPositiveButton(R.string.battlyworlds_join, null)
-                .create();
-        dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String code = input.getText().toString().trim();
-                if (!BattlyWorldsInvites.looksLikeShortCode(code)
-                        && BattlyWorldsManager.parseRoomCode(code) == null) {
-                    Toast.makeText(mActivity, R.string.battlyworlds_invalid_code, Toast.LENGTH_SHORT).show();
-                    return;
-                }
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                | android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        dialog.body.addView(input, dialog.full(6));
+        dialog.cancelAction();
+        TextView join = dialog.footerAction(R.string.battlyworlds_join, R.drawable.ic_social_join, true, () -> {
+            String code = input.getText().toString().trim();
+            String linkedCode = BattlyWorldsInviteLink.parse(code);
+            if (linkedCode != null) {
                 dialog.dismiss();
-                startGuest(code);
-            });
+                BattlyWorldsInvites.confirmLink(mActivity, linkedCode, () -> startGuest(linkedCode));
+                return;
+            }
+            if (!BattlyWorldsInvites.looksLikeShortCode(code)
+                    && (code.regionMatches(true, 0, "https:", 0, 6)
+                    || code.regionMatches(true, 0, "http:", 0, 5)
+                    || BattlyWorldsManager.parseRoomCode(code) == null)) {
+                input.setError(mActivity.getString(R.string.battlyworlds_invalid_code));
+                return;
+            }
+            dialog.dismiss();
+            startGuest(code);
+        });
+        input.setOnEditorActionListener((view, action, event) ->
+                action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE && join.performClick());
+        dialog.setOnShowListener(d -> {
             input.requestFocus();
             InputMethodManager imm = (InputMethodManager) mActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
@@ -429,32 +336,23 @@ public final class BattlyWorldsDialog {
     }
 
     private void showFriendPicker(List<BattlyWorldsInvites.Friend> friends, String roomCode) {
-        LinearLayout root = new LinearLayout(mActivity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(8), dp(16), dp(8));
-
-        EditText search = new EditText(mActivity);
-        search.setSingleLine(true);
+        if (!mDialog.isShowing()) return;
+        BattlyWorldsPanel dialog = new BattlyWorldsPanel(mActivity, R.string.battlyworlds_invite_friend,
+                R.drawable.bui_users_round, 522);
+        LinearLayout filters = dialog.row();
+        EditText search = dialog.field(R.string.battlyworlds_search_friend_hint, R.drawable.bui_search);
         search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        search.setHint(R.string.battlyworlds_search_friend_hint);
-        root.addView(search, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        ScrollView scroll = new ScrollView(mActivity);
-        LinearLayout list = new LinearLayout(mActivity);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
-        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260)));
-
-        TextView searchBattly = secondaryAction(
-                mActivity.getString(R.string.battlyworlds_search_action), R.drawable.ic_social_add);
-        searchBattly.setGravity(Gravity.CENTER);
-        root.addView(searchBattly, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        AlertDialog dialog = new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_invite_friend)
-                .setView(root)
-                .setNegativeButton(R.string.global_cancel, null)
-                .create();
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                | android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        filters.addView(search, dialog.weight(0));
+        TextView searchBattly = dialog.action(R.string.battlyworlds_search_action, 0, true);
+        LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        searchParams.setMarginStart(dp(8));
+        filters.addView(searchBattly, searchParams);
+        dialog.body.addView(filters, dialog.full(5));
+        LinearLayout list = dialog.column();
+        dialog.body.addView(list, dialog.full(4));
 
         Runnable updateList = () -> populateFriendRows(list, filterFriends(friends, search.getText().toString()), roomCode, dialog);
         search.addTextChangedListener(new SimpleTextWatcher(updateList));
@@ -467,77 +365,38 @@ public final class BattlyWorldsDialog {
             dialog.dismiss();
             searchFriend(query);
         });
-        dialog.setOnShowListener(d -> updateList.run());
+        search.setOnEditorActionListener((view, action, event) ->
+                action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH && searchBattly.performClick());
+        updateList.run();
         dialog.show();
     }
 
-    private void populateFriendRows(LinearLayout list, List<BattlyWorldsInvites.Friend> friends, String roomCode, AlertDialog owner) {
+    private void populateFriendRows(LinearLayout list, List<BattlyWorldsInvites.Friend> friends,
+                                    String roomCode, BattlyWorldsPanel owner) {
         list.removeAllViews();
         if (friends.isEmpty()) {
-            TextView empty = new TextView(mActivity);
-            empty.setText(R.string.battlyworlds_invite_no_friends);
-            empty.setTextColor(TEXT_MUTED);
-            empty.setPadding(0, dp(18), 0, dp(18));
-            list.addView(empty);
+            list.addView(owner.text(R.string.battlyworlds_invite_no_friends, 13, TEXT_MUTED), owner.full(12));
             return;
         }
         for (BattlyWorldsInvites.Friend friend : friends) {
-            View row = friendRow(friend, () -> {
+            LinearLayout row = owner.user(friend.username);
+            boolean online = isOnline(friend);
+            TextView state = owner.text(online ? R.string.battlyworlds_friend_online
+                    : R.string.battlyworlds_friend_offline, 12, online ? ACCENT : TEXT_MUTED);
+            state.setPadding(dp(5), 0, dp(5), 0);
+            state.setMaxWidth(dp(110));
+            row.addView(state);
+            Runnable invite = () -> {
                 owner.dismiss();
                 sendFriendInvite(friend, roomCode);
-            });
+            };
+            ImageButton send = owner.iconButton(R.drawable.ic_social_add,
+                    R.string.battlyworlds_invite_friend, invite);
+            send.setColorFilter(ACCENT);
+            row.addView(send);
+            row.setOnClickListener(v -> invite.run());
             list.addView(row);
         }
-    }
-
-    private View friendRow(BattlyWorldsInvites.Friend friend, Runnable action) {
-        LinearLayout row = new LinearLayout(mActivity);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(10), dp(8), dp(10), dp(8));
-        row.setBackground(round(0x263C4E58, dp(16), 0x22495D68, 1));
-        row.setOnClickListener(v -> action.run());
-
-        ImageView face = new ImageView(mActivity);
-        face.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        face.setBackground(round(0x334ED7C0, dp(8), 0, 0));
-        row.addView(face, new LinearLayout.LayoutParams(dp(38), dp(38)));
-        loadFace(friend.username, face);
-
-        LinearLayout texts = new LinearLayout(mActivity);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(dp(12), 0, 0, 0);
-        TextView name = new TextView(mActivity);
-        name.setText(friend.username);
-        name.setTextColor(TEXT_MAIN);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextSize(15);
-        TextView state = new TextView(mActivity);
-        state.setText(isOnline(friend) ? R.string.battlyworlds_friend_online : R.string.battlyworlds_friend_offline);
-        state.setTextColor(isOnline(friend) ? ACCENT : 0xFF8DA1AD);
-        state.setTextSize(12);
-        texts.addView(name);
-        texts.addView(state);
-        row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView invite = new TextView(mActivity);
-        invite.setText(R.string.battlyworlds_invite_accept);
-        invite.setTextColor(ACCENT);
-        invite.setTypeface(Typeface.DEFAULT_BOLD);
-        row.addView(invite);
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, dp(8), 0, 0);
-        row.setLayoutParams(params);
-        return row;
-    }
-
-    private void loadFace(String username, ImageView imageView) {
-        String url = "https://api.battlylauncher.com/api/face/" + Uri.encode(username);
-        Glide.with(imageView)
-                .load(url)
-                .override(dp(38), dp(38))
-                .circleCrop()
-                .into(imageView);
     }
 
     private void searchFriend(String query) {
@@ -564,23 +423,30 @@ public final class BattlyWorldsDialog {
             return;
         }
 
-        String[] labels = new String[users.size()];
-        for (int i = 0; i < users.size(); i++) labels[i] = users.get(i).username;
-
-        new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_search_friend)
-                .setItems(labels, (dialog, which) -> askSendFriendRequest(users.get(which).username))
-                .setNegativeButton(R.string.global_cancel, null)
-                .show();
+        if (!mDialog.isShowing()) return;
+        BattlyWorldsPanel dialog = new BattlyWorldsPanel(mActivity, R.string.battlyworlds_search_friend,
+                R.drawable.bui_search, 488);
+        for (BattlyWorldsInvites.UserSearchResult user : users) {
+            LinearLayout row = dialog.user(user.username);
+            Runnable request = () -> {
+                dialog.dismiss();
+                askSendFriendRequest(user.username);
+            };
+            row.addView(dialog.iconButton(R.drawable.ic_social_add,
+                    R.string.battlyworlds_friend_request_title, request));
+            row.setOnClickListener(v -> request.run());
+            dialog.body.addView(row);
+        }
+        dialog.show();
     }
 
     private void askSendFriendRequest(String username) {
-        new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_friend_request_title)
-                .setMessage(mActivity.getString(R.string.battlyworlds_friend_request_message, username))
-                .setNegativeButton(R.string.global_cancel, null)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> sendFriendRequest(username))
-                .show();
+        BattlyWorldsPanel dialog = new BattlyWorldsPanel(mActivity, R.string.battlyworlds_friend_request_title,
+                R.drawable.ic_social_add, 420);
+        dialog.message(mActivity.getString(R.string.battlyworlds_friend_request_message, username));
+        dialog.cancelAction();
+        dialog.confirm(android.R.string.ok, () -> sendFriendRequest(username));
+        dialog.show();
     }
 
     private void sendFriendRequest(String username) {
@@ -630,28 +496,25 @@ public final class BattlyWorldsDialog {
 
     private void showInviteLimitDialog(BattlyWorldsInvites.Friend friend, String roomCode,
                                        BattlyWorldsInvites.InviteLimitException limit) {
-        if (!limit.canUnlockWithAd || limit.rewardedInvitesRemaining <= 0) {
-            new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                    .setTitle(R.string.battlyworlds_rewarded_limit_title)
-                    .setMessage(R.string.battlyworlds_rewarded_limit_exhausted)
-                    .setNegativeButton(R.string.global_cancel, null)
-                    .setPositiveButton(R.string.battlyworlds_plus_subscribe, (dialog, which) ->
-                            openPlusSubscription())
-                    .show();
-            return;
+        boolean exhausted = !limit.canUnlockWithAd || limit.rewardedInvitesRemaining <= 0;
+        BattlyWorldsPanel dialog = new BattlyWorldsPanel(mActivity, exhausted
+                ? R.string.battlyworlds_rewarded_limit_title : R.string.battlyworlds_rewarded_invite_title,
+                R.drawable.bui_users_round, 496);
+        dialog.message(exhausted ? mActivity.getString(R.string.battlyworlds_rewarded_limit_exhausted)
+                : mActivity.getString(R.string.battlyworlds_rewarded_invite_message, limit.rewardedInvitesRemaining));
+        dialog.cancelAction();
+        if (exhausted) {
+            dialog.confirm(R.string.battlyworlds_plus_subscribe, this::openPlusSubscription);
+        } else {
+            TextView plus = dialog.action(R.string.battlyworlds_plus_subscribe, R.drawable.bui_sparkles, false);
+            plus.setOnClickListener(v -> {
+                dialog.dismiss();
+                openPlusSubscription();
+            });
+            dialog.body.addView(plus, dialog.full(10));
+            dialog.confirm(R.string.battlyworlds_rewarded_watch_ad, () -> showRewardedInviteAd(friend, roomCode));
         }
-
-        new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_rewarded_invite_title)
-                .setMessage(mActivity.getString(
-                        R.string.battlyworlds_rewarded_invite_message,
-                        limit.rewardedInvitesRemaining))
-                .setNegativeButton(R.string.global_cancel, null)
-                .setNeutralButton(R.string.battlyworlds_plus_subscribe, (dialog, which) ->
-                        openPlusSubscription())
-                .setPositiveButton(R.string.battlyworlds_rewarded_watch_ad, (dialog, which) ->
-                        showRewardedInviteAd(friend, roomCode))
-                .show();
+        dialog.show();
     }
 
     private void showRewardedInviteAd(BattlyWorldsInvites.Friend friend, String roomCode) {
@@ -676,13 +539,11 @@ public final class BattlyWorldsDialog {
                     @Override
                     public void onFailed(String message) {
                         setBusy(false);
-                        new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                                .setTitle(R.string.battlyworlds_rewarded_ad_unavailable_title)
-                                .setMessage(mActivity.getString(
-                                        R.string.battlyworlds_rewarded_ad_unavailable_message,
-                                        message))
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show();
+                        BattlyWorldsPanel dialog = new BattlyWorldsPanel(mActivity,
+                                R.string.battlyworlds_rewarded_ad_unavailable_title, R.drawable.bui_bell, 460);
+                        dialog.message(mActivity.getString(R.string.battlyworlds_rewarded_ad_unavailable_message, message));
+                        dialog.done();
+                        dialog.show();
                     }
                 }
         );
@@ -713,40 +574,65 @@ public final class BattlyWorldsDialog {
     private void refreshState() {
         refreshPlanSummary();
         String hostCode = BattlyWorldsManager.getHostCode(mCurrentState);
+        if (mSharePanel != null && !mHostRealCode.equals(hostCode)) mSharePanel.dismiss();
         String guestUrl = BattlyWorldsManager.getGuestUrl(mCurrentState);
         BattlyWorldsManager.Mode mode = BattlyWorldsManager.getMode();
         boolean hosting = mode == BattlyWorldsManager.Mode.HOST;
         boolean guest = mode == BattlyWorldsManager.Mode.GUEST;
+        boolean waiting = mCurrentState != null && mCurrentState.has("state")
+                && "waiting".equals(mCurrentState.get("state").getAsString());
+        mHint.setVisibility(waiting ? View.GONE : View.VISIBLE);
+        mHint.setOnClickListener(null);
+        mHint.setTextColor(TEXT_MUTED);
         mStatus.setText(simpleStateTitle(hostCode, guestUrl));
         if (hostCode != null) {
             ensureShortHostCode(hostCode);
             String displayCode = getPublicHostCode();
             if (displayCode == null) {
-                mResult.setText(R.string.battlyworlds_preparing_code);
+                mResult.setText(mInventoryError != null ? mInventoryError
+                        : mActivity.getString(R.string.worlds_content_scanning));
             } else {
-                mResult.setText(buildHostSummary(displayCode));
+                mResult.setText(mActivity.getString(R.string.battlyworlds_host_code_simple, displayCode));
             }
-            mHint.setVisibility(View.GONE);
+            mHint.setText(R.string.battlyworlds_host_hint_simple);
+            if (mInventoryError != null) {
+                mHint.setText(R.string.global_retry);
+                mHint.setTextColor(ACCENT);
+                mHint.setOnClickListener(v -> {
+                    mInventoryError = null;
+                    refreshState();
+                });
+            } else if (displayCode != null && !mSharedFiles.isEmpty()) {
+                mHint.setText(mActivity.getString(R.string.worlds_view_inventory, mSharedFiles.size()));
+                mHint.setTextColor(ACCENT);
+                mHint.setOnClickListener(v -> WorldsContentPanel.host(mActivity, displayCode, mSharedFiles));
+            }
             setRoomActionsEnabled(displayCode != null);
             mPublicRoomToggle.setEnabled(displayCode != null);
-            mVisibilityControl.setVisibility(View.VISIBLE);
+            mPublicRoomToggle.setVisibility(View.VISIBLE);
         } else if (guestUrl != null) {
-            mHint.setVisibility(View.VISIBLE);
             mResult.setText(R.string.battlyworlds_guest_connected_simple);
             mHint.setText(R.string.battlyworlds_guest_hint_simple);
             setRoomActionsEnabled(false);
             setPublicToggleState(false, false);
-            mVisibilityControl.setVisibility(View.GONE);
+            mPublicRoomToggle.setVisibility(View.GONE);
         } else {
-            mHint.setVisibility(View.VISIBLE);
-            mResult.setText(BattlyWorldsManager.describeState(mActivity, mCurrentState));
+            mResult.setText(waiting ? mActivity.getString(R.string.battlyworlds_description_simple)
+                    : BattlyWorldsManager.describeState(mActivity, mCurrentState));
             mHint.setText(R.string.battlyworlds_tip_simple);
             setRoomActionsEnabled(false);
             setPublicToggleState(false, false);
-            mVisibilityControl.setVisibility(guest ? View.GONE : View.VISIBLE);
+            mPublicRoomToggle.setVisibility(View.GONE);
         }
+        mResult.setTextColor(hostCode != null ? ACCENT : TEXT_MUTED);
+        mResult.setTextSize(hostCode != null ? 17 : 14);
+        mResult.setTypeface(hostCode != null ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        mRoomActions.setVisibility(hostCode != null ? View.VISIBLE : View.GONE);
+        mCopyButton.setVisibility(hostCode != null ? View.VISIBLE : View.GONE);
+        mReport.setVisibility((hostCode != null || guest) && !BattlyWorldsRealtimeClient.getRoomCode().isEmpty()
+                ? View.VISIBLE : View.GONE);
         mJoinButton.setVisibility(guest ? View.GONE : View.VISIBLE);
-        mHostButton.setVisibility(guest ? View.GONE : View.VISIBLE);
+        mHostButton.setVisibility(guest || hostCode != null ? View.GONE : View.VISIBLE);
         mDisconnectButton.setVisibility(guest ? View.VISIBLE : View.GONE);
         mDisconnectButton.setEnabled(guest && !mBusy);
         mDisconnectButton.setAlpha(guest && !mBusy ? 1f : 0.45f);
@@ -777,6 +663,18 @@ public final class BattlyWorldsDialog {
     }
 
     private void openPlusSubscription() {
+        if (net.kdt.pojavlaunch.utils.BattlyPlayBilling.supported()) {
+            net.kdt.pojavlaunch.utils.BattlyPlayBilling.open(mActivity, () -> {
+                if (!mDialog.isShowing()) return;
+                PojavApplication.sExecutorService.execute(() -> {
+                    BattlyWorldsInvites.refreshEntitlements(mActivity.getApplicationContext());
+                    Tools.MAIN_HANDLER.post(() -> {
+                        if (mDialog.isShowing()) refreshPlanSummary();
+                    });
+                });
+            });
+            return;
+        }
         try {
             mActivity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PLUS_URL)));
         } catch (Throwable throwable) {
@@ -785,22 +683,27 @@ public final class BattlyWorldsDialog {
     }
 
     private void ensureShortHostCode(String realCode) {
-        if (realCode == null || mShortCodeLoading || realCode.equals(mHostRealCode) && !mHostShortCode.isEmpty()) {
+        if (realCode == null || mShortCodeLoading || realCode.equals(mHostRealCode)
+                && (!mHostShortCode.isEmpty() || mInventoryError != null)) {
             return;
         }
         if (!realCode.equals(mHostRealCode)) {
             mHostRealCode = realCode;
             mHostShortCode = "";
+            mInventoryError = null;
         }
         mShortCodeLoading = true;
         final String sourceCode = realCode;
         PojavApplication.sExecutorService.execute(() -> {
             try {
-                String shortCode = BattlyWorldsInvites.createShortRoomCode(mActivity, sourceCode, BattlyWorldsInvites.getHostVersion());
+                List<String> names = new ArrayList<>();
+                String shortCode = BattlyWorldsInvites.createShortRoomCode(mActivity, sourceCode,
+                        BattlyWorldsInvites.getHostVersion(), names);
                 Tools.MAIN_HANDLER.post(() -> {
                     mShortCodeLoading = false;
                     if (sourceCode.equals(mHostRealCode)) {
                         mHostShortCode = shortCode;
+                        mSharedFiles = names;
                         BattlyWorldsManager.connectRealtime(mActivity, shortCode);
                         boolean publicAllowed = BattlyWorldsPreferences.isPublicListingAllowed(mActivity);
                         boolean makePublic = publicAllowed && BattlyWorldsPreferences.isDefaultPublic(mActivity);
@@ -813,7 +716,9 @@ public final class BattlyWorldsDialog {
                 Tools.MAIN_HANDLER.post(() -> {
                     mShortCodeLoading = false;
                     if (sourceCode.equals(mHostRealCode)) {
-                        Toast.makeText(mActivity, R.string.battlyworlds_short_code_failed, Toast.LENGTH_SHORT).show();
+                        mInventoryError = throwable.getMessage() == null
+                                ? mActivity.getString(R.string.battlyworlds_short_code_failed) : throwable.getMessage();
+                        refreshState();
                     }
                 });
             }
@@ -902,30 +807,18 @@ public final class BattlyWorldsDialog {
     }
 
     private void showLogs() {
-        LinearLayout root = new LinearLayout(mActivity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(14), dp(8), dp(14), dp(8));
-
-        EditText search = new EditText(mActivity);
-        search.setSingleLine(true);
-        search.setHint(R.string.battlyworlds_logs_search_hint);
-        root.addView(search);
-
-        CheckBox live = new CheckBox(mActivity);
-        live.setText(R.string.battlyworlds_logs_live);
-        live.setTextColor(TEXT_MUTED);
-        live.setChecked(false);
-        root.addView(live);
-
-        TextView textView = new TextView(mActivity);
+        BattlyWorldsPanel dialog = new BattlyWorldsPanel(mActivity, R.string.battlyworlds_logs,
+                R.drawable.ic_battly_logs_line, 660);
+        EditText search = dialog.field(R.string.battlyworlds_logs_search_hint, R.drawable.bui_search);
+        dialog.body.addView(search, dialog.full(4));
+        SwitchCompat live = dialog.toggle(R.string.battlyworlds_logs_live);
+        dialog.body.addView(live, dialog.full(2));
+        TextView textView = dialog.text(0, 12, TEXT_MUTED);
         textView.setTextIsSelectable(true);
-        textView.setTextColor(TEXT_MUTED);
         textView.setTypeface(Typeface.MONOSPACE);
-        textView.setTextSize(12);
-        textView.setPadding(0, dp(10), 0, dp(10));
-        ScrollView scrollView = new ScrollView(mActivity);
-        scrollView.addView(textView);
-        root.addView(scrollView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260)));
+        textView.setBackground(LauncherUi.shape(mActivity, BattlyWorldsPanel.SURFACE, 0, 6));
+        textView.setPadding(dp(10), dp(10), dp(10), dp(10));
+        dialog.body.addView(textView, dialog.full(4));
 
         final String[] raw = {BattlyWorldsManager.collectLogs()};
         Runnable refresh = () -> textView.setText(filterLogs(simplifyLogs(raw[0]), search.getText().toString()));
@@ -944,21 +837,16 @@ public final class BattlyWorldsDialog {
         };
         live.setOnCheckedChangeListener((buttonView, isChecked) -> {
             running[0] = isChecked;
+            Tools.MAIN_HANDLER.removeCallbacks(ticker);
             if (isChecked) Tools.MAIN_HANDLER.post(ticker);
         });
 
-        AlertDialog dialog = new AlertDialog.Builder(mActivity, R.style.BattlyDialog)
-                .setTitle(R.string.battlyworlds_logs)
-                .setView(root)
-                .setNegativeButton(R.string.global_cancel, (d, w) -> running[0] = false)
-                .setNeutralButton(R.string.global_save, null)
-                .setPositiveButton(R.string.global_copy, null)
-                .create();
-        dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> saveLogs(raw[0]));
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> copyText(raw[0]));
+        dialog.footerAction(R.string.global_save, R.drawable.bui_download, false, () -> saveLogs(raw[0]));
+        dialog.footerAction(R.string.global_copy, R.drawable.ic_battly_copy_line, true, () -> copyText(raw[0]));
+        dialog.setOnDismissListener(d -> {
+            running[0] = false;
+            Tools.MAIN_HANDLER.removeCallbacks(ticker);
         });
-        dialog.setOnDismissListener(d -> running[0] = false);
         dialog.show();
     }
 
@@ -974,14 +862,13 @@ public final class BattlyWorldsDialog {
 
     private void shareCurrentInvite() {
         String code = getPublicHostCode();
-        if (code == null || code.trim().isEmpty()) {
-            Toast.makeText(mActivity, R.string.battlyworlds_nothing_to_copy, Toast.LENGTH_SHORT).show();
+        if (!mHostRealCode.equals(BattlyWorldsManager.getHostCode(mCurrentState))
+                || !BattlyWorldsInvites.looksLikeShortCode(code)) {
+            Toast.makeText(mActivity, R.string.battlyworlds_invite_no_room, Toast.LENGTH_SHORT).show();
             return;
         }
-        Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_TEXT, mActivity.getString(R.string.battlyworlds_share_message, getPlayerName(), code));
-        mActivity.startActivity(Intent.createChooser(intent, mActivity.getString(R.string.battlyworlds_share)));
+        mSharePanel = BattlyWorldsInviteShare.show(mActivity, code.trim());
+        mSharePanel.setOnDismissListener(d -> mSharePanel = null);
     }
 
     private String simplifyLogs(String logs) {
@@ -1037,70 +924,6 @@ public final class BattlyWorldsDialog {
         return mActivity.getString(R.string.battlyworlds_player_anonymous);
     }
 
-    private TextView primaryAction(String label, int iconRes) {
-        TextView button = action(label, iconRes);
-        button.setTextColor(0xFF0B171B);
-        button.setBackground(round(ACCENT, dp(16), 0, 0));
-        TextViewCompat.setCompoundDrawableTintList(button,
-                ColorStateList.valueOf(0xFF0B171B));
-        return button;
-    }
-
-    private TextView secondaryAction(String label, int iconRes) {
-        TextView button = action(label, iconRes);
-        button.setTextColor(ACCENT);
-        button.setBackground(round(0x223D5A60, dp(16), 0x338ADBC6, 1));
-        TextViewCompat.setCompoundDrawableTintList(button,
-                ColorStateList.valueOf(ACCENT));
-        return button;
-    }
-
-    private TextView action(String label, int iconRes) {
-        TextView button = new TextView(mActivity);
-        button.setText(label);
-        button.setTextSize(11);
-        button.setSingleLine(true);
-        button.setGravity(Gravity.CENTER);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setPadding(dp(18), dp(8), dp(2), dp(8));
-        button.setMinHeight(dp(44));
-        button.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0);
-        button.setCompoundDrawablePadding(dp(7));
-        return button;
-    }
-
-    private LinearLayout.LayoutParams weightedActionParams(int startMargin) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(44), 1f);
-        params.setMargins(dp(startMargin), 0, 0, 0);
-        return params;
-    }
-
-    private TextView iconButton(String label) {
-        TextView button = new TextView(mActivity);
-        button.setText(label);
-        button.setTextColor(TEXT_MAIN);
-        button.setTextSize(16);
-        button.setGravity(Gravity.CENTER);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setBackground(round(0x263C4E58, dp(16), 0x22495D68, 1));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(36), dp(36));
-        params.setMargins(dp(8), 0, 0, 0);
-        button.setLayoutParams(params);
-        return button;
-    }
-
-    private ImageButton iconButton(int drawableRes) {
-        ImageButton button = new ImageButton(mActivity);
-        button.setImageResource(drawableRes);
-        button.setColorFilter(TEXT_MAIN);
-        button.setScaleType(ImageView.ScaleType.CENTER);
-        button.setPadding(dp(8), dp(8), dp(8), dp(8));
-        button.setBackground(round(0x263C4E58, dp(16), 0x22495D68, 1));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(36), dp(36));
-        params.setMargins(dp(8), 0, 0, 0);
-        button.setLayoutParams(params);
-        return button;
-    }
 
     private void setBusy(boolean busy) {
         mBusy = busy;
@@ -1112,19 +935,6 @@ public final class BattlyWorldsDialog {
         }
     }
 
-    private CharSequence buildHostSummary(String displayCode) {
-        String codeText = mActivity.getString(R.string.battlyworlds_host_code_simple, displayCode);
-        String hintText = mActivity.getString(R.string.battlyworlds_host_hint_simple);
-        SpannableStringBuilder text = new SpannableStringBuilder(codeText)
-                .append("  ·  ")
-                .append(hintText);
-        int codeStart = codeText.indexOf(displayCode);
-        if (codeStart >= 0) {
-            text.setSpan(new StyleSpan(Typeface.BOLD), codeStart,
-                    codeStart + displayCode.length(), 0);
-        }
-        return text;
-    }
 
     private void setHostEnabled(boolean enabled) {
         mHostButton.setEnabled(enabled);
@@ -1172,13 +982,6 @@ public final class BattlyWorldsDialog {
                 && !"false".equals(state);
     }
 
-    private GradientDrawable round(int color, int radius, int strokeColor, int strokeWidth) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(color);
-        drawable.setCornerRadius(radius);
-        if (strokeWidth > 0) drawable.setStroke(strokeWidth, strokeColor);
-        return drawable;
-    }
 
     private int dp(int value) {
         return (int) (value * mActivity.getResources().getDisplayMetrics().density + 0.5f);

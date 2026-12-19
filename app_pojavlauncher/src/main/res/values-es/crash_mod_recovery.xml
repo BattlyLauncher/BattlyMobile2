@@ -1,0 +1,24 @@
+<resources>
+    <string name="crash_mod_details">Detalles</string>
+    <string name="crash_mod_named">El cargador encontró un error al iniciar %1$s. Puede que también intervenga otro mod.</string>
+    <string name="crash_mod_missing">%1$s necesita %2$s (%3$s), pero el cargador no lo ha encontrado. Comprueba la versión antes de instalarlo.</string>
+    <string name="crash_mod_search">Buscar %1$s en Modrinth</string>
+    <string name="crash_mod_scanning">Comprobando los mods instalados…</string>
+    <string name="crash_mod_unconfirmed">Battly no ha podido identificar un único archivo activo para desactivarlo. Revisa los mods en la biblioteca.</string>
+    <string name="crash_mod_try">Probar sin este mod</string>
+    <string name="crash_mod_confirm">¿Desactivar %1$s en %2$s? Battly cambiará el nombre del archivo. Seguirá desactivado hasta que lo actives aquí o en la biblioteca. Vuelve a iniciar el juego para probarlo. Evita guardar mundos que dependan de este mod.</string>
+    <string name="crash_mod_disable">Desactivar mod</string>
+    <string name="crash_mod_undo">Volver a activar</string>
+    <string name="crash_mod_disabled">%1$s está desactivado. Vuelve a iniciar el juego para probarlo.</string>
+    <string name="crash_mod_restored">%1$s vuelve a estar activo.</string>
+    <string name="crash_mod_changed">Battly no pudo completar la acción. Comprueba la instancia, sus archivos y el espacio disponible.</string>
+    <string name="crash_heap_full">Minecraft alcanzó el límite de memoria de Java. Prueba con menos mods o reduce la distancia de renderizado. Aumenta la memoria solo si te sobra RAM en el dispositivo.</string>
+    <string name="crash_heap_reserve">Java no pudo reservar la memoria solicitada. Cierra otras aplicaciones o reduce la RAM asignada a Minecraft.</string>
+    <string name="crash_memory_other">El juego se quedó sin memoria. Cierra otras aplicaciones y revisa el registro antes de cambiar el límite de memoria.</string>
+    <string name="crash_native_memory">El juego no pudo reservar memoria fuera de Java. Cierra otras aplicaciones y baja la resolución del juego antes de volver a intentarlo.</string>
+    <string name="crash_lwjgl_agent">Java no pudo cargar el componente LWJGL de Battly. Reinicia Battly para recuperarlo. Si vuelve a fallar, actualiza Battly y comparte el registro.</string>
+    <string name="crash_spirv">Minecraft no pudo cargar las herramientas SPIR-V que necesita. Actualiza Battly y comparte el registro si el juego vuelve a cerrarse.</string>
+    <string name="crash_native_arch">Una biblioteca nativa está dañada o no es compatible con tu procesador. Busca su nombre en el registro e instala una versión compatible con tu dispositivo.</string>
+    <string name="log_large_preview">Se muestran los últimos 2 MB.</string>
+    <string name="log_large_copy">El registro es demasiado grande para el portapapeles. Usa Compartir para enviar el archivo completo.</string>
+</resources>

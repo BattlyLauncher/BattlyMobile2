@@ -36,8 +36,50 @@ import java.util.concurrent.atomic.AtomicInteger;
 import dalvik.annotation.optimization.CriticalNative;
 
 public class CallbackBridge {
+    public interface NativeInputBackend {
+        void key(int key, boolean down);
+        default void keyWithChar(int key, char label, boolean down) {
+            key(key, down);
+            if (down && !Character.isISOControl(label)) text(String.valueOf(label));
+        }
+        void text(String text);
+        void cursor(float x, float y, boolean relative);
+        void mouse(int button, boolean down);
+        void scroll(double x, double y);
+        boolean grabbed();
+        void keyboard();
+        void toggleMouse();
+    }
+    private static volatile NativeInputBackend nativeInputBackend;
+    public static void setNativeInputBackend(@Nullable NativeInputBackend backend) { nativeInputBackend = backend; }
+    public static boolean hasNativeInputBackend() { return nativeInputBackend != null; }
+    public static void publishNativeGrabState(boolean grabbed) {
+        if (nativeInputBackend != null && isGrabbing != grabbed) setGrabState(grabbed);
+    }
+    public static boolean requestNativeKeyboard() {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend == null) return false;
+        backend.keyboard();
+        return true;
+    }
+    public static boolean toggleNativeMouse() {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend == null) return false;
+        backend.toggleMouse();
+        return true;
+    }
     public static final Choreographer sChoreographer = Choreographer.getInstance();
     private static final Handler sInputHandler = new Handler(Looper.getMainLooper());
+    private static final java.util.concurrent.Executor WINDOW_EVENTS =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final SdlInputQueue SDL_EVENTS = new SdlInputQueue(
+            java.util.concurrent.Executors.newSingleThreadExecutor(),
+            (buttons, x, y, relative) -> dispatchSdlMouse(buttons, MotionEvent.ACTION_MOVE, x, y, relative));
+
+    public static void postWindowAttrib(int attribute, int value) {
+        // Attaching to the game JVM may wait for a safepoint.
+        WINDOW_EVENTS.execute(() -> nativeSetWindowAttrib(attribute, value));
+    }
     private static boolean isGrabbing = false;
     private static final ArrayList<GrabListener> grabListeners = new ArrayList<>();
     // Use a weak reference here to avoid possibly statically referencing a Context.
@@ -78,6 +120,8 @@ public class CallbackBridge {
     public static void sendCursorPos(float x, float y) {
         mouseX = x;
         mouseY = y;
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) { backend.cursor(x, y, false); return; }
         if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
             sendSdlMouse(getSdlMouseButtonState(), MotionEvent.ACTION_MOVE, mouseX, mouseY);
         } else {
@@ -86,6 +130,8 @@ public class CallbackBridge {
     }
 
     public static void sendCursorDelta(float deltaX, float deltaY) {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) { backend.cursor(deltaX, deltaY, true); return; }
         if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
             sendSdlMouse(getSdlMouseButtonState(), MotionEvent.ACTION_MOVE,
                     deltaX, deltaY, true);
@@ -108,12 +154,20 @@ public class CallbackBridge {
      * @param isDown If its being pressed down or not. 1 is true.
      */
     public static void sendKeycode(int keycode, char keychar, int scancode, int modifiers, boolean isDown) {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) {
+            if (keycode != 0) backend.keyWithChar(keycode, keychar, isDown);
+            else if (isDown && !Character.isISOControl(keychar)) backend.text(String.valueOf(keychar));
+            return;
+        }
         if (keycode != 0 && MinecraftGLSurface.isSdlInputBridgeEnabled()) {
             int androidKeycode = EfficientAndroidLWJGLKeycode.getAndroidKeycode(keycode);
             if (androidKeycode != KeyEvent.KEYCODE_UNKNOWN) {
                 logSdlInputBridge();
-                if (isDown) SDLActivity.onNativeKeyDown(androidKeycode);
-                else SDLActivity.onNativeKeyUp(androidKeycode);
+                postSdlEvent(() -> {
+                    if (isDown) SDLActivity.onNativeKeyDown(androidKeycode);
+                    else SDLActivity.onNativeKeyUp(androidKeycode);
+                });
             } else {
                 Log.w("BattlyInput", "No Android mapping for GLFW keycode " + keycode);
             }
@@ -128,7 +182,7 @@ public class CallbackBridge {
         if(isDown && !Character.isISOControl(keychar)) {
             if (MinecraftGLSurface.isSdlInputBridgeEnabled()
                     && SDLActivity.isSDLTextInputActive()) {
-                SDLActivity.onNativeTextInput(String.valueOf(keychar));
+                postSdlEvent(() -> SDLActivity.onNativeTextInput(String.valueOf(keychar)));
             } else {
                 nativeSendCharMods(keychar,modifiers);
                 nativeSendChar(keychar);
@@ -136,7 +190,22 @@ public class CallbackBridge {
         }
     }
 
+    public static void sendPhysicalText(int codePoint, int modifiers) {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) {
+            backend.text(new String(Character.toChars(codePoint)));
+        } else if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
+            // SDL checks the focused window's text input state. Android IME visibility
+            // is unrelated to a physical keyboard, and the key already has a scancode.
+            postSdlEvent(() -> SDLActivity.commitPhysicalCharacter(codePoint));
+        } else {
+            for (char unit : Character.toChars(codePoint)) sendChar(unit, modifiers);
+        }
+    }
+
     public static void sendChar(char keychar, int modifiers){
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) { backend.text(String.valueOf(keychar)); return; }
         // Only an EditText goes through here, that means emojis are allowed, so no isISOControl
         // cause we might break emoji mods then.
         // See net/kdt/pojavlaunch/customcontrols/keyboard/TouchCharInput.java#L147 (onTextChanged)
@@ -170,6 +239,8 @@ public class CallbackBridge {
     }
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) { backend.mouse(button, isDown); return; }
         // if (isGrabbing()) DEBUG_STRING.append("MouseGrabStrace: " + android.util.Log.getStackTraceString(new Throwable()) + "\n");
         if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
             int buttonState = updateSdlMouseButtonState(toAndroidMouseButton(button), isDown);
@@ -186,6 +257,8 @@ public class CallbackBridge {
     }
     
     public static void sendScroll(double xoffset, double yoffset) {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) { backend.scroll(xoffset, yoffset); return; }
         if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
             sendSdlMouse(getSdlMouseButtonState(), MotionEvent.ACTION_SCROLL,
                     (float) xoffset, (float) yoffset);
@@ -204,6 +277,24 @@ public class CallbackBridge {
 
     private static void sendSdlMouse(int button, int action, float x, float y,
                                      boolean relative) {
+        if (action == MotionEvent.ACTION_MOVE) SDL_EVENTS.motion(button, x, y, relative);
+        else SDL_EVENTS.event(() -> dispatchSdlMouse(button, action, x, y, relative));
+    }
+
+    /** Keep IME, hardware keys and controls ordered without waiting for SDL on the UI thread. */
+    public static void postSdlEvent(Runnable event) {
+        SDL_EVENTS.event(() -> {
+            if (!MinecraftGLSurface.isSdlInputBridgeEnabled()) return;
+            try {
+                event.run();
+            } catch (RuntimeException | LinkageError error) {
+                Log.w("BattlyInput", "SDL input bridge is unavailable", error);
+            }
+        });
+    }
+
+    private static void dispatchSdlMouse(int button, int action, float x, float y,
+                                         boolean relative) {
         if (!MinecraftGLSurface.isSdlInputBridgeEnabled()) return;
         try {
             logSdlInputBridge();
@@ -242,10 +333,13 @@ public class CallbackBridge {
     }
 
     public static void sendUpdateWindowSize(int w, int h) {
+        if (nativeInputBackend != null) { windowWidth = w; windowHeight = h; return; }
         nativeSendScreenSize(w, h);
     }
 
     public static boolean isGrabbing() {
+        NativeInputBackend backend = nativeInputBackend;
+        if (backend != null) return backend.grabbed();
         // Avoid going through the JNI each time.
         return isGrabbing;
     }
@@ -348,6 +442,7 @@ public class CallbackBridge {
         if (minimum <= 0) return -1;
         int bufferSize = Math.max(minimum * 2, requestedBufferSize);
         AudioRecord record = null;
+        int handle = sNextAudioCaptureHandle.getAndIncrement();
         try {
             record = new AudioRecord.Builder()
                     .setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
@@ -370,7 +465,6 @@ public class CallbackBridge {
                     return -1;
                 }
             }
-            int handle = sNextAudioCaptureHandle.getAndIncrement();
             sAudioCaptures.put(handle, record);
             Log.i("BattlyAudio", "Opened Android input " + deviceId + " as capture " + handle);
             return handle;
@@ -386,10 +480,14 @@ public class CallbackBridge {
     public static boolean startAndroidAudioInput(int handle) {
         AudioRecord record = sAudioCaptures.get(handle);
         if (record == null) return false;
+        if (!net.kdt.pojavlaunch.battlyworlds.BattlyWorldsManager.acquireGameMicrophone(handle)) return false;
         try {
             record.startRecording();
-            return record.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING;
+            boolean recording = record.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING;
+            if (!recording) net.kdt.pojavlaunch.battlyworlds.BattlyWorldsManager.releaseGameMicrophone(handle);
+            return recording;
         } catch (RuntimeException error) {
+            net.kdt.pojavlaunch.battlyworlds.BattlyWorldsManager.releaseGameMicrophone(handle);
             Log.e("BattlyAudio", "Unable to start Android microphone", error);
             return false;
         }
@@ -401,7 +499,9 @@ public class CallbackBridge {
         AudioRecord record = sAudioCaptures.get(handle);
         if (record == null || length <= 0) return new byte[0];
         byte[] data = new byte[length];
-        int read = record.read(data, 0, length, AudioRecord.READ_BLOCKING);
+        int read = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M
+                ? record.read(data, 0, length, AudioRecord.READ_BLOCKING)
+                : record.read(data, 0, length);
         if (read <= 0) return new byte[0];
         if (read == length) return data;
         byte[] exact = new byte[read];
@@ -418,6 +518,8 @@ public class CallbackBridge {
             record.stop();
         } catch (RuntimeException error) {
             Log.w("BattlyAudio", "Unable to stop Android microphone cleanly", error);
+        } finally {
+            net.kdt.pojavlaunch.battlyworlds.BattlyWorldsManager.pauseGameMicrophone(handle);
         }
     }
 
@@ -430,7 +532,8 @@ public class CallbackBridge {
             if (record.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) record.stop();
         } catch (RuntimeException ignored) {
         }
-        record.release();
+        try { record.release(); }
+        finally { net.kdt.pojavlaunch.battlyworlds.BattlyWorldsManager.releaseGameMicrophone(handle); }
     }
 
     private static @Nullable AudioDeviceInfo findAudioInput(Context context, int deviceId) {
@@ -545,7 +648,7 @@ public class CallbackBridge {
     }
     public static void addGrabListener(GrabListener listener) {
         synchronized (grabListeners) {
-            listener.onGrabState(isGrabbing);
+            listener.onGrabState(isGrabbing());
             grabListeners.add(listener);
         }
     }

@@ -105,6 +105,22 @@ public final class BattlyWorldsManager {
         BattlyWorldsRealtimeClient.disconnect();
     }
 
+    public static boolean acquireGameMicrophone(int handle) {
+        return BattlyWorldsVoiceManager.acquireGameMicrophone(handle);
+    }
+
+    public static void releaseGameMicrophone(int handle) {
+        BattlyWorldsVoiceManager.releaseGameMicrophone(handle);
+    }
+
+    public static void pauseGameMicrophone(int handle) {
+        BattlyWorldsVoiceManager.pauseGameMicrophone(handle);
+    }
+
+    public static boolean isGameMicrophoneBusy() {
+        return BattlyWorldsVoiceManager.isGameMicrophoneBusy();
+    }
+
     public static boolean isRoomActive() {
         return sMode != null;
     }

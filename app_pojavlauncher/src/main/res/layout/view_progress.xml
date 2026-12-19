@@ -1,105 +1,151 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/progress_shell"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#101A21"
+    app:layout_constraintTop_toTopOf="parent">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#34434B" />
 
     <LinearLayout
-        android:id="@+id/progress_shell"
+        android:id="@+id/progress_summary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_battly_progress_panel"
-        android:orientation="vertical"
-        android:paddingStart="12dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="10dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:minHeight="52dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:focusable="true"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/progress_summary_icon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_battly_progress_summary"
+            android:padding="6dp"
+            android:contentDescription="@null"
+            android:src="@drawable/bui_download"
+            app:tint="#92EFD2" />
 
         <LinearLayout
-            android:id="@+id/progress_summary"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_battly_progress_summary"
-            android:gravity="center_vertical"
-            android:minHeight="52dp"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="8dp">
-
-            <ProgressBar
-                android:id="@+id/progress_generic_progressbar"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:indeterminateTint="#8FD4B3" />
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/progress_title"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/progresslayout_title"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:includeFontPadding="false"
+                    android:textColor="#FFFFFF"
+                    android:fontFamily="@font/poppins_bold"
+                    android:textSize="14sp"
+                    tools:text="Minecraft 1.21.8" />
 
                 <TextView
-                    android:id="@+id/progress_textview"
-                    android:layout_width="match_parent"
+                    android:id="@+id/progress_rate"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="#C7D4DF"
-                    android:textSize="11sp"
-                    tools:text="5 tasks in progress" />
+                    android:layout_marginStart="12dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:textColor="#C4CFD5"
+                    android:textSize="12sp"
+                    tools:text="142 MB / 245 MB &#183; 4,2 MB/s" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/progress_task_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_battly_progress_badge"
-                android:gravity="center"
-                android:minWidth="30dp"
-                android:paddingStart="7dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="7dp"
-                android:paddingBottom="4dp"
-                android:textColor="#FFFFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                tools:text="5" />
-
-            <ImageView
-                android:id="@+id/progress_flip_arrow"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginStart="10dp"
-                android:src="@drawable/ic_battly_chevron"
-                app:tint="#E7F5FF" />
+            <ProgressBar
+                android:id="@+id/progress_generic_progressbar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="5dp"
+                android:layout_marginTop="5dp"
+                android:importantForAccessibility="no"
+                android:indeterminate="false"
+                android:max="100"
+                android:progressDrawable="@drawable/bg_battly_progress_track"
+                tools:progress="58" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/progress_summary_percent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:minWidth="50dp"
+            android:gravity="end"
+            android:textColor="#92EFD2"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:textSize="17sp"
+            tools:text="58%" />
+
+        <TextView
+            android:id="@+id/progress_task_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:background="@drawable/bg_battly_progress_badge"
+            android:gravity="center"
+            android:minHeight="28dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:drawablePadding="6dp"
+            android:textColor="#92EFD2"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium"
+            app:drawableStartCompat="@drawable/bui_layers"
+            app:drawableTint="#92EFD2"
+            tools:text="2" />
+
+        <ImageView
+            android:id="@+id/progress_flip_arrow"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="10dp"
+            android:contentDescription="@null"
+            android:src="@drawable/bui_chevron_down"
+            app:tint="#C4CFD5" />
+    </LinearLayout>
+
+    <view class="com.kdt.mcgui.ProgressLayout$Tasks"
+        android:id="@+id/progress_task_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:scrollbars="vertical"
+        android:scrollbarStyle="outsideOverlay"
+        android:visibility="gone">
 
         <LinearLayout
             android:id="@+id/progress_linear_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible" />
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+            android:orientation="vertical" />
+    </view>
+</LinearLayout>

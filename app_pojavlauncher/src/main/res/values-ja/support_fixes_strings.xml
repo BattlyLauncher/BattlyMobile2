@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">互換性のないレンダリング MOD</string>
+    <string name="render_mod_conflict_message">Sodium と VulkanMod は同じ Minecraft レンダリング コードを置き換えるので、一緒に実行することはできません。 Sodium とそのアドオンを維持するには、VulkanMod を無効にします。ファイルは保存されるので、後で再度有効にすることができます。これはランチャーの Vulkan レンダラーではありません。</string>
+</resources>

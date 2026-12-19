@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Bắt buộc</string>
+    <string name="workspace_dep_optional">Tùy chọn</string>
+    <string name="workspace_dep_missing">Không có phiên bản tương thích</string>
+    <string name="workspace_dep_warning">Một số phụ thuộc bị thiếu. Bản mod có thể không hoạt động.</string>
+</resources>

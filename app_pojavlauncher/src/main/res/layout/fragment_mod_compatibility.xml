@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_battly_form_panel"
+        android:background="@drawable/bui_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="16dp">
@@ -20,7 +20,7 @@
             android:id="@+id/mod_compatibility_back"
             android:layout_width="42dp"
             android:layout_height="42dp"
-            android:background="@drawable/bg_battly_button_secondary"
+            android:background="@drawable/bui_surface"
             android:contentDescription="@string/mod_compat_back"
             android:padding="11dp"
             android:src="@drawable/ic_arrow_back_compact" />
@@ -53,7 +53,7 @@
             android:id="@+id/mod_compatibility_logs"
             android:layout_width="wrap_content"
             android:layout_height="42dp"
-            android:background="@drawable/bg_battly_button_secondary"
+            android:background="@drawable/bui_surface"
             android:gravity="center"
             android:minWidth="104dp"
             android:paddingHorizontal="16dp"
@@ -78,7 +78,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_battly_form_panel"
+                android:background="@drawable/bui_surface"
                 android:orientation="vertical"
                 android:padding="18dp">
 
@@ -104,7 +104,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_battly_form_field"
+                    android:background="@drawable/bui_field"
                     android:padding="14dp"
                     android:textColor="#FF8DE6CF"
                     android:textSize="14sp"

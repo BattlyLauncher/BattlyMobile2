@@ -1,0 +1,6 @@
+<resources>
+    <string name="creator_subscribers">구독자</string>
+    <string name="creator_approx">%1$s의 대략적인 수</string>
+    <string name="creator_youtube_update">YouTube · 대략적인 개수 · %1$s</string>
+    <string name="creator_unavailable">이 장치에서 YouTube를 열 수 없습니다.</string>
+</resources>

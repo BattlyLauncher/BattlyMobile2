@@ -20,11 +20,11 @@
             />
 
         <Preference
-            android:key="battlyworlds_settings_screen"
-            android:title="@string/battlyworlds_settings_title"
-            android:summary="@string/battlyworlds_settings_summary"
-            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceBattlyWorldsFragment"
-            android:icon="@drawable/logo" />
+            android:key="presencex_screen"
+            android:title="@string/presencex_name"
+            android:summary="@string/presencex_intro_title"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferencePresenceXFragment"
+            android:icon="@drawable/ic_presencex_discord" />
 
         <Preference
             android:key="video_screen_setting"
@@ -33,7 +33,6 @@
             android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceVideoFragment"
             android:icon="@drawable/ic_setting_video"
             />
-
 
         <Preference
             android:key="control_screen_setting"
@@ -52,11 +51,25 @@
             />
 
         <Preference
+            android:key="battlyworlds_settings_screen"
+            android:title="@string/battlyworlds_settings_title"
+            android:summary="@string/battlyworlds_settings_summary"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceBattlyWorldsFragment"
+            android:icon="@drawable/logo" />
+
+        <Preference
             android:key="maintenance_screen_setting"
             android:title="@string/maintenance_settings_title"
             android:summary="@string/maintenance_settings_summary"
             android:fragment="net.kdt.pojavlaunch.fragments.LauncherMaintenanceFragment"
             android:icon="@drawable/ic_setting_engine"
+            />
+
+        <Preference
+            android:key="experimental_screen_setting"
+            android:title="@string/preference_experimental_title"
+            android:summary="@string/preference_experimental_description"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceExperimentalFragment"
             />
 
         <Preference
@@ -66,48 +79,6 @@
             android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceMiscellaneousFragment"
             android:icon="@drawable/ic_setting_misc"
             />
-
-
-        <Preference
-            android:key="experimental_screen_setting"
-            android:title="@string/preference_experimental_title"
-            android:summary="@string/preference_experimental_description"
-            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceExperimentalFragment"
-            />
     </PreferenceCategory>
-
-    <SwitchPreference
-        android:title="@string/preference_force_english_title"
-        android:key="force_english"
-        android:summary="@string/preference_force_english_description"
-        />
-
-    <Preference
-        android:title="@string/preference_ask_for_notification_title"
-        android:summary="@string/preference_ask_for_notification_description"
-        android:key="notification_permission_request"
-        />
-    <Preference
-        android:title="@string/preference_ask_for_microphone_title"
-        android:summary="@string/preference_ask_for_microphone_description"
-        android:key="microphone_permission_request"
-        />
-
-    <Preference
-        android:title="@string/onboarding_show_again"
-        android:key="show_onboarding_again"
-        android:icon="@drawable/ic_setting_engine"
-        />
-
-    <Preference
-        android:title="@string/launcher_open_credits"
-        android:key="show_credits"
-        android:fragment="net.kdt.pojavlaunch.fragments.CreditsFragment"
-        android:icon="@drawable/minecraft_book"
-        />
-
-
-
-
 
 </PreferenceScreen>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Απαιτείται</string>
+    <string name="workspace_dep_optional">Προαιρετικό</string>
+    <string name="workspace_dep_missing">Δεν υπάρχει συμβατή έκδοση</string>
+    <string name="workspace_dep_warning">Κάποιες εξαρτήσεις λείπουν. Το mod ενδέχεται να μην λειτουργεί.</string>
+</resources>

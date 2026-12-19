@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Некомпатибилни модови за рендеровање</string>
+    <string name="render_mod_conflict_message">Sodium и Vulkan замењују исти Minecraft код за рендеровање и не могу да раде заједно. Онемогућите Vulkan да бисте задржали Sodium и његове додатке. Његов фајл ће бити сачуван тако да га касније можете поново омогућити. Ово није Vulkan рендерер покретача.</string>
+</resources>

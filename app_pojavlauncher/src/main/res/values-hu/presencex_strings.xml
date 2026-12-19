@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">A PresenceX nem tudta fogadni a tevékenységet. Ellenőrizd a kapcsolatot a PresenceX-ben.</string>
+    <string name="presencex_link">PresenceX összekapcsolása</string>
+    <string name="presencex_enabled">Battly-tevékenység megosztása</string>
+    <string name="presencex_world">Világnevek megosztása</string>
+    <string name="presencex_server">Szervercímek megosztása</string>
+    <string name="presencex_open">PresenceX megnyitása</string>
+    <string name="presencex_unlink">PresenceX leválasztása</string>
+    <string name="presencex_linked">Összekapcsolva</string>
+    <string name="presencex_not_linked">Nincs összekapcsolva</string>
+    <string name="presencex_unavailable">A PresenceX nincs telepítve, nem érhető el vagy nem kompatibilis</string>
+    <string name="presencex_intro_title">Vidd el a játékodat a Discordra</string>
+    <string name="presencex_intro_body">Hadd lássák a barátaid, hogy Minecraftozol, akár a mobilodról is. Kapcsold össze a Battlyt a PresenceX-szel, és a Discord-profilod játék közben megjeleníti a játékodat.\n\nMindkét app a TECNO BROS Studios fejlesztése, és most már együtt működnek. Te döntöd el, hogy a világ nevét vagy a szervert is megosztod-e.</string>
+    <string name="presencex_install">PresenceX telepítése</string>
+    <string name="presencex_later">Most nem</string>
+    <string name="presencex_description">Telepítsd a PresenceX-et, jelentkezz be benne a Discordba, majd térj vissza ide a Battly összekapcsolásához. A Discord-belépési adataid a PresenceX-ben maradnak.</string>
+    <string name="presencex_enabled_summary">Játék közben frissíti a Discord-tevékenységedet, és visszaállítja a korábbi jelenlétedet, amikor kilépsz a Minecraftból.</string>
+    <string name="presencex_world_summary">Alapértelmezés szerint kikapcsolva. Engedélyezd a világnevek megjelenítését a Discordon.</string>
+    <string name="presencex_server_summary">Alapértelmezés szerint kikapcsolva. Engedélyezd a szervercímek megjelenítését a Discordon.</string>
+    <string name="presencex_unlink_confirm">Leválasztod a Battlyt a PresenceX-ről? A Battly nem frissíti tovább a Discord-tevékenységedet. Bármikor újra összekapcsolhatod őket.</string>
+</resources>

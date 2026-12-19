@@ -1,8 +1,6 @@
 package net.kdt.pojavlaunch.battlyworlds;
 
 import android.app.Activity;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -13,6 +11,15 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+
+import static net.kdt.pojavlaunch.utils.LauncherUi.dp;
+
 import java.util.WeakHashMap;
 import java.util.ArrayDeque;
 import java.util.Map;
@@ -20,16 +27,19 @@ import java.util.Queue;
 
 final class BattlyWorldsPresenceOverlay {
     private static final long DISPLAY_MS = 5000L;
-    private static final WeakHashMap<Activity, LinearLayout> CONTAINERS = new WeakHashMap<>();
+    private static final int MAX_VISIBLE = 2;
     private static final Map<Activity, Queue<String>> PENDING = new WeakHashMap<>();
     private static final Map<Activity, Boolean> CONNECTION_IN_PROGRESS = new WeakHashMap<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     static void showJoined(Activity activity, String username) {
-        if (activity == null || activity.isFinishing()) return;
+        if (activity == null || activity.isFinishing() || username == null || username.trim().isEmpty()) return;
         activity.runOnUiThread(() -> {
             if (Boolean.TRUE.equals(CONNECTION_IN_PROGRESS.get(activity))) {
-                PENDING.computeIfAbsent(activity, ignored -> new ArrayDeque<>()).offer(username);
+                Queue<String> pending = PENDING.computeIfAbsent(activity, ignored -> new ArrayDeque<>());
+                if (pending.contains(username)) return;
+                if (pending.size() >= MAX_VISIBLE) pending.poll();
+                pending.offer(username);
                 return;
             }
             addCard(activity, username);
@@ -56,69 +66,54 @@ final class BattlyWorldsPresenceOverlay {
     }
 
     private static void addCard(Activity activity, String username) {
-        if (activity.isDestroyed()) return;
-        LinearLayout container = CONTAINERS.get(activity);
-        if (container == null || container.getParent() == null) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+        LinearLayout container = decor.findViewById(R.id.worlds_join_stack);
+        if (container == null) {
             container = new LinearLayout(activity);
+            container.setId(R.id.worlds_join_stack);
             container.setOrientation(LinearLayout.VERTICAL);
-            container.setGravity(Gravity.END);
             container.setClipChildren(false);
-            container.setClipToPadding(false);
+            // Minecraft reserves the top right for tutorials and server notices, even in RTL.
+            int width = decor.getWidth() > 0 ? decor.getWidth() : activity.getResources().getDisplayMetrics().widthPixels;
+            WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(decor);
+            Insets safe = insets == null ? Insets.NONE : insets.getInsetsIgnoringVisibility(
+                    WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.systemBars());
+            int available = width - safe.left - safe.right - dp(activity, 24);
+            int desired = Math.min(dp(activity, 238), Math.max(dp(activity, 192), available * 38 / 100));
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                    Math.min(dp(activity, 360), activity.getResources().getDisplayMetrics().widthPixels - dp(activity, 32)),
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.END);
-            params.topMargin = dp(activity, 72);
-            params.rightMargin = dp(activity, 16);
-            ((ViewGroup) activity.getWindow().getDecorView()).addView(container, params);
-            CONTAINERS.put(activity, container);
+                    Math.max(1, Math.min(available, desired)), ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.LEFT);
+            params.topMargin = safe.top + dp(activity, 8);
+            params.leftMargin = safe.left + dp(activity, 12);
+            decor.addView(container, params);
         }
 
-        LinearLayout card = new LinearLayout(activity);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(activity, 13), dp(activity, 10), dp(activity, 8), dp(activity, 10));
-        card.setBackground(background());
-        card.setElevation(dp(activity, 8));
+        for (int i = 0; i < container.getChildCount(); i++) {
+            TextView name = container.getChildAt(i).findViewById(R.id.worlds_join_name);
+            if (username.contentEquals(name.getText())) return;
+        }
+        if (container.getChildCount() >= MAX_VISIBLE) container.removeViewAt(MAX_VISIBLE - 1);
 
-        ImageView mark = new ImageView(activity);
-        mark.setImageResource(net.kdt.pojavlaunch.R.drawable.bworlds);
-        mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        mark.setContentDescription(activity.getString(net.kdt.pojavlaunch.R.string.battlyworlds_title));
-        card.addView(mark, new LinearLayout.LayoutParams(dp(activity, 34), dp(activity, 34)));
-
-        LinearLayout text = new LinearLayout(activity);
-        text.setOrientation(LinearLayout.VERTICAL);
-        text.setPadding(dp(activity, 10), 0, dp(activity, 8), 0);
-        TextView title = new TextView(activity);
-        title.setText(username);
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(14);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        TextView subtitle = new TextView(activity);
-        subtitle.setText(activity.getString(net.kdt.pojavlaunch.R.string.battlyworlds_member_joined));
-        subtitle.setTextColor(0xFFC6D6E3);
-        subtitle.setTextSize(12);
-        text.addView(title);
-        text.addView(subtitle);
-        card.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        ImageView close = new ImageView(activity);
-        close.setImageResource(net.kdt.pojavlaunch.R.drawable.ic_close_white);
-        close.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        close.setPadding(dp(activity, 10), dp(activity, 10), dp(activity, 10), dp(activity, 10));
-        close.setContentDescription(activity.getString(android.R.string.cancel));
-        card.addView(close, new LinearLayout.LayoutParams(dp(activity, 36), dp(activity, 36)));
-
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardParams.bottomMargin = dp(activity, 8);
-        container.addView(card, 0, cardParams);
+        View card = activity.getLayoutInflater().inflate(R.layout.view_worlds_join, container, false);
+        card.setBackground(LauncherUi.shape(activity, 0xff101a21, 0xff2e4347, 8));
+        ImageView face = card.findViewById(R.id.worlds_join_face);
+        face.setBackground(LauncherUi.shape(activity, 0xff213139, 0, 5));
+        face.setClipToOutline(true);
+        BattlyWorldsAvatarLoader.load(face, username);
+        card.findViewById(R.id.worlds_join_check).setBackground(
+                LauncherUi.shape(activity, LauncherUi.MINT, 0xff101a21, 8));
+        ((TextView) card.findViewById(R.id.worlds_join_name)).setText(username);
+        container.addView(card, 0);
         card.setAlpha(0f);
-        card.setTranslationX(dp(activity, 80));
-        card.animate().alpha(1f).translationX(0f).setDuration(220).start();
+        card.setTranslationX(-dp(activity, 18));
+        card.animate().alpha(1f).translationX(0f).setDuration(180).start();
 
         Runnable dismiss = () -> dismiss(card);
-        close.setOnClickListener(v -> dismiss.run());
+        card.findViewById(R.id.worlds_join_close).setOnClickListener(v -> {
+            MAIN.removeCallbacks(dismiss);
+            dismiss.run();
+        });
         MAIN.postDelayed(dismiss, DISPLAY_MS);
     }
 
@@ -126,24 +121,12 @@ final class BattlyWorldsPresenceOverlay {
         if (card.getParent() == null || Boolean.TRUE.equals(card.getTag())) return;
         card.setTag(Boolean.TRUE);
         card.animate().cancel();
-        card.animate().alpha(0f).translationX(dp(card.getContext(), 100)).setDuration(240)
+        card.animate().alpha(0f).translationX(-dp(card.getContext(), 18)).setDuration(160)
                 .withEndAction(() -> {
                     if (card.getParent() instanceof ViewGroup) {
                         ((ViewGroup) card.getParent()).removeView(card);
                     }
                 }).start();
-    }
-
-    private static GradientDrawable background() {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(0xF21A2A33);
-        drawable.setCornerRadius(14);
-        drawable.setStroke(1, 0x668ADBC6);
-        return drawable;
-    }
-
-    private static int dp(android.content.Context context, int value) {
-        return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
     private BattlyWorldsPresenceOverlay() {

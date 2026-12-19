@@ -1,0 +1,13 @@
+<resources>
+    <string name="smart_input_profiles_title">Smart control profiles</string>
+    <string name="smart_input_profiles_off">Off. Choose a layout and camera sensitivity for each input.</string>
+    <string name="smart_input_profiles_on">Battly switches controls as you play.</string>
+    <string name="smart_input_profiles_switch">Switch automatically</string>
+    <string name="smart_input_profiles_touch">Touchscreen</string>
+    <string name="smart_input_profiles_desktop">Keyboard and mouse</string>
+    <string name="smart_input_profiles_pad">Controller</string>
+    <string name="smart_input_profiles_session">Current session layout</string>
+    <string name="smart_input_profiles_missing">%1$s (unavailable)</string>
+    <string name="smart_input_profiles_default_gain">Sensitivity: current setting</string>
+    <string name="smart_input_profiles_gain">Sensitivity: %1$d%%</string>
+</resources>

@@ -21,6 +21,19 @@ public class BattlyNativeAdHelperTest {
     }
 
     @Test
+    public void marketplaceAdsNeverSplitARow() {
+        for (int columns = 1; columns <= 4; columns++) {
+            for (int count = 1; count <= 20; count++) {
+                List<Integer> positions = BattlyNativeAdHelper.randomAdPositions(count, 2, 42L, columns);
+                for (int i = 0; i < positions.size(); i++) {
+                    int before = positions.get(i) - i;
+                    assertTrue(before == count || before % columns == 0);
+                }
+            }
+        }
+    }
+
+    @Test
     public void doesNotCreateAdsForEmptyCatalog() {
         assertTrue(BattlyNativeAdHelper.randomAdPositions(0, 2, 42L).isEmpty());
     }

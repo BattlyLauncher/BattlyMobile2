@@ -13,7 +13,6 @@ import static org.lwjgl.glfw.CallbackBridge.windowHeight;
 import static org.lwjgl.glfw.CallbackBridge.windowWidth;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
@@ -56,7 +55,11 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.kdt.LoggerView;
@@ -126,6 +129,18 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public static volatile ClipboardManager GLOBAL_CLIPBOARD;
     public static final String TAG = "MainActivity";
     public static final String INTENT_MINECRAFT_VERSION = "intent_version";
+    public static final String INTENT_WORLDS_GUEST = "intent_worlds_guest";
+    public static final String INTENT_WORLDS_CONTENT = "intent_worlds_content";
+
+    public File worldsGameDirectory() {
+        return Tools.getGameDirPath(minecraftProfile);
+    }
+    private static final String FLOATING_SETTINGS_HIDDEN = "floatingGameSettingsHidden";
+    private static final String FLOATING_SETTINGS_X = "floatingGameSettingsX";
+    private static final String FLOATING_SETTINGS_Y = "floatingGameSettingsY";
+    private boolean settingsSwipeCandidate;
+    private boolean settingsSwipeConsumed;
+    private float settingsSwipeX, settingsSwipeY;
     private static final int REQUEST_CONTROL_DEVICE_IMAGE = 6204;
     private static final int REQUEST_GAME_MICROPHONE_PERMISSION = 7291;
     private static final String PREF_GAME_MICROPHONE_PERMISSION_ASKED =
@@ -153,10 +168,16 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private static final long STARTING_OVERLAY_MIN_MS = 1200L;
     private static final long STARTING_AD_MAX_WAIT_MS = 1800L;
     private DrawerLayout drawerLayout;
-    private ListView navDrawer;
+    private View navDrawer;
+    private ListView drawerActions;
+    private TextView drawerTitle;
     private View mDrawerPullButton;
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
+    private net.kdt.pojavlaunch.replay.ReplayController mReplay;
+    private boolean mGameForeground;
+    private boolean mGameVisible;
+    private String sessionControlPath;
     private HotbarView mHotbarView;
     private boolean mRendererAutoSelected;
     private String mAdaptiveGraphicsDiagnostic = "";
@@ -199,12 +220,23 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 handleGameBack();
             }
         });
-        minecraftProfile = LauncherProfiles.getCurrentProfile();
+        boolean worldsGuest = getIntent().getBooleanExtra(INTENT_WORLDS_GUEST, false);
+        minecraftProfile = worldsGuest
+                ? net.kdt.pojavlaunch.battlyworlds.BattlyWorldsGuestProfile.create(
+                        getFilesDir(), getIntent().getStringExtra(INTENT_MINECRAFT_VERSION),
+                        getIntent().getStringExtra(INTENT_WORLDS_CONTENT))
+                : LauncherProfiles.getCurrentProfile();
         BattlySocialManager.heartbeatGame(this,
                 minecraftProfile == null ? "" : minecraftProfile.lastVersionId);
         ControllerProfileManager.apply(this, minecraftProfile);
 
-        String gameDirPath = Tools.getGameDirPath(minecraftProfile).getAbsolutePath();
+        File gameDirectory = Tools.getGameDirPath(minecraftProfile);
+        if (worldsGuest && !gameDirectory.isDirectory() && !gameDirectory.mkdirs()) {
+            Toast.makeText(this, R.string.game_guest_directory_error, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        String gameDirPath = gameDirectory.getAbsolutePath();
         MCOptionUtils.load(gameDirPath);
         if (Tools.hasTouchController(new File(gameDirPath)) || LauncherPreferences.PREF_FORCE_ENABLE_TOUCHCONTROLLER) {
             TouchControllerUtils.initialize(this);
@@ -228,8 +260,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             getWindow().setSustainedPerformanceMode(PREF_SUSTAINED_PERFORMANCE);
 
-        ingameControlsEditorArrayAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
+        ingameControlsEditorArrayAdapter = GameDrawerAdapter.editor(this);
         ingameControlsEditorListener = (parent, view, position, id) -> {
             switch(position) {
                 case 0: mControlLayout.addControlButton(new ControlData("New")); break;
@@ -263,7 +294,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             } else {
                 registerReceiver(mBattlyWorldsInviteReceiver, BattlyWorldsInvites.inviteIntentFilter());
             }
-            BattlyWorldsInvites.joinPendingIfAny(this);
+            if (!Tools.isValidString(getIntent().getStringExtra(INTENT_WORLDS_CONTENT))) {
+                BattlyWorldsInvites.joinPendingIfAny(this);
+            }
             if (BattlyWorldsPreferences.isAutoLanDetectionEnabled(this)) {
                 Tools.MAIN_HANDLER.postDelayed(mLanInviteChecker, 10000);
             }
@@ -290,7 +323,23 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout.setMenuListener(this);
 
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
-        drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerSlide(@NonNull View drawer, float offset) {
+                if (offset > 0) minecraftGLView.setLauncherMenuOpen(true);
+            }
+
+            @Override
+            public void onDrawerClosed(@NonNull View drawer) {
+                minecraftGLView.setLauncherMenuOpen(isInEditor);
+            }
+        });
+        mDrawerPullButton.setContentDescription(getString(R.string.game_settings_handle));
+        ((net.kdt.pojavlaunch.customcontrols.handleview.DrawerPullButton) mDrawerPullButton)
+                .setOnMoveFinished(this::saveFloatingSettingsPosition);
+        mControlLayout.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (r - l != oldR - oldL || b - t != oldB - oldT) restoreFloatingSettingsPosition();
+        });
 
         try {
             File latestLogFile = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
@@ -305,8 +354,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             setTitle("Minecraft " + minecraftProfile.lastVersionId);
 
-            // Minecraft 1.13+
-            isInputStackCall = mVersionInfo.arguments != null;
+            // LWJGL 2's Display.processMessages also calls glfwPollEvents through
+            // LWJGLX. Direct callbacks can park Android's UI thread at a JVM safepoint.
+            isInputStackCall = true;
             CallbackBridge.nativeSetUseInputStackQueue(isInputStackCall);
 
             Tools.getDisplayMetrics(this);
@@ -317,10 +367,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
 
             // Menu
-            gameActionArrayAdapter = createGameActionAdapter();
+            gameActionArrayAdapter = GameDrawerAdapter.game(this);
             gameActionClickListener = (parent, view, position, id) -> {
                 boolean closeDrawer = true;
-                switch(position) {
+                switch ((int) id) {
                     case 0: dialogForceClose(MainActivity.this); break;
                     case 1: openLogOutput(); break;
                     case 2: dialogSendCustomKey(); break;
@@ -330,13 +380,23 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                         closeDrawer = false;
                         break;
                     case 5: openBattlyWorlds(); break;
+                    case 6: showFloatingSettingsOptions(); break;
+                    case 7: mControlLayout.openProfiles(path -> sessionControlPath = path); break;
+                    case 8:
+                        if (Build.VERSION.SDK_INT >= 24) {
+                            if (mReplay == null) mReplay = new net.kdt.pojavlaunch.replay.ReplayController(this, mControlLayout, mContentFrame);
+                            mReplay.show(minecraftGLView.mSurface);
+                        } else {
+                            Toast.makeText(this, R.string.replay_unsupported, Toast.LENGTH_SHORT).show();
+                        }
+                        break;
+                    case 9: net.kdt.pojavlaunch.utils.PerformanceCenter.show(this); break;
                 }
                 if (closeDrawer) {
                     drawerLayout.closeDrawers();
                 }
             };
-            navDrawer.setAdapter(gameActionArrayAdapter);
-            navDrawer.setOnItemClickListener(gameActionClickListener);
+            showGameActions();
             drawerLayout.closeDrawers();
 
             final String finalVersion = version;
@@ -360,6 +420,23 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
+    private void resumeReplayIfReady() {
+        if (Build.VERSION.SDK_INT < 24 || !mGameForeground || !mGameStartingFirstFrameReady
+                || minecraftGLView == null || minecraftGLView.mSurface == null) return;
+        if (mReplay == null) {
+            if (!LauncherPreferences.DEFAULT_PREF.getBoolean(LauncherPreferences.REPLAY_AUTO, true)) return;
+            mReplay = new net.kdt.pojavlaunch.replay.ReplayController(this, mControlLayout, mContentFrame);
+        }
+        mReplay.resume(minecraftGLView.mSurface);
+    }
+
+    private void stopReplay() {
+        if (Build.VERSION.SDK_INT >= 24 && mReplay != null) {
+            mReplay.close();
+            mReplay = null;
+        }
+    }
+
     private void loadControls() {
         try {
             // Load keys
@@ -377,7 +454,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable th) {
             Tools.showError(this, th);
         }
-        mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
+        refreshFloatingSettings();
         mControlLayout.toggleControlVisible();
     }
 
@@ -388,6 +465,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout.post(()->{
             Tools.getDisplayMetrics(this);
             loadControls();
+            mControlLayout.bindInputProfiles(this, this::refreshFloatingSettings);
         });
     }
 
@@ -404,6 +482,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         touchpad = findViewById(R.id.main_touchpad);
         drawerLayout = findViewById(R.id.main_drawer_options);
         navDrawer = findViewById(R.id.main_navigation_view);
+        drawerActions = navDrawer.findViewById(R.id.game_drawer_actions);
+        drawerTitle = navDrawer.findViewById(R.id.game_drawer_title);
+        navDrawer.findViewById(R.id.game_drawer_close).setOnClickListener(v -> drawerLayout.closeDrawer(navDrawer));
         loggerView = findViewById(R.id.mainLoggerView);
         mControlLayout = findViewById(R.id.main_control_layout);
         touchCharInput = findViewById(R.id.mainTouchCharInput);
@@ -419,6 +500,16 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         DrawerLayout.LayoutParams params = (DrawerLayout.LayoutParams) rawParams;
         params.gravity = LauncherPreferences.PREF_INGAME_MENU_LEFT ? Gravity.LEFT : Gravity.RIGHT;
         navDrawer.setLayoutParams(params);
+        ViewCompat.setOnApplyWindowInsetsListener(navDrawer, (view, insets) -> {
+            // In immersive mode Samsung still reports the full hidden navigation
+            // bar as a mandatory gesture area. It doesn't obscure drawer buttons.
+            int types = WindowInsetsCompat.Type.systemBars();
+            if (shouldIgnoreNotch()) types |= WindowInsetsCompat.Type.displayCutout();
+            Insets safe = insets.getInsets(types);
+            boolean left = params.gravity == Gravity.LEFT;
+            view.setPadding(left ? safe.left : 0, safe.top, left ? 0 : safe.right, safe.bottom);
+            return insets;
+        });
     }
 
     private void resolveRendererBeforeSurfaceCreation(String versionId,
@@ -514,6 +605,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
             SDL.initialize();
             SDL.setContext(this);
+            Tools.SDL.markMainReady();
             motionListener = (View.OnGenericMotionListener)
                     runMethodbyReflection("org.libsdl.app.SDLActivity", "getMotionListener");
             if (LauncherPreferences.PREF_GAMEPAD_FORCEDSDL_PASSTHRU) {
@@ -521,8 +613,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
             Logger.appendToLog("Info: SDL Android surface bridge=" + mSdlWindowBridgeRequired
                     + ", input bridge=" + mSdlInputBridgeRequired);
-        } catch (UnsatisfiedLinkError ignored) {
+        } catch (UnsatisfiedLinkError error) {
             // Older installations can still launch through GLFW without SDL.
+            if (mSdlWindowBridgeRequired) {
+                Logger.appendToLog("Warning: SDL game bridge initialization failed: " + error);
+            }
         } catch (ReflectiveOperationException e) {
             Tools.showErrorRemote("SDL did not load properly.", e);
         }
@@ -635,14 +730,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.runOnUiThread(this::hideGameStartingOverlay);
             return;
         }
-        if (mGameStartingOverlay == null) {
-            return;
-        }
         mGameStartingFirstFrameReady = true;
+        resumeReplayIfReady();
+        if (mGameStartingOverlay == null) return;
         if (mGameHealthMonitor == null) {
             String version = minecraftProfile == null ? null : minecraftProfile.lastVersionId;
             mGameHealthMonitor = new GameHealthMonitor(this, Tools.LOCAL_RENDERER, version);
             mGameHealthMonitor.start();
+            mGameHealthMonitor.setVisible(mGameVisible);
         }
         maybeFinishGameStartingOverlay();
     }
@@ -677,6 +772,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void returnToLauncherAfterGameFailure(Throwable throwable) {
+        net.kdt.pojavlaunch.presencex.PresenceX.stopGame(this);
         Logger.appendToLog("Minecraft launch failed before Java runtime:\n" + Log.getStackTraceString(throwable));
         Tools.runOnUiThread(() -> {
             hideGameStartingOverlay();
@@ -707,6 +803,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
+        mGameForeground = true;
+        resumeReplayIfReady();
         net.kdt.pojavlaunch.utils.BattlyAccessManager.checkOnResume(this);
         BattlyWorldsInvites.startInvitePolling(this);
         Tools.updateWindowSize(this);
@@ -719,22 +817,24 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 }
             }, 900);
         }
-        if(PREF_ENABLE_GYRO) mGyroControl.enable();
-        CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
+        if (PREF_ENABLE_GYRO && mGyroControl != null) mGyroControl.enable();
+        CallbackBridge.postWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
     }
 
     @Override
     protected void onPause() {
+        mGameForeground = false;
+        if (Build.VERSION.SDK_INT >= 24 && mReplay != null) mReplay.pause();
         net.kdt.pojavlaunch.utils.BattlyAccessManager.stopWatching(this);
         BattlyWorldsInvites.stopInvitePolling();
-        mGyroControl.disable();
+        if (mGyroControl != null) mGyroControl.disable();
         if (CallbackBridge.isGrabbing()){
             sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ESCAPE);
         }
         if(mQuickSettingSideDialog != null) {
             mQuickSettingSideDialog.cancel();
         }
-        CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 0);
+        CallbackBridge.postWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 0);
 
         super.onPause();
     }
@@ -742,17 +842,24 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onStart() {
         super.onStart();
-        CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 1);
+        mGameVisible = true;
+        if (mGameHealthMonitor != null) mGameHealthMonitor.setVisible(true);
+        CallbackBridge.postWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 1);
     }
 
     @Override
     protected void onStop() {
-        CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 0);
+        mGameVisible = false;
+        if (!isFinishing() && !isChangingConfigurations() && mGameHealthMonitor != null) {
+            mGameHealthMonitor.setVisible(false);
+        }
+        CallbackBridge.postWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 0);
         super.onStop();
     }
 
     @Override
     protected void onDestroy() {
+        stopReplay();
         net.kdt.pojavlaunch.utils.BattlyAccessManager.release(this);
         Tools.MAIN_HANDLER.removeCallbacks(mFinishGameStartingOverlay);
         destroyGameStartingAd();
@@ -803,6 +910,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_RUNNING_CRITICAL && Build.VERSION.SDK_INT >= 24 && mReplay != null) {
+            if (mGameForeground) mReplay.close();
+            else mReplay.pause();
+        }
         BattlyWorldsAvatarLoader.trimMemory();
         if (mGameHealthMonitor != null) mGameHealthMonitor.recordTrimMemory(level);
     }
@@ -906,7 +1017,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             if(!Tools.checkStorageRoot(this)) return;
             LauncherPreferences.loadPreferences(getApplicationContext());
             try {
-                mControlLayout.loadLayout(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+                mControlLayout.loadLayout(sessionControlPath != null ? sessionControlPath : LauncherPreferences.PREF_DEFAULTCTRL_PATH);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -944,6 +1055,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void runCraft(String versionId, JMinecraftVersionList.Version version) throws Throwable {
+        net.kdt.pojavlaunch.battlyworlds.BattlyWorldsInvites.verifyGuestBeforeLaunch(this, versionId);
+        net.kdt.pojavlaunch.presencex.PresenceX.game(this,
+                version.inheritsFrom == null ? versionId : version.inheritsFrom, versionId, minecraftProfile);
         updateGameStartingStage(R.string.launcher_starting_stage_profile, 32);
         boolean isBattlyClient = versionId != null && versionId.toLowerCase(Locale.ROOT).contains("battly client");
         if (isBattlyClient && "1.8.9".equals(version.assets)) {
@@ -1035,7 +1149,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         VanillaPostShaderCompat.patchForAndroid(minecraftProfile, versionId, version.inheritsFrom);
         BattlyClientCompat.patchForAndroid(versionId);
         updateGameStartingStage(R.string.launcher_starting_stage_first_frame, 86);
-        Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
+        try {
+            Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
+        } finally {
+            net.kdt.pojavlaunch.presencex.PresenceX.stopGame(this);
+        }
         //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
         Tools.runOnUiThread(this::hideGameStartingOverlay);
         Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
@@ -1056,10 +1174,16 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void dialogSendCustomKey() {
-        AlertDialog.Builder dialog = new AlertDialog.Builder(this, R.style.BattlyDialog);
-        dialog.setTitle(R.string.control_customkey);
-        dialog.setItems(EfficientAndroidLWJGLKeycode.generateKeyName(), (dInterface, position) -> EfficientAndroidLWJGLKeycode.execKeyIndex(position));
-        dialog.show();
+        drawerChoices(R.string.control_customkey, EfficientAndroidLWJGLKeycode.generateKeyName(),
+                (dialog, position) -> EfficientAndroidLWJGLKeycode.execKeyIndex(position));
+    }
+
+    private void drawerChoices(int title, String[] choices, android.content.DialogInterface.OnClickListener listener) {
+        new AlertDialog.Builder(this, R.style.GameDrawerDialog)
+                .setTitle(title)
+                .setAdapter(new ArrayAdapter<>(this, R.layout.item_game_drawer_choice, choices), listener)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     boolean isInEditor;
@@ -1067,10 +1191,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if(ingameControlsEditorListener == null || ingameControlsEditorArrayAdapter == null) return;
 
         mControlLayout.setModifiable(true);
-        navDrawer.setAdapter(ingameControlsEditorArrayAdapter);
-        navDrawer.setOnItemClickListener(ingameControlsEditorListener);
+        drawerTitle.setText(R.string.bui_controls);
+        drawerActions.setAdapter(ingameControlsEditorArrayAdapter);
+        drawerActions.setOnItemClickListener(ingameControlsEditorListener);
         mDrawerPullButton.setVisibility(View.VISIBLE);
         isInEditor = true;
+        refreshFloatingSettings();
     }
 
     private void openLogOutput() {
@@ -1117,87 +1243,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 () -> new BattlyWorldsDialog(this, autoHost).show());
     }
 
-    private ArrayAdapter<String> createGameActionAdapter() {
-        String[] titles = getResources().getStringArray(R.array.menu_ingame);
-        int[] descriptions = {
-                R.string.ingame_menu_force_close_desc,
-                R.string.ingame_menu_logs_desc,
-                R.string.ingame_menu_custom_key_desc,
-                R.string.ingame_menu_quick_settings_desc,
-                R.string.ingame_menu_controls_desc,
-                R.string.ingame_menu_battlyworlds_desc
-        };
-        int[] icons = {
-                R.drawable.ic_close_white,
-                R.drawable.ic_battly_logs_line,
-                R.drawable.ic_battly_keyboard_line,
-                R.drawable.ic_battly_settings_line,
-                R.drawable.ic_battly_gamepad_line,
-                R.drawable.logo
-        };
-        return new ArrayAdapter<String>(this, 0, titles) {
-            @NonNull
-            @Override
-            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-                LinearLayout row = new LinearLayout(MainActivity.this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(dp(10), dp(6), dp(10), dp(6));
-                row.setMinimumHeight(dp(52));
-
-                GradientDrawable rowBackground = new GradientDrawable();
-                rowBackground.setColor(position == 0 ? 0x223A1E24 : 0x1F8ADBC6);
-                rowBackground.setCornerRadius(dp(18));
-                rowBackground.setStroke(1, position == 0 ? 0x44FF6B7A : 0x225C7F87);
-                row.setBackground(rowBackground);
-
-                ImageView icon = new ImageView(MainActivity.this);
-                icon.setImageResource(position < icons.length ? icons[position] : R.drawable.ic_battly_logo);
-                icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-                icon.setClipToOutline(false);
-                if (position == 5) {
-                    icon.clearColorFilter();
-                    icon.setPadding(dp(7), dp(7), dp(7), dp(7));
-                } else {
-                    icon.setColorFilter(position == 0 ? 0xFFFF8FA0 : 0xFF8ADBC6);
-                    icon.setPadding(dp(8), dp(8), dp(8), dp(8));
-                }
-                GradientDrawable iconBackground = new GradientDrawable();
-                iconBackground.setColor(0x333C4E58);
-                iconBackground.setCornerRadius(dp(13));
-                icon.setBackground(iconBackground);
-                row.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
-
-                LinearLayout copy = new LinearLayout(MainActivity.this);
-                copy.setOrientation(LinearLayout.VERTICAL);
-                copy.setPadding(dp(12), 0, 0, 0);
-
-                TextView title = new TextView(MainActivity.this);
-                title.setText(getItem(position));
-                title.setTextColor(0xFFFFFFFF);
-                title.setTextSize(14);
-                title.setTypeface(Typeface.DEFAULT_BOLD);
-                title.setSingleLine(true);
-
-                TextView subtitle = new TextView(MainActivity.this);
-                subtitle.setText(position < descriptions.length ? getString(descriptions[position]) : "");
-                subtitle.setTextColor(0xFFB4C5D0);
-                subtitle.setTextSize(11);
-                subtitle.setMaxLines(2);
-
-                copy.addView(title);
-                copy.addView(subtitle);
-                row.addView(copy, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-                LinearLayout container = new LinearLayout(MainActivity.this);
-                container.setPadding(dp(8), dp(3), dp(8), dp(3));
-                container.addView(row, new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                ));
-                return container;
-            }
-        };
+    private void showGameActions() {
+        drawerTitle.setText(R.string.controller_mode_game);
+        drawerActions.setAdapter(gameActionArrayAdapter);
+        drawerActions.setOnItemClickListener(gameActionClickListener);
     }
 
     private int dp(int value) {
@@ -1341,6 +1390,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (mControlLayout != null && !isInEditor) mControlLayout.observeInput(event);
         if(isInEditor) {
             if(event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
                 if(event.getAction() == KeyEvent.ACTION_DOWN) mControlLayout.askToExit(this);
@@ -1372,6 +1422,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void handleGameBack() {
+        if (drawerLayout != null && navDrawer != null && drawerLayout.isDrawerVisible(navDrawer)) {
+            drawerLayout.closeDrawer(navDrawer);
+            return;
+        }
         if (isInEditor && mControlLayout != null) {
             mControlLayout.askToExit(this);
             return;
@@ -1386,6 +1440,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        if (mControlLayout != null && !isInEditor) mControlLayout.observeInput(event);
         // The custom-control overlay can own focus while Minecraft is running. In that state
         // Android does not dispatch joystick MotionEvents to MinecraftGLSurface and may instead
         // synthesize DPAD compatibility keys from a stick. Route controller motion at Activity
@@ -1405,12 +1460,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public static void setGameTextInputActive(boolean active) {
         final net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput input = touchCharInput;
         if (input == null) return;
-        input.post(() -> {
+        Tools.MAIN_HANDLER.post(() -> {
             if (touchCharInput != input) return;
-            if (!net.kdt.pojavlaunch.customcontrols.keyboard.GameKeyboardPreferences
-                    .autoOpen(input.getContext())) return;
             if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
                 SDLActivity.setGameTextInputActive(active);
+            } else if (!net.kdt.pojavlaunch.customcontrols.keyboard.GameKeyboardPreferences
+                    .autoOpen(input.getContext())) {
+                return;
             } else if (active) {
                 input.showKeyboard();
             } else {
@@ -1501,8 +1557,108 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public void onClickedMenu() {
+        minecraftGLView.setLauncherMenuOpen(true);
+        // In-window panels (e.g. quick settings) don't trigger a window focus change.
+        if (MinecraftGLSurface.isSdlInputBridgeEnabled()) {
+            if (SDLActivity.isSDLEditKeyboardActive()) SDLActivity.disableSDLEditKeyboard();
+        } else if (touchCharInput != null && touchCharInput.isEnabled()) {
+            touchCharInput.disable();
+            Tools.hideKeyboard(touchCharInput);
+        }
         drawerLayout.openDrawer(navDrawer);
         navDrawer.requestLayout();
+    }
+
+    private void refreshFloatingSettings() {
+        boolean hidden = LauncherPreferences.DEFAULT_PREF.getBoolean(FLOATING_SETTINGS_HIDDEN, false);
+        mDrawerPullButton.setVisibility(isInEditor || (!hidden && !mControlLayout.hasMenuButton())
+                ? View.VISIBLE : View.GONE);
+        drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            settingsSwipeConsumed = false;
+            settingsSwipeCandidate = false;
+            if (drawerLayout != null && !isInEditor && !drawerLayout.isDrawerVisible(navDrawer)
+                    && event.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER
+                    && LauncherPreferences.DEFAULT_PREF.getBoolean(FLOATING_SETTINGS_HIDDEN, false)) {
+                // The render layout may extend past the physical edge when the cutout is ignored.
+                android.graphics.Point display = new android.graphics.Point();
+                getWindowManager().getDefaultDisplay().getRealSize(display);
+                settingsSwipeX = event.getRawX();
+                settingsSwipeY = event.getRawY();
+                settingsSwipeCandidate = settingsSwipeX >= display.x - dp(36);
+            }
+        } else if (settingsSwipeConsumed) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                settingsSwipeConsumed = false;
+            }
+            return true;
+        } else if (settingsSwipeCandidate && action == MotionEvent.ACTION_MOVE) {
+            float inward = settingsSwipeX - event.getRawX();
+            float vertical = Math.abs(settingsSwipeY - event.getRawY());
+            if (vertical > dp(28) && vertical > inward) {
+                settingsSwipeCandidate = false;
+            } else if (inward > dp(42) && inward > vertical * 2f) {
+                settingsSwipeCandidate = false;
+                settingsSwipeConsumed = true;
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                onClickedMenu();
+                return true;
+            }
+        } else if (action != MotionEvent.ACTION_MOVE) {
+            settingsSwipeCandidate = false;
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void showFloatingSettingsOptions() {
+        boolean hidden = LauncherPreferences.DEFAULT_PREF.getBoolean(FLOATING_SETTINGS_HIDDEN, false);
+        drawerChoices(R.string.game_settings_handle,
+                new String[]{getString(hidden ? R.string.game_settings_handle_show
+                        : R.string.game_settings_handle_hide), getString(R.string.game_settings_handle_reset)},
+                (dialog, position) -> {
+                    if (position == 0) {
+                        LauncherPreferences.DEFAULT_PREF.edit()
+                                .putBoolean(FLOATING_SETTINGS_HIDDEN, !hidden).apply();
+                        refreshFloatingSettings();
+                        if (!hidden) Toast.makeText(this, R.string.game_settings_handle_recover,
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        LauncherPreferences.DEFAULT_PREF.edit()
+                                .remove(FLOATING_SETTINGS_X).remove(FLOATING_SETTINGS_Y)
+                                .putBoolean(FLOATING_SETTINGS_HIDDEN, false).apply();
+                        refreshFloatingSettings();
+                        restoreFloatingSettingsPosition();
+                    }
+                });
+    }
+
+    private void saveFloatingSettingsPosition() {
+        int width = mControlLayout.getWidth() - mDrawerPullButton.getWidth();
+        int height = mControlLayout.getHeight() - mDrawerPullButton.getHeight();
+        LauncherPreferences.DEFAULT_PREF.edit()
+                .putFloat(FLOATING_SETTINGS_X, width > 0 ? mDrawerPullButton.getX() / width : 0.5f)
+                .putFloat(FLOATING_SETTINGS_Y, height > 0 ? mDrawerPullButton.getY() / height : 0f)
+                .apply();
+    }
+
+    private void restoreFloatingSettingsPosition() {
+        if (!LauncherPreferences.DEFAULT_PREF.contains(FLOATING_SETTINGS_X)) {
+            mDrawerPullButton.setTranslationX(0);
+            mDrawerPullButton.setTranslationY(0);
+            return;
+        }
+        float x = LauncherPreferences.DEFAULT_PREF.getFloat(FLOATING_SETTINGS_X, 0.5f);
+        float y = LauncherPreferences.DEFAULT_PREF.getFloat(FLOATING_SETTINGS_Y, 0f);
+        mDrawerPullButton.setX(x * Math.max(0, mControlLayout.getWidth() - mDrawerPullButton.getWidth()));
+        mDrawerPullButton.setY(y * Math.max(0, mControlLayout.getHeight() - mDrawerPullButton.getHeight()));
     }
 
     @Override
@@ -1510,19 +1666,18 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         try {
             mControlLayout.loadLayout((CustomControls)null);
             mControlLayout.setModifiable(false);
-            System.gc();
             mControlLayout.loadLayout(
-                    minecraftProfile.controlFile == null
+                    sessionControlPath != null ? sessionControlPath : minecraftProfile.controlFile == null
                             ? LauncherPreferences.PREF_DEFAULTCTRL_PATH
                             : Tools.CTRLMAP_PATH + "/" + minecraftProfile.controlFile);
-            mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
         } catch (IOException e) {
             Tools.showError(this,e);
         }
 
-        navDrawer.setAdapter(gameActionArrayAdapter);
-        navDrawer.setOnItemClickListener(gameActionClickListener);
+        showGameActions();
         isInEditor = false;
+        minecraftGLView.setLauncherMenuOpen(drawerLayout.isDrawerVisible(navDrawer));
+        refreshFloatingSettings();
     }
 
     @Override

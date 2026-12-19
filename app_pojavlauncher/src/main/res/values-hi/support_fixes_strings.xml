@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">असंगत रेंडरिंग मॉड</string>
+    <string name="render_mod_conflict_message">Sodium और VulkanMod समान Minecraft रेंडरिंग कोड को प्रतिस्थापित करते हैं और एक साथ नहीं चल सकते। Sodium और इसके ऐडऑन को रखने के लिए VulkanMod को अक्षम करें। इसकी फ़ाइल रखी जाएगी ताकि आप इसे बाद में फिर से सक्षम कर सकें। यह लॉन्चर का Vulkan रेंडरर नहीं है।</string>
+</resources>

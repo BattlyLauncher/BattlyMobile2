@@ -1,0 +1,5 @@
+<resources>
+    <string name="instance_cover_change">Сменить обложку</string>
+    <string name="instance_cover_reset">Сбросить обложку</string>
+    <string name="instance_cover_error">Не удалось сохранить обложку. Попробуйте ещё раз.</string>
+</resources>

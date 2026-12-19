@@ -13,11 +13,14 @@ import net.kdt.pojavlaunch.modloaders.modpacks.models.ModDetail;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
 import net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper;
 import net.kdt.pojavlaunch.utils.FileUtils;
+import net.kdt.pojavlaunch.utils.RestorePoints;
+import net.kdt.pojavlaunch.utils.SafeFilePaths;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.UUID;
 
 final class ModInstallHelper {
     private ModInstallHelper() {
@@ -52,15 +55,38 @@ final class ModInstallHelper {
         File downloadDirectory = world
                 ? new File(Tools.DIR_CACHE, "workspace-worlds") : targetDirectory;
         FileUtils.ensureDirectory(downloadDirectory);
-        ModDownloader modDownloader = new ModDownloader(downloadDirectory);
-        modDownloader.submitDownload(1, fileName, modDetail.versionHashes[selectedVersion], url);
+        SafeFilePaths.requireFileName(fileName);
+        File game = targetDirectory.getParentFile();
+        File destination = new File(downloadDirectory, fileName);
+        String hash = modDetail.versionHashes[selectedVersion];
+        boolean protect = !world && RestorePoints.isEnabled(game);
+        boolean exists = destination.exists();
+        long length = destination.length();
+        long modified = destination.lastModified();
+        File staged = protect ? new File(downloadDirectory, ".battly-" + UUID.randomUUID() + ".tmp") : null;
         DownloaderProgressWrapper progressWrapper = new DownloaderProgressWrapper(
                 R.string.content_download_downloading,
                 ProgressLayout.INSTALL_MODPACK
         );
         progressWrapper.extraString = modDetail.title;
         try {
-            modDownloader.awaitFinish(progressWrapper);
+            // Preserve the downloader's no-op for existing files without a hash or with a matching hash.
+            if (!protect || !exists || (hash != null && !Tools.compareSHA1(destination, hash))) {
+                ModDownloader modDownloader = new ModDownloader(downloadDirectory);
+                modDownloader.submitDownload(1, protect ? staged.getName() : fileName, hash, url);
+                modDownloader.awaitFinish(progressWrapper);
+                if (protect) {
+                    synchronized (RestorePoints.class) {
+                        if (exists != destination.exists() || length != destination.length()
+                                || modified != destination.lastModified() || !staged.isFile()
+                                || staged.length() == 0 || (hash != null && !Tools.compareSHA1(staged, hash))) {
+                            throw new IOException("Incomplete download or destination changed");
+                        }
+                        RestorePoints.captureInstall(game, destination, staged);
+                        if (!staged.renameTo(destination)) throw new IOException("Cannot install download");
+                    }
+                }
+            }
             if (world) {
                 File archive = new File(downloadDirectory, fileName);
                 try {
@@ -79,6 +105,7 @@ final class ModInstallHelper {
             Telemetry.logContentInstall(modDetail.contentType, modDetail.title, false, e);
             throw e;
         } finally {
+            if (staged != null) staged.delete();
             ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
         }
     }

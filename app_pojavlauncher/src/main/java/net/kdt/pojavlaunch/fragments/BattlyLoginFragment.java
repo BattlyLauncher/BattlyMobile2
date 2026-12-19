@@ -567,7 +567,7 @@ public class BattlyLoginFragment extends Fragment {
                 if (activity instanceof LauncherActivity) {
                     ((LauncherActivity) activity).runStartupPromptsAfterLogin();
                 } else if (isPlus) {
-                    BattlyPlusWelcomeDialog.showAfterLogin(activity);
+                    BattlyPlusWelcomeDialog.showIfNeeded(activity);
                 }
             });
         });

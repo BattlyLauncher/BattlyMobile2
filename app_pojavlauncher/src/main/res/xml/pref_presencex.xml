@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreferenceCompat
+        android:key="presencex_enabled"
+        android:persistent="false"
+        android:icon="@drawable/bui_gamepad_2"
+        android:title="@string/presencex_enabled"
+        android:summary="@string/presencex_enabled_summary" />
+    <SwitchPreferenceCompat
+        android:key="presencex_world"
+        android:persistent="false"
+        android:icon="@drawable/bui_globe"
+        android:title="@string/presencex_world"
+        android:summary="@string/presencex_world_summary" />
+    <SwitchPreferenceCompat
+        android:key="presencex_server"
+        android:persistent="false"
+        android:icon="@drawable/bui_layers"
+        android:title="@string/presencex_server"
+        android:summary="@string/presencex_server_summary" />
+    <Preference
+        android:key="presencex_open"
+        android:icon="@drawable/bui_external_link"
+        android:title="@string/presencex_open" />
+</PreferenceScreen>

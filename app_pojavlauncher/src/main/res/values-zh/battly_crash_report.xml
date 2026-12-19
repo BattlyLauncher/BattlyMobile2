@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatal_report_saved">崩溃报告已保存至 %1$s</string>
+    <string name="fatal_report_storage">Battly 需要存储权限才能保存崩溃报告。</string>
+    <string name="fatal_report_missing_trace">没有可用的堆栈跟踪信息。</string>
+</resources>

@@ -1,40 +1,42 @@
 package net.kdt.pojavlaunch.progresskeeper;
 
-import static net.kdt.pojavlaunch.Tools.BYTE_TO_MB;
+import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.utils.DownloadUtils;
 
-import net.kdt.pojavlaunch.Tools;
+import java.io.File;
 
-public class DownloaderProgressWrapper implements Tools.DownloaderFeedback {
-
+public class DownloaderProgressWrapper implements DownloadUtils.ByteProgress {
     private final int mProgressString;
     private final String mProgressRecord;
+    private final TransferProgress.Meter meter = new TransferProgress.Meter();
+    private long receivedBytes;
     public String extraString = null;
 
-    /**
-     * A simple wrapper to send the downloader progress to ProgressKeeper
-     * @param progressString the string that will be used in the progress reporter
-     * @param progressRecord the record for ProgressKeeper
-     */
     public DownloaderProgressWrapper(int progressString, String progressRecord) {
         this.mProgressString = progressString;
         this.mProgressRecord = progressRecord;
     }
 
-    @Override
-    public void updateProgress(int curr, int max) {
-        Object[] va;
-        if(extraString != null)  {
-            va = new Object[3];
-            va[0] = extraString;
-            va[1] = curr/BYTE_TO_MB;
-            va[2] = max/BYTE_TO_MB;
-        }
-        else {
-            va = new Object[2];
-            va[0] = curr/BYTE_TO_MB;
-            va[1] = max/BYTE_TO_MB;
-        }
-        // the allocations are fine because thats how java implements variadic arguments in bytecode: an array of whatever
-        ProgressKeeper.submitProgress(mProgressRecord, (int) Math.max((float)curr/max*100,0), mProgressString, va);
+    @Override public void onBytes(long current, long total, int received) {
+        receivedBytes += received;
+        TransferProgress sample = meter.sample(current, total, receivedBytes, 0, null);
+        if (sample != null) ProgressKeeper.submitTransfer(mProgressRecord, sample, title(), extraString);
+    }
+
+    public void updateBatch(long current, long total, long network, int pending, String next, File destination) {
+        TransferProgress sample = meter.sample(current, total, network, pending, next);
+        if (sample == null) return;
+        ProgressKeeper.reportBatch(this, new ProgressState(mProgressRecord, sample.percent(), title(),
+                new Object[]{extraString}, sample, destination));
+    }
+
+    public void endBatch() {
+        ProgressKeeper.endBatch(this);
+    }
+
+    private int title() {
+        if (extraString != null) return R.string.download_queue_content;
+        return mProgressString == R.string.modpack_download_downloading_metadata
+                ? R.string.download_queue_metadata : R.string.download_queue_mods;
     }
 }

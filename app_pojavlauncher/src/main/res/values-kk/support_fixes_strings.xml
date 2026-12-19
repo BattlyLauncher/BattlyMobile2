@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Сәйкес келмейтін рендеринг режимдері</string>
+    <string name="render_mod_conflict_message">Sodium және VulkanMod бірдей Minecraft көрсету кодын ауыстырады және бірге жұмыс істей алмайды. Sodium және оның қосымшаларын сақтау үшін VulkanMod өшіріңіз. Оның файлы сақталады, сондықтан оны кейінірек қайта қосуға болады. Бұл іске қосу құрылғысының Vulkan рендерері емес.</string>
+</resources>

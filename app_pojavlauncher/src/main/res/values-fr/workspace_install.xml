@@ -1,0 +1,5 @@
+<resources>
+    <string name="workspace_install_required">Dépendances requises : %1$d</string>
+    <string name="workspace_install_none">Aucune dépendance requise</string>
+    <string name="workspace_install_follows">Abonnés</string>
+</resources>

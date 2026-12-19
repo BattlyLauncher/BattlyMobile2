@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Tələb olunur</string>
+    <string name="workspace_dep_optional">Könüllü</string>
+    <string name="workspace_dep_missing">Uyğun versiya yoxdur</string>
+    <string name="workspace_dep_warning">Bəzi asılılıqlar yoxdur. Mod işləməyə bilər.</string>
+</resources>

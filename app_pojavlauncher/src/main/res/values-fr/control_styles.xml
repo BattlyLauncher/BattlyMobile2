@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Style</string>
+    <string name="control_style_all">Appliquer à tous</string>
+    <string name="control_style_accent">Couleur des détails</string>
+</resources>

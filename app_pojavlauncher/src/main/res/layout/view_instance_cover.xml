@@ -1,0 +1,53 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/instance_cover_panel"
+    android:layout_width="match_parent"
+    android:layout_height="104dp"
+    android:layout_marginTop="12dp"
+    android:background="@drawable/bui_surface"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/instance_cover_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:gravity="center_vertical"
+        android:padding="12dp">
+
+        <Button
+            android:id="@+id/instance_cover_change"
+            style="@style/BuiAction"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/instance_cover_change"
+            app:drawableStartCompat="@drawable/bui_palette"
+            app:drawableTint="#92EFD2" />
+
+        <ImageButton
+            android:id="@+id/instance_cover_reset"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bui_surface"
+            android:contentDescription="@string/instance_cover_reset"
+            android:src="@drawable/bui_rotate_ccw"
+            android:stateListAnimator="@animator/bui_press"
+            app:tint="#92EFD2" />
+
+        <ProgressBar
+            android:id="@+id/instance_cover_progress"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:indeterminateTint="#92EFD2"
+            android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

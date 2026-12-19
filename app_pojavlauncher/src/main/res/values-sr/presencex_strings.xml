@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX није могао да прихвати активност. Провери везу у PresenceX-у.</string>
+    <string name="presencex_link">Повежи PresenceX</string>
+    <string name="presencex_enabled">Дели Battly активност</string>
+    <string name="presencex_world">Дели називе светова</string>
+    <string name="presencex_server">Дели адресе сервера</string>
+    <string name="presencex_open">Отвори PresenceX</string>
+    <string name="presencex_unlink">Прекини везу са PresenceX-ом</string>
+    <string name="presencex_linked">Повезано</string>
+    <string name="presencex_not_linked">Није повезано</string>
+    <string name="presencex_unavailable">PresenceX није инсталиран, није доступан или није компатибилан</string>
+    <string name="presencex_intro_title">Пренеси своју игру на Discord</string>
+    <string name="presencex_intro_body">Нека твоји пријатељи виде да играш Minecraft, чак и са телефона. Повежи Battly са PresenceX-ом и твој Discord профил ће приказивати твоју игру док играш.\n\nОбе апликације су дело TECNO BROS Studios и сада раде заједно. Ти бираш да ли ћеш делити и назив света или сервер.</string>
+    <string name="presencex_install">Инсталирај PresenceX</string>
+    <string name="presencex_later">Не сада</string>
+    <string name="presencex_description">Инсталирај PresenceX, пријави се у њему на Discord, па се врати овде да повежеш Battly. Твоји подаци за пријаву на Discord остају у PresenceX-у.</string>
+    <string name="presencex_enabled_summary">Ажурира твоју Discord активност док играш и враћа претходни статус када изађеш из Minecraft-а.</string>
+    <string name="presencex_world_summary">Подразумевано искључено. Дозволи приказ назива светова на Discord-у.</string>
+    <string name="presencex_server_summary">Подразумевано искључено. Дозволи приказ адреса сервера на Discord-у.</string>
+    <string name="presencex_unlink_confirm">Прекинути везу између Battly-ја и PresenceX-а? Battly више неће ажурирати твоју Discord активност. Можеш их поново повезати у било ком тренутку.</string>
+</resources>

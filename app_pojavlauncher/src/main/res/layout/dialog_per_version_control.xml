@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         app:layout_optimizationLevel="standard|dimensions|chains">
 
-        <EditText
+        <EditText style="@style/BuiEditText"
             android:id="@+id/pvc_jvmArgs"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -24,7 +24,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <EditText
+        <EditText style="@style/BuiEditText"
             android:id="@+id/pvc_customDir"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -38,7 +38,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/pvc_jvmArgs" />
 
-        <Spinner
+        <Spinner style="@style/BuiSpinner"
             android:id="@+id/pvc_javaVm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -49,7 +49,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/pvc_customDir" />
 
-        <Spinner
+        <Spinner style="@style/BuiSpinner"
             android:id="@+id/pvc_renderer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

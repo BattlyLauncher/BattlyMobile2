@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">ホームに自分のスキンを3D表示</string>
+    <string name="home_pose_title">ポーズを編集</string>
+    <string name="home_pose_classic">クラシック</string>
+    <string name="home_pose_wave">手を振る</string>
+    <string name="home_pose_ready">構え</string>
+    <string name="home_pose_victory">勝利</string>
+    <string name="home_pose_flight">飛行</string>
+    <string name="home_pose_turn">向き</string>
+    <string name="home_pose_head">頭の傾き</string>
+    <string name="home_pose_right">右腕</string>
+    <string name="home_pose_left">左腕</string>
+    <string name="home_pose_prev">前のポーズ</string>
+    <string name="home_pose_next">次のポーズ</string>
+    <string name="home_skin_random">ホームを開くたびにポーズをランダムに選ぶ</string>
+    <string name="home_skin_animate">ホームでスキンを動かす</string>
+</resources>

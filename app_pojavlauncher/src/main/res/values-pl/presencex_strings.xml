@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX nie mógł przyjąć aktywności. Sprawdź połączenie w PresenceX.</string>
+    <string name="presencex_link">Połącz PresenceX</string>
+    <string name="presencex_enabled">Udostępniaj aktywność Battly</string>
+    <string name="presencex_world">Udostępniaj nazwy światów</string>
+    <string name="presencex_server">Udostępniaj adresy serwerów</string>
+    <string name="presencex_open">Otwórz PresenceX</string>
+    <string name="presencex_unlink">Odłącz PresenceX</string>
+    <string name="presencex_linked">Połączono</string>
+    <string name="presencex_not_linked">Nie połączono</string>
+    <string name="presencex_unavailable">PresenceX nie jest zainstalowany, jest niedostępny lub niezgodny</string>
+    <string name="presencex_intro_title">Przenieś swoją grę na Discorda</string>
+    <string name="presencex_intro_body">Pokaż znajomym, że grasz w Minecrafta, nawet na telefonie. Połącz Battly z PresenceX, a twój profil na Discordzie będzie pokazywać twoją grę, gdy grasz.\n\nObie aplikacje są dziełem TECNO BROS Studios i teraz działają razem. Ty decydujesz, czy udostępniać również nazwę świata lub serwer.</string>
+    <string name="presencex_install">Zainstaluj PresenceX</string>
+    <string name="presencex_later">Nie teraz</string>
+    <string name="presencex_description">Zainstaluj PresenceX, zaloguj się w nim do Discorda, a potem wróć tutaj, aby połączyć Battly. Twoje dane logowania do Discorda pozostaną w PresenceX.</string>
+    <string name="presencex_enabled_summary">Aktualizuje twoją aktywność na Discordzie podczas gry i przywraca poprzedni status po wyjściu z Minecrafta.</string>
+    <string name="presencex_world_summary">Domyślnie wyłączone. Zezwól na wyświetlanie nazw światów na Discordzie.</string>
+    <string name="presencex_server_summary">Domyślnie wyłączone. Zezwól na wyświetlanie adresów serwerów na Discordzie.</string>
+    <string name="presencex_unlink_confirm">Odłączyć Battly od PresenceX? Battly przestanie aktualizować twoją aktywność na Discordzie. Możesz połączyć je ponownie w dowolnym momencie.</string>
+</resources>

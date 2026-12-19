@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">مطلوب</string>
+    <string name="workspace_dep_optional">اختياري</string>
+    <string name="workspace_dep_missing">لا يوجد إصدار متوافق</string>
+    <string name="workspace_dep_warning">بعض التبعيات مفقودة. قد لا يعمل الوضع.</string>
+</resources>

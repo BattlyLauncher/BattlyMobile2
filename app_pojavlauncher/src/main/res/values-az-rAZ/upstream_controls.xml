@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="joystick_sprint">Joystikin kənarında sprint edin</string>
+    <string name="joystick_sprint_threshold">Sprint həddi: %1$d%%</string>
+    <string name="joystick_sprint_threshold_accessibility">Sprint həddi</string>
+</resources>

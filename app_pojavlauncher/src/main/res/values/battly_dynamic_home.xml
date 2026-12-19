@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="battly_dynamic_home_layer" />
+    <string name="battly_dynamic_home_title">Dynamic home</string>
+    <string name="battly_dynamic_home_schedule">The landscape changes at 6 am, 9 am, 6 pm and 9 pm local time.</string>
+    <string name="battly_dynamic_home_clear">Clear</string>
+    <string name="battly_dynamic_home_rain">Rain</string>
+    <string name="battly_dynamic_home_snow">Snow</string>
+    <string name="battly_dynamic_home_holidays">Halloween in October and Christmas in December</string>
+</resources>

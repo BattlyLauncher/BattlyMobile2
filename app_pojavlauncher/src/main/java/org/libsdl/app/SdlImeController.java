@@ -22,7 +22,7 @@ final class SdlImeController {
     private static final long RETURN_DEDUPLICATION_MS = 250L;
 
     private static SDLDummyEdit sEdit;
-    private static boolean sGameTextInputActive;
+    private static volatile boolean sGameTextInputActive;
     private static boolean sKeyboardVisible;
     private static long sSuppressUntil;
     private static long sLastReturnAt;
@@ -41,7 +41,16 @@ final class SdlImeController {
 
     static void backspace() {
         post(() -> {
-            if (sEdit != null && sEdit.ic != null) sEdit.ic.deleteSurroundingTextInCodePoints(1, 0);
+            if (sEdit == null || sEdit.ic == null) return;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                sEdit.ic.deleteSurroundingTextInCodePoints(1, 0);
+            } else {
+                if (sEdit.ic instanceof SDLInputConnection) {
+                    ((SDLInputConnection) sEdit.ic).deleteCodePointsLegacy(1, 0);
+                } else {
+                    sEdit.ic.deleteSurroundingText(1, 0);
+                }
+            }
         });
     }
 
@@ -96,9 +105,11 @@ final class SdlImeController {
 
         // A soft-keyboard editor action is not an SDL key event. Minecraft needs
         // the balanced key pair to submit chat and confirm focused text fields.
-        SDLActivity.onNativeKeyDown(android.view.KeyEvent.KEYCODE_ENTER);
-        SDLActivity.onNativeKeyUp(android.view.KeyEvent.KEYCODE_ENTER);
-        SDLActivity.onNativeSoftReturnKey();
+        SDLActivity.dispatchKeyboardEvent(() -> {
+            SDLActivity.onNativeKeyDown(android.view.KeyEvent.KEYCODE_ENTER);
+            SDLActivity.onNativeKeyUp(android.view.KeyEvent.KEYCODE_ENTER);
+            SDLActivity.onNativeSoftReturnKey();
+        });
         requestHide(Source.LAUNCHER);
         return true;
     }
@@ -204,7 +215,11 @@ final class SdlImeController {
     }
 
     private static void hideOnUiThread(Source source) {
+        View game = source == Source.BACK && sEdit != null
+                ? sEdit.getRootView().findViewById(net.kdt.pojavlaunch.R.id.main_game_render_view)
+                : null;
         removeEditor(true);
+        if (game != null) game.requestFocus();
         if (source != Source.GAME && !sGameTextInputActive) {
             sKeyboardVisible = false;
         }
@@ -232,11 +247,10 @@ final class SdlImeController {
         if (sKeyboardVisible == visible) return;
         sKeyboardVisible = visible;
         try {
-            if (visible) {
-                SDLActivity.onNativeScreenKeyboardShown();
-            } else {
-                SDLActivity.onNativeScreenKeyboardHidden();
-            }
+            SDLActivity.dispatchKeyboardEvent(() -> {
+                if (visible) SDLActivity.onNativeScreenKeyboardShown();
+                else SDLActivity.onNativeScreenKeyboardHidden();
+            });
         } catch (UnsatisfiedLinkError ignored) {
             // SDL may not have completed JNI initialization during activity recreation.
         }

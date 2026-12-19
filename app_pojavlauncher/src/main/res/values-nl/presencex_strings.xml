@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX kon de activiteit niet ontvangen. Controleer de koppeling in PresenceX.</string>
+    <string name="presencex_link">PresenceX koppelen</string>
+    <string name="presencex_enabled">Battly-activiteit delen</string>
+    <string name="presencex_world">Wereldnamen delen</string>
+    <string name="presencex_server">Serveradressen delen</string>
+    <string name="presencex_open">PresenceX openen</string>
+    <string name="presencex_unlink">PresenceX ontkoppelen</string>
+    <string name="presencex_linked">Gekoppeld</string>
+    <string name="presencex_not_linked">Niet gekoppeld</string>
+    <string name="presencex_unavailable">PresenceX ontbreekt, is niet beschikbaar of is niet compatibel</string>
+    <string name="presencex_intro_title">Breng je spel naar Discord</string>
+    <string name="presencex_intro_body">Laat je vrienden zien dat je Minecraft speelt, ook vanaf je telefoon. Koppel Battly aan PresenceX en je Discord-profiel toont je spel terwijl je speelt.\n\nBeide apps zijn van TECNO BROS Studios en werken nu samen. Je kiest zelf of je ook de wereldnaam of server deelt.</string>
+    <string name="presencex_install">PresenceX installeren</string>
+    <string name="presencex_later">Niet nu</string>
+    <string name="presencex_description">Installeer PresenceX, log daar in bij Discord en kom dan hier terug om Battly te koppelen. Je Discord-inloggegevens blijven in PresenceX.</string>
+    <string name="presencex_enabled_summary">Werkt je Discord-activiteit bij terwijl je speelt en herstelt je vorige status wanneer je Minecraft verlaat.</string>
+    <string name="presencex_world_summary">Standaard uitgeschakeld. Sta toe dat wereldnamen op Discord verschijnen.</string>
+    <string name="presencex_server_summary">Standaard uitgeschakeld. Sta toe dat serveradressen op Discord verschijnen.</string>
+    <string name="presencex_unlink_confirm">Battly ontkoppelen van PresenceX? Battly zal je Discord-activiteit niet meer bijwerken. Je kunt ze op elk moment opnieuw koppelen.</string>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="replay_title">Battly Replay</string>
+    <string name="replay_auto">Start Battly Replay with Minecraft</string>
+    <string name="replay_auto_desc">Replay keeps the last few seconds of gameplay without audio. To keep a clip, open Battly Replay in the side menu and tap Save clip.</string>
+    <string name="onboarding_game_title">Before you play</string>
+    <string name="onboarding_game_desc">Choose how you want to play. You can change these options later under Controls in Settings.</string>
+    <string name="replay_unsupported">Replay requires Android 7 or later.</string>
+    <string name="replay_note">Replay records without audio and stops when you leave the game. Frame rate depends on game performance.</string>
+    <string name="replay_minutes">%1$d min</string>
+    <string name="replay_plus">Save up to 3 minutes with Battly+.</string>
+    <string name="replay_length">Clip length</string>
+    <string name="replay_seconds">%1$d s</string>
+    <string name="replay_layer">Include in video</string>
+    <string name="replay_game">Game only</string>
+    <string name="replay_controls">Game + controls</string>
+    <string name="replay_quality">Quality</string>
+    <string name="replay_preset">%1$d px · %2$d FPS</string>
+    <string name="replay_toggle">Show quick save button</string>
+    <string name="replay_start">Start Replay</string>
+    <string name="replay_stop">Stop</string>
+    <string name="replay_save">Save clip</string>
+    <string name="replay_active">%1$s · %2$d s · %3$s\nVideo only. A shorter clip is saved if the buffer is still filling.</string>
+    <string name="replay_saved">Clip saved to %1$s</string>
+    <string name="replay_failed">Unable to capture video. Try a lower quality or a different renderer.</string>
+    <string name="replay_waiting">Waiting for the first frames. Try again in a moment.</string>
+    <string name="replay_save_failed">Unable to save the clip. Check free space.</string>
+</resources>

@@ -438,7 +438,7 @@
     <string name="crash_no_findings">Δεν βρέθηκε γνωστό μοτίβο σύγκρουσης στα πιο πρόσφατα αρχεία καταγραφής.</string>
     <string name="crash_recovery_applied">Η ενέργεια ανάκτησης ολοκληρώθηκε</string>
     <string name="crash_recovery_manual">Αυτό το ζήτημα χρειάζεται χειροκίνητη αλλαγή. Ανοίξτε το αρχείο καταγραφής για λεπτομέρειες.</string>
-    <string name="credits_version">Έκδοση 2.2.9</string>
+    <string name="credits_version">Έκδοση 2.4.0</string>
     <string name="ctrl_like_btn">Όπως</string>
     <string name="ctrl_liked_added">Προστέθηκε στα στοιχεία ελέγχου που σας αρέσουν.</string>
     <string name="ctrl_liked_btn">Άρεσε</string>
@@ -499,8 +499,8 @@
     <string name="java_runtime_download_progress">Λήψη του Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Εγκατάσταση του Java 8</string>
     <string name="java_runtime_download_waiting">Προετοιμασία λήψης Java 8...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Κινητό 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Κινητό 2.4.0</string>
     <string name="launcher_status_battly">Λογαριασμός Battly</string>
     <string name="launcher_status_battly_plus">Λογαριασμός Battly+</string>
     <string name="library_analyze_mods">Αναλύστε</string>
@@ -649,12 +649,18 @@
     <string name="battly_plus_app_icon_title">Εικονίδιο εφαρμογής</string>
     <string name="battly_plus_app_icon_desc">Το Battly+ σάς επιτρέπει να επιλέξετε το εικονίδιο που εμφανίζεται στο πρόγραμμα εκκίνησης Android. Η αλλαγή εφαρμόζεται άμεσα.</string>
     <string name="battly_plus_app_icon_default">Κλασικό Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly εικονίδιο 1</string>
-    <string name="battly_plus_app_icon_custom_2">Εικονίδιο Battly 2</string>
-    <string name="battly_plus_app_icon_custom_3">Εικονίδιο Battly 3</string>
-    <string name="battly_plus_app_icon_custom_4">Εικονίδιο Battly 4</string>
-    <string name="battly_plus_app_icon_custom_5">Εικονίδιο Battly 5</string>
-    <string name="battly_plus_app_icon_custom_6">Εικονίδιο Battly 6</string>
+    <string name="battly_plus_app_icon_custom_1">Κοράλλι</string>
+    <string name="battly_plus_app_icon_custom_2">Μέντα</string>
+    <string name="battly_plus_app_icon_custom_3">Μάνγκο</string>
+    <string name="battly_plus_app_icon_custom_4">Ίριδα</string>
+    <string name="battly_plus_app_icon_custom_5">Πέρλα</string>
+    <string name="battly_plus_app_icon_custom_6">Κοβάλτιο</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Διαμάντι</string>
+    <string name="battly_plus_app_icon_custom_9">Μάγμα</string>
+    <string name="battly_plus_app_icon_custom_10">Αμέθυστος</string>
+    <string name="battly_plus_app_icon_custom_11">Σακούρα</string>
+    <string name="battly_language_restart">Κάνε επανεκκίνηση του Battly για να αλλάξει η γλώσσα.</string>
     <string name="battly_plus_app_icon_selected">Επιλεγμένο</string>
     <string name="battly_plus_app_icon_choose">Χρήση εικονιδίου</string>
     <string name="battly_plus_app_icon_applied">Το εικονίδιο Battly ενημερώθηκε.</string>
@@ -743,7 +749,7 @@
     <string name="battlyworlds_friend_request_message">Αποστολή αιτήματος φιλίας στο %1$s;</string>
     <string name="battlyworlds_friend_request_sent">Το αίτημα φιλίας εστάλη στο %1$s.</string>
     <string name="battlyworlds_friend_request_title">Αποστολή αιτήματος φιλίας</string>
-    <string name="battlyworlds_guest_connected_simple">Ανοίξτε το Multiplayer και εγγραφείτε στο BattlyWorlds Lobby.</string>
+    <string name="battlyworlds_guest_connected_simple">Ανοίξτε το Multiplayer και εγγραφείτε στο BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Εάν ο διακομιστής δεν εμφανίζεται, περιμένετε μερικά δευτερόλεπτα και ανανεώστε το Multiplayer.</string>
     <string name="battlyworlds_guest_url">Εφεδρική διεύθυνση: %1$s</string>
     <string name="battlyworlds_host">οικοδεσπότης</string>
@@ -768,7 +774,7 @@
     <string name="battlyworlds_join">Εγγραφείτε</string>
     <string name="battlyworlds_join_hint">Κωδικός πρόσκλησης</string>
     <string name="battlyworlds_join_status_preparing">Προετοιμασία της ιδιωτικής σύνδεσης LAN...</string>
-    <string name="battlyworlds_join_status_ready">Συνδεδεμένος. Στο Multiplayer, εγγραφείτε στον διακομιστή BattlyWorlds Lobby LAN.</string>
+    <string name="battlyworlds_join_status_ready">Συνδεδεμένος. Στο Multiplayer, εγγραφείτε στον διακομιστή BattlyWorlds LAN.</string>
     <string name="battlyworlds_join_status_title">Συμμετοχή στο BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Πρόσκληση</string>
     <string name="battlyworlds_lan_prompt_message">Χρησιμοποιήστε το BattlyWorlds για να προσκαλέσετε φίλους χωρίς να κάνετε κοινή χρήση του δικτύου σας.</string>
@@ -778,8 +784,8 @@
     <string name="battlyworlds_logs_live">Ζωντανά αρχεία καταγραφής</string>
     <string name="battlyworlds_logs_saved">Αποθηκεύτηκε ως %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Αναζήτηση αρχείων καταγραφής</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Τα μεταδεδομένα Terracotta δεν είναι διαθέσιμα</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">Τα μεταδεδομένα LAN δεν είναι διαθέσιμα</string>
     <string name="battlyworlds_mode_guest">Επισκέπτης</string>
     <string name="battlyworlds_mode_host">οικοδεσπότης</string>
     <string name="battlyworlds_nothing_to_copy">Δεν υπάρχει ακόμη κωδικός πρόσκλησης ή διεύθυνση προς αντιγραφή.</string>
@@ -798,7 +804,7 @@
     <string name="battlyworlds_short_code_failed">Δεν ήταν δυνατή η δημιουργία του κωδικού σύντομης πρόσκλησης.</string>
     <string name="battlyworlds_state_exception">Τύπος σφάλματος BattlyWorlds %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Σύνδεση για πρόσκληση…</string>
-    <string name="battlyworlds_state_guest_ok">Συνδεδεμένος. Χρησιμοποιήστε το Multiplayer και εγγραφείτε στο Terracotta Lobby. Αντίγραφο ασφαλείας: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Συνδεδεμένος. Χρησιμοποιήστε το Multiplayer και εγγραφείτε στο BattlyWorlds. Αντίγραφο ασφαλείας: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Έναρξη εικονικού LAN…</string>
     <string name="battlyworlds_state_host_ok">Έτοιμοι. Κωδικός πρόσκλησης: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Αναζητώντας τον κόσμο LAN. Ανοίξτε τον κόσμο σας στο LAN στο Minecraft.</string>
@@ -811,7 +817,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">Το BattlyWorlds θα παραμείνει απενεργοποιημένο έως ότου το Google χορηγήσει πρόσβαση στο VPNService. Ο κωδικός εξακολουθεί να περιλαμβάνεται, αλλά η λειτουργία δεν μπορεί να ξεκινήσει αυτήν τη στιγμή.</string>
     <string name="battlyworlds_temporarily_disabled_short">Το BattlyWorlds είναι προσωρινά απενεργοποιημένο.</string>
     <string name="battlyworlds_temporarily_disabled_title">Το BattlyWorlds απενεργοποιήθηκε προσωρινά</string>
-    <string name="battlyworlds_tip">Φιλοξενήστε πρώτα και μετά ανοίξτε τον κόσμο στο LAN. Οι επισκέπτες θα πρέπει να εγγραφούν στον διακομιστή Lobby Terracotta στο Multiplayer.</string>
+    <string name="battlyworlds_tip">Φιλοξενήστε πρώτα και μετά ανοίξτε τον κόσμο στο LAN. Οι επισκέπτες θα πρέπει να εγγραφούν στον διακομιστή BattlyWorlds στο Multiplayer.</string>
     <string name="battlyworlds_tip_simple">Φιλοξενήστε ένα δωμάτιο ή εγγραφείτε με έναν κωδικό. Το Battly χειρίζεται το εικονικό LAN στο παρασκήνιο.</string>
     <string name="battlyworlds_vpn_permission_denied">Το BattlyWorlds χρειάζεται άδεια VPN για τη δημιουργία του εικονικού LAN.</string>
     <string name="content_download_downloading">Λήψη του %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -976,7 +982,7 @@
     <string name="installer_internal_fallback">Μη υποστηριζόμενο πρόγραμμα εγκατάστασης, ανοίγοντας την παλαιού τύπου διεπαφή χρήστη Java</string>
     <string name="installer_internal_running">Ανάλυση προγράμματος εγκατάστασης…</string>
     <string name="installer_internal_success">Το %1$s εγκαθίσταται απευθείας στο Battly</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Εκκίνηση που βασίζεται στο PojavLauncher και στο Boardwalk.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Πιστώσεις&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1254,11 +1260,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Προτείνετε φιλοξενία με Battly Worlds μετά το άνοιγμα ενός κόσμου στο LAN</string>
     <string name="battlyworlds_auto_lan_title">Εντοπίστε αυτόματα κόσμους LAN</string>
-    <string name="battlyworlds_close_on_exit_summary">Αποσυνδέστε το Terracotta και λήξτε το ενεργό δωμάτιο όταν κλείσει το παιχνίδι</string>
+    <string name="battlyworlds_close_on_exit_summary">Αποσυνδέστε το Battly Worlds και λήξτε το ενεργό δωμάτιο όταν κλείσει το παιχνίδι</string>
     <string name="battlyworlds_close_on_exit_title">Κλείστε το δωμάτιο όταν φεύγετε από το Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">Εμφάνιση ειδοποιήσεων όταν αλλάζει η εικονική σύνδεση LAN</string>
     <string name="battlyworlds_connection_alerts_title">Ειδοποιήσεις σύνδεσης</string>
-    <string name="battlyworlds_connection_status_summary">Κόμβος: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Κόμβος: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Κατάσταση σύνδεσης</string>
     <string name="battlyworlds_connection_test_failed">Δεν ήταν δυνατή η πρόσβαση στο %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Κόμβος: %1$s\nLatency: %2$d ms\n%3$s</string>
@@ -1268,7 +1274,7 @@
     <string name="battlyworlds_default_visibility_summary">Επιλέξτε εάν τα νέα δωμάτια ξεκινούν ιδιωτικά ή δημόσια</string>
     <string name="battlyworlds_default_visibility_title">Προεπιλεγμένο δωμάτιο</string>
     <string name="battlyworlds_diagnostics_empty">Δεν υπάρχουν ακόμη διαθέσιμα αρχεία καταγραφής Battly Worlds.</string>
-    <string name="battlyworlds_diagnostics_summary">Ανοίξτε, αναζητήστε και μοιραστείτε αρχεία καταγραφής Terracotta</string>
+    <string name="battlyworlds_diagnostics_summary">Ανοίξτε, αναζητήστε και μοιραστείτε αρχεία καταγραφής Battly Worlds</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds διαγνωστικά</string>
     <string name="battlyworlds_duration_hours">%1$d ώρες</string>
     <string name="battlyworlds_duration_summary">Επιλεγμένες ώρες %1$d · όριο λογαριασμού: %2$d ώρες</string>
@@ -1333,7 +1339,7 @@
     <string name="customctrl_voice_microphone_off">ΑΠΕΝΕΡΓΟΠΟΙΗΣΗ MIC</string>
     <string name="customctrl_voice_audio_on">AUDIO</string>
     <string name="customctrl_voice_audio_off">ΑΠΕΝΕΡΓΟΠΟΙΗΣΗ ΗΧΟΥ</string>
-    <string name="battlyworlds_member_joined">Έγινε μέλος του δωματίου Battly Worlds</string>
+    <string name="battlyworlds_member_joined">Μπήκε στο δωμάτιο</string>
     <string name="battlyworlds_voice_title">Φωνητική συνομιλία</string>
     <string name="battlyworlds_voice_description">Μιλήστε με ανθρώπους σε αυτό το δωμάτιο Battly Worlds. Ο ήχος αποστέλλεται απευθείας μεταξύ των συμμετεχόντων.</string>
     <string name="battlyworlds_voice_join">Ενώστε τη φωνή</string>
@@ -1411,7 +1417,7 @@
     <string name="world_install_button">Κόσμος εγκατάστασης</string>
     <string name="world_install_success">Το %1$s είναι εγκατεστημένο σε αυτήν την παρουσία</string>
 
-    <string name="battly_whats_new_transition_desc">Οι περιπτώσεις σας παραμένουν στη θέση τους. Εξουσιοδοτήστε αξιόπιστες εξωτερικές προσθήκες στις Ρυθμίσεις πριν τις χρησιμοποιήσετε.</string>
+    <string name="battly_whats_new_transition_desc">Οι παρουσίες και οι ρυθμίσεις σας παραμένουν στη θέση τους.</string>
     <string name="download_action_import_mods_title">Εισαγωγή εξωτερικών mods</string>
     <string name="download_action_import_mods_subtitle">Επιλέξτε ένα ή περισσότερα αρχεία «.jar» και προσθέστε τα στην επιλεγμένη παρουσία.</string>
     <string name="library_installed_show_more">Εμφάνιση περισσότερων %1$d</string>
@@ -1421,20 +1427,20 @@
     <string name="library_import_mods_success">Εισήχθησαν τροποποιήσεις %1$d στο %2$s.</string>
     <string name="library_import_mods_partial">Εισήχθησαν τροποποιήσεις %1$d στο %2$s · Δεν ήταν δυνατή η εισαγωγή αρχείων %3$d.</string>
     <string name="library_import_mods_error">Δεν ήταν δυνατή η εισαγωγή των επιλεγμένων mods.</string>
-    <string name="battly_whats_new_action_start">Εξερεύνηση 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Οι απαντήσεις σύνδεσης πρέπει να αντιστοιχούν σε ένα αίτημα σε εκκρεμότητα, να λήγουν μετά από σύντομο χρονικό διάστημα και μπορούν να γίνουν δεκτές μόνο μία φορά.</string>
-    <string name="battly_whats_new_compatibility_title">Ασφαλέστερη σύνδεση Discord</string>
-    <string name="battly_whats_new_controllers_desc">Η κοινή χρήση ενός φακέλου δεν επιτρέπει πλέον την πρόσβαση σε άλλους φακέλους εκτός της άδειας που εκχωρήσατε.</string>
-    <string name="battly_whats_new_controllers_title">Προστατευμένη κοινή χρήση αρχείων</string>
-    <string name="battly_whats_new_desc">Ασφαλέστερη εγκατάσταση modpack, κοινή χρήση αρχείων και εξουσιοδότηση εξωτερικής προσθήκης.</string>
-    <string name="battly_whats_new_instances_desc">Τα περιεχόμενα αρχειοθέτησης και τα ληφθέντα αρχεία παραμένουν μέσα στο εκχωρημένο στιγμιότυπο, χωρίς να τροποποιούνται άλλες παρουσίες.</string>
-    <string name="battly_whats_new_instances_title">Προστατευμένη εγκατάσταση modpack</string>
-    <string name="battly_whats_new_recovery_desc">Τα αναλυτικά στοιχεία χρήσης ενεργοποιούνται όταν ξεκινά το Battly, εκτός από τη λειτουργία εκτός σύνδεσης. Οι σημειώσεις έκδοσης και τα μηνύματα πρόσθετων έχουν μεταφραστεί.</string>
-    <string name="battly_whats_new_recovery_title">Στατιστικά στοιχεία και μεταφράσεις</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Το Battly 2.2.9 είναι έτοιμο</string>
-    <string name="battly_whats_new_worlds_desc">Τα εξωτερικά πρόσθετα χρειάζονται εξουσιοδότηση πριν από τη χρήση. Οι προσθήκες που έχουν εγκατασταθεί στο παρελθόν πρέπει να εξουσιοδοτηθούν ξανά.</string>
-    <string name="battly_whats_new_worlds_title">Τα δικαιώματα των προσθηκών σας</string>
+    <string name="battly_whats_new_action_start">Εξερευνήστε την ενημέρωση</string>
+    <string name="battly_whats_new_workspace_desc">Φίλτραρε ανά έκδοση και φορτωτή ή εισήγαγε mods, κόσμους, shaders, υφές και πακέτα δεδομένων. Με το Battly+ βάζεις εγκαταστάσεις σε σειρά.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Δες τις διατάξεις στο Marketplace και άλλαξε προφίλ PvP ενώ παίζεις. Βελτιώσαμε το πληκτρολόγιο, το ποντίκι, το χειριστήριο και τα χειριστήρια αφής του Horizon.</string>
+    <string name="battly_whats_new_controllers_title">Χειρισμός για κάθε παιχνίδι</string>
+    <string name="battly_whats_new_desc">Δες τη νέα αρχική οθόνη και τα μενού. Διάλεξε εμφάνιση στο Marketplace, ρύθμισε την πόζα σε 3D και αναζήτησε ρυθμίσεις με το όνομά τους.</string>
+    <string name="battly_whats_new_replay_desc">Αποθήκευσε τα τελευταία δευτερόλεπτα του παιχνιδιού ως κλιπ από το πλαϊνό μενού. Στο Studio, πόζαρε με έναν φίλο και βγάλτε μαζί μια φωτογραφία.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Στο Studio, πόζαρε με έναν φίλο και βγάλτε μαζί μια φωτογραφία.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Το Battly 2.4.0 είναι έτοιμο</string>
+    <string name="battly_whats_new_worlds_desc">Μοιράσου τα mods και τις υφές του κόσμου σου χωρίς να αλλάξεις τις εγκαταστάσεις των φίλων σου. Παίζεις μέσω Microsoft; Σύνδεσε τον λογαριασμό Battly σου.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly δέρματα και κάπες</string>
     <string name="battly_appearance_subtitle">Κάντε προεπισκόπηση και διαχειριστείτε την πλήρη εμφάνιση Minecraft από το κινητό.</string>
     <string name="battly_capes_title">Κάπες Battly</string>
@@ -1460,8 +1466,8 @@
     <string name="native_plugins_bundled_category">Οι εξαρτήσεις Android περιλαμβάνονται στο Battly</string>
     <string name="native_plugins_bundled_ready">Έκδοση %1$s · Έτοιμη</string>
 
-    <string name="battly_whats_new_native_title">Οι εγγενείς εξαρτήσεις παραμένουν διαθέσιμες</string>
-    <string name="battly_whats_new_native_desc">Οι ενσωματωμένες βιβλιοθήκες λειτουργούν αυτόματα. Τα δικαιώματα για εξωτερικές προσθήκες συνδέονται με την ταυτότητα υπογραφής APK.</string>
+    <string name="battly_whats_new_native_title">Περισσότερα συμβατά modpacks</string>
+    <string name="battly_whats_new_native_desc">Διορθώσαμε σφάλματα κατά την εγκατάσταση του Pixelmon, τη φόρτωση του Better MC και την είσοδο σε κόσμους του Horror OneBlock.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Καθημερινή δραστηριότητα · Κινητό</string>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX가 활동을 수신하지 못했습니다. PresenceX에서 연결을 확인하세요.</string>
+    <string name="presencex_link">PresenceX 연결</string>
+    <string name="presencex_enabled">Battly 활동 공유</string>
+    <string name="presencex_world">월드 이름 공유</string>
+    <string name="presencex_server">서버 주소 공유</string>
+    <string name="presencex_open">PresenceX 열기</string>
+    <string name="presencex_unlink">PresenceX 연결 해제</string>
+    <string name="presencex_linked">연결됨</string>
+    <string name="presencex_not_linked">연결되지 않음</string>
+    <string name="presencex_unavailable">PresenceX가 설치되지 않았거나 응답하지 않거나 호환되지 않습니다</string>
+    <string name="presencex_intro_title">플레이 중인 게임을 Discord로</string>
+    <string name="presencex_intro_body">휴대폰으로 플레이할 때도 친구들에게 Minecraft를 하고 있다는 걸 알려 주세요. Battly와 PresenceX를 연결하면 플레이하는 동안 Discord 프로필에 게임이 표시됩니다.\n\n두 앱 모두 TECNO BROS Studios가 만들었으며 이제 함께 작동합니다. 월드 이름이나 서버도 공유할지는 직접 선택합니다.</string>
+    <string name="presencex_install">PresenceX 설치</string>
+    <string name="presencex_later">나중에</string>
+    <string name="presencex_description">PresenceX를 설치하고 그 앱에서 Discord에 로그인한 뒤 여기로 돌아와 Battly를 연결하세요. Discord 로그인 정보는 PresenceX에만 보관됩니다.</string>
+    <string name="presencex_enabled_summary">플레이 중 Discord 활동을 업데이트하고 Minecraft를 종료하면 이전 상태로 복원합니다.</string>
+    <string name="presencex_world_summary">기본적으로 꺼져 있습니다. Discord에 월드 이름을 표시하도록 허용합니다.</string>
+    <string name="presencex_server_summary">기본적으로 꺼져 있습니다. Discord에 서버 주소를 표시하도록 허용합니다.</string>
+    <string name="presencex_unlink_confirm">Battly와 PresenceX의 연결을 해제할까요? Battly가 Discord 활동 업데이트를 중지합니다. 언제든지 다시 연결할 수 있습니다.</string>
+</resources>

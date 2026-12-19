@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="54dp"
-        android:background="@drawable/bg_battly_form_panel"
+        android:background="@drawable/bui_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp">
@@ -19,7 +19,7 @@
         <ImageView
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:background="@drawable/bg_battly_form_field"
+            android:background="@drawable/bui_field"
             android:contentDescription="@null"
             android:padding="9dp"
             android:src="@drawable/ic_battly_logs_line" />
@@ -54,7 +54,7 @@
             android:layout_width="230dp"
             android:layout_height="38dp"
             android:layout_marginStart="10dp"
-            android:background="@drawable/bg_battly_form_field"
+            android:background="@drawable/bui_field"
             android:paddingHorizontal="8dp"
             android:popupBackground="@drawable/bg_battly_popup"
             android:spinnerMode="dropdown" />
@@ -71,7 +71,7 @@
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_battly_form_field"
+            android:background="@drawable/bui_field"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="10dp">
@@ -104,7 +104,7 @@
             android:layout_width="78dp"
             android:layout_height="40dp"
             android:layout_marginStart="5dp"
-            android:background="@drawable/bg_battly_button_secondary"
+            android:background="@drawable/bui_surface"
             android:gravity="center"
             android:paddingHorizontal="7dp"
             android:text="@string/log_viewer_live_off"
@@ -117,7 +117,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="5dp"
-            android:background="@drawable/bg_battly_button_secondary"
+            android:background="@drawable/bui_surface"
             android:contentDescription="@string/log_viewer_refresh"
             android:padding="11dp"
             android:src="@drawable/ic_refresh"
@@ -128,7 +128,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="5dp"
-            android:background="@drawable/bg_battly_button_secondary"
+            android:background="@drawable/bui_surface"
             android:contentDescription="@string/log_viewer_copy"
             android:padding="10dp"
             android:src="@drawable/ic_battly_copy_line" />
@@ -138,7 +138,7 @@
             android:layout_width="70dp"
             android:layout_height="40dp"
             android:layout_marginStart="5dp"
-            android:background="@drawable/bg_battly_button_secondary"
+            android:background="@drawable/bui_surface"
             android:gravity="center"
             android:text="@string/log_viewer_share"
             android:textColor="#FFFFFFFF"
@@ -150,7 +150,7 @@
             android:layout_width="82dp"
             android:layout_height="40dp"
             android:layout_marginStart="5dp"
-            android:background="@drawable/bg_battly_button_primary"
+            android:background="@drawable/bui_play"
             android:gravity="center"
             android:text="@string/log_viewer_upload"
             android:textColor="#FFFFFFFF"
@@ -174,7 +174,7 @@
             android:layout_height="1dp"
             android:layout_weight="1" />
 
-        <TextView android:id="@+id/log_filter_all" style="@style/BattlyLogCompactFilter" android:background="@drawable/bg_battly_button_primary" android:text="@string/log_viewer_filter_all" />
+        <TextView android:id="@+id/log_filter_all" style="@style/BattlyLogCompactFilter" android:background="@drawable/bui_play" android:text="@string/log_viewer_filter_all" />
         <TextView android:id="@+id/log_filter_errors" style="@style/BattlyLogCompactFilter" android:layout_marginStart="5dp" android:text="@string/log_viewer_filter_errors" />
         <TextView android:id="@+id/log_filter_warnings" style="@style/BattlyLogCompactFilter" android:layout_marginStart="5dp" android:text="@string/log_viewer_filter_warnings" />
     </LinearLayout>
@@ -184,7 +184,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="5dp"
         android:layout_weight="1"
-        android:background="@drawable/bg_battly_form_panel"
+        android:background="@drawable/bui_surface"
         android:orientation="vertical"
         android:padding="8dp">
 
@@ -203,7 +203,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="5dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_battly_form_field"
+            android:background="@drawable/bui_field"
             android:fillViewport="true"
             android:scrollbars="vertical">
 

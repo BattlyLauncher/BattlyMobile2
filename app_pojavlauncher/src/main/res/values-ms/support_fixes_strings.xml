@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Mod pemaparan tidak serasi</string>
+    <string name="render_mod_conflict_message">Sodium dan VulkanMod menggantikan kod pemaparan Minecraft yang sama dan tidak boleh dijalankan bersama. Lumpuhkan VulkanMod untuk mengekalkan Sodium dan tambahannya. Failnya akan disimpan supaya anda boleh mendayakannya semula kemudian. Ini bukan pemapar Vulkan pelancar.</string>
+</resources>

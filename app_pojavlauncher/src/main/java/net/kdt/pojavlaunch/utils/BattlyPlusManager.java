@@ -16,10 +16,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 public final class BattlyPlusManager {
     public interface Callback {
@@ -31,6 +29,7 @@ public final class BattlyPlusManager {
     public static final String PREF_PREMIUM_ACCOUNT = "battly_premium_account";
     public static final String PREF_TOKEN = "battly_token";
 
+    private static final String STATUS_URL = "https://api.battlylauncher.com/api/mobile/plus/status";
     private static final String ENTITLEMENTS_URL = "https://api.battlylauncher.com/api/v2/battlyworlds/entitlements";
 
     private BattlyPlusManager() {
@@ -40,14 +39,15 @@ public final class BattlyPlusManager {
         if (context == null) {
             return false;
         }
-        MinecraftAccount currentAccount = PojavProfile.getCurrentProfileContent(
-                context.getApplicationContext(), null);
+        MinecraftAccount currentAccount = PojavProfile.serviceProfile(context.getApplicationContext());
         return isPlus(context, currentAccount);
     }
 
     /** Returns the cached entitlement for this exact account, not the selected account. */
     public static boolean isPlus(Context context, MinecraftAccount account) {
-        if (context == null || !isBattlyAccountEligible(account)) return false;
+        if (context == null) return false;
+        account = PojavProfile.serviceProfile(context, account);
+        if (!isBattlyAccountEligible(account)) return false;
         SharedPreferences preferences = accountPrefs(context);
         String accountKey = premiumPreferenceKey(account.username);
         if (preferences.contains(accountKey)) {
@@ -69,7 +69,7 @@ public final class BattlyPlusManager {
                 && account.username.equalsIgnoreCase(username == null ? "" : username.trim());
     }
 
-    static String premiumPreferenceKey(String username) {
+    public static String premiumPreferenceKey(String username) {
         String normalized = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
         return PREF_IS_PREMIUM + ":" + normalized;
     }
@@ -84,37 +84,9 @@ public final class BattlyPlusManager {
         if (context == null) {
             return tokens;
         }
-        Set<String> seen = new LinkedHashSet<>();
-        Context appContext = context.getApplicationContext();
-        MinecraftAccount currentAccount = PojavProfile.getCurrentProfileContent(appContext, null);
-        String token = tokenFromAccount(currentAccount);
-        if (isUsableBattlyToken(token)) {
-            saveResolvedToken(appContext, currentAccount, token);
-            addToken(tokens, seen, token);
-        }
-
-        String storedUsername = accountPrefs(appContext).getString("battly_username", "");
-        if (Tools.isValidString(storedUsername)) {
-            MinecraftAccount storedAccount = MinecraftAccount.load(storedUsername);
-            token = tokenFromAccount(storedAccount);
-            if (isUsableBattlyToken(token)) {
-                saveResolvedToken(appContext, storedAccount, token);
-                addToken(tokens, seen, token);
-            }
-        }
-
-        for (MinecraftAccount account : PojavProfile.getAllProfiles()) {
-            token = tokenFromAccount(account);
-            if (isUsableBattlyToken(token)) {
-                saveResolvedToken(appContext, account, token);
-                addToken(tokens, seen, token);
-            }
-        }
-
-        token = accountPrefs(appContext).getString(PREF_TOKEN, "");
-        if (isUsableBattlyToken(token)) {
-            addToken(tokens, seen, token);
-        }
+        // Never fall back to another saved account for authenticated services.
+        String token = tokenFromAccount(PojavProfile.serviceProfile(context));
+        if (isUsableBattlyToken(token)) tokens.add(token);
         return tokens;
     }
 
@@ -122,8 +94,7 @@ public final class BattlyPlusManager {
         if (context == null) {
             return;
         }
-        MinecraftAccount currentAccount = PojavProfile.getCurrentProfileContent(
-                context.getApplicationContext(), null);
+        MinecraftAccount currentAccount = PojavProfile.serviceProfile(context.getApplicationContext());
         if (isBattlyAccountEligible(currentAccount) && Tools.isValidString(currentAccount.username)) {
             setPlusForAccount(context, currentAccount.username, plus);
             return;
@@ -136,7 +107,7 @@ public final class BattlyPlusManager {
 
     public static void updateFromLoginResponse(Context context, JSONObject response) {
         MinecraftAccount currentAccount = context == null ? null
-                : PojavProfile.getCurrentProfileContent(context.getApplicationContext(), null);
+                : PojavProfile.serviceProfile(context.getApplicationContext());
         updateFromLoginResponse(context, currentAccount == null ? null : currentAccount.username, response);
     }
 
@@ -145,6 +116,25 @@ public final class BattlyPlusManager {
         if (premium != null && Tools.isValidString(username)) {
             setPlusForAccount(context, username, premium);
         }
+    }
+
+    static Boolean mobileStatusPremium(JSONObject response) {
+        return response != null && Boolean.TRUE.equals(response.opt("ok"))
+                && response.opt("premium") instanceof Boolean
+                ? (Boolean) response.opt("premium") : null;
+    }
+
+    static Boolean playStatusPremium(JSONObject response) {
+        return response != null && "battly_plus".equals(response.optString("productId"))
+                && response.opt("premium") instanceof Boolean
+                ? (Boolean) response.opt("premium") : null;
+    }
+
+    static boolean updateFromPlayStatus(Context context, String username, JSONObject response) {
+        Boolean premium = playStatusPremium(response);
+        if (premium == null || !Tools.isValidString(username)) return false;
+        setPlusForAccount(context, username, premium);
+        return true;
     }
 
     public static void refreshAsync(Context context, Callback callback) {
@@ -159,7 +149,7 @@ public final class BattlyPlusManager {
             if (callback != null) callback.onResult(isPlus(appContext));
             return;
         }
-        MinecraftAccount currentAccount = PojavProfile.getCurrentProfileContent(appContext, null);
+        MinecraftAccount currentAccount = PojavProfile.serviceProfile(appContext);
         if (!isBattlyAccountEligible(currentAccount)) {
             setPlus(appContext, false);
             if (callback != null) {
@@ -169,52 +159,25 @@ public final class BattlyPlusManager {
         }
         String activeToken = tokenFromAccount(currentAccount);
         String accountUsername = currentAccount.username;
-        List<String> tokens = new ArrayList<>();
-        if (isUsableBattlyToken(activeToken)) {
-            saveResolvedToken(appContext, currentAccount, activeToken);
-            tokens.add(activeToken);
-        }
-        if (tokens.isEmpty()) {
-            setPlusForAccount(appContext, accountUsername, false);
+        if (!isUsableBattlyToken(activeToken)) {
             if (callback != null) {
-                callback.onResult(false);
+                callback.onResult(getCachedPlusForAccount(appContext, accountUsername));
             }
             return;
         }
+        saveResolvedToken(appContext, currentAccount, activeToken);
         new Thread(() -> {
             boolean current = getCachedPlusForAccount(appContext, accountUsername);
-            for (String token : tokens) {
-                try {
-                    HttpURLConnection connection = (HttpURLConnection) new URL(ENTITLEMENTS_URL).openConnection();
-                    connection.setRequestMethod("GET");
-                    connection.setRequestProperty("Authorization", "Bearer " + token);
-                    connection.setConnectTimeout(10000);
-                    connection.setReadTimeout(10000);
-                    boolean matchedToken = false;
-                    int responseCode = connection.getResponseCode();
-                    if (responseCode < 400) {
-                        try (InputStream inputStream = connection.getInputStream()) {
-                            String body = readFully(inputStream).trim();
-                            if (!body.startsWith("{")) {
-                                throw new IllegalStateException("Battly+ entitlements returned non-JSON response");
-                            }
-                            JSONObject response = new JSONObject(body);
-                            Boolean premium = findPremiumFlag(response);
-                            if (premium != null) {
-                                current = premium;
-                                setPlusForAccount(appContext, accountUsername, premium);
-                                accountPrefs(appContext).edit().putString(PREF_TOKEN, token).apply();
-                                matchedToken = true;
-                            }
-                        }
-                    }
-                    connection.disconnect();
-                    if (matchedToken) {
-                        break;
-                    }
-                } catch (Throwable ignored) {
-                    current = getCachedPlusForAccount(appContext, accountUsername);
-                }
+            Boolean premium = mobileStatusPremium(requestStatus(STATUS_URL, activeToken));
+            if (premium == null) {
+                JSONObject legacy = requestStatus(ENTITLEMENTS_URL, activeToken);
+                JSONObject entitlements = legacy == null ? null : legacy.optJSONObject("entitlements");
+                Object value = entitlements == null ? null : entitlements.opt("battlyWorldsPlus");
+                if (value instanceof Boolean) premium = (Boolean) value;
+            }
+            if (premium != null) {
+                current = premium;
+                setPlusForAccount(appContext, accountUsername, premium);
             }
             boolean finalCurrent = isCurrentAccount(appContext, accountUsername)
                     ? current : isPlus(appContext);
@@ -222,6 +185,25 @@ public final class BattlyPlusManager {
                 Tools.runOnUiThread(() -> callback.onResult(finalCurrent));
             }
         }, "Battly+ Refresh").start();
+    }
+
+    private static JSONObject requestStatus(String url, String token) {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(url).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setConnectTimeout(6000);
+            connection.setReadTimeout(6000);
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
+            try (InputStream body = connection.getInputStream()) {
+                return new JSONObject(readFully(body));
+            }
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private static void setPlusForAccount(Context context, String username, boolean plus) {
@@ -253,7 +235,7 @@ public final class BattlyPlusManager {
     }
 
     private static boolean isCurrentAccount(Context context, String username) {
-        MinecraftAccount currentAccount = PojavProfile.getCurrentProfileContent(context, null);
+        MinecraftAccount currentAccount = PojavProfile.serviceProfile(context);
         return isBattlyAccountEligible(currentAccount) && sameAccount(currentAccount, username);
     }
 
@@ -358,11 +340,6 @@ public final class BattlyPlusManager {
                 && token.length() >= 32;
     }
 
-    private static void addToken(List<String> tokens, Set<String> seen, String token) {
-        if (seen.add(token)) {
-            tokens.add(token);
-        }
-    }
 
     private static void saveResolvedToken(Context context, MinecraftAccount account, String token) {
         SharedPreferences.Editor editor = accountPrefs(context).edit().putString(PREF_TOKEN, token);

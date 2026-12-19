@@ -1,0 +1,14 @@
+<resources>
+    <string name="bqp_title">Last game</string>
+    <string name="bqp_enable">Remember last game</string>
+    <string name="bqp_enabled">Last game settings</string>
+    <string name="bqp_detail">Minecraft will save the last world or server you join on this device for this account, instance and version. You decide when to return.</string>
+    <string name="bqp_forget">Turn off and forget</string>
+    <string name="bqp_forget_detail">Stop remembering your last game and remove the shortcut? Your worlds and server list will stay intact.</string>
+    <string name="bqp_target">Continue: %1$s</string>
+    <string name="bqp_continue">Continue</string>
+    <string name="bqp_server">Join %2$s as %1$s in Minecraft %3$s?</string>
+    <string name="bqp_world">Open the world in folder “%2$s” as %1$s in Minecraft %3$s?</string>
+    <string name="bqp_menu">Minecraft menu</string>
+    <string name="bqp_unavailable">Last game unavailable. Check your account and instance.</string>
+</resources>

@@ -1,0 +1,63 @@
+<resources>
+    <color name="bui_accent">#92EFD2</color>
+
+    <style name="BuiAlertDialog" parent="AlertDialog.AppCompat">
+        <item name="listItemLayout">@layout/item_bui_option</item>
+        <item name="singleChoiceItemLayout">@layout/item_bui_choice</item>
+        <item name="multiChoiceItemLayout">@layout/item_bui_multi_choice</item>
+    </style>
+
+    <style name="BuiDialogTitle" parent="BuiPageTitle">
+        <item name="android:textSize">17sp</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="BuiToggle" parent="BuiAction">
+        <item name="android:background">@drawable/bui_choice_surface</item>
+        <item name="android:textColor">@color/bui_option_text</item>
+        <item name="android:gravity">center</item>
+        <item name="android:button">@null</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:paddingLeft">5dp</item>
+        <item name="android:paddingRight">5dp</item>
+    </style>
+
+    <style name="BuiEditText" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bui_field</item>
+        <item name="android:textColor">#EAF2F4</item>
+        <item name="android:textColorHint">#A6B7BF</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
+    <style name="BuiSpinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:background">@drawable/bui_field</item>
+        <item name="android:popupBackground">@drawable/bg_battly_popup</item>
+        <item name="android:spinnerMode">dropdown</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <style name="BuiOption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:background">@drawable/bui_option</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/bui_option_text</item>
+    </style>
+
+    <style name="BuiOption.Choice">
+        <item name="android:checkMark">@drawable/bui_option_mark</item>
+        <item name="android:checkMarkTint">@color/bui_mark_tint</item>
+    </style>
+</resources>

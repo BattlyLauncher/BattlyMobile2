@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">必須</string>
+    <string name="workspace_dep_optional">オプション</string>
+    <string name="workspace_dep_missing">互換性のあるバージョンがありません</string>
+    <string name="workspace_dep_warning">一部の依存関係が欠落しています。 MODが動作しない可能性があります。</string>
+</resources>

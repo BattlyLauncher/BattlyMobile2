@@ -13,12 +13,14 @@ public final class ProcStatusMemory {
     public final long rssAnonMb;
     public final long rssFileMb;
     public final long swapMb;
+    public final long anonAndSwapMb;
 
     private ProcStatusMemory(long rssKb, long rssAnonKb, long rssFileKb, long swapKb) {
         rssMb = kbToMb(rssKb);
         rssAnonMb = kbToMb(rssAnonKb);
         rssFileMb = kbToMb(rssFileKb);
         swapMb = kbToMb(swapKb);
+        anonAndSwapMb = rssAnonKb < 0 || swapKb < 0 ? -1 : kbToMb(rssAnonKb + swapKb);
     }
 
     @NonNull
@@ -52,8 +54,8 @@ public final class ProcStatusMemory {
 
     @NonNull
     public String describe() {
-        return String.format(Locale.ROOT, "rss=%dMB, rssAnon=%dMB, rssFile=%dMB, swap=%dMB",
-                rssMb, rssAnonMb, rssFileMb, swapMb);
+        return String.format(Locale.ROOT, "rss=%dMB, rssAnon=%dMB, rssFile=%dMB, swap=%dMB, anon+swap=%dMiB",
+                rssMb, rssAnonMb, rssFileMb, swapMb, anonAndSwapMb);
     }
 
     private static long parseKb(String line) {

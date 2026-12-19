@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Nesuderinami atvaizdavimo modifikacijos</string>
+    <string name="render_mod_conflict_message">Sodium ir VulkanMod pakeičia tą patį Minecraft atvaizdavimo kodą ir negali veikti kartu. Išjunkite VulkanMod, kad išlaikytumėte Sodium ir jo priedus. Jo failas bus saugomas, kad vėliau galėtumėte vėl jį įjungti. Tai nėra paleidimo priemonės Vulkan atvaizdavimo priemonė.</string>
+</resources>

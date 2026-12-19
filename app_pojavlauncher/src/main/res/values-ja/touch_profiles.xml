@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">操作プロファイル</string>
+    <string name="touch_profiles_desc">既定の配置を選択するか、コピーを保存します。</string>
+    <string name="touch_profiles_session">今回のプレイ中のみ配置を変更します。</string>
+    <string name="touch_profile_copy">新しいプロファイルとして保存</string>
+    <string name="touch_profile_unsaved">切り替える前に変更を保存しますか？</string>
+    <string name="touch_profile_discard">破棄</string>
+</resources>

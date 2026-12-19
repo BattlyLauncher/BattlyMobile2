@@ -1,5 +1,12 @@
 [
   {
+    "id": "31",
+    "title": "Battly Mobile 2.4.0",
+    "content": "Explore the new home screen and menus. Pick a skin from the Marketplace, pose it in 3D and search for settings by name.\n\n**What's new:**\n\n- Battly Replay + Studio: Save a clip of the last few seconds from the in-game side menu. In Studio, strike a pose with a friend and take a photo together.\n- Battly Worlds: Share your world’s mods and textures without changing your friends’ instances. Playing with Microsoft? Link your Battly account.\n- Battly Workspace: Filter by version and mod loader or import mods, worlds, shaders, textures and data packs. Battly+ lets you queue installs.\n- Preview Marketplace layouts and switch PvP profiles mid-game. Keyboard, mouse and controller input have improved, as have touch controls in Horizon.\n- We fixed issues with installing Pixelmon, loading Better MC and joining worlds in Horror OneBlock.\n\nThanks for telling us how you play and what you’d like to change.",
+    "author": "Battly Staff - 1ly4s0",
+    "publish_date": "2026-12-19 00:00:00"
+  },
+  {
     "id": "27",
     "title": "Battly Mobile 2.2.9 is now available",
     "content": "This update focuses on improving the security of files, modpacks and external plugins.\n\n## What’s new\n- Improved protection when installing and importing modpacks to prevent their files from affecting other instances.\n- Fixed file sharing permissions. Access to one folder no longer grants access to others.\n- External native plugins now require authorization within Battly before use.\n- Strengthened Discord sign-in and improved recovery when Android recreates the screen.\n- General stability and compatibility improvements.\n\nPreviously installed external plugins must be authorized again once in Settings.\n\nThank you for sending reports and helping improve Battly :heart:",

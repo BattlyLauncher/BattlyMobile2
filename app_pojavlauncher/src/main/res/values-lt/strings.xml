@@ -384,7 +384,7 @@
     <string name="crash_no_findings">Naujausiuose žurnaluose nerasta jokio žinomo strigčių modelio.</string>
     <string name="crash_recovery_applied">Atkūrimo veiksmas baigtas</string>
     <string name="crash_recovery_manual">Šią problemą reikia pakeisti rankiniu būdu. Norėdami gauti daugiau informacijos, atidarykite žurnalą.</string>
-    <string name="credits_version">2.2.9 versija</string>
+    <string name="credits_version">2.4.0 versija</string>
     <string name="ctrl_like_btn">Patinka</string>
     <string name="ctrl_liked_added">Pridėta prie patikusių valdiklių.</string>
     <string name="ctrl_liked_btn">Patiko</string>
@@ -445,8 +445,8 @@
     <string name="java_runtime_download_progress">Atsisiunčiamas Java %1$d (%2$.1f MB / %3$.1f MB)</string>
     <string name="java_runtime_download_title">Java 8 diegimas</string>
     <string name="java_runtime_download_waiting">Ruošiamas Java 8 atsisiuntimas...</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
-    <string name="launcher_mobile_badge">Mobilusis 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
+    <string name="launcher_mobile_badge">Mobilusis 2.4.0</string>
     <string name="launcher_status_battly">Battly sąskaitą</string>
     <string name="launcher_status_battly_plus">Battly+ paskyra</string>
     <string name="library_analyze_mods">Analizuoti</string>
@@ -597,12 +597,18 @@
     <string name="battly_plus_app_icon_title">Programos piktograma</string>
     <string name="battly_plus_app_icon_desc">Battly+ leidžia pasirinkti Android paleidimo priemonėje rodomą piktogramą. Pakeitimas taikomas nedelsiant.</string>
     <string name="battly_plus_app_icon_default">Klasikinis Battly</string>
-    <string name="battly_plus_app_icon_custom_1">Battly piktograma 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly piktograma 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly piktograma 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly piktograma 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly piktograma 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly piktograma 6</string>
+    <string name="battly_plus_app_icon_custom_1">Koralas</string>
+    <string name="battly_plus_app_icon_custom_2">Mėta</string>
+    <string name="battly_plus_app_icon_custom_3">Mangas</string>
+    <string name="battly_plus_app_icon_custom_4">Vilkdalgis</string>
+    <string name="battly_plus_app_icon_custom_5">Perlas</string>
+    <string name="battly_plus_app_icon_custom_6">Kobaltas</string>
+    <string name="battly_plus_app_icon_custom_7">Creeper</string>
+    <string name="battly_plus_app_icon_custom_8">Deimantas</string>
+    <string name="battly_plus_app_icon_custom_9">Magma</string>
+    <string name="battly_plus_app_icon_custom_10">Ametistas</string>
+    <string name="battly_plus_app_icon_custom_11">Sakura</string>
+    <string name="battly_language_restart">Kad pasikeistų kalba, iš naujo paleisk „Battly“.</string>
     <string name="battly_plus_app_icon_selected">Pasirinkta</string>
     <string name="battly_plus_app_icon_choose">Naudoti piktogramą</string>
     <string name="battly_plus_app_icon_applied">Battly piktograma atnaujinta.</string>
@@ -689,7 +695,7 @@
     <string name="battlyworlds_friend_request_message">Siųsti prašymą draugauti %1$s?</string>
     <string name="battlyworlds_friend_request_sent">Draugo prašymas išsiųstas %1$s.</string>
     <string name="battlyworlds_friend_request_title">Siųsti prašymą draugauti</string>
-    <string name="battlyworlds_guest_connected_simple">Atidarykite kelių žaidėjų režimą ir prisijunkite prie BattlyWorlds fojė.</string>
+    <string name="battlyworlds_guest_connected_simple">Atidarykite kelių žaidėjų režimą ir prisijunkite prie BattlyWorlds.</string>
     <string name="battlyworlds_guest_hint_simple">Jei serveris nepasirodo, palaukite kelias sekundes ir atnaujinkite kelių žaidėjų režimą.</string>
     <string name="battlyworlds_guest_url">Atsarginis adresas: %1$s</string>
     <string name="battlyworlds_host">Šeimininkas</string>
@@ -714,7 +720,7 @@
     <string name="battlyworlds_join">Prisijunk</string>
     <string name="battlyworlds_join_hint">Kvietimo kodas</string>
     <string name="battlyworlds_join_status_preparing">Ruošiamas privatus LAN ryšys...</string>
-    <string name="battlyworlds_join_status_ready">Prisijungta. Kelių žaidėjų režimu prisijunkite prie BattlyWorlds fojė LAN serverio.</string>
+    <string name="battlyworlds_join_status_ready">Prisijungta. Kelių žaidėjų režimu prisijunkite prie BattlyWorlds LAN serverio.</string>
     <string name="battlyworlds_join_status_title">Prisijungimas prie BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">Pakviesti</string>
     <string name="battlyworlds_lan_prompt_message">Naudokite BattlyWorlds, kad pakviestumėte draugų nesidalindami savo tinklu.</string>
@@ -724,8 +730,8 @@
     <string name="battlyworlds_logs_live">Gyvi žurnalai</string>
     <string name="battlyworlds_logs_saved">Išsaugota kaip %1$s.</string>
     <string name="battlyworlds_logs_search_hint">Paieškos žurnalai</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta metaduomenys nepasiekiami</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN metaduomenys nepasiekiami</string>
     <string name="battlyworlds_mode_guest">Svečias</string>
     <string name="battlyworlds_mode_host">Šeimininkas</string>
     <string name="battlyworlds_nothing_to_copy">Dar nėra kvietimo kodo ar adreso, kurį būtų galima nukopijuoti.</string>
@@ -744,7 +750,7 @@
     <string name="battlyworlds_short_code_failed">Nepavyko sukurti trumpo kvietimo kodo.</string>
     <string name="battlyworlds_state_exception">BattlyWorlds klaidos tipas %1$d</string>
     <string name="battlyworlds_state_guest_connecting">Prisijungiama prie kvietimo…</string>
-    <string name="battlyworlds_state_guest_ok">Prisijungta. Naudokite kelių žaidėjų režimą ir prisijunkite prie Terracotta fojė. Atsarginė kopija: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">Prisijungta. Naudokite kelių žaidėjų režimą ir prisijunkite prie BattlyWorlds. Atsarginė kopija: %1$s</string>
     <string name="battlyworlds_state_guest_starting">Pradedamas virtualus LAN…</string>
     <string name="battlyworlds_state_host_ok">Paruošta. Kvietimo kodas: %1$s</string>
     <string name="battlyworlds_state_host_scanning">Ieškote LAN pasaulio. Atverkite savo pasaulį LAN Minecraft.</string>
@@ -757,7 +763,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds liks išjungtas, kol Google nesuteiks VPNService prieigos. Kodas vis dar įtrauktas, bet funkcija šiuo metu negali būti paleista.</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds laikinai išjungtas.</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds laikinai išjungtas</string>
-    <string name="battlyworlds_tip">Pirmiausia sutvarkykite, tada atverkite pasaulį LAN. Svečiai turėtų prisijungti prie Terracotta Lobby serverio kelių žaidėjų režimu.</string>
+    <string name="battlyworlds_tip">Pirmiausia sutvarkykite, tada atverkite pasaulį LAN. Svečiai turėtų prisijungti prie BattlyWorlds serverio kelių žaidėjų režimu.</string>
     <string name="battlyworlds_tip_simple">Priimkite kambarį arba prisijunkite naudodami kodą. Battly tvarko virtualų LAN fone.</string>
     <string name="battlyworlds_vpn_permission_denied">Norint sukurti virtualų LAN, BattlyWorlds reikia VPN leidimo.</string>
     <string name="content_download_downloading">Atsisiunčiamas %1$s (%2$.2f MB / %3$.2f MB)</string>
@@ -923,7 +929,7 @@
     <string name="installer_internal_fallback">Nepalaikoma diegimo programa, atidaranti senąją Java vartotojo sąsają</string>
     <string name="installer_internal_running">Analizuojama diegimo programa…</string>
     <string name="installer_internal_success">%1$s sumontuotas tiesiai Battly viduje</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         Paleidimo priemonė, pagrįsta „PojavLauncher“ ir „Boardwalk“.&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;Kreditai&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -1202,11 +1208,11 @@
 
     <string name="battlyworlds_auto_lan_summary">Pasiūlykite prieglobą naudojant Battly Worlds po to, kai atvėrėte pasaulį LAN</string>
     <string name="battlyworlds_auto_lan_title">Automatiškai aptikti LAN pasaulius</string>
-    <string name="battlyworlds_close_on_exit_summary">Atjunkite Terracotta ir pasibaigus aktyviam kambariui pasibaigus žaidimui</string>
+    <string name="battlyworlds_close_on_exit_summary">Atjunkite Battly Worlds ir pasibaigus aktyviam kambariui pasibaigus žaidimui</string>
     <string name="battlyworlds_close_on_exit_title">Išeidami iš Minecraft uždarykite kambarį</string>
     <string name="battlyworlds_connection_alerts_summary">Rodyti pranešimus, kai pasikeičia virtualus LAN ryšys</string>
     <string name="battlyworlds_connection_alerts_title">Ryšio įspėjimai</string>
-    <string name="battlyworlds_connection_status_summary">Mazgas: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">Mazgas: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">Ryšio būsena</string>
     <string name="battlyworlds_connection_test_failed">Nepavyko pasiekti %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">Mazgas: %1$s\nLasa: %2$d ms\n%3$s</string>
@@ -1216,7 +1222,7 @@
     <string name="battlyworlds_default_visibility_summary">Pasirinkite, ar nauji kambariai bus privatūs ar vieši</string>
     <string name="battlyworlds_default_visibility_title">Numatytasis kambarys</string>
     <string name="battlyworlds_diagnostics_empty">Dar nėra jokių „Battly Worlds“ žurnalų.</string>
-    <string name="battlyworlds_diagnostics_summary">Atidarykite, ieškokite ir bendrinkite Terracotta žurnalus</string>
+    <string name="battlyworlds_diagnostics_summary">Atidarykite, ieškokite ir bendrinkite Battly Worlds žurnalus</string>
     <string name="battlyworlds_diagnostics_title">Battly Worlds diagnostika</string>
     <string name="battlyworlds_duration_hours">%1$d valandos</string>
     <string name="battlyworlds_duration_summary">Pasirinktos %1$d valandos · sąskaitos limitas: %2$d valandos</string>
@@ -1281,7 +1287,7 @@
     <string name="customctrl_voice_microphone_off">MIC IŠJUNGTAS</string>
     <string name="customctrl_voice_audio_on">GARSO</string>
     <string name="customctrl_voice_audio_off">GARSO IŠJUNGTAS</string>
-    <string name="battlyworlds_member_joined">Prisijungė prie Battly pasaulių kambario</string>
+    <string name="battlyworlds_member_joined">Prisijungė prie kambario</string>
     <string name="battlyworlds_voice_title">Balso pokalbis</string>
     <string name="battlyworlds_voice_description">Kalbėkitės su žmonėmis šiame Battly Worlds kambaryje. Garsas siunčiamas tiesiogiai tarp dalyvių.</string>
     <string name="battlyworlds_voice_join">Prisijunkite prie balso</string>
@@ -1359,7 +1365,7 @@
     <string name="world_install_button">Įdiegti pasaulį</string>
     <string name="world_install_success">Į šį egzempliorių įdiegtas %1$s</string>
 
-    <string name="battly_whats_new_transition_desc">Jūsų atvejai lieka vietoje. Prieš naudodami, skiltyje „Nustatymai“ patvirtinkite patikimus išorinius papildinius.</string>
+    <string name="battly_whats_new_transition_desc">Jūsų atvejai ir nustatymai lieka vietoje.</string>
     <string name="download_action_import_mods_title">Importuokite išorinius modifikacijas</string>
     <string name="download_action_import_mods_subtitle">Pasirinkite vieną ar daugiau „.jar“ failų ir pridėkite juos prie pasirinkto egzemplioriaus.</string>
     <string name="library_installed_show_more">Rodyti %1$d daugiau</string>
@@ -1369,20 +1375,20 @@
     <string name="library_import_mods_success">Importuoti %1$d modifikacijos į %2$s.</string>
     <string name="library_import_mods_partial">Importuotų %1$d modifikacijų į %2$s · %3$d failų importuoti nepavyko.</string>
     <string name="library_import_mods_error">Nepavyko importuoti pasirinktų modifikacijų.</string>
-    <string name="battly_whats_new_action_start">Naršyti 2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">Prisijungimo atsakymai turi atitikti laukiančią užklausą, pasibaigti po trumpo laiko ir gali būti priimti tik vieną kartą.</string>
-    <string name="battly_whats_new_compatibility_title">Saugesnis Discord prisijungimas</string>
-    <string name="battly_whats_new_controllers_desc">Bendrinant vieną aplanką nebegalima prieiti prie kitų aplankų, kuriems netaikomas jūsų leidimas.</string>
-    <string name="battly_whats_new_controllers_title">Apsaugotas failų bendrinimas</string>
-    <string name="battly_whats_new_desc">Saugesnis modpack diegimas, failų bendrinimas ir išorinio papildinio autorizavimas.</string>
-    <string name="battly_whats_new_instances_desc">Archyvo turinys ir atsisiųsti failai lieka priskirtuose egzemplioriuose, nekeičiant kitų egzempliorių.</string>
-    <string name="battly_whats_new_instances_title">Apsaugotas modpack diegimas</string>
-    <string name="battly_whats_new_recovery_desc">Naudojimo analizė suaktyvinama paleidus Battly, išskyrus neprisijungus. Išleidimo pastabos ir papildinių pranešimai buvo išversti.</string>
-    <string name="battly_whats_new_recovery_title">Statistika ir vertimai</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 paruoštas</string>
-    <string name="battly_whats_new_worlds_desc">Prieš naudojant išorinius įskiepius reikia autorizuoti. Anksčiau įdiegti papildiniai turi būti patvirtinti dar kartą.</string>
-    <string name="battly_whats_new_worlds_title">Jūsų papildinio leidimai</string>
+    <string name="battly_whats_new_action_start">Naršykite naujinimą</string>
+    <string name="battly_whats_new_workspace_desc">Filtruok pagal versiją ir modifikacijų įkėliklį arba importuok modifikacijas, pasaulius, šešėliuokles, tekstūras ir duomenų paketus. Su Battly+ diegimus gali rikiuoti į eilę.</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">Peržiūrėk mygtukų išdėstymą Marketplace ir keisk PvP profilį žaisdamas. Patobulinome klaviatūros, pelės ir pultelio veikimą bei Horizon jutiklinį valdymą.</string>
+    <string name="battly_whats_new_controllers_title">Valdymas kiekvienam žaidimui</string>
+    <string name="battly_whats_new_desc">Išbandyk naują pradžios ekraną ir meniu. Pasirink išvaizdą iš Marketplace, nustatyk 3D pozą ir ieškok nuostatų pagal pavadinimą.</string>
+    <string name="battly_whats_new_replay_desc">Šoniniame meniu išsaugok paskutines žaidimo sekundes kaip vaizdo klipą. Su draugu pozuokite Studio ir nusifotografuokite kartu.</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Su draugu pozuokite Studio ir nusifotografuokite kartu.</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 paruoštas</string>
+    <string name="battly_whats_new_worlds_desc">Dalinkis pasaulio modifikacijomis ir tekstūromis nekeisdamas draugų žaidimo kopijų. Žaidi per Microsoft? Susiek savo Battly paskyrą.</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
     <string name="battly_appearance_title">Battly odos ir pelerinos</string>
     <string name="battly_appearance_subtitle">Peržiūrėkite ir valdykite visą Minecraft išvaizdą iš mobiliojo telefono.</string>
     <string name="battly_capes_title">Battly pelerinos</string>
@@ -1408,8 +1414,8 @@
     <string name="native_plugins_bundled_category">Android priklausomybės įtrauktos į Battly</string>
     <string name="native_plugins_bundled_ready">Versija %1$s · Paruošta</string>
 
-    <string name="battly_whats_new_native_title">Vietinės priklausomybės išlieka prieinamos</string>
-    <string name="battly_whats_new_native_desc">Integruotos bibliotekos veikia automatiškai. Išorinių papildinių leidimai susieti su APK pasirašymo tapatybe.</string>
+    <string name="battly_whats_new_native_title">Daugiau suderinamų modifikacijų paketų</string>
+    <string name="battly_whats_new_native_desc">Ištaisėme klaidas, kurios pasitaikydavo diegiant Pixelmon, įkeliant Better MC ir įeinant į Horror OneBlock pasaulius.</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">Kasdienė veikla · Mobilus</string>

@@ -1,25 +1,26 @@
 package net.kdt.pojavlaunch.fragments;
 
 import android.app.Activity;
-import android.graphics.drawable.Drawable;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ImageSpan;
-import android.view.Gravity;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.nativead.NativeAd;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.utils.BattlyNativeAdHelper;
+import net.kdt.pojavlaunch.utils.LauncherUi;
+
+import androidx.appcompat.widget.TooltipCompat;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -52,11 +53,15 @@ public class ControlMarketplaceAdapter extends RecyclerView.Adapter<RecyclerView
     private int mAdGeneration;
     private long mAdSeed;
 
-    public ControlMarketplaceAdapter(OnApplyListener listener) {
+    private final int columns;
+
+    public ControlMarketplaceAdapter(int columns, OnApplyListener listener) {
+        this.columns = columns;
         mListener = listener;
     }
 
     public void setItems(JSONArray items) {
+        clearNativeAds();
         mItems.clear();
         if (items != null) {
             for (int i = 0; i < items.length(); i++) {
@@ -90,7 +95,7 @@ public class ControlMarketplaceAdapter extends RecyclerView.Adapter<RecyclerView
             return;
         }
         JSONObject item = mItems.get(toContentPosition(position));
-        ((ViewHolder) holder).bind(item, mListener);
+        ((ViewHolder) holder).bind(item, mListener, toContentPosition(position));
     }
 
     @Override
@@ -139,7 +144,7 @@ public class ControlMarketplaceAdapter extends RecyclerView.Adapter<RecyclerView
 
     private void rebuildAdPositions() {
         mAdPositions = BattlyNativeAdHelper.randomAdPositions(
-                mItems.size(), mNativeAds.size(), mAdSeed);
+                mItems.size(), mNativeAds.size(), mAdSeed, columns);
     }
 
     private int toContentPosition(int adapterPosition) {
@@ -164,116 +169,80 @@ public class ControlMarketplaceAdapter extends RecyclerView.Adapter<RecyclerView
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView mName;
-        final TextView mAuthor;
-        final TextView mDescription;
-        final TextView mTags;
-        final TextView mStats;
-        final Button mApplyBtn;
-        final Button mPreviewBtn;
-        final Button mLikeBtn;
-        final Button mSaveBtn;
+        private static final int[] SCENES = {
+                R.drawable.battly_valley, R.drawable.bg_battly_custom_04, R.drawable.bg_battly_custom_02,
+                R.drawable.bg_battly_custom_05, R.drawable.bg_battly_custom_06, R.drawable.bg_battly_custom_03,
+                R.drawable.bg_battly_custom_08, R.drawable.bg_battly_custom_01
+        };
+        private final TextView name, author, description, tags, downloads, like;
+        private final ImageButton save;
+        private final ImageView cover;
+        private final View preview, apply;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
-            mName = itemView.findViewById(R.id.ctrl_item_name);
-            mAuthor = itemView.findViewById(R.id.ctrl_item_author);
-            mDescription = itemView.findViewById(R.id.ctrl_item_desc);
-            mTags = itemView.findViewById(R.id.ctrl_item_tags);
-            mStats = itemView.findViewById(R.id.ctrl_item_stats);
-            mApplyBtn = itemView.findViewById(R.id.ctrl_item_apply_btn);
-            mPreviewBtn = itemView.findViewById(R.id.ctrl_item_preview_btn);
-            mLikeBtn = itemView.findViewById(R.id.ctrl_item_like_btn);
-            mSaveBtn = itemView.findViewById(R.id.ctrl_item_save_btn);
+            Context context = itemView.getContext();
+            cover = itemView.findViewById(R.id.ctrl_item_cover);
+            name = itemView.findViewById(R.id.ctrl_item_name);
+            author = itemView.findViewById(R.id.ctrl_item_author);
+            description = itemView.findViewById(R.id.ctrl_item_desc);
+            tags = itemView.findViewById(R.id.ctrl_item_tags);
+            downloads = itemView.findViewById(R.id.ctrl_item_stats);
+            apply = itemView.findViewById(R.id.ctrl_item_apply_btn);
+            preview = itemView.findViewById(R.id.ctrl_item_preview_btn);
+            like = itemView.findViewById(R.id.ctrl_item_like_btn);
+            save = itemView.findViewById(R.id.ctrl_item_save_btn);
+            downloads.setBackground(LauncherUi.shape(context, 0xd509141a, 0, 6));
+            downloads.setCompoundDrawablesRelative(
+                    LauncherUi.icon(context, R.drawable.bui_download, 14, LauncherUi.MINT), null, null, null);
         }
 
-        void bind(JSONObject item, OnApplyListener listener) {
-            mName.setText(item.optString(
-                    "name",
-                    mName.getContext().getString(R.string.ctrl_item_unnamed)));
-            mAuthor.setText(mAuthor.getContext().getString(
-                    R.string.ctrl_item_by_author,
-                    item.optString(
-                            "ownerName",
-                            mAuthor.getContext().getString(R.string.ctrl_item_anonymous))));
-
+        void bind(JSONObject item, OnApplyListener listener, int position) {
+            Context c = itemView.getContext();
+            Glide.with(cover).load(SCENES[position % SCENES.length]).centerCrop().dontAnimate().into(cover);
+            name.setText(item.optString("name", c.getString(R.string.ctrl_item_unnamed)));
+            author.setText(c.getString(R.string.ctrl_item_by_author,
+                    item.optString("ownerName", c.getString(R.string.ctrl_item_anonymous))));
             String desc = item.optString("description", "").trim();
-            mDescription.setText(desc.isEmpty()
-                    ? mDescription.getContext().getString(R.string.ctrl_item_no_description)
-                    : desc);
-            mDescription.setVisibility(View.VISIBLE);
+            description.setText(desc.isEmpty() ? c.getString(R.string.ctrl_item_no_description) : desc);
+            TooltipCompat.setTooltipText(description, desc);
+            TooltipCompat.setTooltipText(name, name.getText());
 
-            JSONArray tags = item.optJSONArray("tags");
-            if (tags != null && tags.length() > 0) {
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < tags.length(); i++) {
-                    if (i > 0) sb.append("  ");
-                    sb.append("#").append(tags.optString(i));
-                }
-                mTags.setText(sb.toString());
-                mTags.setVisibility(View.VISIBLE);
-            } else {
-                mTags.setVisibility(View.GONE);
+            JSONArray values = item.optJSONArray("tags");
+            StringBuilder labels = new StringBuilder();
+            for (int i = 0; values != null && i < values.length(); i++) {
+                String value = values.optString(i).trim();
+                if (value.isEmpty()) continue;
+                if (labels.length() > 0) labels.append("  ");
+                if (!value.startsWith("#")) labels.append('#');
+                labels.append(value);
             }
-
-            int downloads = item.optInt("downloads", 0);
-            int likes = item.optInt("likes", 0);
-            int iconSize = (int) (mStats.getTextSize() * 1.3f);
-
-            Drawable arrowIcon = mStats.getContext().getDrawable(R.drawable.minecraft_arrow);
-            arrowIcon.setBounds(0, 0, iconSize, iconSize);
-            Drawable heartIcon = mStats.getContext().getDrawable(R.drawable.minecraft_heart_pottery_sherd);
-            heartIcon.setBounds(0, 0, iconSize, iconSize);
-
-            SpannableStringBuilder statsText = new SpannableStringBuilder();
-            statsText.append("\u00A0");
-            statsText.setSpan(new ImageSpan(arrowIcon, ImageSpan.ALIGN_BASELINE),
-                    0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            statsText.append(" ").append(String.valueOf(downloads)).append("   ");
-            int heartStart = statsText.length();
-            statsText.append("\u00A0");
-            statsText.setSpan(new ImageSpan(heartIcon, ImageSpan.ALIGN_BASELINE),
-                    heartStart, heartStart + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            statsText.append(" ").append(String.valueOf(likes));
-            mStats.setText(statsText);
-
+            tags.setText(labels);
+            tags.setVisibility(labels.length() == 0 ? View.GONE : View.VISIBLE);
+            TooltipCompat.setTooltipText(tags, labels);
+            java.text.NumberFormat numbers = java.text.NumberFormat.getIntegerInstance();
+            downloads.setText(numbers.format(item.optInt("downloads")));
+            downloads.setContentDescription(c.getString(R.string.bui_downloads) + ": " + downloads.getText());
+            like.setText(numbers.format(item.optInt("likes")));
             boolean liked = listener.isLiked(item);
             boolean saved = listener.isSaved(item);
-            mPreviewBtn.setText(R.string.ctrl_preview_btn);
-            mApplyBtn.setText(R.string.ctrl_apply_btn);
-            mLikeBtn.setText(liked ? R.string.ctrl_liked_btn : R.string.ctrl_like_btn);
-            mSaveBtn.setText(saved ? R.string.ctrl_saved_btn : R.string.ctrl_save_btn);
-            setButtonIcon(mApplyBtn, android.R.drawable.ic_menu_save);
-            setButtonIcon(mPreviewBtn, android.R.drawable.ic_menu_view);
-            setButtonIcon(mLikeBtn, liked ? android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off);
-            setButtonIcon(mSaveBtn, saved ? android.R.drawable.ic_menu_agenda : android.R.drawable.ic_menu_add);
-            mApplyBtn.setOnClickListener(v -> listener.onApply(item));
-            mPreviewBtn.setOnClickListener(v -> listener.onPreview(item));
-            mLikeBtn.setOnClickListener(v -> listener.onLike(item));
-            mSaveBtn.setOnClickListener(v -> listener.onSave(item));
+            like.setCompoundDrawablesRelative(LauncherUi.icon(c, R.drawable.bui_heart, 17,
+                    liked ? 0xffff92ac : 0xffffffff), null, null, null);
+            save.setColorFilter(saved ? 0xffffdf71 : 0xffffffff);
+            flag(like, liked, 0xff572236, R.string.ctrl_liked_btn, R.string.ctrl_like_btn);
+            flag(save, saved, 0xff503e16, R.string.ctrl_saved_btn, R.string.ctrl_save_btn);
+            preview.setOnClickListener(v -> listener.onPreview(item));
+            apply.setOnClickListener(v -> listener.onApply(item));
+            like.setOnClickListener(v -> listener.onLike(item));
+            save.setOnClickListener(v -> listener.onSave(item));
         }
 
-        private void setButtonIcon(Button button, int iconRes) {
-            Drawable icon = button.getContext().getDrawable(iconRes);
-            if (icon == null) return;
-            CharSequence label = button.getText();
-            int size = Math.round(button.getTextSize() * 1.05f);
-            icon.setBounds(0, 0, size, size);
-            icon.setTint(0xFF8DEEDC);
-            SpannableStringBuilder text = new SpannableStringBuilder();
-            text.append("\u00A0");
-            text.setSpan(new ImageSpan(icon, ImageSpan.ALIGN_BASELINE),
-                    0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            text.append("  ").append(label);
-            button.setAllCaps(false);
-            button.setGravity(Gravity.CENTER);
-            button.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-            button.setMinWidth(0);
-            button.setMinimumWidth(0);
-            button.setPadding(0, 0, 0, 0);
-            button.setIncludeFontPadding(false);
-            button.setCompoundDrawables(null, null, null, null);
-            button.setText(text);
+        private void flag(View button, boolean selected, int color, int active, int idle) {
+            String label = button.getContext().getString(selected ? active : idle);
+            button.setSelected(selected);
+            button.setBackground(LauncherUi.shape(button.getContext(), selected ? color : 0xc509141a, 0, 7));
+            button.setContentDescription(label);
+            TooltipCompat.setTooltipText(button, label);
         }
     }
 }

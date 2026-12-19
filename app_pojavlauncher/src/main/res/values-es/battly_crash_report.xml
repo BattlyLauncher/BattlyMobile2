@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatal_report_saved">Informe del fallo guardado en %1$s</string>
+    <string name="fatal_report_storage">Battly necesita permiso de almacenamiento para guardar el informe del fallo.</string>
+    <string name="fatal_report_missing_trace">No hay detalles técnicos del fallo.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Загвар</string>
+    <string name="control_style_all">Бүгдэд хэрэглэх</string>
+    <string name="control_style_accent">Тодотгох өнгө</string>
+</resources>

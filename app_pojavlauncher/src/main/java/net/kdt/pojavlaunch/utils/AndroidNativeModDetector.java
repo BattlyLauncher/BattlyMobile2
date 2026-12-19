@@ -12,6 +12,12 @@ import java.util.jar.JarFile;
 
 /** Detects known desktop-native mod builds that cannot load under Android's bionic libc. */
 public final class AndroidNativeModDetector {
+    private static final String[] CODECS = {"opus4j", "rnnoise4j", "speex4j", "lame4j"};
+    private static final String[] CODEC_PREFIXES = {
+            "de/maxhenkel/opus4j/", "de/maxhenkel/rnnoise4j/",
+            "de/maxhenkel/speex4j/", "de/maxhenkel/lame4j/"
+    };
+
     private AndroidNativeModDetector() {}
 
     public static boolean isIncompatible(File modFile) {
@@ -34,38 +40,62 @@ public final class AndroidNativeModDetector {
     }
 
     public static Set<String> requiredCapabilities(File modFile) {
+        return inspectCapabilities(modFile, null);
+    }
+
+    public static Set<String> inspectCapabilities(File modFile, java.util.function.Consumer<JarFile> inspect) {
         if (modFile == null || !modFile.isFile()) return Collections.emptySet();
+        try (JarFile jar = new JarFile(modFile, false)) {
+            if (inspect != null) inspect.accept(jar);
+            return requiredCapabilities(modFile, jar);
+        } catch (IOException | RuntimeException ignored) {
+            // The launch validation reports unreadable archives separately.
+            return Collections.emptySet();
+        }
+    }
+
+    static Set<String> requiredCapabilities(File modFile, JarFile jar) {
         String name = modFile.getName().toLowerCase(Locale.ROOT);
         Set<String> required = new LinkedHashSet<>();
-        boolean voiceChat = containsEntry(modFile, "de/maxhenkel/voicechat/natives/OpusManager.class");
-        for (String codec : new String[]{"opus4j", "rnnoise4j", "speex4j", "lame4j"}) {
-            if (voiceChat || containsEntryPrefix(modFile, "de/maxhenkel/" + codec + "/")) {
-                required.add("codec_" + codec);
+        boolean isAxiom = name.contains("axiom");
+        boolean isVoxy = name.contains("voxy");
+        boolean isDistantHorizons = name.contains("distanthorizons") || name.contains("distant-horizons");
+        boolean desktopDhZstd = false;
+        int codecs = 0;
+        boolean voiceChat = jar.getEntry("de/maxhenkel/voicechat/natives/OpusManager.class") != null;
+        boolean hunter = jar.getEntry("net/hnt3r/utils/HunterProtection.class") != null;
+        boolean hasRelocatedImGui = jar.getEntry("imgui/moulberry92/ImGui.class") != null;
+        boolean hasImGui = jar.getEntry("imgui/ImGui.class") != null;
+        isDistantHorizons |= jar.getEntry("dh_sqlite/SQLiteJDBCLoader.class") != null;
+        Enumeration<JarEntry> entries = jar.entries();
+        while (entries.hasMoreElements()) {
+            String path = entries.nextElement().getName();
+            isAxiom |= path.startsWith("com/moulberry/axiom/");
+            isVoxy |= path.startsWith("me/cortex/voxy/");
+            isDistantHorizons |= path.startsWith("com/seibel/distanthorizons/");
+            if (!desktopDhZstd && path.regionMatches(true, path.length() - 3, ".so", 0, 3)) {
+                desktopDhZstd = isDesktopDhZstd(path);
+            }
+            if (!voiceChat && path.startsWith("de/maxhenkel/")) {
+                for (int i = 0; i < CODECS.length; i++) {
+                    if (path.startsWith(CODEC_PREFIXES[i])) codecs |= 1 << i;
+                }
             }
         }
-        // This is Hunter's Windows-only client, not the Krypton renderer/network mod.
-        if (containsEntry(modFile, "net/hnt3r/utils/HunterProtection.class")) {
-            required.add("windows_kernel32");
+        for (int i = 0; i < CODECS.length; i++) {
+            if (voiceChat || (codecs & (1 << i)) != 0) required.add("codec_" + CODECS[i]);
         }
-        boolean isAxiom = name.contains("axiom")
-                || containsEntryPrefix(modFile, "com/moulberry/axiom/");
-        boolean isVoxy = name.contains("voxy")
-                || containsEntryPrefix(modFile, "me/cortex/voxy/");
-        boolean isDistantHorizons = name.contains("distanthorizons")
-                || name.contains("distant-horizons")
-                || containsEntry(modFile, "dh_sqlite/SQLiteJDBCLoader.class")
-                || containsEntryPrefix(modFile, "com/seibel/distanthorizons/");
-        boolean hasRelocatedImGui = containsEntry(modFile, "imgui/moulberry92/ImGui.class");
+        if (hunter) required.add("windows_kernel32");
         if (hasRelocatedImGui) {
             required.add(NativeDependencyCatalog.CAPABILITY_IMGUI_MOULBERRY92);
         }
-        if (isAxiom && (!hasRelocatedImGui || containsEntry(modFile, "imgui/ImGui.class"))) {
+        if (isAxiom && (!hasRelocatedImGui || hasImGui)) {
             required.add(NativeDependencyCatalog.CAPABILITY_IMGUI_JAVA);
         }
         if (isVoxy) {
             required.add(NativeDependencyCatalog.CAPABILITY_VOXY_NATIVE);
         }
-        if (isDistantHorizons && containsDesktopDhZstd(modFile)) {
+        if (isDistantHorizons && desktopDhZstd) {
             required.add(NativeDependencyCatalog.CAPABILITY_DISTANT_HORIZONS_ZSTD);
         }
         if (isDistantHorizons) {
@@ -88,11 +118,7 @@ public final class AndroidNativeModDetector {
         try (JarFile jar = new JarFile(modFile)) {
             Enumeration<JarEntry> entries = jar.entries();
             while (entries.hasMoreElements()) {
-                String path = entries.nextElement().getName().toLowerCase(Locale.ROOT);
-                if (path.contains("libzstd-jni_dh") && path.endsWith(".so")
-                        && (path.contains("/linux/") || path.startsWith("linux/"))) {
-                    return true;
-                }
+                if (isDesktopDhZstd(entries.nextElement().getName())) return true;
             }
         } catch (IOException | RuntimeException ignored) {
             // A damaged JAR is handled by the normal mod-loader diagnostics.
@@ -100,23 +126,9 @@ public final class AndroidNativeModDetector {
         return false;
     }
 
-    private static boolean containsEntry(File modFile, String expectedPath) {
-        try (JarFile jar = new JarFile(modFile)) {
-            return jar.getEntry(expectedPath) != null;
-        } catch (IOException | RuntimeException ignored) {
-            return false;
-        }
-    }
-
-    private static boolean containsEntryPrefix(File modFile, String expectedPrefix) {
-        try (JarFile jar = new JarFile(modFile)) {
-            Enumeration<JarEntry> entries = jar.entries();
-            while (entries.hasMoreElements()) {
-                if (entries.nextElement().getName().startsWith(expectedPrefix)) return true;
-            }
-        } catch (IOException | RuntimeException ignored) {
-            // A damaged JAR is handled by the normal mod-loader diagnostics.
-        }
-        return false;
+    private static boolean isDesktopDhZstd(String entry) {
+        String path = entry.toLowerCase(Locale.ROOT);
+        return path.contains("libzstd-jni_dh") && path.endsWith(".so")
+                && (path.contains("/linux/") || path.startsWith("linux/"));
     }
 }

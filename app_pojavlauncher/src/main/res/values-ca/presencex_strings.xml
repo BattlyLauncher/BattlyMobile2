@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX no ha pogut acceptar l\'activitat. Comprova l\'enllaç a PresenceX.</string>
+    <string name="presencex_link">Vincula PresenceX</string>
+    <string name="presencex_enabled">Comparteix l\'activitat de Battly</string>
+    <string name="presencex_world">Comparteix els noms dels mons</string>
+    <string name="presencex_server">Comparteix les adreces dels servidors</string>
+    <string name="presencex_open">Obre PresenceX</string>
+    <string name="presencex_unlink">Desvincula PresenceX</string>
+    <string name="presencex_linked">Vinculat</string>
+    <string name="presencex_not_linked">Sense vincular</string>
+    <string name="presencex_unavailable">PresenceX no està instal·lat, no està disponible o no és compatible</string>
+    <string name="presencex_intro_title">Porta la teva partida a Discord</string>
+    <string name="presencex_intro_body">Que els teus amics vegin que estàs jugant a Minecraft, fins i tot des del mòbil. Connecta Battly amb PresenceX i el teu perfil de Discord mostrarà la teva partida mentre jugues.\n\nLes dues apps són de TECNO BROS Studios i ara treballen juntes. Tu tries si també comparteixes el nom del món o el servidor.</string>
+    <string name="presencex_install">Instal·la PresenceX</string>
+    <string name="presencex_later">Ara no</string>
+    <string name="presencex_description">Instal·la PresenceX, inicia sessió a Discord des d\'allà i torna aquí per vincular Battly. Les teves credencials de Discord es queden a PresenceX.</string>
+    <string name="presencex_enabled_summary">Actualitza la teva activitat de Discord mentre jugues i restaura la presència anterior quan surts de Minecraft.</string>
+    <string name="presencex_world_summary">Desactivat per defecte. Permet que els noms dels mons apareguin a Discord.</string>
+    <string name="presencex_server_summary">Desactivat per defecte. Permet que les adreces dels servidors apareguin a Discord.</string>
+    <string name="presencex_unlink_confirm">Vols desvincular Battly de PresenceX? Battly deixarà d\'actualitzar la teva activitat de Discord. Pots tornar a vincular-los quan vulguis.</string>
+</resources>

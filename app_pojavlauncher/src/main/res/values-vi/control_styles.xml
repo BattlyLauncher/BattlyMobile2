@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Kiểu</string>
+    <string name="control_style_all">Áp dụng cho tất cả</string>
+    <string name="control_style_accent">Màu nhấn</string>
+</resources>

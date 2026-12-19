@@ -1,0 +1,36 @@
+<resources>
+    <string name="bui_home">Home</string>
+    <string name="bui_instances">Instances</string>
+    <string name="bui_controls">Controls</string>
+    <string name="bui_appearance">Appearance</string>
+    <string name="bui_skins">Skins and capes</string>
+    <string name="bui_news">News</string>
+    <string name="bui_selected">Selected instance</string>
+    <string name="bui_installed">Installed</string>
+    <string name="bui_textures">Textures</string>
+    <string name="bui_filters">Filters</string>
+    <string name="bui_popular">Popular</string>
+    <string name="bui_recent">Recent</string>
+    <string name="bui_search_settings">Search settings</string>
+    <string name="bui_video">Video</string>
+    <string name="bui_java">Java &amp; memory</string>
+    <string name="bui_general">General</string>
+    <string name="bui_settings">Settings</string>
+    <string name="bui_reset">Reset video settings?</string>
+    <string name="bui_files">Files</string>
+    <string name="bui_import">Import mods</string>
+    <string name="bui_friends">Play with friends</string>
+    <string name="bui_resolution">Resolution scale</string>
+    <string name="bui_sustained">Sustained performance</string>
+    <string name="bui_advanced">Advanced settings</string>
+    <string name="bui_empty">No instance selected</string>
+    <string name="bui_renderer">Renderer</string>
+    <string name="bui_search">Search</string>
+    <string name="bui_downloads">Downloads</string>
+    <string name="bui_workspace" translatable="false">Workspace</string>
+    <string name="bui_social" translatable="false">Social</string>
+    <string name="bui_modpacks" translatable="false">Modpacks</string>
+    <string name="bui_worlds" translatable="false">Battly Worlds</string>
+    <string name="bui_maintenance">Maintenance</string>
+    <string name="bui_no_results">No matching settings</string>
+</resources>

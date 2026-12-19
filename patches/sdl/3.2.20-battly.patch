@@ -1,5 +1,5 @@
 diff --git a/src/core/android/SDL_android.c b/src/core/android/SDL_android.c
-index 59ea5574b..2e16fff3f 100644
+index 59ea5574b..9f214aa40 100644
 --- a/src/core/android/SDL_android.c
 +++ b/src/core/android/SDL_android.c
 @@ -31,6 +31,9 @@
@@ -30,7 +30,20 @@ index 59ea5574b..2e16fff3f 100644
      { "nativeSetupJNI", "()V", SDL_JAVA_INTERFACE(nativeSetupJNI) },
      { "nativeInitMainThread", "()V", SDL_JAVA_INTERFACE(nativeInitMainThread) },
      { "nativeCleanupMainThread", "()V", SDL_JAVA_INTERFACE(nativeCleanupMainThread) },
-@@ -615,6 +622,15 @@ JNIEXPORT jstring JNICALL SDL_JAVA_INTERFACE(nativeGetVersion)(JNIEnv *env, jcla
+@@ -579,6 +586,12 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved)
+ {
+     JNIEnv *env = NULL;
+ 
++    // Minecraft mods may System.load SDL after the Android host initialized it.
++    // Its Android classes/method IDs still belong to ART, not embedded HotSpot.
++    if (mJavaVM && mJavaVM != vm) {
++        __android_log_print(ANDROID_LOG_INFO, "SDL", "Preserving Android VM for additional SDL load");
++        return JNI_VERSION_1_4;
++    }
+     mJavaVM = vm;
+ 
+     if ((*mJavaVM)->GetEnv(mJavaVM, (void **)&env, JNI_VERSION_1_4) != JNI_OK) {
+@@ -615,6 +628,15 @@ JNIEXPORT jstring JNICALL SDL_JAVA_INTERFACE(nativeGetVersion)(JNIEnv *env, jcla
      return (*env)->NewStringUTF(env, version);
  }
  
@@ -46,7 +59,7 @@ index 59ea5574b..2e16fff3f 100644
  // Activity initialization -- called before SDL_main() to initialize JNI bindings
  JNIEXPORT void JNICALL SDL_JAVA_INTERFACE(nativeSetupJNI)(JNIEnv *env, jclass cls)
  {
-@@ -1718,11 +1734,8 @@ ANativeWindow *Android_JNI_GetNativeWindow(void)
+@@ -1718,11 +1740,8 @@ ANativeWindow *Android_JNI_GetNativeWindow(void)
  
  void Android_JNI_SetActivityTitle(const char *title)
  {
@@ -60,7 +73,7 @@ index 59ea5574b..2e16fff3f 100644
  }
  
  void Android_JNI_SetWindowStyle(bool fullscreen)
-@@ -3123,48 +3136,97 @@ void Android_JNI_GetManifestEnvironmentVariables(void)
+@@ -3123,48 +3142,97 @@ void Android_JNI_GetManifestEnvironmentVariables(void)
  
  int Android_JNI_CreateCustomCursor(SDL_Surface *surface, int hot_x, int hot_y)
  {
@@ -482,3 +495,125 @@ index cc24da96e..08dcfcd5a 100644
  #endif
      bool backup_done;
      ANativeWindow *native_window;
+diff --git a/src/video/SDL_egl.c b/src/video/SDL_egl.c
+index e26d31ca0..fecb5e805 100644
+--- a/src/video/SDL_egl.c
++++ b/src/video/SDL_egl.c
+@@ -152,12 +152,39 @@ SDL_ELF_NOTE_DLOPEN(
+ typedef void (APIENTRY* PFNGLGETINTEGERVPROC) (GLenum pname, GLint * params);
+ #endif
+ 
++static bool SDL_EGL_UsesLtw(void)
++{
++#ifdef SDL_PLATFORM_ANDROID
++    const char *hint = SDL_GetHint(SDL_HINT_EGL_LIBRARY);
++    return hint && SDL_strcmp(hint, "libltw.so") == 0;
++#else
++    return false;
++#endif
++}
++
+ #if defined(SDL_VIDEO_STATIC_ANGLE) || defined(SDL_VIDEO_DRIVER_VITA)
+ #define LOAD_FUNC(TYPE, NAME) \
+     _this->egl_data->NAME = NAME;
+ #else
++static SDL_FunctionPointer SDL_EGL_LoadBattlyFunction(SDL_SharedObject *library, const char *name)
++{
++    SDL_FunctionPointer function = SDL_LoadFunction(library, name);
++    // LTW exports its context hooks directly and forwards other EGL calls.
++    if (!function && SDL_EGL_UsesLtw()) {
++        PFNEGLGETPROCADDRESSPROC resolve =
++            (PFNEGLGETPROCADDRESSPROC)SDL_LoadFunction(library, "eglGetProcAddress");
++        if (resolve) {
++            function = (SDL_FunctionPointer)resolve(name);
++            if (function) {
++                SDL_ClearError();
++            }
++        }
++    }
++    return function;
++}
++
+ #define LOAD_FUNC(TYPE, NAME)                                                               \
+-    _this->egl_data->NAME = (TYPE)SDL_LoadFunction(_this->egl_data->egl_dll_handle, #NAME); \
++    _this->egl_data->NAME = (TYPE)SDL_EGL_LoadBattlyFunction(_this->egl_data->egl_dll_handle, #NAME); \
+     if (!_this->egl_data->NAME) {                                                     \
+         return SDL_SetError("Could not retrieve EGL function " #NAME);                \
+     }
+@@ -430,7 +457,7 @@ static bool SDL_EGL_LoadLibraryInternal(SDL_VideoDevice *_this, const char *egl_
+         egl_dll_handle = SDL_LoadObject(egl_path);
+     }
+     // Try loading a EGL symbol, if it does not work try the default library paths
+-    if (!egl_dll_handle || SDL_LoadFunction(egl_dll_handle, "eglChooseConfig") == NULL) {
++    if (!egl_dll_handle || SDL_EGL_LoadBattlyFunction(egl_dll_handle, "eglChooseConfig") == NULL) {
+         if (egl_dll_handle) {
+             SDL_UnloadObject(egl_dll_handle);
+         }
+@@ -447,7 +474,7 @@ static bool SDL_EGL_LoadLibraryInternal(SDL_VideoDevice *_this, const char *egl_
+         }
+ #endif
+ 
+-        if (!egl_dll_handle || SDL_LoadFunction(egl_dll_handle, "eglChooseConfig") == NULL) {
++        if (!egl_dll_handle || SDL_EGL_LoadBattlyFunction(egl_dll_handle, "eglChooseConfig") == NULL) {
+             if (egl_dll_handle) {
+                 SDL_UnloadObject(egl_dll_handle);
+             }
+@@ -821,14 +848,16 @@ static bool SDL_EGL_PrivateChooseConfig(SDL_VideoDevice *_this, bool set_config_
+     }
+ 
+     attribs[i++] = EGL_RENDERABLE_TYPE;
+-    if (_this->gl_config.profile_mask == SDL_GL_CONTEXT_PROFILE_ES) {
++    const bool ltw = SDL_EGL_UsesLtw();
++    const int physical_major = ltw ? 3 : _this->gl_config.major_version;
++    if (ltw || _this->gl_config.profile_mask == SDL_GL_CONTEXT_PROFILE_ES) {
+ #ifdef EGL_KHR_create_context
+-        if (_this->gl_config.major_version >= 3 &&
++        if (physical_major >= 3 &&
+             SDL_EGL_HasExtension(_this, SDL_EGL_DISPLAY_EXTENSION, "EGL_KHR_create_context")) {
+             attribs[i++] = EGL_OPENGL_ES3_BIT_KHR;
+         } else
+ #endif
+-            if (_this->gl_config.major_version >= 2) {
++            if (physical_major >= 2) {
+             attribs[i++] = EGL_OPENGL_ES2_BIT;
+         } else {
+             attribs[i++] = EGL_OPENGL_ES_BIT;
+@@ -980,9 +1009,11 @@ SDL_GLContext SDL_EGL_CreateContext(SDL_VideoDevice *_this, EGLSurface egl_surfa
+     int attr = 0;
+ 
+     EGLContext egl_context, share_context = EGL_NO_CONTEXT;
+-    EGLint profile_mask = _this->gl_config.profile_mask;
+-    EGLint major_version = _this->gl_config.major_version;
+-    EGLint minor_version = _this->gl_config.minor_version;
++    // LTW exposes desktop GL through its wrapper, but hands EGL attributes to Android.
++    const bool ltw = SDL_EGL_UsesLtw();
++    EGLint profile_mask = ltw ? SDL_GL_CONTEXT_PROFILE_ES : _this->gl_config.profile_mask;
++    EGLint major_version = ltw ? 3 : _this->gl_config.major_version;
++    EGLint minor_version = ltw ? 0 : _this->gl_config.minor_version;
+     bool profile_es = (profile_mask == SDL_GL_CONTEXT_PROFILE_ES);
+ 
+     if (!_this->egl_data) {
+@@ -1012,9 +1043,10 @@ SDL_GLContext SDL_EGL_CreateContext(SDL_VideoDevice *_this, EGLSurface egl_surfa
+     }
+ #endif
+ 
++    const int context_flags = ltw ? _this->gl_config.flags & SDL_GL_CONTEXT_DEBUG_FLAG : _this->gl_config.flags;
+     // Set the context version and other attributes.
+     if ((major_version < 3 || (minor_version == 0 && profile_es)) &&
+-        _this->gl_config.flags == 0 &&
++        context_flags == 0 &&
+         (profile_mask == 0 || profile_es)) {
+         /* Create a context without using EGL_KHR_create_context attribs.
+          * When creating a GLES context without EGL_KHR_create_context we can
+@@ -1044,9 +1076,9 @@ SDL_GLContext SDL_EGL_CreateContext(SDL_VideoDevice *_this, EGLSurface egl_surfa
+             }
+ 
+             // SDL flags match EGL flags.
+-            if (_this->gl_config.flags != 0) {
++            if (context_flags != 0) {
+                 attribs[attr++] = EGL_CONTEXT_FLAGS_KHR;
+-                attribs[attr++] = _this->gl_config.flags;
++                attribs[attr++] = context_flags;
+             }
+         } else
+ #endif // EGL_KHR_create_context

@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Gaya</string>
+    <string name="control_style_all">Terapkan ke semua</string>
+    <string name="control_style_accent">Warna aksen</string>
+</resources>

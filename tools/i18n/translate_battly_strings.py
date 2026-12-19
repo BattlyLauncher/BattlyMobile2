@@ -79,9 +79,27 @@ TOKEN_PATTERN = re.compile(
     r"%(?:\d+\$)?[-#+ 0,(<]*\d*(?:\.\d+)?[a-zA-Z%]"
 )
 BRANDS = (
+    "PresenceX",
+    "Horizon",
+    "Ornithe",
+    "Simple Voice Chat",
+    "Controlify",
+    "Crash Assistant",
+    "TouchController",
+    "Chloride",
+    "JEI",
+    "Embeddium",
+    "Cacio",
     "Battly Launcher",
     "Battly Mobile",
     "Battly Workspace",
+    "Battly Replay",
+    "Battly Studio",
+    "Studio",
+    "Horror OneBlock",
+    "Better MC",
+    "Pixelmon",
+    "PvP",
     "Battly Worlds",
     "Battly+",
     "BattlyWorlds",
@@ -102,7 +120,9 @@ BRANDS = (
     "Microsoft",
     "OpenGL",
     "Vulkan",
+    "VulkanMod",
     "LWJGL",
+    "ANGLE",
     "Mesa",
     "MobileGlues",
     "Krypton Wrapper",
@@ -330,6 +350,18 @@ def translate_values(values: dict[str, str], target: str, cache: dict[str, str])
         batch.append(item)
         batch_size += len(item[1]) + len(SPLITTER) + 2
     flush()
+    if target not in ("en", "en-GB"):
+        for key, source in values.items():
+            value = translated[key]
+            for sentence in re.split(r"(?<=[.!?])\s+", source):
+                residual = BRAND_PATTERN.sub("", sentence)
+                if len(re.findall(r"[A-Za-z]+", residual)) >= 5 and sentence in value:
+                    replacement = translate_preserving_tokens(sentence, target)
+                    value = value.replace(sentence, replacement)
+            if value != translated[key]:
+                translated[key] = value
+                cache[f"v12:{target}:{key}:{source}"] = value
+        save_cache(cache)
     return translated
 
 

@@ -100,7 +100,7 @@ public class FileListAdapter extends BaseAdapter {
         View row = convertView;
 
         if (row == null)
-            row = mInflater.inflate(android.R.layout.simple_list_item_1, parent, false);
+            row = mInflater.inflate(net.kdt.pojavlaunch.R.layout.item_bui_option, parent, false);
 
         TextView view = (TextView) row;
 

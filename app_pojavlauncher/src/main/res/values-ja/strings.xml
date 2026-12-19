@@ -363,12 +363,18 @@
     <string name="battly_plus_api_error">Battly+ は API に接続できませんでした。 HTTP %1$d。</string>
     <string name="battly_plus_app_icon_applied">Battly アイコンが更新されました。</string>
     <string name="battly_plus_app_icon_choose">アイコンを使用する</string>
-    <string name="battly_plus_app_icon_custom_1">Battly アイコン 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly アイコン 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly アイコン 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly アイコン 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly アイコン 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly アイコン 6</string>
+    <string name="battly_plus_app_icon_custom_1">サンゴ</string>
+    <string name="battly_plus_app_icon_custom_2">ミント</string>
+    <string name="battly_plus_app_icon_custom_3">マンゴー</string>
+    <string name="battly_plus_app_icon_custom_4">アイリス</string>
+    <string name="battly_plus_app_icon_custom_5">パール</string>
+    <string name="battly_plus_app_icon_custom_6">コバルト</string>
+    <string name="battly_plus_app_icon_custom_7">クリーパー</string>
+    <string name="battly_plus_app_icon_custom_8">ダイヤ</string>
+    <string name="battly_plus_app_icon_custom_9">マグマ</string>
+    <string name="battly_plus_app_icon_custom_10">アメジスト</string>
+    <string name="battly_plus_app_icon_custom_11">桜</string>
+    <string name="battly_language_restart">言語の変更を反映するには、Battly を再起動してください。</string>
     <string name="battly_plus_app_icon_default">クラシック Battly</string>
     <string name="battly_plus_app_icon_desc">Battly+ では、Android ランチャーに表示されるアイコンを選択できます。変更はすぐに適用されます。</string>
     <string name="battly_plus_app_icon_selected">選択済み</string>
@@ -496,7 +502,7 @@
     <string name="battlyworlds_friend_request_message">%1$s に友達リクエストを送信しますか?</string>
     <string name="battlyworlds_friend_request_sent">友達リクエストは %1$s に送信されました。</string>
     <string name="battlyworlds_friend_request_title">友達リクエストを送る</string>
-    <string name="battlyworlds_guest_connected_simple">マルチプレイヤーを開いて、BattlyWorlds ロビーに参加します。</string>
+    <string name="battlyworlds_guest_connected_simple">マルチプレイヤーを開いて、BattlyWorldsに参加します。</string>
     <string name="battlyworlds_guest_hint_simple">サーバーが表示されない場合は、数秒待ってからマルチプレイヤーを更新してください。</string>
     <string name="battlyworlds_guest_url">バックアップアドレス: %1$s</string>
     <string name="battlyworlds_host">ホスト</string>
@@ -522,7 +528,7 @@
     <string name="battlyworlds_join">参加する</string>
     <string name="battlyworlds_join_hint">招待コード</string>
     <string name="battlyworlds_join_status_preparing">プライベート LAN 接続を準備しています...</string>
-    <string name="battlyworlds_join_status_ready">接続されました。マルチプレイヤーで、BattlyWorlds ロビー LAN サーバーに参加します。</string>
+    <string name="battlyworlds_join_status_ready">接続されました。マルチプレイヤーで、BattlyWorlds LAN サーバーに参加します。</string>
     <string name="battlyworlds_join_status_title">BattlyWorldsに参加しています</string>
     <string name="battlyworlds_lan_prompt_action">招待する</string>
     <string name="battlyworlds_lan_prompt_message">BattlyWorlds を使用して、ネットワークを共有せずに友達を招待します。</string>
@@ -532,8 +538,8 @@
     <string name="battlyworlds_logs_live">ライブログ</string>
     <string name="battlyworlds_logs_saved">%1$s として保存されました。</string>
     <string name="battlyworlds_logs_search_hint">ログの検索</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta メタデータは使用できません</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN メタデータは使用できません</string>
     <string name="battlyworlds_mode_guest">ゲスト</string>
     <string name="battlyworlds_mode_host">ホスト</string>
     <string name="battlyworlds_nothing_to_copy">コピーする招待コードやアドレスはまだありません。</string>
@@ -553,7 +559,7 @@
     <string name="battlyworlds_short_code_failed">短い招待コードを作成できませんでした。</string>
     <string name="battlyworlds_state_exception">BattlyWorlds エラー タイプ %1$d</string>
     <string name="battlyworlds_state_guest_connecting">招待するために接続中…</string>
-    <string name="battlyworlds_state_guest_ok">接続されました。マルチプレイヤーを使用して、Terracotta ロビーに参加してください。バックアップ: %1$s</string>
+    <string name="battlyworlds_state_guest_ok">接続されました。マルチプレイヤーを使用して、BattlyWorldsに参加してください。バックアップ: %1$s</string>
     <string name="battlyworlds_state_guest_starting">仮想 LAN を開始しています…</string>
     <string name="battlyworlds_state_host_ok">準備完了。招待コード: %1$s</string>
     <string name="battlyworlds_state_host_scanning">LANの世界を探しています。 Minecraft で LAN に世界を開いてください。</string>
@@ -566,7 +572,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds は、Google が VPNService アクセスを許可するまで無効のままになります。コードはまだ含まれていますが、この機能はすぐには開始できません。</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds は一時的に無効になっています。</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds は一時的に無効になっています</string>
-    <string name="battlyworlds_tip">まずホストしてから、LAN に世界を開きます。ゲストはマルチプレイヤーで Terracotta ロビー サーバーに参加する必要があります。</string>
+    <string name="battlyworlds_tip">まずホストしてから、LAN に世界を開きます。ゲストはマルチプレイヤーで BattlyWorlds サーバーに参加する必要があります。</string>
     <string name="battlyworlds_tip_simple">ルームをホストするか、コードを使用して参加します。 Battly は仮想 LAN をバックグラウンドで処理します。</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds には、仮想 LAN を作成するための VPN 権限が必要です。</string>
@@ -623,7 +629,7 @@
     <string name="credits_primary_development">主な開発</string>
     <string name="credits_section_title">クレジット</string>
     <string name="credits_unaffiliated">このアプリはMinecraft、Mojang、またはMicrosoftとは提携していません。</string>
-    <string name="credits_version">バージョン2.2.9</string>
+    <string name="credits_version">バージョン2.4.0</string>
     <string name="ctrl_applied_success">コントロール「%1$s」が正常に適用されました。</string>
     <string name="ctrl_apply_btn">コントロールを適用する</string>
     <string name="ctrl_apply_msg">「%1$s」をダウンロードしてコントロール レイアウトとして適用しますか?</string>
@@ -810,7 +816,7 @@
     <string name="instance_storage_calculating">ストレージを計算しています…</string>
     <string name="instance_use">使用する</string>
     <string name="java_runtime_download_message">Battly は、アプリ内で配布するのではなく、最初のセットアップ後に Java 8 をダウンロードします。これにより、アプリのサイズが削減され、古い Minecraft バージョンが準備されます。</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         PojavLauncher と Boardwalk に基づくランチャー。&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;クレジット&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -821,11 +827,11 @@
         • プロジェクトに含まれる GNU GPLv3 およびサードパーティ コンポーネント。&lt;br/&gt;
         • オリジナルのライセンスに基づく OpenJDK、LWJGL、GL4ES、LTW、Apache Commons、exp4j など。&lt;br/&gt;&lt;br/&gt;
         このアプリはMinecraft、Mojang、またはMicrosoftとは提携していません。</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">ダウンロード</string>
     <string name="launcher_download_modpack">MODパックをインポートする</string>
     <string name="launcher_execute">遊ぶ</string>
-    <string name="launcher_mobile_badge">モバイル 2.2.9</string>
+    <string name="launcher_mobile_badge">モバイル 2.4.0</string>
     <string name="launcher_nav_back">戻る</string>
     <string name="launcher_nav_home">家に戻る</string>
     <string name="launcher_nav_workspace">Battly ワークスペース</string>
@@ -1241,11 +1247,11 @@
 
     <string name="battlyworlds_auto_lan_summary">LAN にワールドを開いた後、Battly Worlds でのホスティングを提案します</string>
     <string name="battlyworlds_auto_lan_title">LAN ワールドを自動的に検出</string>
-    <string name="battlyworlds_close_on_exit_summary">ゲーム終了時に Terracotta を切断し、アクティブなルームを期限切れにします</string>
+    <string name="battlyworlds_close_on_exit_summary">ゲーム終了時に Battly Worlds を切断し、アクティブなルームを期限切れにします</string>
     <string name="battlyworlds_close_on_exit_title">Minecraft を出るときは部屋を閉めてください</string>
     <string name="battlyworlds_connection_alerts_summary">仮想 LAN 接続が変更されたときに通知を表示する</string>
     <string name="battlyworlds_connection_alerts_title">接続アラート</string>
-    <string name="battlyworlds_connection_status_summary">ノード: %1$s\nTerracotta: %2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">ノード: %1$s\nBattly Worlds: %2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">接続状態</string>
     <string name="battlyworlds_connection_test_failed">%1$s に到達できませんでした\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">ノード: %1$s\nレイテンシ: %2$d ミリ秒\n%3$s</string>
@@ -1255,7 +1261,7 @@
     <string name="battlyworlds_default_visibility_summary">新しいルームをプライベートまたはパブリックのどちらで開始するかを選択します</string>
     <string name="battlyworlds_default_visibility_title">デフォルトの部屋</string>
     <string name="battlyworlds_diagnostics_empty">Battly Worlds ログはまだありません。</string>
-    <string name="battlyworlds_diagnostics_summary">Terracotta ログを開いて検索し、共有する</string>
+    <string name="battlyworlds_diagnostics_summary">Battly Worlds ログを開いて検索し、共有する</string>
     <string name="battlyworlds_diagnostics_title">Battly 世界診断</string>
     <string name="battlyworlds_duration_hours">%1$d 時間</string>
     <string name="battlyworlds_duration_summary">%1$d 時間が選択されました · アカウント制限: %2$d 時間</string>
@@ -1320,7 +1326,7 @@
     <string name="customctrl_voice_microphone_off">マイクオフ</string>
     <string name="customctrl_voice_audio_on">オーディオ</string>
     <string name="customctrl_voice_audio_off">音声オフ</string>
-    <string name="battlyworlds_member_joined">Battly Worlds ルームに参加しました</string>
+    <string name="battlyworlds_member_joined">ルームに参加しました</string>
     <string name="battlyworlds_voice_title">ボイスチャット</string>
     <string name="battlyworlds_voice_description">この Battly ワールド ルームにいる人々と話してください。音声は参加者間で直接送信されます。</string>
     <string name="battlyworlds_voice_join">音声に参加する</string>
@@ -1398,21 +1404,21 @@
     <string name="world_install_button">ワールドをインストールする</string>
     <string name="world_install_success">%1$s がこのインスタンスにインストールされました</string>
 
-    <string name="battly_whats_new_action_start">2.2.9 を探索する</string>
-    <string name="battly_whats_new_compatibility_desc">ログイン応答は保留中の要求と一致する必要があり、短期間で期限切れになり、一度しか受け入れられません。</string>
-    <string name="battly_whats_new_compatibility_title">より安全な Discord サインイン</string>
-    <string name="battly_whats_new_controllers_desc">1 つのフォルダーを共有すると、付与した権限以外の他のフォルダーにアクセスできなくなります。</string>
-    <string name="battly_whats_new_controllers_title">保護されたファイル共有</string>
-    <string name="battly_whats_new_desc">modpack のインストール、ファイル共有、外部プラグインの認証がより安全になりました。</string>
-    <string name="battly_whats_new_instances_desc">アーカイブ コンテンツとダウンロードされたファイルは、他のインスタンスを変更することなく、割り当てられたインスタンス内に残ります。</string>
-    <string name="battly_whats_new_instances_title">保護された modpack のインストール</string>
-    <string name="battly_whats_new_recovery_desc">使用状況分析は、オフライン モードを除き、Battly の開始時にアクティブになります。リリースノートとプラグインメッセージは翻訳されています。</string>
-    <string name="battly_whats_new_recovery_title">統計と翻訳</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_desc">インスタンスはそのまま残ります。信頼できる外部プラグインを使用する前に、設定で認証してください。</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 が準備完了しました</string>
-    <string name="battly_whats_new_worlds_desc">外部プラグインは使用前に認証が必要です。以前にインストールしたプラグインは、もう一度認証する必要があります。</string>
-    <string name="battly_whats_new_worlds_title">プラグインの権限</string>
+    <string name="battly_whats_new_action_start">更新内容を見る</string>
+    <string name="battly_whats_new_workspace_desc">バージョンとローダーで絞り込むか、MOD、ワールド、シェーダー、テクスチャ、データパックを取り込めます。Battly+なら複数のインストールを予約できます。</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">マーケットプレイスでボタン配置を確認し、プレイ中にPvPプロファイルを切り替えられます。キーボード、マウス、コントローラー、Horizonのタッチ操作も改善しました。</string>
+    <string name="battly_whats_new_controllers_title">プレイに合わせた操作設定</string>
+    <string name="battly_whats_new_desc">ホームとメニューが新しくなりました。マーケットプレイスでスキンを選び、3Dでポーズを決めましょう。設定も名前で検索できます。</string>
+    <string name="battly_whats_new_replay_desc">ゲーム内のサイドメニューから直前のプレイをクリップとして保存できます。Studioではフレンドと一緒にポーズを決めて、記念写真を撮れます。</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">Studioではフレンドと一緒にポーズを決めて、記念写真を撮れます。</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_desc">インスタンスと設定はそのまま引き継がれます。</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 の準備ができました</string>
+    <string name="battly_whats_new_worlds_desc">フレンドのインスタンスを変更せずに、ワールドのMODやテクスチャを共有できます。Microsoftで遊ぶときはBattlyアカウントを連携しましょう。</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
 
     <string name="download_action_import_mods_title">外部MODをインポートする</string>
     <string name="download_action_import_mods_subtitle">1 つ以上の「.jar」ファイルを選択し、選択したインスタンスに追加します。</string>
@@ -1448,8 +1454,8 @@
     <string name="native_plugins_bundled_category">Android 依存関係は Battly に含まれています</string>
     <string name="native_plugins_bundled_ready">バージョン %1$s · 準備完了</string>
 
-    <string name="battly_whats_new_native_title">ネイティブの依存関係は引き続き利用可能です</string>
-    <string name="battly_whats_new_native_desc">組み込みライブラリは自動的に動作します。外部プラグインの権限は、APK 署名 ID にリンクされています。</string>
+    <string name="battly_whats_new_native_title">対応MODパックが増えました</string>
+    <string name="battly_whats_new_native_desc">Pixelmonのインストール、Better MCの読み込み、Horror OneBlockのワールドに入る際に発生していた不具合を修正しました。</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">日常活動・モバイル</string>

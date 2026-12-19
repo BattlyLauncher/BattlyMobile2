@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">기본 엔진 · 실험적</string>
+    <string name="horizon_compatibility">실험적인 Android 엔진. Fabric 및 Forge 모드는 지원되지 않습니다. 게임패드 지원이 불완전합니다.</string>
+    <string name="horizon_unavailable">이 빌드 또는 Android 장치는 Horizon를 실행할 수 없습니다.</string>
+</resources>

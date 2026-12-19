@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_skin_show">Mostrar mi skin en 3D en Inicio</string>
+    <string name="home_pose_title">Editar pose</string>
+    <string name="home_pose_classic">Clásica</string>
+    <string name="home_pose_wave">Saludo</string>
+    <string name="home_pose_ready">En guardia</string>
+    <string name="home_pose_victory">Victoria</string>
+    <string name="home_pose_flight">Vuelo</string>
+    <string name="home_pose_turn">Giro</string>
+    <string name="home_pose_head">Inclinación</string>
+    <string name="home_pose_right">Brazo derecho</string>
+    <string name="home_pose_left">Brazo izquierdo</string>
+    <string name="home_pose_prev">Pose anterior</string>
+    <string name="home_pose_next">Siguiente pose</string>
+    <string name="home_skin_random">Pose aleatoria al entrar en Inicio</string>
+    <string name="home_skin_animate">Animar mi skin en Inicio</string>
+</resources>

@@ -7,8 +7,48 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 
-final class WorkspaceVersionSelection {
+public final class WorkspaceVersionSelection {
+    public static int dependencyIndex(ModDetail detail, String loader, String minecraft, String pin) {
+        if (!isValid(minecraft) || !isValid(loader)) return -1;
+        for (int i = 0; i < detail.versionNames.length; i++) {
+            if (isValid(pin) && (detail.versionIds == null || i >= detail.versionIds.length
+                    || !pin.equals(detail.versionIds[i]))) continue;
+            if (!matchesLoader(detail, i, loader)) continue;
+            for (String game : detail.getGameVersions(i)) {
+                if (minecraft.equalsIgnoreCase(game)) return i;
+            }
+        }
+        return -1;
+    }
+
+    static boolean acceptsProfile(String id, String loader, String minecraft) {
+        if (!isValid(id)) return false;
+        String value = id.toLowerCase(Locale.ROOT);
+        String actual = value.contains("neoforge") ? "neoforge" : value.contains("forge") ? "forge"
+                : value.contains("fabric") ? "fabric" : value.contains("quilt") ? "quilt" : null;
+        if (actual != null && isValid(loader) && !actual.equalsIgnoreCase(loader)) return false;
+        if (!isValid(minecraft)) return true;
+        if (value.matches("(?:1|2[6-9])\\.\\d+(?:\\.\\d+)?")) return false;
+        if (actual == null) return true;
+        if (value.matches("^(?:1|2[6-9])\\.\\d+(?:\\.\\d+)?-.*"))
+            return value.startsWith(minecraft.toLowerCase(Locale.ROOT) + "-");
+        if (value.startsWith("fabric-loader-") || value.startsWith("quilt-loader-"))
+            return value.endsWith("-" + minecraft.toLowerCase(Locale.ROOT));
+        return true;
+    }
     private WorkspaceVersionSelection() {
+    }
+
+    static String preferredLoader(ModDetail detail, List<String> loaders, String requested, String minecraft) {
+        for (String loader : loaders) {
+            if (loader.equalsIgnoreCase(requested)) return loader;
+        }
+        if (isValid(minecraft)) {
+            for (String loader : loaders) {
+                if (!collectReleaseIndices(detail, loader, minecraft).isEmpty()) return loader;
+            }
+        }
+        return loaders.isEmpty() ? null : loaders.get(0);
     }
 
     static List<String> collectLoaders(ModDetail detail) {

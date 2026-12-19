@@ -1,0 +1,5 @@
+<resources>
+    <string name="workspace_install_required">必需的依赖项：%1$d</string>
+    <string name="workspace_install_none">无必需的依赖项</string>
+    <string name="workspace_install_follows">关注者</string>
+</resources>

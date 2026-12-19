@@ -43,7 +43,16 @@ public class VanillaPostShaderCompatTest {
         byte[] patched = VanillaPostShaderCompat.patchOutline(bytes("{\"targets\":[\"swap\"],\"passes\":[]}"), false);
         assertTrue(json(patched).get("battly_android_disabled").getAsBoolean());
         assertEquals(0, json(patched).getAsJsonArray("passes").size());
+        assertEquals("final", json(patched).getAsJsonArray("targets").get(0).getAsString());
         assertSame(patched, VanillaPostShaderCompat.patchOutline(patched, false));
+    }
+
+    @Test public void repairsLegacyEmptyTargetWithoutReenablingTheBrokenShader() {
+        byte[] broken = bytes("{\"battly_android_disabled\":true,\"targets\":[],\"passes\":[]}");
+        byte[] repaired = VanillaPostShaderCompat.patchOutline(broken, false);
+        assertEquals("final", json(repaired).getAsJsonArray("targets").get(0).getAsString());
+        assertEquals(0, json(repaired).getAsJsonArray("passes").size());
+        assertSame(repaired, VanillaPostShaderCompat.patchOutline(repaired, false));
     }
 
     @Test public void customModernProgramIsPreservedByteForByte() {

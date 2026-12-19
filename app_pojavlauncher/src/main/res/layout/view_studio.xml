@@ -1,0 +1,117 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_battly_popup" android:padding="1dp" android:baselineAligned="false">
+
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.08"
+        android:background="@drawable/bui_surface">
+        <net.kdt.pojavlaunch.views.StudioPhoto android:id="@+id/studio_photo"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:contentDescription="@string/studio_title"/>
+        <ProgressBar android:id="@+id/studio_progress" android:layout_width="40dp"
+            android:layout_height="40dp" android:layout_gravity="center" android:indeterminateTint="#92EFD2"/>
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:orientation="vertical" android:paddingStart="13dp" android:paddingEnd="13dp" android:paddingBottom="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:gravity="center_vertical">
+            <ImageButton android:id="@+id/studio_back" android:layout_width="40dp" android:layout_height="match_parent"
+                android:rotation="180" app:srcCompat="@drawable/bui_chevron_right" app:tint="#FFFFFF"
+                android:background="?attr/selectableItemBackground" android:contentDescription="@string/launcher_nav_back"/>
+            <androidx.appcompat.widget.AppCompatTextView android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:text="@string/studio_title" android:gravity="center_vertical"
+                android:fontFamily="@font/poppins_bold" android:textColor="#FFFFFF" android:maxLines="1"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="18sp"/>
+            <ImageButton android:id="@+id/studio_roll" android:layout_width="44dp" android:layout_height="match_parent"
+                app:srcCompat="@drawable/bui_wand_sparkles" app:tint="#FFE05B"
+                android:background="?attr/selectableItemBackground" android:contentDescription="@string/studio_shuffle"/>
+        </LinearLayout>
+
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:fillViewport="true" android:scrollbars="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:gravity="center_vertical">
+                <LinearLayout android:id="@+id/studio_formats" android:layout_width="match_parent"
+                    android:layout_height="40dp" android:orientation="horizontal" android:padding="2dp" android:background="@drawable/bui_surface"/>
+                <LinearLayout android:id="@+id/studio_scenes" android:layout_width="match_parent"
+                    android:layout_height="54dp" android:orientation="horizontal" android:layout_marginTop="8dp" android:layout_marginBottom="8dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
+                    android:layout_marginBottom="6dp" android:background="@drawable/bui_surface">
+                    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/studio_plus_duo"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                        android:gravity="center" android:text="@string/studio_plus_duo" android:maxLines="1"
+                        android:paddingStart="10dp" android:paddingEnd="10dp" android:drawablePadding="6dp" android:textColor="#92EFD2"
+                        app:drawableStartCompat="@drawable/bui_users_round" app:drawableTint="#92EFD2"
+                        android:background="?attr/selectableItemBackground" android:accessibilityLiveRegion="polite"
+                        app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp"/>
+                    <ImageButton android:id="@+id/studio_plus_remove" android:layout_width="44dp"
+                        android:layout_height="match_parent" android:visibility="gone" app:tint="#FFFFFF"
+                        android:background="?attr/selectableItemBackground" app:srcCompat="@drawable/ic_close_white"
+                        android:contentDescription="@string/studio_plus_remove"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/studio_shots" android:layout_width="match_parent"
+                    android:layout_height="44dp" android:padding="2dp" android:orientation="horizontal"
+                    android:layout_marginBottom="6dp" android:background="@drawable/bui_surface"/>
+                <LinearLayout android:id="@+id/studio_plus_people" android:layout_width="match_parent"
+                    android:orientation="horizontal"
+                    android:layout_height="42dp" android:padding="2dp" android:visibility="gone"
+                    android:layout_marginBottom="6dp" android:background="@drawable/bui_surface"/>
+                <LinearLayout android:id="@+id/studio_pose_row" android:layout_width="match_parent" android:layout_height="42dp"
+                    android:background="@drawable/bui_surface" android:gravity="center_vertical">
+                    <ImageButton android:id="@+id/studio_prev" android:layout_width="44dp" android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackground" app:srcCompat="@drawable/bui_chevron_right"
+                        android:rotation="180" android:contentDescription="@string/home_pose_prev" app:tint="#92EFD2"/>
+                    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/studio_pose" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+                        android:textStyle="bold" android:textColor="#92EFD2" android:accessibilityLiveRegion="polite"
+                        app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="15sp"
+                        android:maxLines="1"/>
+                    <ImageButton android:id="@+id/studio_next" android:layout_width="44dp" android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackground" app:srcCompat="@drawable/bui_chevron_right"
+                        android:contentDescription="@string/home_pose_next" app:tint="#92EFD2"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/studio_distance_row" android:layout_width="match_parent"
+                    android:layout_height="44dp" android:gravity="center_vertical" android:visibility="gone">
+                    <androidx.appcompat.widget.AppCompatTextView android:layout_width="76dp" android:layout_height="match_parent"
+                        android:text="@string/studio_distance_label" android:textColor="#C4CFD5" android:gravity="center_vertical"
+                        android:maxLines="1" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="9sp" app:autoSizeMaxTextSize="13sp"/>
+                    <SeekBar android:id="@+id/studio_distance" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="match_parent" android:max="100" android:progressTint="#92EFD2"
+                        android:thumbTint="#92EFD2" android:contentDescription="@string/studio_distance_label"/>
+                    <TextView android:id="@+id/studio_distance_percent" android:layout_width="48dp" android:layout_height="match_parent"
+                        android:textColor="#C4CFD5" android:textSize="12sp" android:gravity="end|center_vertical"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical">
+                    <androidx.appcompat.widget.AppCompatTextView android:layout_width="76dp" android:layout_height="match_parent"
+                        android:text="@string/studio_zoom_label" android:textColor="#C4CFD5" android:gravity="center_vertical"
+                        android:maxLines="1" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="9sp" app:autoSizeMaxTextSize="13sp"/>
+                    <SeekBar android:id="@+id/studio_zoom" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="match_parent" android:progressTint="#92EFD2"
+                        android:thumbTint="#92EFD2" android:contentDescription="@string/studio_zoom_label"/>
+                    <TextView android:id="@+id/studio_percent" android:layout_width="48dp" android:layout_height="match_parent"
+                        android:textColor="#C4CFD5" android:textSize="12sp" android:gravity="end|center_vertical"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical">
+                    <CheckBox android:id="@+id/studio_name" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="match_parent" android:buttonTint="#92EFD2" android:textSize="13sp"
+                        android:textColor="#FFFFFF" android:ellipsize="end" android:maxLines="1"/>
+                    <TextView android:id="@+id/studio_pixels" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:gravity="center" android:textColor="#C4CFD5" android:textSize="12sp" android:maxLines="1"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/studio_plus_options" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"/>
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="6dp">
+            <ImageButton android:id="@+id/studio_share" android:layout_width="50dp" android:layout_height="match_parent"
+                android:contentDescription="@string/log_viewer_share" android:layout_marginEnd="8dp"
+                android:background="@drawable/bui_surface" app:srcCompat="@drawable/bui_share_2" app:tint="#FFFFFF"/>
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/studio_save" android:layout_width="0dp"
+                android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+                android:background="@drawable/bui_play" android:text="@string/global_save"
+                android:textColor="#082429" android:textStyle="bold" android:maxLines="1"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp" app:autoSizeMaxTextSize="14sp"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

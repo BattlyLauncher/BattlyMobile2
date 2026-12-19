@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_style_title">Styl</string>
+    <string name="control_style_all">Pas op almal toe</string>
+    <string name="control_style_accent">Aksentkleur</string>
+</resources>

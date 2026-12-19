@@ -4,8 +4,6 @@ import static net.kdt.pojavlaunch.PojavApplication.sExecutorService;
 
 import android.app.Activity;
 import android.content.Context;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -18,6 +16,7 @@ import net.kdt.pojavlaunch.JAssets;
 import net.kdt.pojavlaunch.JMinecraftVersionList;
 import net.kdt.pojavlaunch.Logger;
 import net.kdt.pojavlaunch.NewJREUtil;
+import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.analytics.Telemetry;
@@ -25,9 +24,12 @@ import net.kdt.pojavlaunch.mirrors.DownloadMirror;
 import net.kdt.pojavlaunch.mirrors.MirrorTamperedException;
 import net.kdt.pojavlaunch.modloaders.ForgeInstallationValidator;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.TransferProgress;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.AdaptiveDownloadPolicy;
 import net.kdt.pojavlaunch.utils.FileUtils;
+import net.kdt.pojavlaunch.utils.VersionInstallState;
 import net.kdt.pojavlaunch.value.DependentLibrary;
 import net.kdt.pojavlaunch.value.MinecraftClientInfo;
 import net.kdt.pojavlaunch.value.MinecraftLibraryArtifact;
@@ -48,7 +50,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class MinecraftDownloader {
-    private static final double ONE_MEGABYTE = (1024d * 1024d);
     public static final String MINECRAFT_RES = "https://resources.download.minecraft.net/";
     private static final String MAVEN_CENTRAL_REPO1 = "https://repo1.maven.org/maven2/";
     private AtomicReference<Exception> mDownloaderThreadException;
@@ -65,8 +66,13 @@ public class MinecraftDownloader {
 
     private static final ThreadLocal<byte[]> sThreadLocalDownloadBuffer = new ThreadLocal<>();
 
-    private boolean isLocalProfile = false;
     private boolean isOnline;
+
+    public static final class OfflineVersionUnavailable extends IOException {
+        private OfflineVersionUnavailable(String message) {
+            super(message);
+        }
+    }
 
     /**
      * Start the game version download process on the global executor service.
@@ -78,57 +84,42 @@ public class MinecraftDownloader {
     public void start(@Nullable Activity activity, @Nullable JMinecraftVersionList.Version version,
                       @NonNull String realVersion,
                       @NonNull AsyncMinecraftDownloader.DoneListener listener) {
-        if(activity != null){
-            isLocalProfile = Tools.isLocalProfile(activity);
-            isOnline = Tools.isOnline(activity);
-            Tools.switchDemo(Tools.isDemoProfile(activity));
-
-        } else {
-            isLocalProfile = true;
-            Tools.switchDemo(true);
-        }
+        Tools.switchDemo(activity == null || Tools.isDemoProfile(activity));
 
         sExecutorService.execute(() -> {
             try {
-                if(!isOnline) {
-                    String versionMessage = realVersion; // Use provided version unless we find its a modded instance
-
-                    // See if provided version is a modded version and if that version depends on another jar, check for presence of both jar's .json.
-                    // This reads the .json associated with the provided version. If it fails, we can assume it's not installed.
-                    File providedJsonFile = new File(Tools.DIR_HOME_VERSION + "/" + realVersion + "/" + realVersion + ".json");
-                    JMinecraftVersionList.Version providedJson = Tools.GLOBAL_GSON.fromJson(
-                            Tools.read(providedJsonFile.getAbsolutePath()), JMinecraftVersionList.Version.class);
-
-                    // This checks if running modded version that depends on other jars, so we use that for the error message.
-                    File vanillaJsonFile = new File(Tools.DIR_HOME_VERSION + "/" + providedJson.inheritsFrom + "/" + providedJson.inheritsFrom + ".json");
-                    versionMessage = providedJson.inheritsFrom != null ? providedJson.inheritsFrom : versionMessage;
-
-                    // Ensure they're both not some 0 byte corrupted json
-                    if (providedJsonFile.length() == 0 || vanillaJsonFile.exists() && vanillaJsonFile.length() == 0) {
-                        throw new IOException(activity.getString(
-                                R.string.minecraft_dependency_missing,
-                                versionMessage,
-                                realVersion));
-                    }
+                isOnline = Tools.isOnline(activity);
+                if (!isOnline) {
+                    VersionInstallState.requireLocalMetadataChain(new File(Tools.DIR_HOME_VERSION),
+                            realVersion, Tools.GLOBAL_GSON);
                     ForgeInstallationValidator.assertComplete(new File(Tools.DIR_GAME_NEW), realVersion);
                     listener.onDownloadDone();
-                }else {
-                downloadGame(activity, version, realVersion);
-                if (activity != null) {
-                    ForgeInstallationValidator.repairIfNeeded(
-                            activity.getApplicationContext(), realVersion);
                 } else {
-                    ForgeInstallationValidator.assertComplete(
-                            new File(Tools.DIR_GAME_NEW), realVersion);
+                    Context context = activity != null ? activity.getApplicationContext() : PojavApplication.getAppContext();
+                    ForgeInstallationValidator.repairMetadataIfNeeded(context, realVersion);
+                    downloadGame(activity, version, realVersion);
+                    ForgeInstallationValidator.repairIfNeeded(context, realVersion);
+                    Telemetry.logVersionDownload(realVersion, true, null);
+                    listener.onDownloadDone();
                 }
-                Telemetry.logVersionDownload(realVersion, true, null);
-                listener.onDownloadDone();
+            } catch (VersionInstallState.LocalMetadataException missing) {
+                Context context = activity != null ? activity : PojavApplication.getAppContext();
+                boolean forcedOffline = net.kdt.pojavlaunch.utils.BattlyOfflineMode.isForced(context);
+                String installMessage = context.getString(forcedOffline
+                        ? R.string.version_not_installed_local
+                        : R.string.minecraft_version_not_installed_network, missing.versionId);
+                if (!realVersion.equals(missing.versionId)) {
+                    installMessage = context.getString(R.string.minecraft_dependency_missing,
+                            missing.versionId, realVersion) + "\n\n" + installMessage;
                 }
-            }catch (Exception e) {
+                Telemetry.logVersionDownload(realVersion, false, null);
+                listener.onDownloadFailed(new OfflineVersionUnavailable(installMessage));
+            } catch (Exception e) {
                 Telemetry.logVersionDownload(realVersion, false, e);
                 listener.onDownloadFailed(e);
+            } finally {
+                ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
             }
-            ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
         });
     }
 
@@ -142,8 +133,8 @@ public class MinecraftDownloader {
     private void downloadGame(Activity activity, JMinecraftVersionList.Version verInfo, String versionName) throws Exception {
         // Put up a dummy progress line, for the activity to start the service and do all the other necessary
         // work to keep the launcher alive. We will replace this line when we will start downloading stuff.
-        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0, R.string.newdl_starting);
-        SpeedCalculator speedCalculator = new SpeedCalculator();
+        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, -1, R.string.newdl_starting);
+        TransferProgress.Meter meter = new TransferProgress.Meter();
         long downloadStartedAt = System.nanoTime();
 
         mTargetJarFile = createGameJarPath(versionName);
@@ -152,6 +143,7 @@ public class MinecraftDownloader {
         mProcessedFileCounter = new AtomicLong(0);
         mProcessedSizeCounter = new AtomicLong(0);
         mInternetUsageCounter = new AtomicLong(0);
+        mTotalFileCount = mTotalSize = 0;
         mDownloaderThreadException = new AtomicReference<>(null);
         mUseFileCounter = false;
 
@@ -185,9 +177,7 @@ public class MinecraftDownloader {
         try {
             while (mDownloaderThreadException.get() == null &&
                     !downloaderPool.awaitTermination(33, TimeUnit.MILLISECONDS)) {
-                double speed = speedCalculator.feed(mInternetUsageCounter.get()) / ONE_MEGABYTE;
-                if(mUseFileCounter) reportProgressFileCounter(speed);
-                else reportProgressSizeCounter(speed);
+                reportProgress(versionName, downloaderPool, meter);
             }
             Exception thrownException = mDownloaderThreadException.get();
             if(thrownException != null) {
@@ -195,8 +185,7 @@ public class MinecraftDownloader {
             } else {
                 // The last sampled update can be 99% even though every worker has finished.
                 // Publish the completed download state before copy/extraction work starts.
-                if (mUseFileCounter) reportProgressFileCounter(0d);
-                else reportProgressSizeCounter(0d);
+                reportProgress(versionName, downloaderPool, meter);
                 ensureJarFileCopy();
                 extractNatives(versionName);
                 long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - downloadStartedAt);
@@ -211,21 +200,18 @@ public class MinecraftDownloader {
         }
     }
 
-    private void reportProgressFileCounter(double speed) {
-        long dlFileCounter = mProcessedFileCounter.get();
-        int progress = (int)((dlFileCounter * 100L) / mTotalFileCount);
-        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
-                R.string.newdl_downloading_game_files, dlFileCounter,
-                mTotalFileCount, speed);
-    }
-
-    private void reportProgressSizeCounter(double speed) {
-        long dlFileSize = mProcessedSizeCounter.get();
-        double dlSizeMegabytes = (double) dlFileSize / ONE_MEGABYTE;
-        double dlTotalMegabytes = (double) mTotalSize / ONE_MEGABYTE;
-        int progress = (int)((dlFileSize * 100L) / mTotalSize);
-        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
-                R.string.newdl_downloading_game_files_size, dlSizeMegabytes, dlTotalMegabytes, speed);
+    private void reportProgress(String version, ThreadPoolExecutor pool, TransferProgress.Meter meter) {
+        long files = mProcessedFileCounter.get();
+        long processed = mProcessedSizeCounter.get();
+        boolean byFiles = mUseFileCounter || mTotalSize <= 0 || processed > mTotalSize || files == mTotalFileCount;
+        int percent = byFiles ? (int) (files * 100L / mTotalFileCount)
+                : (int) (processed * 100L / mTotalSize);
+        DownloaderTask next = (DownloaderTask) pool.getQueue().peek();
+        TransferProgress sample = meter.sample(processed, byFiles ? -1 : mTotalSize,
+                mInternetUsageCounter.get(), pool.getQueue().size(), next == null ? null : next.displayName());
+        if (sample == null && files != mTotalFileCount) return;
+        ProgressKeeper.publish(ProgressLayout.DOWNLOAD_MINECRAFT, percent, R.string.download_queue_game,
+                new Object[]{version, files, mTotalFileCount}, files == mTotalFileCount ? null : sample);
     }
 
     static long downloadPriority(long declaredSize) {
@@ -281,7 +267,7 @@ public class MinecraftDownloader {
         FileUtils.ensureParentDirectory(targetFile);
         try {
             DownloadUtils.ensureSha1(targetFile, LauncherPreferences.PREF_VERIFY_MANIFEST ? verInfo.sha1 : null, () -> {
-                ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0,
+                ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, -1,
                         R.string.newdl_downloading_metadata, targetFile.getName());
                 DownloadMirror.downloadFileMirrored(DownloadMirror.DOWNLOAD_CLASS_METADATA, verInfo.url, targetFile);
                 return null;
@@ -299,7 +285,7 @@ public class MinecraftDownloader {
         File targetFile = new File(Tools.ASSETS_PATH, "indexes"+ File.separator + verInfo.assets + ".json");
         FileUtils.ensureParentDirectory(targetFile);
         DownloadUtils.ensureSha1(targetFile, assetIndex.sha1, ()-> {
-            ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0,
+            ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, -1,
                     R.string.newdl_downloading_metadata, targetFile.getName());
             DownloadMirror.downloadFileMirrored(DownloadMirror.DOWNLOAD_CLASS_METADATA, assetIndex.url, targetFile);
             return null;
@@ -362,7 +348,7 @@ public class MinecraftDownloader {
         mScheduledDownloadTasks.ensureCapacity(mScheduledDownloadTasks.size() + addedElementCount);
     }
 
-    private void scheduleDownload(File targetFile, int downloadClass, String url, String sha1,
+    private DownloaderTask scheduleDownload(File targetFile, int downloadClass, String url, String sha1,
                                   long size, boolean skipIfFailed) throws IOException {
         FileUtils.ensureParentDirectory(targetFile);
         mTotalFileCount++;
@@ -376,9 +362,9 @@ public class MinecraftDownloader {
         }else {
             mTotalSize += size;
         }
-        mScheduledDownloadTasks.add(
-                new DownloaderTask(targetFile, downloadClass, url, sha1, size, skipIfFailed)
-        );
+        DownloaderTask task = new DownloaderTask(targetFile, downloadClass, url, sha1, size, skipIfFailed);
+        mScheduledDownloadTasks.add(task);
+        return task;
     }
 
     /**
@@ -389,11 +375,15 @@ public class MinecraftDownloader {
      * @throws IOException in case if download scheduling fails.
      */
     private void scheduleNativeLibraryDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
-        String path = FileUtils.removeExtension(Tools.artifactToPath(dependentLibrary)) + ".aar";
-        String downloadUrl = baseRepository + path;
+        String path = JnaNativeArtifact.androidPath(dependentLibrary.name,
+                FileUtils.removeExtension(Tools.artifactToPath(dependentLibrary)) + ".aar");
+        boolean verifiedAndroidAar = JnaNativeArtifact.usesOfficialAndroidAar(dependentLibrary.name);
+        String downloadUrl = (verifiedAndroidAar ? JnaNativeArtifact.CENTRAL : baseRepository) + path;
         File targetPath = new File(Tools.DIR_HOME_LIBRARY, path);
         mDeclaredNatives.add(targetPath);
-        scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES, downloadUrl, null, 0, true);
+        scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES, downloadUrl,
+                verifiedAndroidAar ? JnaNativeArtifact.JNA_5_19_1_SHA1 : null,
+                verifiedAndroidAar ? JnaNativeArtifact.JNA_5_19_1_SIZE : 0, !verifiedAndroidAar);
     }
 
     private void scheduleLibraryDownloads(DependentLibrary[] dependentLibraries) throws IOException {
@@ -429,7 +419,8 @@ public class MinecraftDownloader {
                         : dependentLibrary.url.replace("http://","https://")) + libArtifactPath;
                 skipIfFailed = true;
             }
-            if(!LauncherPreferences.PREF_CHECK_LIBRARY_SHA) sha1 = null;
+            if (!LauncherPreferences.PREF_CHECK_LIBRARY_SHA
+                    && (dependentLibrary.name == null || !dependentLibrary.name.startsWith("net.minecraftforge:"))) sha1 = null;
             scheduleDownload(new File(Tools.DIR_HOME_LIBRARY, libArtifactPath),
                     DownloadMirror.DOWNLOAD_CLASS_LIBRARIES,
                     url, sha1, size, skipIfFailed
@@ -459,7 +450,7 @@ public class MinecraftDownloader {
                     MINECRAFT_RES + hashedPath,
                     sha1,
                     assetInfo.size,
-                    false);
+                    false).mAssetName = asset;
         }
     }
 
@@ -502,14 +493,19 @@ public class MinecraftDownloader {
         return tlb;
     }
 
-    private final class DownloaderTask implements Runnable, Tools.DownloaderFeedback {
+    private final class DownloaderTask implements Runnable, DownloadUtils.ByteProgress {
         private final File mTargetPath;
         private final String mTargetUrl;
         private String mTargetSha1;
         private final int mDownloadClass;
         private final boolean mSkipIfFailed;
-        private int mLastCurr;
+        private long mLastCurr;
         private final long mDownloadSize;
+        private String mAssetName;
+
+        private String displayName() {
+            return mAssetName == null ? mTargetPath.getName() : mAssetName;
+        }
 
         DownloaderTask(File targetPath, int downloadClass, String targetUrl, String targetSha1,
                        long downloadSize, boolean skipIfFailed) {
@@ -564,8 +560,6 @@ public class MinecraftDownloader {
             String resultHash = null;
             try {
                 resultHash = downloadSha1();
-                // The hash is a 40-byte download.
-                mInternetUsageCounter.getAndAdd(40);
             } catch (IOException e) {
                 Log.i("MinecraftDownloader", "Failed to download hash", e);
                 if (cacheFile.exists() && new BufferedReader(new FileReader(cacheFile)).readLine() == null) {
@@ -654,10 +648,9 @@ public class MinecraftDownloader {
         }
 
         @Override
-        public void updateProgress(int curr, int max) {
-            int delta = curr - mLastCurr;
-            mProcessedSizeCounter.addAndGet(delta);
-            mInternetUsageCounter.addAndGet(delta);
+        public void onBytes(long curr, long max, int received) {
+            mProcessedSizeCounter.addAndGet(curr - mLastCurr);
+            mInternetUsageCounter.addAndGet(received);
             mLastCurr = curr;
         }
     }

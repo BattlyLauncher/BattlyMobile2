@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_desc">เครื่องยนต์เนทิฟ · ทดลอง</string>
+    <string name="horizon_compatibility">เครื่องยนต์ทดลอง Android ไม่รองรับม็อด Fabric และ Forge การสนับสนุนเกมแพดไม่สมบูรณ์</string>
+    <string name="horizon_unavailable">บิลด์นี้หรืออุปกรณ์ Android ไม่สามารถรัน Horizon ได้</string>
+</resources>

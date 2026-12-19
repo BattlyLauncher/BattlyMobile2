@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Биргеҙәм</string>
+    <string name="workspace_dep_optional">Ихтыяри</string>
+    <string name="workspace_dep_missing">Һөйләшеүсе версия юҡ</string>
+    <string name="workspace_dep_warning">Ҡайһы бер бәйлелектәр юҡ. Мод эшләмәүе лә ихтимал.</string>
+</resources>

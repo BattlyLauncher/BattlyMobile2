@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">Το PresenceX δεν μπόρεσε να δεχτεί τη δραστηριότητα. Έλεγξε τη σύνδεση στο PresenceX.</string>
+    <string name="presencex_link">Σύνδεση PresenceX</string>
+    <string name="presencex_enabled">Κοινοποίηση δραστηριότητας Battly</string>
+    <string name="presencex_world">Κοινοποίηση ονομάτων κόσμων</string>
+    <string name="presencex_server">Κοινοποίηση διευθύνσεων διακομιστών</string>
+    <string name="presencex_open">Άνοιγμα PresenceX</string>
+    <string name="presencex_unlink">Αποσύνδεση PresenceX</string>
+    <string name="presencex_linked">Συνδεδεμένο</string>
+    <string name="presencex_not_linked">Μη συνδεδεμένο</string>
+    <string name="presencex_unavailable">Το PresenceX δεν είναι εγκατεστημένο, διαθέσιμο ή συμβατό</string>
+    <string name="presencex_intro_title">Φέρε το παιχνίδι σου στο Discord</string>
+    <string name="presencex_intro_body">Άφησε τους φίλους σου να βλέπουν ότι παίζεις Minecraft, ακόμα κι από το κινητό. Σύνδεσε το Battly με το PresenceX και το προφίλ σου στο Discord θα δείχνει το παιχνίδι σου όσο παίζεις.\n\nΚαι οι δύο εφαρμογές είναι της TECNO BROS Studios και τώρα συνεργάζονται. Εσύ επιλέγεις αν θα μοιράζεσαι και το όνομα του κόσμου ή τον διακομιστή.</string>
+    <string name="presencex_install">Εγκατάσταση PresenceX</string>
+    <string name="presencex_later">Όχι τώρα</string>
+    <string name="presencex_description">Εγκατάστησε το PresenceX, συνδέσου εκεί στο Discord και επέστρεψε εδώ για να συνδέσεις το Battly. Τα στοιχεία σύνδεσής σου στο Discord παραμένουν στο PresenceX.</string>
+    <string name="presencex_enabled_summary">Ενημερώνει τη δραστηριότητά σου στο Discord όσο παίζεις και επαναφέρει την προηγούμενη παρουσία σου όταν βγαίνεις από το Minecraft.</string>
+    <string name="presencex_world_summary">Ανενεργό από προεπιλογή. Να επιτρέπεται η εμφάνιση ονομάτων κόσμων στο Discord.</string>
+    <string name="presencex_server_summary">Ανενεργό από προεπιλογή. Να επιτρέπεται η εμφάνιση διευθύνσεων διακομιστών στο Discord.</string>
+    <string name="presencex_unlink_confirm">Να αποσυνδεθεί το Battly από το PresenceX; Το Battly θα σταματήσει να ενημερώνει τη δραστηριότητά σου στο Discord. Μπορείς να τα συνδέσεις ξανά ανά πάσα στιγμή.</string>
+</resources>

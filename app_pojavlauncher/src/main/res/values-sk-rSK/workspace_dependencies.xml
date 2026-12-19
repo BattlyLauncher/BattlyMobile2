@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_dep_required">Povinné</string>
+    <string name="workspace_dep_optional">Voliteľné</string>
+    <string name="workspace_dep_missing">Žiadna kompatibilná verzia</string>
+    <string name="workspace_dep_warning">Chýbajú niektoré závislosti. Mod nemusí fungovať.</string>
+</resources>

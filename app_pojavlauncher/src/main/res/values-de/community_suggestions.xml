@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">Mods für ältere Minecraft-Versionen</string>
+    <string name="workspace_search_id_hint">Nach Name, Projektlink oder ID suchen</string>
+    <string name="game_guest_directory_error">Der Gastordner für Battly Worlds konnte nicht erstellt werden.</string>
+    <string name="game_settings_handle">Einstellungsschaltfläche im Spiel</string>
+    <string name="game_settings_handle_show">Schwebende Schaltfläche einblenden</string>
+    <string name="game_settings_handle_hide">Schwebende Schaltfläche ausblenden</string>
+    <string name="game_settings_handle_reset">Position zurücksetzen</string>
+    <string name="game_settings_handle_recover">Wische vom rechten Bildschirmrand nach links, um die Einstellungen zu öffnen.</string>
+    <string name="mouse_menu_speed">Mausgeschwindigkeit in Menüs</string>
+    <string name="mouse_menu_speed_summary">Bei 0 verhält sich die Maus wie bisher. Bei anderen Werten wird in Menüs der Mauszeiger des Spiels verwendet. Die Kameraempfindlichkeit bleibt gleich.</string>
+    <string name="community_whats_new_intro">Neues zu Battly Worlds, zur Inhaltssuche und zur Steuerung im Spiel.</string>
+    <string name="community_whats_new_worlds">Wenn du eine Einladung im Launcher öffnest, verwendet Minecraft einen separaten Gastordner. Deine ausgewählte Instanz bleibt unverändert.</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">Suche Projekte nach ID oder füge einen Link von Modrinth oder CurseForge ein.</string>
+    <string name="community_whats_new_controls_title">Tastatur und Maus</string>
+    <string name="community_whats_new_controls">Beim Tippen siehst du deinen Text über der Tastatur. Du kannst die Einstellungsschaltfläche verschieben oder ausblenden und die Mausgeschwindigkeit in Menüs separat einstellen.</string>
+    <string name="community_whats_new_ornithe">In der Versionsübersicht kannst du den Mod-Loader Ornithe für ältere Minecraft-Versionen installieren.</string>
+    <string name="community_whats_new_java_title">Java-Downloads</string>
+    <string name="community_whats_new_java">Wenn GitHub nicht erreichbar ist, kann Battly Java von den eigenen Servern herunterladen.</string>
+    <string name="community_whats_new_start">Neuerungen entdecken</string>
+</resources>

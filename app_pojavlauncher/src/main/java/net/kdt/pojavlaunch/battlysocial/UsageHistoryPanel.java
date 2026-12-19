@@ -141,8 +141,8 @@ public final class UsageHistoryPanel {
     }
 
     private ArrayAdapter<String> adapter(String[] labels) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, labels);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.item_bui_selection, labels);
+        adapter.setDropDownViewResource(R.layout.item_bui_choice);
         return adapter;
     }
 

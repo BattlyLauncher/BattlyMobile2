@@ -26,6 +26,7 @@ final class BattlyWorldsInviteRealtimeClient {
 
     private static Context appContext;
     private static Socket socket;
+    private static String socketToken;
     private static boolean foreground;
     private static final Runnable DELAYED_STOP = () -> {
         synchronized (BattlyWorldsInviteRealtimeClient.class) {
@@ -41,6 +42,7 @@ final class BattlyWorldsInviteRealtimeClient {
             disconnectLocked();
             return;
         }
+        if (socket != null && !token.equals(socketToken)) disconnectLocked();
         appContext = context.getApplicationContext();
         foreground = true;
         MAIN.removeCallbacks(DELAYED_STOP);
@@ -62,12 +64,13 @@ final class BattlyWorldsInviteRealtimeClient {
                     .build();
             Socket target = IO.socket("https://api.battlylauncher.com", options);
             socket = target;
+            socketToken = token;
             target.on(Socket.EVENT_CONNECT, args -> {
                 Log.i(TAG, "Invitation realtime connection ready");
                 announcePresence(target);
             });
             target.on("battlyworlds_invite", args -> {
-                if (args.length == 0 || !(args[0] instanceof JSONObject)) return;
+                if (socket != target || args.length == 0 || !(args[0] instanceof JSONObject)) return;
                 Log.i(TAG, "Invitation received in realtime");
                 dispatch((JSONObject) args[0]);
             });
@@ -142,6 +145,7 @@ final class BattlyWorldsInviteRealtimeClient {
             socket = null;
         }
         appContext = null;
+        socketToken = null;
     }
 
     private BattlyWorldsInviteRealtimeClient() { }

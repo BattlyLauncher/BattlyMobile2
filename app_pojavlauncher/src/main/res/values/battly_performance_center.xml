@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="performance_center_window" />
+    <string name="performance_center_title">Performance center</string>
+    <string name="performance_center_collapse">Show FPS only</string>
+    <string name="performance_center_expand">Show all readings</string>
+    <string name="performance_center_close">Close performance center</string>
+    <string name="performance_center_fps">%1$s FPS</string>
+    <string name="performance_center_summary">%1$d s · Min %2$s · Median %3$s</string>
+    <string name="performance_center_stability">Stability (within %1$d%% of median)</string>
+    <string name="performance_center_ram">Game RAM (RSS)</string>
+    <string name="performance_center_battery">Battery</string>
+    <string name="performance_center_level">%1$d%% · %2$s</string>
+    <string name="performance_center_drain">Device discharge</string>
+    <string name="performance_center_plugged">Plugged in</string>
+    <string name="performance_center_unavailable">N/A</string>
+    <string name="performance_center_percent">%1$d%%</string>
+    <string name="performance_center_mb">%1$d MB</string>
+    <string name="performance_center_ma">%1$d mA</string>
+    <string name="performance_center_celsius">%1$.1f °C</string>
+    <string name="performance_center_hot">Android reports high thermal stress. Try lowering the frame rate limit.</string>
+    <string name="performance_center_low_memory">Android is low on RAM. Close other apps before loading more chunks.</string>
+    <string name="performance_center_low_battery">Battery is at %1$d%% or less. Lower the frame rate limit to save power.</string>
+    <string name="performance_center_no_fps">No FPS reading from the game yet.</string>
+    <string name="performance_center_wait">Measuring stability…</string>
+    <string name="performance_center_slow">Median frame rate is below 30 FPS. Try reducing render distance by two chunks.</string>
+    <string name="performance_center_variable">Frame rate varies often. Try setting the FPS limit near the median.</string>
+    <string name="performance_center_steady">Frame rate is steady. Keep your current settings.</string>
+</resources>

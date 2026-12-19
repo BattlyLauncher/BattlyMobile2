@@ -5,7 +5,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -90,7 +89,7 @@ public final class BattlyWorldsTrailerDialog {
         };
         skip.setOnClickListener(v -> close.run());
         enter.setOnClickListener(v -> close.run());
-        video.setVideoURI(Uri.parse(VIDEO_URL));
+        LocalTrailer trailer = new LocalTrailer();
         video.setOnPreparedListener(player -> {
             loading.setVisibility(View.GONE);
             player.setLooping(false);
@@ -118,11 +117,16 @@ public final class BattlyWorldsTrailerDialog {
         dialog.setOnDismissListener(ignored -> {
             handler.removeCallbacksAndMessages(null);
             video.stopPlayback();
+            trailer.close();
             activity.getSharedPreferences(BattlyPlusManager.PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putBoolean(PREF_SEEN, true).apply();
             run(afterDone);
         });
         dialog.show();
+        trailer.start(activity, video, VIDEO_URL, () -> {
+            loading.setVisibility(View.GONE);
+            reveal.run();
+        });
         hideSystemUi(dialog);
     }
 

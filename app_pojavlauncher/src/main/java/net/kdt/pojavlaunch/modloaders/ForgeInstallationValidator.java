@@ -5,6 +5,7 @@ import android.content.Context;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.kdt.mcgui.ProgressLayout;
 
@@ -32,16 +33,55 @@ public final class ForgeInstallationValidator {
     private ForgeInstallationValidator() {
     }
 
+    public static boolean canRestoreMetadata(File versions, String versionId) {
+        return versionId != null && versionId.matches("1\\.20\\.1-forge-47\\.[0-9]+\\.[0-9]+")
+                && new File(versions, versionId).isDirectory();
+    }
+
+    static boolean readableProfile(String json) {
+        try {
+            JsonElement value = JsonParser.parseString(json);
+            if (!value.isJsonObject()) return false;
+            JsonObject profile = value.getAsJsonObject();
+            return profile.has("id") && profile.get("id").isJsonPrimitive()
+                    && (profile.has("inheritsFrom") || profile.has("mainClass"));
+        } catch (JsonParseException invalid) {
+            return false;
+        }
+    }
+
+    public static synchronized void repairMetadataIfNeeded(Context context, String versionId) throws IOException {
+        File versions = new File(Tools.DIR_HOME_VERSION);
+        if (!canRestoreMetadata(versions, versionId)) return;
+        File profile = new File(versions, versionId + "/" + versionId + ".json");
+        if (profile.isFile() && readableProfile(Tools.read(profile))) return;
+        repair(context, versionId, versionId.replace("-forge-", "-"));
+    }
+
     public static Status inspect(File minecraftDirectory, String versionId) throws IOException {
         File versionJson = new File(minecraftDirectory,
                 "versions/" + versionId + "/" + versionId + ".json");
         if (!versionJson.isFile()) {
             return Status.notForge();
         }
-        return inspectJson(minecraftDirectory, JsonParser.parseString(Tools.read(versionJson)).getAsJsonObject());
+        String json = Tools.read(versionJson);
+        if (canRestoreMetadata(new File(minecraftDirectory, "versions"), versionId) && !readableProfile(json)) {
+            throw new IOException("Invalid Forge profile: " + versionId);
+        }
+        try {
+            JsonElement metadata = JsonParser.parseString(json);
+            if (!metadata.isJsonObject()) throw new IOException("Invalid version metadata for " + versionId);
+            return inspectJson(minecraftDirectory, metadata.getAsJsonObject(), Tools.DIR_CACHE);
+        } catch (JsonParseException invalid) {
+            throw new IOException("Invalid version metadata for " + versionId, invalid);
+        }
     }
 
     static Status inspectJson(File minecraftDirectory, JsonObject versionJson) {
+        return inspectJson(minecraftDirectory, versionJson, null);
+    }
+
+    static Status inspectJson(File minecraftDirectory, JsonObject versionJson, File cache) {
         if (!containsMinecraftForgeLibrary(versionJson) || containsNeoForgeLibrary(versionJson)) {
             return Status.notForge();
         }
@@ -53,7 +93,9 @@ public final class ForgeInstallationValidator {
 
         List<String> values = flattenStringArguments(gameArguments);
         String launchTarget = valueAfter(values, "--launchTarget");
-        if (launchTarget == null || !launchTarget.toLowerCase().contains(FORGE_CLIENT_TARGET)) {
+        String forgeGroup = valueAfter(values, "--fml.forgeGroup");
+        if (launchTarget == null || !launchTarget.toLowerCase(java.util.Locale.ROOT).contains(FORGE_CLIENT_TARGET)
+                || (forgeGroup != null && !"net.minecraftforge".equals(forgeGroup))) {
             return Status.notForge();
         }
 
@@ -67,25 +109,32 @@ public final class ForgeInstallationValidator {
 
         String minecraftProcessorVersion = minecraftVersion + "-" + mcpVersion;
         String forgeCoordinate = minecraftVersion + "-" + forgeVersion;
-        List<File> expectedFiles = new ArrayList<>(3);
-        expectedFiles.add(new File(minecraftDirectory,
-                "libraries/net/minecraft/client/" + minecraftProcessorVersion
-                        + "/client-" + minecraftProcessorVersion + "-srg.jar"));
-        expectedFiles.add(new File(minecraftDirectory,
-                "libraries/net/minecraft/client/" + minecraftProcessorVersion
-                        + "/client-" + minecraftProcessorVersion + "-extra.jar"));
-        expectedFiles.add(new File(minecraftDirectory,
-                "libraries/net/minecraftforge/forge/" + forgeCoordinate
-                        + "/forge-" + forgeCoordinate + "-client.jar"));
+        String client = "libraries/net/minecraft/client/" + minecraftProcessorVersion
+                + "/client-" + minecraftProcessorVersion;
+        String forge = "libraries/net/minecraftforge/forge/" + forgeCoordinate
+                + "/forge-" + forgeCoordinate;
+        List<String> generated = java.util.Arrays.asList(client + "-srg.jar", client + "-extra.jar",
+                forge + "-client.jar");
 
+        List<String> required = new ArrayList<>(generated);
+        boolean minecraft1201 = "1.20.1".equals(minecraftVersion);
+        if (minecraft1201) {
+            // These are installer-only libraries, absent from the 47.x runtime version.json.
+            required.add(forge + "-universal.jar");
+            for (String module : new String[]{"fmlcore", "javafmllanguage", "lowcodelanguage", "mclanguage"}) {
+                required.add("libraries/net/minecraftforge/" + module + "/" + forgeCoordinate
+                        + "/" + module + "-" + forgeCoordinate + ".jar");
+            }
+        }
         List<String> missing = new ArrayList<>();
-        for (File expectedFile : expectedFiles) {
-            if (!expectedFile.isFile() || expectedFile.length() == 0) {
+        for (String path : required) {
+            File expectedFile = new File(minecraftDirectory, path);
+            if (!ForgeArtifactVerifier.valid(expectedFile, minecraft1201, cache)) {
                 missing.add(expectedFile.getAbsolutePath());
             }
         }
         return new Status(true, missing.isEmpty(), forgeCoordinate,
-                Collections.unmodifiableList(missing));
+                Collections.unmodifiableList(missing), generated);
     }
 
     private static boolean containsMinecraftForgeLibrary(JsonObject versionJson) {
@@ -99,7 +148,8 @@ public final class ForgeInstallationValidator {
             }
             JsonElement name = element.getAsJsonObject().get("name");
             if (name != null && name.isJsonPrimitive()
-                    && name.getAsString().startsWith("net.minecraftforge:forge:")) {
+                    && (name.getAsString().startsWith("net.minecraftforge:forge:")
+                    || name.getAsString().startsWith("net.minecraftforge:fmlloader:"))) {
                 return true;
             }
         }
@@ -124,6 +174,11 @@ public final class ForgeInstallationValidator {
         return false;
     }
 
+    static void assertComplete(File root, JsonObject metadata) throws IOException {
+        Status status = inspectJson(root, metadata, Tools.DIR_CACHE);
+        if (status.forge && !status.complete) throw status.asException();
+    }
+
     public static void assertComplete(File minecraftDirectory, String versionId) throws IOException {
         Status status = inspect(minecraftDirectory, versionId);
         if (status.forge && !status.complete) {
@@ -131,7 +186,7 @@ public final class ForgeInstallationValidator {
         }
     }
 
-    public static void repairIfNeeded(Context context, String versionId) throws IOException {
+    public static synchronized void repairIfNeeded(Context context, String versionId) throws IOException {
         Status before = inspect(new File(Tools.DIR_GAME_NEW), versionId);
         if (!before.forge || before.complete) {
             return;
@@ -140,13 +195,25 @@ public final class ForgeInstallationValidator {
             throw before.asException();
         }
 
+        android.util.Log.w("ForgeRepair", "Invalid files: " + before.missingFiles);
+        repair(context, versionId, before.forgeCoordinate);
+    }
+
+    private static void repair(Context context, String versionId, String coordinate) throws IOException {
         ProgressKeeper.submitProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 96,
                 R.string.modloader_installing);
-        File installer = new File(Tools.DIR_CACHE,
-                "forge-" + before.forgeCoordinate + "-installer.jar");
-        DownloadUtils.downloadFile(ForgeUtils.getInstallerUrl(before.forgeCoordinate), installer);
-        ForgeInstaller.install(context.getApplicationContext(), installer, false);
-        assertComplete(new File(Tools.DIR_GAME_NEW), versionId);
+        android.util.Log.i("ForgeRepair", "Repairing " + coordinate);
+        File installer = File.createTempFile("forge-" + coordinate + "-", "-installer.jar", Tools.DIR_CACHE);
+        try {
+            DownloadUtils.downloadFile(ForgeUtils.getInstallerUrl(coordinate), installer);
+            ModloaderInstallUtils.validateInstallerJar(installer);
+            ForgeInstaller.install(context.getApplicationContext(), installer, false);
+        } finally {
+            installer.delete();
+        }
+        Status result = inspect(new File(Tools.DIR_GAME_NEW), versionId);
+        if (!coordinate.equals(result.forgeCoordinate) || !result.complete) throw result.asException();
+        android.util.Log.i("ForgeRepair", "Verified " + coordinate);
     }
 
     private static List<String> flattenStringArguments(JsonArray arguments) {
@@ -179,7 +246,7 @@ public final class ForgeInstallationValidator {
     }
 
     private static boolean valid(String value) {
-        return value != null && !value.trim().isEmpty();
+        return value != null && value.matches("[a-zA-Z0-9][a-zA-Z0-9._+-]*");
     }
 
     public static final class Status {
@@ -187,12 +254,19 @@ public final class ForgeInstallationValidator {
         public final boolean complete;
         public final String forgeCoordinate;
         public final List<String> missingFiles;
+        final List<String> generated;
 
         private Status(boolean forge, boolean complete, String forgeCoordinate, List<String> missingFiles) {
+            this(forge, complete, forgeCoordinate, missingFiles, Collections.emptyList());
+        }
+
+        private Status(boolean forge, boolean complete, String forgeCoordinate, List<String> missingFiles,
+                       List<String> generated) {
             this.forge = forge;
             this.complete = complete;
             this.forgeCoordinate = forgeCoordinate;
             this.missingFiles = missingFiles;
+            this.generated = generated;
         }
 
         private static Status notForge() {
@@ -202,7 +276,7 @@ public final class ForgeInstallationValidator {
         private IOException asException() {
             return new IOException("Forge installation is incomplete for "
                     + (forgeCoordinate == null ? "this version" : forgeCoordinate)
-                    + ". Missing generated files: " + String.join(", ", missingFiles));
+                    + ". Missing or corrupt files: " + String.join(", ", missingFiles));
         }
     }
 }

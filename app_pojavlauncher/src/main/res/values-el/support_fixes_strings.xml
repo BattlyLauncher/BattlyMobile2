@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Μη συμβατά mods απόδοσης</string>
+    <string name="render_mod_conflict_message">Τα Sodium και VulkanMod αντικαθιστούν τον ίδιο κώδικα απόδοσης Minecraft και δεν μπορούν να εκτελεστούν μαζί. Απενεργοποιήστε το VulkanMod για να διατηρήσετε το Sodium και τα πρόσθετά του. Το αρχείο του θα διατηρηθεί για να μπορείτε να το ενεργοποιήσετε ξανά αργότερα. Αυτό δεν είναι το πρόγραμμα απόδοσης Vulkan του εκκινητή.</string>
+</resources>

@@ -1,15 +1,17 @@
 package net.kdt.pojavlaunch.onboarding;
 
-import static android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+import static net.kdt.pojavlaunch.utils.LauncherUi.dp;
+
+import net.kdt.pojavlaunch.utils.CreatorCampaign;
+import net.kdt.pojavlaunch.utils.CreatorViews;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -17,16 +19,24 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
 
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.customcontrols.keyboard.GameKeyboardPreferences;
+import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.BattlyBackgrounds;
 import net.kdt.pojavlaunch.utils.BattlyControlLayouts;
+import net.kdt.pojavlaunch.utils.LauncherMotion;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 import java.io.IOException;
 import java.util.List;
 
-public class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.SlideViewHolder> {
+public class OnboardingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private static final int SETUP = 0, CREATOR = 1, NEWS = 2;
 
     private final List<OnboardingSlide> mSlides;
     private final OnboardingActivity mActivity;
@@ -36,16 +46,46 @@ public class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.Sl
         this.mActivity = activity;
     }
 
+    void insertCreator(CreatorCampaign campaign) {
+        int index = mSlides.size() - 1;
+        mSlides.add(index, new OnboardingSlide(campaign));
+        notifyItemInserted(index);
+    }
+
+    @Override public int getItemViewType(int position) {
+        OnboardingSlide slide = mSlides.get(position);
+        if (slide.creator != null) return CREATOR;
+        return slide.artworkResId != 0 ? NEWS : SETUP;
+    }
+
     @NonNull
     @Override
-    public SlideViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        if (viewType == NEWS) {
+            return new NewsViewHolder(LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_onboarding_news, parent, false));
+        }
+        if (viewType == CREATOR) {
+            android.widget.FrameLayout page = new android.widget.FrameLayout(parent.getContext());
+            page.setLayoutParams(new RecyclerView.LayoutParams(-1, -1));
+            return new RecyclerView.ViewHolder(page) {};
+        }
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_onboarding_slide, parent, false);
         return new SlideViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull SlideViewHolder holder, int position) {
-        holder.bind(mSlides.get(position));
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        OnboardingSlide slide = mSlides.get(position);
+        if (holder instanceof NewsViewHolder) {
+            ((NewsViewHolder) holder).bind(slide);
+        } else if (holder instanceof SlideViewHolder) {
+            ((SlideViewHolder) holder).bind(slide);
+        } else {
+            ViewGroup page = (ViewGroup) holder.itemView;
+            page.removeAllViews();
+            page.addView(new CreatorViews(mActivity, slide.creator).videos(true), -1, -1);
+        }
     }
 
     @Override
@@ -53,127 +93,124 @@ public class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.Sl
         return mSlides.size();
     }
 
+    private static final class NewsViewHolder extends RecyclerView.ViewHolder {
+        final ImageView art, icon;
+        final TextView title, description;
+        final View scroll;
+
+        NewsViewHolder(View page) {
+            super(page);
+            art = page.findViewById(R.id.onboarding_news_art);
+            icon = page.findViewById(R.id.onboarding_slide_icon);
+            title = page.findViewById(R.id.onboarding_slide_title);
+            description = page.findViewById(R.id.onboarding_slide_desc);
+            scroll = page.findViewById(R.id.onboarding_news_scroll);
+            ViewCompat.setAccessibilityHeading(title, true);
+            boolean rtl = page.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            // The game uses a fixed LTR layout. Mirror only the news content, not the controls.
+            if (rtl) {
+                LinearLayout row = page.findViewById(R.id.onboarding_news_row);
+                LinearLayout copy = page.findViewById(R.id.onboarding_news_copy);
+                row.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+                copy.setGravity(Gravity.RIGHT);
+                copy.setPadding(copy.getPaddingRight(), copy.getPaddingTop(),
+                        copy.getPaddingLeft(), copy.getPaddingBottom());
+                title.setGravity(Gravity.RIGHT);
+                description.setGravity(Gravity.RIGHT);
+                art.setScaleX(-1);
+            }
+            scroll.setBackground(new GradientDrawable(rtl ? GradientDrawable.Orientation.RIGHT_LEFT
+                    : GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xf5091218, 0xd0091218, 0x08091218}));
+        }
+
+        void bind(OnboardingSlide slide) {
+            scroll.scrollTo(0, 0);
+            icon.setImageResource(slide.iconResId);
+            title.setText(slide.titleResId);
+            description.setText(slide.descResId);
+            Glide.with(art).load(slide.artworkResId).centerCrop().into(art);
+        }
+    }
+
     class SlideViewHolder extends RecyclerView.ViewHolder {
         ImageView iconView;
         TextView titleView;
         TextView descView;
-        View contentView;
-        View backgroundContainer;
+        View options;
         GridLayout backgroundGrid;
-        View controlsContainer;
         GridLayout controlsGrid;
+        LinearLayout gameOptions;
 
         public SlideViewHolder(@NonNull View itemView) {
             super(itemView);
             iconView = itemView.findViewById(R.id.onboarding_slide_icon);
             titleView = itemView.findViewById(R.id.onboarding_slide_title);
             descView = itemView.findViewById(R.id.onboarding_slide_desc);
-            contentView = itemView.findViewById(R.id.onboarding_slide_content);
-            backgroundContainer = itemView.findViewById(R.id.onboarding_slide_background_container);
+            ViewCompat.setAccessibilityHeading(titleView, true);
+            options = itemView.findViewById(R.id.onboarding_slide_options);
             backgroundGrid = itemView.findViewById(R.id.onboarding_background_grid);
-            controlsContainer = itemView.findViewById(R.id.onboarding_slide_controls_container);
             controlsGrid = itemView.findViewById(R.id.onboarding_controls_grid);
+            gameOptions = itemView.findViewById(R.id.onboarding_game_options);
         }
 
         public void bind(OnboardingSlide slide) {
             iconView.setImageResource(slide.iconResId);
             titleView.setText(slide.titleResId);
             descView.setText(slide.descResId);
-            boolean interactiveSlide = slide.isBackgroundSlide || slide.isControlsSlide;
+            boolean interactiveSlide = slide.isBackgroundSlide || slide.isControlsSlide || slide.isGameOptionsSlide;
             iconView.setVisibility(interactiveSlide ? View.GONE : View.VISIBLE);
-            if (contentView != null) {
-                boolean landscape = itemView.getContext().getResources()
-                        .getConfiguration().orientation == ORIENTATION_LANDSCAPE;
-                contentView.setPadding(
-                        contentView.getPaddingLeft(),
-                        contentView.getPaddingTop(),
-                        interactiveSlide && landscape ? 0 : dp(itemView.getContext(), 32),
-                        contentView.getPaddingBottom());
-            }
+            titleView.setTextSize(interactiveSlide ? 19 : 24);
+            options.setVisibility(interactiveSlide ? View.VISIBLE : View.GONE);
+            controlsGrid.setVisibility(slide.isControlsSlide ? View.VISIBLE : View.GONE);
+            backgroundGrid.setVisibility(slide.isBackgroundSlide ? View.VISIBLE : View.GONE);
+            gameOptions.setVisibility(slide.isGameOptionsSlide ? View.VISIBLE : View.GONE);
 
-            if (slide.isBackgroundSlide && backgroundContainer != null) {
-                backgroundContainer.setVisibility(View.VISIBLE);
+            if (slide.isGameOptionsSlide) {
+                gameOptions.removeAllViews();
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    addSwitch(LauncherPreferences.REPLAY_AUTO, R.string.replay_auto, true);
+                    TextView note = LauncherUi.label(itemView.getContext(), mActivity.getString(R.string.replay_auto_desc),
+                            13, LauncherUi.MUTED);
+                    note.setMaxLines(Integer.MAX_VALUE);
+                    note.setEllipsize(null);
+                    int gap = dp(note.getContext(), 12);
+                    note.setPadding(gap, gap / 2, gap, gap / 2);
+                    gameOptions.addView(note);
+                }
+                addSwitch(GameKeyboardPreferences.AUTO_OPEN, R.string.automatic_game_keyboard_title, true);
+                addSwitch("disableLongPressDrop", R.string.mcl_disable_long_press_drop, false);
+            } else if (slide.isBackgroundSlide) {
                 BattlyBackgrounds.populateOptions(itemView.getContext(), backgroundGrid,
                         mActivity.getBackgroundPreview(), null, true);
-            } else if (backgroundContainer != null) {
-                backgroundContainer.setVisibility(View.GONE);
-            }
-
-            if (slide.isControlsSlide && controlsContainer != null) {
-                controlsContainer.setVisibility(View.VISIBLE);
+                for (int i = 0; i < backgroundGrid.getChildCount(); i++) {
+                    LauncherMotion.press(backgroundGrid.getChildAt(i));
+                }
+            } else if (slide.isControlsSlide) {
                 populateControlOptions();
-            } else if (controlsContainer != null) {
-                controlsContainer.setVisibility(View.GONE);
-            }
-
-            playSlideIntro(interactiveSlide);
-        }
-
-        private void playSlideIntro(boolean interactiveSlide) {
-            resetIntroView(iconView);
-            resetIntroView(titleView);
-            resetIntroView(descView);
-            resetIntroView(backgroundContainer);
-            resetIntroView(controlsContainer);
-
-            if (!interactiveSlide) {
-                iconView.setAlpha(0f);
-                iconView.setScaleX(0.84f);
-                iconView.setScaleY(0.84f);
-                iconView.animate()
-                        .alpha(1f)
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setStartDelay(40)
-                        .setDuration(360)
-                        .start();
-            }
-
-            animateTextIn(titleView, 90, 18);
-            animateTextIn(descView, 150, 14);
-
-            View activePanel = backgroundContainer != null && backgroundContainer.getVisibility() == View.VISIBLE
-                    ? backgroundContainer
-                    : controlsContainer != null && controlsContainer.getVisibility() == View.VISIBLE
-                            ? controlsContainer
-                            : null;
-            if (activePanel != null) {
-                activePanel.setAlpha(0f);
-                activePanel.setTranslationY(dp(itemView.getContext(), 16));
-                activePanel.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .setStartDelay(210)
-                        .setDuration(340)
-                        .start();
             }
         }
 
-        private void animateTextIn(View view, long startDelay, int translationDp) {
-            if (view == null) return;
-            view.setAlpha(0f);
-            view.setTranslationY(dp(itemView.getContext(), translationDp));
-            view.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setStartDelay(startDelay)
-                    .setDuration(300)
-                    .start();
-        }
-
-        private void resetIntroView(View view) {
-            if (view == null) return;
-            view.animate().cancel();
-            view.setAlpha(1f);
-            view.setScaleX(1f);
-            view.setScaleY(1f);
-            view.setTranslationY(0f);
+        private void addSwitch(String key, int title, boolean defaultValue) {
+            Context context = itemView.getContext();
+            SwitchCompat toggle = new SwitchCompat(context);
+            toggle.setText(title);
+            toggle.setTextSize(14);
+            toggle.setTextColor(Color.WHITE);
+            toggle.setBackgroundResource(R.drawable.bui_choice_surface);
+            toggle.setChecked(LauncherPreferences.DEFAULT_PREF.getBoolean(key, defaultValue));
+            int gap = dp(context, 12);
+            toggle.setSwitchPadding(gap);
+            toggle.setPaddingRelative(gap, gap, gap, gap);
+            toggle.setMinHeight(dp(context, 54));
+            toggle.setOnCheckedChangeListener((button, checked) ->
+                    LauncherPreferences.DEFAULT_PREF.edit().putBoolean(key, checked).apply());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (gameOptions.getChildCount() != 0) params.topMargin = gap / 2;
+            gameOptions.addView(toggle, params);
         }
 
         private void populateControlOptions() {
-            if (controlsGrid == null) {
-                return;
-            }
             controlsGrid.removeAllViews();
             controlsGrid.addView(createControlCard(
                     BattlyControlLayouts.CLASSIC,
@@ -193,39 +230,55 @@ public class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.Sl
 
             LinearLayout card = new LinearLayout(context);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 10));
-            card.setBackground(cardBackground(context, selected));
-            card.setClickable(true);
+            int inset = dp(context, 8);
+            card.setPadding(inset, inset, inset, inset);
+            card.setBackground(LauncherUi.shape(context, selected ? 0xff203d3a : 0xff19252c,
+                    selected ? LauncherUi.MINT : 0x29ffffff, 8));
+            card.setSelected(selected);
             card.setFocusable(true);
+            LauncherMotion.press(card);
 
             GridLayout.LayoutParams gridParams = new GridLayout.LayoutParams();
             gridParams.width = 0;
             gridParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             gridParams.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-            gridParams.setMargins(dp(context, 5), dp(context, 5), dp(context, 5), dp(context, 5));
+            int gap = dp(context, 4);
+            gridParams.setMargins(gap, gap, gap, gap);
+            gridParams.setGravity(android.view.Gravity.FILL);
             card.setLayoutParams(gridParams);
 
-            FrameLayout preview = createControlsPreview(context, modern);
-            card.addView(preview);
+            ImageView preview = new ImageView(context);
+            preview.setImageResource(modern
+                    ? R.drawable.preview_controls_modern
+                    : R.drawable.preview_controls_classic);
+            preview.setAdjustViewBounds(true);
+            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            preview.setMaxHeight(dp(context, 136));
+            preview.setBackground(LauncherUi.shape(context, 0xff0c171d, 0, 6));
+            preview.setClipToOutline(true);
+            card.addView(preview, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
-            TextView titleView = new TextView(context);
-            titleView.setText(selected
-                    ? context.getString(R.string.onboarding_controls_selected, title)
-                    : title);
-            titleView.setTextColor(Color.WHITE);
-            titleView.setTextSize(14);
-            titleView.setTypeface(Typeface.DEFAULT_BOLD);
-            titleView.setPadding(0, dp(context, 8), 0, 0);
-            card.addView(titleView);
+            TextView label = new TextView(context);
+            label.setText(title);
+            if (selected) label.setContentDescription(context.getString(R.string.onboarding_controls_selected, title));
+            label.setTextSize(13);
+            label.setTextColor(selected ? LauncherUi.MINT : Color.WHITE);
+            LauncherUi.title(label);
+            label.setPadding(0, inset, 0, 0);
+            if (selected) {
+                label.setCompoundDrawablePadding(gap);
+                label.setCompoundDrawablesRelative(null, null,
+                        LauncherUi.icon(context, R.drawable.bui_check, 16, LauncherUi.MINT), null);
+            }
+            card.addView(label);
 
-            TextView descView = new TextView(context);
-            descView.setText(description);
-            descView.setTextColor(Color.parseColor("#BFD0DA"));
-            descView.setTextSize(11);
-            descView.setLineSpacing(dp(context, 2), 1f);
-            descView.setMaxLines(2);
-            descView.setPadding(0, dp(context, 3), 0, 0);
-            card.addView(descView);
+            TextView detail = new TextView(context);
+            detail.setText(description);
+            detail.setTextColor(LauncherUi.MUTED);
+            detail.setTextSize(12);
+            detail.setPadding(0, dp(context, 2), 0, 0);
+            card.addView(detail);
+            ViewCompat.setScreenReaderFocusable(card, true);
 
             card.setOnClickListener(v -> {
                 try {
@@ -240,143 +293,5 @@ public class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.Sl
             return card;
         }
 
-        private FrameLayout createControlsPreview(Context context, boolean modern) {
-            FrameLayout preview = new FrameLayout(context);
-            preview.setBackground(previewBackground(context));
-            preview.setClipToOutline(true);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    dp(context, 116));
-            preview.setLayoutParams(params);
-
-            ImageView screenshot = new ImageView(context);
-            screenshot.setImageResource(modern
-                    ? R.drawable.preview_controls_modern
-                    : R.drawable.preview_controls_classic);
-            screenshot.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            preview.addView(screenshot, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT));
-
-            View shade = new View(context);
-            shade.setBackgroundColor(Color.parseColor("#22061116"));
-            preview.addView(shade, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT));
-            return preview;
-        }
-
-        private void addPreviewTopBar(Context context, FrameLayout preview) {
-            LinearLayout bar = new LinearLayout(context);
-            bar.setGravity(android.view.Gravity.CENTER);
-            bar.setOrientation(LinearLayout.HORIZONTAL);
-            bar.setBackground(previewBarBackground(context));
-            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                    dp(context, 144),
-                    dp(context, 22),
-                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
-            params.topMargin = dp(context, 8);
-            preview.addView(bar, params);
-
-            String[] icons = {"", "", "", ""};
-            for (String icon : icons) {
-                TextView chip = new TextView(context);
-                chip.setText(icon);
-                chip.setTextColor(Color.parseColor("#D7EEF0"));
-                chip.setTextSize(6);
-                chip.setGravity(android.view.Gravity.CENTER);
-                chip.setTypeface(Typeface.DEFAULT_BOLD);
-                chip.setBackground(previewButtonBackground(context, false, 8));
-                LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(
-                        dp(context, 18),
-                        dp(context, 14));
-                chipParams.setMargins(dp(context, 3), 0, dp(context, 3), 0);
-                bar.addView(chip, chipParams);
-            }
-        }
-
-        private void addPreviewHotbar(Context context, FrameLayout preview) {
-            LinearLayout hotbar = new LinearLayout(context);
-            hotbar.setGravity(android.view.Gravity.CENTER);
-            hotbar.setOrientation(LinearLayout.HORIZONTAL);
-            hotbar.setBackground(previewBarBackground(context));
-            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                    dp(context, 126),
-                    dp(context, 18),
-                    android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
-            params.bottomMargin = dp(context, 7);
-            preview.addView(hotbar, params);
-
-            for (int i = 0; i < 9; i++) {
-                TextView slot = new TextView(context);
-                slot.setBackground(slotBackground(context, i == 0));
-                LinearLayout.LayoutParams slotParams = new LinearLayout.LayoutParams(
-                        dp(context, 12),
-                        dp(context, 12));
-                slotParams.setMargins(dp(context, 1), 0, dp(context, 1), 0);
-                hotbar.addView(slot, slotParams);
-            }
-        }
-
-        private void addPreviewButton(Context context, FrameLayout preview, int left, int top, int width, int height,
-                                      String text, boolean accent, boolean round) {
-            TextView button = new TextView(context);
-            button.setText(text);
-            button.setGravity(android.view.Gravity.CENTER);
-            button.setTextColor(Color.WHITE);
-            button.setTextSize(8.5f);
-            button.setTypeface(Typeface.DEFAULT_BOLD);
-            button.setBackground(previewButtonBackground(context, accent, round ? height : 10));
-            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                    dp(context, width),
-                    dp(context, height));
-            params.leftMargin = dp(context, left);
-            params.topMargin = dp(context, top);
-            preview.addView(button, params);
-        }
-
-        private GradientDrawable cardBackground(Context context, boolean selected) {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setColor(Color.parseColor(selected ? "#263F46" : "#1E2C36"));
-            drawable.setCornerRadius(dp(context, 18));
-            drawable.setStroke(dp(context, selected ? 2 : 1),
-                    Color.parseColor(selected ? "#8BE7D4" : "#334A56"));
-            return drawable;
-        }
-
-        private GradientDrawable previewBackground(Context context) {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setColor(Color.parseColor("#14222B"));
-            drawable.setCornerRadius(dp(context, 14));
-            drawable.setStroke(dp(context, 1), Color.parseColor("#28414D"));
-            return drawable;
-        }
-
-        private GradientDrawable previewButtonBackground(Context context, boolean accent, int radius) {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setColor(Color.parseColor(accent ? "#5DBAA8" : "#315A67"));
-            drawable.setCornerRadius(dp(context, radius));
-            drawable.setStroke(dp(context, 1), Color.parseColor(accent ? "#A4F5E8" : "#62818C"));
-            return drawable;
-        }
-
-        private GradientDrawable previewBarBackground(Context context) {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setColor(Color.parseColor("#AA0D1820"));
-            drawable.setCornerRadius(dp(context, 7));
-            drawable.setStroke(dp(context, 1), Color.parseColor("#35535F"));
-            return drawable;
-        }
-
-        private GradientDrawable slotBackground(Context context, boolean selected) {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setColor(Color.parseColor(selected ? "#5D746F" : "#26343B"));
-            drawable.setStroke(dp(context, 1), Color.parseColor(selected ? "#E8FFF8" : "#405763"));
-            return drawable;
-        }
-
-        private int dp(Context context, int value) {
-            return Math.round(value * context.getResources().getDisplayMetrics().density);
-        }
     }
 }

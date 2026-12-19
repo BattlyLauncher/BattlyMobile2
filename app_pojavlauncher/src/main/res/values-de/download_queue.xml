@@ -1,0 +1,11 @@
+<resources>
+    <string name="download_queue_game">Minecraft %1$s · %2$d/%3$d Dateien</string>
+    <string name="download_queue_pending">Warteschlange: %1$d · Als Nächstes: %2$s</string>
+    <string name="download_queue_speed">%1$s/s</string>
+    <string name="download_queue_eta">%1$s · Noch ca. %2$s</string>
+    <string name="download_queue_content">%1$s wird heruntergeladen</string>
+    <string name="download_queue_metadata">Modpack-Metadaten werden heruntergeladen</string>
+    <string name="download_queue_mods">Mods werden heruntergeladen</string>
+    <string name="download_queue_amount">%1$s / %2$s</string>
+    <string name="download_queue_metrics">%1$s · %2$s</string>
+</resources>

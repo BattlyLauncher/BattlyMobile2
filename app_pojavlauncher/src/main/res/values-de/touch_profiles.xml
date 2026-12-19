@@ -1,0 +1,8 @@
+<resources>
+    <string name="touch_profiles">Steuerungsprofile</string>
+    <string name="touch_profiles_desc">Standardlayout auswählen oder Kopie speichern.</string>
+    <string name="touch_profiles_session">Layout für diese Sitzung wechseln.</string>
+    <string name="touch_profile_copy">Als neues Profil speichern</string>
+    <string name="touch_profile_unsaved">Änderungen vor dem Profilwechsel speichern?</string>
+    <string name="touch_profile_discard">Verwerfen</string>
+</resources>

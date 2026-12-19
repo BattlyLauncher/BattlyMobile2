@@ -97,8 +97,7 @@ public class MicrosoftBackgroundLogin {
                 checkMcProfile(mcToken);
 
                 MinecraftAccount acc = mExistingAccount;
-                if(acc == null) acc = MinecraftAccount.load(mcName);
-                if(acc == null) acc = new MinecraftAccount();
+                if(acc == null) acc = MinecraftAccount.forLogin(mcName, true);
                 acc.xuid = xsts[0];
                 acc.clientToken = "0"; /* FIXME */
                 acc.accessToken = mcToken;

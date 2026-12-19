@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Уйлашмаған рендеринг модтары</string>
+    <string name="render_mod_conflict_message">Sodium һәм VulkanMod бер үк Minecraft рендеринг кодын алмаштыра һәм бергә эшләй алмай. Отключить VulkanMod һаҡлау өсөн Sodium һәм уның өҫтәмәләре. Уның файлы һаҡланасаҡ, шуға күрә һеҙ уны һуңыраҡ яңынан индерә алаһығыҙ. Был стартер түгел \&amp;#8217;s Vulkan рендерер.</string>
+</resources>

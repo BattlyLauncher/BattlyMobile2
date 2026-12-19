@@ -518,12 +518,18 @@
     <string name="battly_plus_api_error">Battly+ 无法连接到 API。 HTTP %1$d。</string>
     <string name="battly_plus_app_icon_applied">Battly 图标已更新。</string>
     <string name="battly_plus_app_icon_choose">使用图标</string>
-    <string name="battly_plus_app_icon_custom_1">Battly 图标 1</string>
-    <string name="battly_plus_app_icon_custom_2">Battly 图标 2</string>
-    <string name="battly_plus_app_icon_custom_3">Battly 图标 3</string>
-    <string name="battly_plus_app_icon_custom_4">Battly 图标 4</string>
-    <string name="battly_plus_app_icon_custom_5">Battly 图标 5</string>
-    <string name="battly_plus_app_icon_custom_6">Battly 图标 6</string>
+    <string name="battly_plus_app_icon_custom_1">珊瑚</string>
+    <string name="battly_plus_app_icon_custom_2">薄荷</string>
+    <string name="battly_plus_app_icon_custom_3">芒果</string>
+    <string name="battly_plus_app_icon_custom_4">鸢尾</string>
+    <string name="battly_plus_app_icon_custom_5">珍珠</string>
+    <string name="battly_plus_app_icon_custom_6">钴蓝</string>
+    <string name="battly_plus_app_icon_custom_7">苦力怕</string>
+    <string name="battly_plus_app_icon_custom_8">钻石</string>
+    <string name="battly_plus_app_icon_custom_9">岩浆</string>
+    <string name="battly_plus_app_icon_custom_10">紫水晶</string>
+    <string name="battly_plus_app_icon_custom_11">樱花</string>
+    <string name="battly_language_restart">请重启 Battly 以应用语言更改。</string>
     <string name="battly_plus_app_icon_default">经典Battly</string>
     <string name="battly_plus_app_icon_desc">Battly+ 允许您选择 Android 启动器中显示的图标。更改会立即应用。</string>
     <string name="battly_plus_app_icon_selected">已选择</string>
@@ -651,7 +657,7 @@
     <string name="battlyworlds_friend_request_message">向 %1$s 发送好友请求？</string>
     <string name="battlyworlds_friend_request_sent">好友请求已发送至 %1$s。</string>
     <string name="battlyworlds_friend_request_title">发送好友请求</string>
-    <string name="battlyworlds_guest_connected_simple">打开多人游戏并加入 BattlyWorlds 大厅。</string>
+    <string name="battlyworlds_guest_connected_simple">打开多人游戏并加入 BattlyWorlds。</string>
     <string name="battlyworlds_guest_hint_simple">如果服务器没有出现，请等待几秒钟并刷新多人游戏。</string>
     <string name="battlyworlds_guest_url">备份地址：%1$s</string>
     <string name="battlyworlds_host">主持人</string>
@@ -677,7 +683,7 @@
     <string name="battlyworlds_join">加入</string>
     <string name="battlyworlds_join_hint">邀请码</string>
     <string name="battlyworlds_join_status_preparing">正在准备专用 LAN 连接...</string>
-    <string name="battlyworlds_join_status_ready">已连接。在多人游戏中，加入 BattlyWorlds 大厅 LAN 服务器。</string>
+    <string name="battlyworlds_join_status_ready">已连接。在多人游戏中，加入 BattlyWorlds LAN 服务器。</string>
     <string name="battlyworlds_join_status_title">加入BattlyWorlds</string>
     <string name="battlyworlds_lan_prompt_action">邀请</string>
     <string name="battlyworlds_lan_prompt_message">使用 BattlyWorlds 邀请好友，无需共享网络。</string>
@@ -687,8 +693,8 @@
     <string name="battlyworlds_logs_live">实时日志</string>
     <string name="battlyworlds_logs_saved">保存为 %1$s。</string>
     <string name="battlyworlds_logs_search_hint">搜索日志</string>
-    <string name="battlyworlds_metadata">Terracotta %1$s · EasyTier %2$s</string>
-    <string name="battlyworlds_metadata_unknown">Terracotta 元数据不可用</string>
+    <string name="battlyworlds_metadata">LAN %1$s · EasyTier %2$s</string>
+    <string name="battlyworlds_metadata_unknown">LAN 元数据不可用</string>
     <string name="battlyworlds_mode_guest">嘉宾</string>
     <string name="battlyworlds_mode_host">主持人</string>
     <string name="battlyworlds_nothing_to_copy">尚无邀请码或地址可供复制。</string>
@@ -708,7 +714,7 @@
     <string name="battlyworlds_short_code_failed">无法创建简短的邀请代码。</string>
     <string name="battlyworlds_state_exception">BattlyWorlds 错误类型 %1$d</string>
     <string name="battlyworlds_state_guest_connecting">正在连接以邀请...</string>
-    <string name="battlyworlds_state_guest_ok">已连接。使用多人游戏并加入 Terracotta 大厅。备份：%1$s</string>
+    <string name="battlyworlds_state_guest_ok">已连接。使用多人游戏并加入 BattlyWorlds。备份：%1$s</string>
     <string name="battlyworlds_state_guest_starting">启动虚拟LAN…</string>
     <string name="battlyworlds_state_host_ok">准备好了。邀请码：%1$s</string>
     <string name="battlyworlds_state_host_scanning">寻找LAN的世界。在Minecraft中向LAN打开你的世界。</string>
@@ -721,7 +727,7 @@
     <string name="battlyworlds_temporarily_disabled_settings">BattlyWorlds 将保持禁用状态，直到 Google 授予 VPNService 访问权限。该代码仍然包含在内，但该功能现在无法启动。</string>
     <string name="battlyworlds_temporarily_disabled_short">BattlyWorlds 暂时禁用。</string>
     <string name="battlyworlds_temporarily_disabled_title">BattlyWorlds 暂时禁用</string>
-    <string name="battlyworlds_tip">先主持，再向LAN开放世界。客人应在多人游戏中加入 Terracotta 大厅服务器。</string>
+    <string name="battlyworlds_tip">先主持，再向LAN开放世界。客人应在多人游戏中加入 BattlyWorlds服务器。</string>
     <string name="battlyworlds_tip_simple">托管房间或使用代码加入。 Battly 在后台处理虚拟 LAN。</string>
     <string name="battlyworlds_title">BattlyWorlds</string>
     <string name="battlyworlds_vpn_permission_denied">BattlyWorlds 需要 VPN 权限才能创建虚拟 LAN。</string>
@@ -777,7 +783,7 @@
     <string name="credits_primary_development">主要发展</string>
     <string name="credits_section_title">制作人员</string>
     <string name="credits_unaffiliated">此应用程序不隶属于 Minecraft、Mojang 或 Microsoft。</string>
-    <string name="credits_version">版本2.2.9</string>
+    <string name="credits_version">版本2.4.0</string>
     <string name="ctrl_applied_success">控制“%1$s”应用成功。</string>
     <string name="ctrl_apply_btn">应用控制</string>
     <string name="ctrl_apply_msg">下载并应用“%1$s”作为您的控件布局？</string>
@@ -963,7 +969,7 @@
     <string name="instance_storage_calculating">正在计算存储...</string>
     <string name="instance_use">使用</string>
     <string name="java_runtime_download_message">Battly 在首次设置后下载 Java 8，而不是将其发送到应用程序内。这会减少应用程序大小并准备较旧的 Minecraft 版本。</string>
-    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.2.9&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
+    <string name="launcher_credits_html">&lt;b&gt;Battly Launcher 2.4.0&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;
         基于 PojavLauncher 和 Boardwalk 的启动器。&lt;br/&gt;&lt;br/&gt;
         &lt;b&gt;致谢&lt;/b&gt;&lt;br/&gt;
         • Battly&lt;br/&gt;
@@ -974,11 +980,11 @@
         • 项目中包含GNU GPLv3 和第三方组件。&lt;br/&gt;
         • OpenJDK、LWJGL、GL4ES、LTW、Apache Commons、exp4j 等均已获得原始许可。&lt;br/&gt;&lt;br/&gt;
         此应用程序不隶属于 Minecraft、Mojang 或 Microsoft。</string>
-    <string name="launcher_credits_title">Battly Launcher 2.2.9</string>
+    <string name="launcher_credits_title">Battly Launcher 2.4.0</string>
     <string name="launcher_download">下载</string>
     <string name="launcher_download_modpack">导入模组包</string>
     <string name="launcher_execute">玩</string>
-    <string name="launcher_mobile_badge">移动版2.2.9</string>
+    <string name="launcher_mobile_badge">移动版2.4.0</string>
     <string name="launcher_nav_back">返回</string>
     <string name="launcher_nav_home">返回家中</string>
     <string name="launcher_nav_workspace">Battly 工作区</string>
@@ -1366,11 +1372,11 @@
 
     <string name="battlyworlds_auto_lan_summary">建议在向 LAN 打开世界后，使用 Battly 世界进行托管</string>
     <string name="battlyworlds_auto_lan_title">自动检测LAN世界</string>
-    <string name="battlyworlds_close_on_exit_summary">游戏结束时断开 Terracotta 并使活动房间失效</string>
+    <string name="battlyworlds_close_on_exit_summary">游戏结束时断开 Battly Worlds 并使活动房间失效</string>
     <string name="battlyworlds_close_on_exit_title">离开时关闭房间 Minecraft</string>
     <string name="battlyworlds_connection_alerts_summary">虚拟 LAN 连接更改时显示通知</string>
     <string name="battlyworlds_connection_alerts_title">连接警报</string>
-    <string name="battlyworlds_connection_status_summary">节点：%1$s\nTerracotta：%2$s\n%3$s</string>
+    <string name="battlyworlds_connection_status_summary">节点：%1$s\nBattly Worlds：%2$s\n%3$s</string>
     <string name="battlyworlds_connection_status_title">连接状态</string>
     <string name="battlyworlds_connection_test_failed">无法到达 %1$s\n%2$s</string>
     <string name="battlyworlds_connection_test_ok">节点：%1$s\n延迟：%2$d 毫秒\n%3$s</string>
@@ -1380,7 +1386,7 @@
     <string name="battlyworlds_default_visibility_summary">选择新房间是私人房间还是公共房间</string>
     <string name="battlyworlds_default_visibility_title">默认房间</string>
     <string name="battlyworlds_diagnostics_empty">尚无 Battly 世界日志可用。</string>
-    <string name="battlyworlds_diagnostics_summary">打开、搜索并分享Terracotta日志</string>
+    <string name="battlyworlds_diagnostics_summary">打开、搜索并分享Battly Worlds日志</string>
     <string name="battlyworlds_diagnostics_title">Battly 世界诊断</string>
     <string name="battlyworlds_duration_hours">%1$d小时</string>
     <string name="battlyworlds_duration_summary">选择%1$d小时·账户限额：%2$d小时</string>
@@ -1445,7 +1451,7 @@
     <string name="customctrl_voice_microphone_off">麦克风关闭</string>
     <string name="customctrl_voice_audio_on">音频</string>
     <string name="customctrl_voice_audio_off">音频关闭</string>
-    <string name="battlyworlds_member_joined">加入Battly世界房间</string>
+    <string name="battlyworlds_member_joined">已加入房间</string>
     <string name="battlyworlds_voice_title">语音聊天</string>
     <string name="battlyworlds_voice_description">与 Battly 世界房间中的人交谈。音频在参与者之间直接发送。</string>
     <string name="battlyworlds_voice_join">加入语音</string>
@@ -1523,21 +1529,21 @@
     <string name="world_install_button">安装世界</string>
     <string name="world_install_success">%1$s 安装到此实例中</string>
 
-    <string name="battly_whats_new_action_start">探索2.2.9</string>
-    <string name="battly_whats_new_compatibility_desc">登录响应必须与待处理的请求匹配，在短时间内过期并且只能接受一次。</string>
-    <string name="battly_whats_new_compatibility_title">更安全的Discord登录</string>
-    <string name="battly_whats_new_controllers_desc">共享一个文件夹不再允许访问您授予的权限之外的其他文件夹。</string>
-    <string name="battly_whats_new_controllers_title">受保护的文件共享</string>
-    <string name="battly_whats_new_desc">更安全的 modpack 安装、文件共享和外部插件授权。</string>
-    <string name="battly_whats_new_instances_desc">存档内容和下载的文件保留在其分配的实例中，而不修改其他实例。</string>
-    <string name="battly_whats_new_instances_title">受保护的模组包安装</string>
-    <string name="battly_whats_new_recovery_desc">使用情况分析在 Battly 启动时激活，离线模式除外。发行说明和插件消息已翻译。</string>
-    <string name="battly_whats_new_recovery_title">统计和翻译</string>
-    <string name="battly_whats_new_title">Battly Mobile 2.2.9</string>
-    <string name="battly_whats_new_transition_desc">您的实例仍然存在。使用受信任的外部插件之前，请先在“设置”中对其进行授权。</string>
-    <string name="battly_whats_new_transition_title">Battly 2.2.9 已准备就绪</string>
-    <string name="battly_whats_new_worlds_desc">外部插件需要授权才能使用。之前安装的插件必须再次授权一次。</string>
-    <string name="battly_whats_new_worlds_title">您的插件权限</string>
+    <string name="battly_whats_new_action_start">查看更新</string>
+    <string name="battly_whats_new_workspace_desc">按版本和模组加载器筛选，或直接导入模组、世界、光影、材质和数据包。Battly+ 支持排队安装。</string>
+    <string name="battly_whats_new_workspace_title">Battly Workspace</string>
+    <string name="battly_whats_new_controllers_desc">在市场预览按键布局，游戏中随时切换 PvP 配置。键鼠、手柄和 Horizon 的触控操作也有改进。</string>
+    <string name="battly_whats_new_controllers_title">每局都能切换操作布局</string>
+    <string name="battly_whats_new_desc">首页和菜单焕然一新。去市场挑选皮肤，摆出 3D 造型，还能按名称搜索设置。</string>
+    <string name="battly_whats_new_replay_desc">在游戏侧边菜单中把刚才的精彩瞬间保存为短片。在 Studio 里和好友一起摆姿势，拍张合照。</string>
+    <string name="battly_whats_new_replay_title">Battly Replay + Studio</string>
+    <string name="battly_whats_new_studio_desc">在 Studio 里和好友一起摆姿势，拍张合照。</string>
+    <string name="battly_whats_new_studio_title">Battly Studio</string>
+    <string name="battly_whats_new_title">Battly Mobile 2.4.0</string>
+    <string name="battly_whats_new_transition_desc">你的实例和设置均已保留。</string>
+    <string name="battly_whats_new_transition_title">Battly 2.4.0 已就绪</string>
+    <string name="battly_whats_new_worlds_desc">分享你世界里的模组和材质，不会改动好友的游戏实例。用 Microsoft 账号玩游戏？可以关联你的 Battly 账号。</string>
+    <string name="battly_whats_new_worlds_title">Battly Worlds</string>
 
     <string name="download_action_import_mods_title">导入外部模组</string>
     <string name="download_action_import_mods_subtitle">选择一个或多个“.jar”文件并将它们添加到所选实例。</string>
@@ -1573,8 +1579,8 @@
     <string name="native_plugins_bundled_category">Android 依赖项包含在 Battly 中</string>
     <string name="native_plugins_bundled_ready">版本 %1$s · 就绪</string>
 
-    <string name="battly_whats_new_native_title">本机依赖项仍然可用</string>
-    <string name="battly_whats_new_native_desc">内置库自动工作。外部插件的权限与 APK 签名身份相关联。</string>
+    <string name="battly_whats_new_native_title">兼容更多整合包</string>
+    <string name="battly_whats_new_native_desc">修复了安装 Pixelmon、加载 Better MC 和进入 Horror OneBlock 世界时出现的问题。</string>
 
     <string name="battly_stats_day_entry">%1$s · %2$s</string>
     <string name="battly_stats_history_title">日常活动·手机</string>

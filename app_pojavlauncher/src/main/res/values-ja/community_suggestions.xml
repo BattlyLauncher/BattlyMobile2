@@ -1,0 +1,22 @@
+<resources>
+    <string name="download_version_ornithe_desc">旧バージョンの Minecraft 向けの Mod</string>
+    <string name="workspace_search_id_hint">名前、プロジェクトのリンク、ID で検索</string>
+    <string name="game_guest_directory_error">Battly Worlds のゲスト用フォルダーを作成できませんでした。</string>
+    <string name="game_settings_handle">ゲーム内の設定ボタン</string>
+    <string name="game_settings_handle_show">フローティングボタンを表示</string>
+    <string name="game_settings_handle_hide">フローティングボタンを非表示</string>
+    <string name="game_settings_handle_reset">位置をリセット</string>
+    <string name="game_settings_handle_recover">画面の右端から内側にスワイプすると、設定が開きます。</string>
+    <string name="mouse_menu_speed">メニューでのマウス速度</string>
+    <string name="mouse_menu_speed_summary">0 の場合、マウスはこれまでどおりに動作します。別の値に設定すると、メニューでゲーム内のカーソルを使います。カメラの感度は変わりません。</string>
+    <string name="community_whats_new_intro">Battly Worlds、コンテンツ検索、ゲーム内の操作が新しくなりました。</string>
+    <string name="community_whats_new_worlds">ランチャーから招待を開くと、Minecraft はゲスト専用のフォルダーを使います。選択中のインスタンスは変更されません。</string>
+    <string name="community_whats_new_workspace_title">Battly Workspace</string>
+    <string name="community_whats_new_workspace">ID でプロジェクトを検索するか、Modrinth または CurseForge のリンクを貼り付けてください。</string>
+    <string name="community_whats_new_controls_title">キーボードとマウス</string>
+    <string name="community_whats_new_controls">入力中のテキストがキーボードの上に表示されます。設定ボタンの移動や非表示に加え、メニューでのマウス速度も個別に調整できます。</string>
+    <string name="community_whats_new_ornithe">バージョン一覧から、旧バージョンの Minecraft 向けのローダー「Ornithe」をインストールできます。</string>
+    <string name="community_whats_new_java_title">Java のダウンロード</string>
+    <string name="community_whats_new_java">GitHub を利用できない場合、Battly は自社のサーバーから Java をダウンロードできます。</string>
+    <string name="community_whats_new_start">アップデートの内容を見る</string>
+</resources>

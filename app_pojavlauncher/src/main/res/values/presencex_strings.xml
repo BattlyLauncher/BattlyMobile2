@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_name" translatable="false">PresenceX</string>
+    <string name="presencex_publish_error">PresenceX could not accept the activity. Check the link in PresenceX.</string>
+    <string name="presencex_link">Link PresenceX</string>
+    <string name="presencex_enabled">Share Battly activity</string>
+    <string name="presencex_world">Share world names</string>
+    <string name="presencex_server">Share server addresses</string>
+    <string name="presencex_open">Open PresenceX</string>
+    <string name="presencex_unlink">Unlink PresenceX</string>
+    <string name="presencex_linked">Linked</string>
+    <string name="presencex_not_linked">Not linked</string>
+    <string name="presencex_unavailable">PresenceX is missing, unavailable, or incompatible</string>
+    <string name="presencex_intro_title">Discord activity</string>
+    <string name="presencex_intro_body">Let your friends see that you’re playing Minecraft, even from your phone. Connect Battly with PresenceX and your Discord profile will show your game while you play.\n\nBoth apps are made by TECNO BROS Studios, and now they work together. You choose whether to also share the world name or server.</string>
+    <string name="presencex_install">Install PresenceX</string>
+    <string name="presencex_later">Not now</string>
+    <string name="presencex_description">Install PresenceX, sign in to Discord there, then return here to link Battly. Your Discord credentials stay in PresenceX.</string>
+    <string name="presencex_enabled_summary">Updates your Discord activity while you play and restores your previous presence when you leave Minecraft.</string>
+    <string name="presencex_world_summary">Off by default. Allow world names to appear in Discord.</string>
+    <string name="presencex_server_summary">Off by default. Allow server addresses to appear in Discord.</string>
+    <string name="presencex_unlink_confirm">Disconnect Battly from PresenceX? Battly will stop updating your Discord activity. You can link them again at any time.</string>
+</resources>

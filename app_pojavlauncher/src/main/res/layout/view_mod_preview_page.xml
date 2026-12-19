@@ -8,6 +8,7 @@
         android:id="@+id/mod_gallery_page_image"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:adjustViewBounds="false"
         android:contentDescription="@string/mod_detail_preview"
         android:scaleType="fitCenter" />
 
@@ -17,5 +18,16 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_gravity="center"
-        android:indeterminateTint="#82D9C7" />
+        android:indeterminateTint="#92EFD2" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/mod_gallery_page_retry"
+        style="@style/BuiAction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="@string/global_retry"
+        android:visibility="gone" />
 </FrameLayout>

@@ -1,7 +1,7 @@
 package net.kdt.pojavlaunch.battlyworlds;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.utils.LauncherUi;
 
 public final class BattlyWorldsDiagnostics {
     public static void show(Activity activity) {
@@ -27,6 +28,7 @@ public final class BattlyWorldsDiagnostics {
 
         EditText search = new EditText(activity);
         search.setSingleLine(true);
+        LauncherUi.styleField(search);
         search.setHint(R.string.battlyworlds_logs_search_hint);
         root.addView(search);
 

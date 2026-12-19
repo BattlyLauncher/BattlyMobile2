@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="render_mod_conflict_title">Несумісні моди візуалізації</string>
+    <string name="render_mod_conflict_message">Sodium і VulkanMod замінюють той самий код відтворення Minecraft і не можуть працювати разом. Вимкніть VulkanMod, щоб зберегти Sodium і його доповнення. Його файл буде збережено, щоб ви могли знову ввімкнути його пізніше. Це не рендерер Vulkan програми запуску.</string>
+</resources>

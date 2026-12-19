@@ -57,7 +57,7 @@ public class SimpleArrayAdapter<T> extends BaseAdapter {
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
         if(convertView == null){
-            convertView = LayoutInflater.from(parent.getContext()).inflate(android.R.layout.simple_list_item_1, parent, false);
+            convertView = LayoutInflater.from(parent.getContext()).inflate(net.kdt.pojavlaunch.R.layout.item_bui_option, parent, false);
         }
 
         TextView v = (TextView) convertView;

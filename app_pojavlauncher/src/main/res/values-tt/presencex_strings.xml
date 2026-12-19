@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX активлыкны кабул итә алмады. PresenceX эчендәге бәйләнешне тикшерегез.</string>
+    <string name="presencex_link">PresenceX тоташтыру</string>
+    <string name="presencex_enabled">Battly активлыгын уртаклашу</string>
+    <string name="presencex_world">Дөнья исемнәрен уртаклашу</string>
+    <string name="presencex_server">Сервер адресларын уртаклашу</string>
+    <string name="presencex_open">PresenceX ачу</string>
+    <string name="presencex_unlink">PresenceX бәйләнешен өзү</string>
+    <string name="presencex_linked">Тоташтырылган</string>
+    <string name="presencex_not_linked">Тоташтырылмаган</string>
+    <string name="presencex_unavailable">PresenceX урнаштырылмаган, эшләми яки ярашлы түгел</string>
+    <string name="presencex_intro_title">Уеныңны Discord-ка алып кил</string>
+    <string name="presencex_intro_body">Хәтта телефоннан уйнаганда да дусларың Minecraft уйнаганыңны күрсен. Battly белән PresenceX-ны тоташтыр, һәм уйнаган вакытта Discord профилеңдә уеның күрсәтелер.\n\nИке кушымтаны да TECNO BROS Studios ясаган, хәзер алар бергә эшли. Дөнья исемен яки серверны да уртаклашыргамы-юкмы икәнен үзең сайлыйсың.</string>
+    <string name="presencex_install">PresenceX урнаштыру</string>
+    <string name="presencex_later">Хәзер түгел</string>
+    <string name="presencex_description">PresenceX урнаштырыгыз, аның эчендә Discord-ка керегез, аннары Battly тоташтыру өчен монда кайтыгыз. Discord-ка керү мәгълүматларыгыз PresenceX эчендә кала.</string>
+    <string name="presencex_enabled_summary">Уйнаганда Discord активлыгыгызны яңарта һәм Minecraft-тан чыккач элекке статусыгызны кире кайтара.</string>
+    <string name="presencex_world_summary">Килешү буенча сүндерелгән. Discord-та дөнья исемнәрен күрсәтергә рөхсәт итегез.</string>
+    <string name="presencex_server_summary">Килешү буенча сүндерелгән. Discord-та сервер адресларын күрсәтергә рөхсәт итегез.</string>
+    <string name="presencex_unlink_confirm">Battly белән PresenceX арасындагы бәйләнешне өзәргәме? Battly Discord активлыгыгызны яңартудан туктаячак. Аларны теләсә кайчан яңадан тоташтыра аласыз.</string>
+</resources>

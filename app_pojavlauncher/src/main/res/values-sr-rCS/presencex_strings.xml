@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX nije mogao da prihvati aktivnost. Proveri vezu u PresenceX-u.</string>
+    <string name="presencex_link">Poveži PresenceX</string>
+    <string name="presencex_enabled">Deli Battly aktivnost</string>
+    <string name="presencex_world">Deli nazive svetova</string>
+    <string name="presencex_server">Deli adrese servera</string>
+    <string name="presencex_open">Otvori PresenceX</string>
+    <string name="presencex_unlink">Prekini vezu sa PresenceX-om</string>
+    <string name="presencex_linked">Povezano</string>
+    <string name="presencex_not_linked">Nije povezano</string>
+    <string name="presencex_unavailable">PresenceX nije instaliran, nije dostupan ili nije kompatibilan</string>
+    <string name="presencex_intro_title">Prenesi svoju igru na Discord</string>
+    <string name="presencex_intro_body">Neka tvoji prijatelji vide da igraš Minecraft, čak i sa telefona. Poveži Battly sa PresenceX-om i tvoj Discord profil će prikazivati tvoju igru dok igraš.\n\nObe aplikacije su delo TECNO BROS Studios i sada rade zajedno. Ti biraš da li ćeš deliti i naziv sveta ili server.</string>
+    <string name="presencex_install">Instaliraj PresenceX</string>
+    <string name="presencex_later">Ne sada</string>
+    <string name="presencex_description">Instaliraj PresenceX, prijavi se u njemu na Discord, pa se vrati ovde da povežeš Battly. Tvoji podaci za prijavu na Discord ostaju u PresenceX-u.</string>
+    <string name="presencex_enabled_summary">Ažurira tvoju Discord aktivnost dok igraš i vraća prethodni status kada izađeš iz Minecraft-a.</string>
+    <string name="presencex_world_summary">Podrazumevano isključeno. Dozvoli prikaz naziva svetova na Discord-u.</string>
+    <string name="presencex_server_summary">Podrazumevano isključeno. Dozvoli prikaz adresa servera na Discord-u.</string>
+    <string name="presencex_unlink_confirm">Prekinuti vezu između Battly-ja i PresenceX-a? Battly više neće ažurirati tvoju Discord aktivnost. Možeš ih ponovo povezati u bilo kom trenutku.</string>
+</resources>

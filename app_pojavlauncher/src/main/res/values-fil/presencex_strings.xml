@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">Hindi matanggap ng PresenceX ang aktibidad. Suriin ang pagkakaugnay sa PresenceX.</string>
+    <string name="presencex_link">Iugnay ang PresenceX</string>
+    <string name="presencex_enabled">Ibahagi ang aktibidad sa Battly</string>
+    <string name="presencex_world">Ibahagi ang mga pangalan ng mundo</string>
+    <string name="presencex_server">Ibahagi ang mga address ng server</string>
+    <string name="presencex_open">Buksan ang PresenceX</string>
+    <string name="presencex_unlink">Alisin ang pagkakaugnay sa PresenceX</string>
+    <string name="presencex_linked">Naka-link</string>
+    <string name="presencex_not_linked">Hindi naka-link</string>
+    <string name="presencex_unavailable">Hindi naka-install, hindi magamit, o hindi tugma ang PresenceX</string>
+    <string name="presencex_intro_title">Dalhin ang laro mo sa Discord</string>
+    <string name="presencex_intro_body">Ipakita sa mga kaibigan mong naglalaro ka ng Minecraft, kahit sa telepono. Ikonekta ang Battly sa PresenceX at makikita sa Discord profile mo ang laro mo habang naglalaro ka.\n\nParehong gawa ng TECNO BROS Studios ang dalawang app at nagtutulungan na ngayon. Ikaw ang pipili kung ibabahagi mo rin ang pangalan ng mundo o ang server.</string>
+    <string name="presencex_install">I-install ang PresenceX</string>
+    <string name="presencex_later">Huwag muna</string>
+    <string name="presencex_description">I-install ang PresenceX, mag-sign in sa Discord doon, at bumalik dito para iugnay ang Battly. Mananatili sa PresenceX ang iyong impormasyon sa pag-sign in sa Discord.</string>
+    <string name="presencex_enabled_summary">Ina-update ang aktibidad mo sa Discord habang naglalaro at ibinabalik ang dati mong presensya kapag umalis ka sa Minecraft.</string>
+    <string name="presencex_world_summary">Naka-off bilang default. Payagang ipakita ang mga pangalan ng mundo sa Discord.</string>
+    <string name="presencex_server_summary">Naka-off bilang default. Payagang ipakita ang mga address ng server sa Discord.</string>
+    <string name="presencex_unlink_confirm">Alisin ang pagkakaugnay ng Battly sa PresenceX? Hihinto ang Battly sa pag-update ng aktibidad mo sa Discord. Maaari mo silang iugnay muli anumang oras.</string>
+</resources>

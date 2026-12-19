@@ -126,6 +126,7 @@ public final class MinecraftCompatibilityEngine {
                 if (!library.name.startsWith("org.lwjgl:lwjgl:")) continue;
                 String[] split = library.name.split(":");
                 if (split.length >= 3) {
+                    if (compareVersion(split[2], "3.4.3") >= 0) return "3.4.3";
                     if (compareVersion(split[2], "3.4.2") >= 0) return "3.4.2";
                     return compareVersion(split[2], "3.4.0") >= 0 ? "3.4.1" : "3.3.3";
                 }
@@ -252,7 +253,7 @@ public final class MinecraftCompatibilityEngine {
             this.requiresModernRenderer = requiresModernRenderer;
         }
 
-        static VersionFamily parse(String versionId, String inheritsFrom) {
+        public static VersionFamily parse(String versionId, String inheritsFrom) {
             String combined = (versionId + " " + (inheritsFrom == null ? "" : inheritsFrom))
                     .toLowerCase(Locale.ROOT);
             int major = 0;

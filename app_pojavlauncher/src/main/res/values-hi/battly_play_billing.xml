@@ -1,0 +1,31 @@
+<resources>
+    <string name="battly_play_open">Google Play पर Battly+</string>
+    <string name="battly_play_subscribe">प्लान चुनें</string>
+    <string name="battly_play_manage">Google Play पर मैनेज करें</string>
+    <string name="battly_play_restore">खरीदारी बहाल करें</string>
+    <string name="battly_play_loading">Google Play पर आपकी सदस्यता की जाँच हो रही है…</string>
+    <string name="battly_play_unavailable">फ़िलहाल Google Play की सदस्यताएँ उपलब्ध नहीं हैं।</string>
+    <string name="battly_play_pending">भुगतान लंबित है। Google Play से पुष्टि मिलते ही Battly+ चालू हो जाएगा।</string>
+    <string name="battly_play_verify_error">इस Battly खाते के लिए खरीदारी की पुष्टि नहीं हो सकी। अपना खाता जाँचें और फिर ‘खरीदारी बहाल करें’ पर टैप करें।</string>
+    <string name="battly_play_already_plus">इस Battly खाते पर Battly+ पहले से चालू है।</string>
+    <string name="battly_play_no_purchase">इस Google Play खाते पर Battly+ की कोई खरीदारी नहीं मिली।</string>
+    <string name="battly_play_restored">Battly+ की खरीदारी बहाल हो गई है।</string>
+    <string name="battly_play_shared_access">मोबाइल और PC पर Battly+ का इस्तेमाल करने के लिए दोनों पर एक ही Battly खाते से साइन इन करें। Google Play की सदस्यता Battly Mobile से मैनेज करें।</string>
+    <string name="battly_play_monthly">%1$s प्रति माह</string>
+    <string name="battly_play_yearly">%1$s प्रति वर्ष</string>
+    <string name="battly_play_tagline">अपने दोस्तों के साथ खेलें।</string>
+    <string name="battly_play_pick">अपना प्लान चुनें</string>
+    <string name="battly_play_membership">आपकी सदस्यता</string>
+    <string name="battly_play_month">मासिक</string>
+    <string name="battly_play_year">सालाना</string>
+    <string name="battly_play_month_note">हर महीने शुल्क लिया जाएगा</string>
+    <string name="battly_play_year_note">हर साल शुल्क लिया जाएगा</string>
+    <string name="battly_play_current_plan">मौजूदा प्लान</string>
+    <string name="battly_play_continue_month">मासिक प्लान के साथ आगे बढ़ें</string>
+    <string name="battly_play_continue_year">सालाना प्लान के साथ आगे बढ़ें</string>
+    <string name="battly_play_invites">हर रूम में 50 तक न्योते</string>
+    <string name="battly_play_rooms">रूम 12 घंटे तक खुले रहते हैं</string>
+    <string name="battly_play_capes">कस्टम केप</string>
+    <string name="battly_play_crossplatform">मोबाइल और PC के लिए एक ही प्लान।</string>
+    <string name="battly_play_terms">सदस्यता अपने आप रिन्यू होती है। इसे Google Play में रद्द कर सकते हैं।</string>
+</resources>

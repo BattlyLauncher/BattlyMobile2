@@ -146,10 +146,16 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     private final InGUIEventProcessor mInGUIProcessor = new InGUIEventProcessor(this);
     private TouchEventProcessor mCurrentTouchProcessor = mInGUIProcessor;
     private AndroidPointerCapture mPointerCapture;
+
+    public void setLauncherMenuOpen(boolean open) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || mPointerCapture == null) return;
+        if (open) PHYSICAL_MOUSE.releaseAll();
+        mPointerCapture.setLauncherMenuOpen(open);
+    }
     private boolean mLastGrabState = false;
     public static boolean sdlEnabled = false;
     private static boolean sdlWindowBridgeEnabled = false;
-    private static boolean sdlInputBridgeEnabled = false;
+    private static volatile boolean sdlInputBridgeEnabled = false;
     boolean useSurfaceView = LauncherPreferences.PREF_USE_ALTERNATE_SURFACE;
 
     public MinecraftGLSurface(Context context) {
@@ -215,7 +221,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 public void surfaceCreated(@NonNull SurfaceHolder holder) {
                     if (sdlWindowBridgeEnabled) {
                         SDLActivity.attachExternalSurface(holder.getSurface(),
-                                surfaceView.getWidth(), surfaceView.getHeight());
+                                surfaceView.getWidth(), surfaceView.getHeight(), false);
                     }
                     if(isCalled) {
                         JREUtils.setupBridgeWindow(surfaceView.getHolder().getSurface());
@@ -251,11 +257,13 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
 
             textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
                 private boolean isCalled = isAlreadyRunning;
+                private Surface sdlSurface;
                 @Override
                 public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
                     Surface tSurface = new Surface(surface);
                     if (sdlWindowBridgeEnabled) {
-                        SDLActivity.attachExternalSurface(tSurface, width, height);
+                        sdlSurface = tSurface;
+                        SDLActivity.attachExternalSurface(tSurface, width, height, isCalled);
                     }
                     if(isCalled) {
                         JREUtils.setupBridgeWindow(tSurface);
@@ -273,8 +281,10 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
 
                 @Override
                 public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) {
-                    if (sdlWindowBridgeEnabled && mSurface instanceof TextureView) {
-                        SDLActivity.detachExternalSurface(null);
+                    if (sdlSurface != null) {
+                        SDLActivity.detachExternalTexture(sdlSurface, surface);
+                        sdlSurface = null;
+                        return false; // SDL's worker releases both objects after EGL teardown.
                     }
                     return true;
                 }
@@ -410,11 +420,21 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         }
         if(mouseCursorIndex == -1) return false; // we cant consoom that, theres no mice!
 
+        if (mPointerCapture != null && net.kdt.pojavlaunch.customcontrols.mouse.PhysicalMouseInput.isMouseEvent(event)) {
+            mPointerCapture.onPhysicalMouseMotion();
+        }
         // Make sure we grabbed the mouse if necessary
         if (mPointerCapture != null && CallbackBridge.isGrabbing()) {
             mPointerCapture.handleAutomaticCapture();
         }
         updateGrabState(CallbackBridge.isGrabbing());
+        if (!CallbackBridge.isGrabbing()
+                && (event.getActionMasked() == MotionEvent.ACTION_BUTTON_PRESS
+                || event.getActionMasked() == MotionEvent.ACTION_BUTTON_RELEASE
+                || event.getActionMasked() == MotionEvent.ACTION_SCROLL)) {
+            // Android may coalesce hover events. Click at this event's position, not the previous hover.
+            sendMenuCursorPosition(event.getX(mouseCursorIndex), event.getY(mouseCursorIndex));
+        }
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_HOVER_MOVE:
             case MotionEvent.ACTION_MOVE:
@@ -438,6 +458,17 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     }
 
     /** The event for keyboard/ gamepad button inputs */
+    @Override
+    public boolean onKeyPreIme(int keyCode, KeyEvent event) {
+        // A dismissed IME can still consume the first key through its stale connection.
+        if (!CallbackBridge.isGrabbing()
+                && event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+                && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0
+                && keyCode != KeyEvent.KEYCODE_BACK && keyCode != KeyEvent.KEYCODE_UNKNOWN
+                && processKeyEvent(event)) return true;
+        return super.onKeyPreIme(keyCode, event);
+    }
+
     public boolean processKeyEvent(KeyEvent event) {
         ControllerInputVisualizer.onKeyEvent(event);
         //Log.i("KeyEvent", event.toString());
@@ -447,7 +478,13 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         if(eventKeycode == KeyEvent.KEYCODE_UNKNOWN) return true;
         if(eventKeycode == KeyEvent.KEYCODE_VOLUME_DOWN) return false;
         if(eventKeycode == KeyEvent.KEYCODE_VOLUME_UP) return false;
-        if(event.getRepeatCount() != 0 && eventKeycode != KeyEvent.KEYCODE_DEL) return true;
+        if (event.getRepeatCount() != 0 && eventKeycode != KeyEvent.KEYCODE_DEL) {
+            if (!CallbackBridge.isGrabbing() && event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+                    && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0) {
+                EfficientAndroidLWJGLKeycode.execKey(event, -1);
+            }
+            return true;
+        }
         int action = event.getAction();
         if(action == KeyEvent.ACTION_MULTIPLE) return true;
         // Ignore the cancelled up events. They occur when the user switches layouts.
@@ -535,7 +572,9 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
 
         if (mPhysicalKeyboard.process(event, CallbackBridge.isGrabbing())) return true;
         int index = EfficientAndroidLWJGLKeycode.getIndexByKey(eventKeycode);
-        if(EfficientAndroidLWJGLKeycode.containsIndex(index)) {
+        if (EfficientAndroidLWJGLKeycode.containsIndex(index)
+                || (event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+                && EfficientAndroidLWJGLKeycode.printableCharacter(event) != 0)) {
             EfficientAndroidLWJGLKeycode.execKey(event, index);
             return true;
         }
@@ -562,6 +601,10 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
 
     /** Same as refreshSize, but allows you to force an immediate size update **/
     public void refreshSize(boolean immediate) {
+        refreshSize(immediate, false);
+    }
+
+    private void refreshSize(boolean immediate, boolean preparingGame) {
         if(isInLayout() && !immediate) {
             post(this::refreshSize);
             return;
@@ -598,7 +641,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         // GLFW, SDL and the Android buffer must agree on one pixel size. Sending the
         // unscaled display size here caused modern LWJGL/SDL snapshots to render zoomed.
         if (sdlWindowBridgeEnabled) {
-            SDLActivity.resizeExternalSurface(windowWidth, windowHeight);
+            SDLActivity.resizeExternalSurface(windowWidth, windowHeight, preparingGame);
         }
 
         CallbackBridge.sendUpdateWindowSize(windowWidth, windowHeight);
@@ -608,11 +651,10 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     private void realStart(Surface surface){
         // Initial size set. Request immedate refresh, otherwise the initial width and height for the game
         // may be broken/unknown.
-        refreshSize(true);
+        refreshSize(true, true);
         // Report and request a real mode advertised by Android instead of the old fixed 60 Hz.
         android.view.Display display = getDisplay();
-        android.view.Display.Mode mode = display == null ? null : display.getMode();
-        float currentHz = mode == null ? 0f : mode.getRefreshRate();
+        float currentHz = display == null ? 0f : display.getRefreshRate();
         float targetHz;
         if (getContext() instanceof Activity) {
             targetHz = DisplayRefreshRateUtils.requestMaximumSupportedRefreshRate(

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX kunne ikke modtage aktiviteten. Tjek forbindelsen i PresenceX.</string>
+    <string name="presencex_link">Forbind PresenceX</string>
+    <string name="presencex_enabled">Del Battly-aktivitet</string>
+    <string name="presencex_world">Del verdensnavne</string>
+    <string name="presencex_server">Del serveradresser</string>
+    <string name="presencex_open">Åbn PresenceX</string>
+    <string name="presencex_unlink">Frakobl PresenceX</string>
+    <string name="presencex_linked">Forbundet</string>
+    <string name="presencex_not_linked">Ikke forbundet</string>
+    <string name="presencex_unavailable">PresenceX mangler, er utilgængelig eller er ikke kompatibel</string>
+    <string name="presencex_intro_title">Tag dit spil med på Discord</string>
+    <string name="presencex_intro_body">Lad dine venner se, at du spiller Minecraft, også fra mobilen. Forbind Battly med PresenceX, så viser din Discord-profil dit spil, mens du spiller.\n\nBegge apps er fra TECNO BROS Studios og arbejder nu sammen. Du vælger selv, om du også vil dele verdensnavnet eller serveren.</string>
+    <string name="presencex_install">Installer PresenceX</string>
+    <string name="presencex_later">Ikke nu</string>
+    <string name="presencex_description">Installer PresenceX, log ind på Discord dér, og vend så tilbage hertil for at forbinde Battly. Dine Discord-loginoplysninger bliver i PresenceX.</string>
+    <string name="presencex_enabled_summary">Opdaterer din Discord-aktivitet, mens du spiller, og gendanner din tidligere status, når du forlader Minecraft.</string>
+    <string name="presencex_world_summary">Slået fra som standard. Tillad, at verdensnavne vises på Discord.</string>
+    <string name="presencex_server_summary">Slået fra som standard. Tillad, at serveradresser vises på Discord.</string>
+    <string name="presencex_unlink_confirm">Vil du frakoble Battly fra PresenceX? Battly stopper med at opdatere din Discord-aktivitet. Du kan forbinde dem igen når som helst.</string>
+</resources>

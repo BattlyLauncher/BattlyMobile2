@@ -44,7 +44,7 @@ public class LauncherPreferences {
 	public static int PREF_LONGPRESS_TRIGGER = 300;
 	public static String PREF_DEFAULTCTRL_PATH = Tools.CTRLDEF_FILE;
 	public static String PREF_CUSTOM_JAVA_ARGS;
-    public static boolean PREF_FORCE_ENGLISH = false;
+    public static volatile boolean PREF_FORCE_ENGLISH;
     public static final String PREF_VERSION_REPOS = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     public static boolean PREF_CHECK_LIBRARY_SHA = true;
     public static boolean PREF_DISABLE_GESTURES = false;
@@ -61,6 +61,7 @@ public class LauncherPreferences {
     public static boolean PREF_VIRTUAL_MOUSE_START = false;
     public static boolean PREF_ARC_CAPES = false;
     public static boolean PREF_BATTLY_ONBOARDING_COMPLETED = false;
+    public static final String REPLAY_AUTO = "battlyReplayAuto";
     public static boolean PREF_USE_ALTERNATE_SURFACE = true;
     public static String PREF_RENDERER = "auto";
     public static String PREF_GRAPHICS_PROFILE = "auto";
@@ -120,7 +121,6 @@ public class LauncherPreferences {
         PREF_IGNORE_NOTCH = DEFAULT_PREF.getBoolean("ignoreNotch", false);
 		PREF_LONGPRESS_TRIGGER = DEFAULT_PREF.getInt("timeLongPressTrigger", 300);
 		PREF_DEFAULTCTRL_PATH = DEFAULT_PREF.getString("defaultCtrl", Tools.CTRLDEF_FILE);
-        PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);
         PREF_CHECK_LIBRARY_SHA = DEFAULT_PREF.getBoolean("checkLibraries",true);
         PREF_DISABLE_GESTURES = DEFAULT_PREF.getBoolean("disableGestures",false);
         PREF_DISABLE_LONG_PRESS_DROP = DEFAULT_PREF.getBoolean("disableLongPressDrop", false);
@@ -349,7 +349,8 @@ public class LauncherPreferences {
         int dsaExt = DEFAULT_PREF.getBoolean("mg_renderer_dsaExt", false) ? 1 : 0;
         MGConfigJson.put("enableExtGL43", gl43exts);
         MGConfigJson.put("enableExtComputeShader", computeShaderext);
-        MGConfigJson.put("angleDepthClearFixMode", angleDepthClearFixMode);
+        // Android persisted the old default (0) even when settings were never changed.
+        MGConfigJson.put("angleDepthClearFixMode", angleDepthClearFixMode == 0 ? 3 : Math.max(0, angleDepthClearFixMode));
         MGConfigJson.put("enableExtTimerQuery", timerQueryExt);
         MGConfigJson.put("enableExtDirectStateAccess", dsaExt);
         putNonEmpty(MGConfigJson, "multidrawOrder",

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatal_report_saved">क्रैश रिपोर्ट यहाँ सेव हुई है: %1$s</string>
+    <string name="fatal_report_storage">क्रैश रिपोर्ट सेव करने के लिए Battly को स्टोरेज की अनुमति चाहिए।</string>
+    <string name="fatal_report_missing_trace">स्टैक ट्रेस उपलब्ध नहीं है।</string>
+</resources>

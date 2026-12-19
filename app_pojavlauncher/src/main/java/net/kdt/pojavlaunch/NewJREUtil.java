@@ -8,14 +8,9 @@ import android.util.Log;
 
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
-import net.kdt.pojavlaunch.utils.MathUtils;
-import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
-import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
 
 public class NewJREUtil {
     private static boolean checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) {
@@ -28,13 +23,11 @@ public class NewJREUtil {
             //if we have one installed AND it matches our arch -> return true -> proceed
             //if we don't have one, or arch is wrong -> return false -> fall back to auto-downloader
             if (installed_runtime_version == null) return false;
-            Runtime installedRuntime = MultiRTUtils.forceReread(internalRuntime.name);
-            boolean archOk = installedRuntime.arch != null &&
-                    Architecture.archAsInt(installedRuntime.arch) == Tools.DEVICE_ARCHITECTURE;
-            return archOk;
+            return MultiRTUtils.isUsableForLaunch(MultiRTUtils.forceReread(internalRuntime.name));
         }
         // this implicitly checks for null, so it will unpack the runtime even if we don't have one installed
-        if(!launcher_runtime_version.equals(installed_runtime_version))
+        if (!launcher_runtime_version.equals(installed_runtime_version)
+                || !MultiRTUtils.isUsableForLaunch(MultiRTUtils.forceReread(internalRuntime.name)))
             return unpackInternalRuntime(assetManager, internalRuntime, launcher_runtime_version);
         else return true;
     }
@@ -58,7 +51,7 @@ public class NewJREUtil {
                         internalRuntime.name, version);
             }
             MultiRTUtils.postPrepare(internalRuntime.name);
-            return true;
+            return MultiRTUtils.isUsableForLaunch(MultiRTUtils.forceReread(internalRuntime.name));
         }catch (IOException e) {
             Log.e("NewJREAuto", "Internal JRE unpack failed", e);
             return false;
@@ -72,23 +65,6 @@ public class NewJREUtil {
         } catch (IOException ignored) {
             return false;
         }
-    }
-
-    private static InternalRuntime getInternalRuntime(Runtime runtime) {
-        for(InternalRuntime internalRuntime : InternalRuntime.values()) {
-            if(internalRuntime.name.equals(runtime.name)) return internalRuntime;
-        }
-        return null;
-    }
-
-    private static MathUtils.RankedValue<Runtime> getNearestInstalledRuntime(int targetVersion) {
-        List<Runtime> runtimes = MultiRTUtils.getRuntimes();
-        return MathUtils.findNearestPositive(targetVersion, runtimes, (runtime)->runtime.javaVersion);
-    }
-
-    private static MathUtils.RankedValue<InternalRuntime> getNearestInternalRuntime(int targetVersion) {
-        List<InternalRuntime> runtimeList = Arrays.asList(InternalRuntime.values());
-        return MathUtils.findNearestPositive(targetVersion, runtimeList, (runtime)->runtime.majorVersion);
     }
 
 
@@ -109,57 +85,14 @@ public class NewJREUtil {
             return false;
         }
 
-        LauncherProfiles.load();
         AssetManager assetManager = activity.getAssets();
-        MinecraftProfile minecraftProfile = LauncherProfiles.getCurrentProfile();
-        String profileRuntime = Tools.getSelectedRuntime(minecraftProfile);
-        Runtime runtime = MultiRTUtils.read(profileRuntime);
-
-        // Prefer an EXACT version match over a higher one. Some mods (e.g. Cobblemon via Fabric)
-        // declare an exact Java version dependency and will reject a newer JVM even if >= would
-        // satisfy vanilla Minecraft.
-        if (runtime.javaVersion == gameRequiredVersion) {
-            boolean archOk = runtime.arch != null &&
-                    Architecture.archAsInt(runtime.arch) == Tools.DEVICE_ARCHITECTURE;
-            if (!archOk) {
-                Log.w("NewJREUtil", "Runtime " + runtime.name + " arch mismatch (" + runtime.arch +
-                        "), selecting a compatible runtime instead.");
-            } else {
-                InternalRuntime internalRuntime = getInternalRuntime(runtime);
-                if (internalRuntime != null) {
-                    if (checkInternalRuntime(assetManager, internalRuntime)) {
-                        return true;
-                    }
-                    Log.w("NewJREUtil", "Internal runtime " + internalRuntime.name +
-                            " unavailable for arch " + archAsString(Tools.DEVICE_ARCHITECTURE) +
-                            ", falling back to auto-downloader.");
-                } else {
-                    return true;
-                }
-            }
-        } else if (runtime.javaVersion > gameRequiredVersion) {
-            Log.i("NewJREUtil", "Selected runtime " + runtime.name + " (Java " + runtime.javaVersion +
-                    ") is higher than required Java " + gameRequiredVersion +
-                    ". Preferring exact version to avoid mod compatibility issues.");
-        }
-
-        // Look for an already-installed runtime with the exact required version.
-        for (Runtime rt : MultiRTUtils.getRuntimes()) {
-            if (rt.javaVersion == gameRequiredVersion && rt.arch != null &&
-                    Architecture.archAsInt(rt.arch) == Tools.DEVICE_ARCHITECTURE) {
-                Log.i("NewJREUtil", "Found exact installed match: " + rt.name);
-                minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX + rt.name;
-                LauncherProfiles.write();
-                return true;
-            }
-        }
+        String exact = MultiRTUtils.getExactJreName(gameRequiredVersion);
+        if (exact != null && !exact.startsWith("Internal-")) return true;
 
         // Check whether there is a bundled (internal) runtime for the exact version.
         for (InternalRuntime ir : InternalRuntime.values()) {
             if (ir.majorVersion == gameRequiredVersion) {
                 if (checkInternalRuntime(assetManager, ir)) {
-                    minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX + ir.name;
-                    LauncherProfiles.write();
                     return true;
                 }
                 break;
@@ -172,9 +105,7 @@ public class NewJREUtil {
         if (net.kdt.pojavlaunch.utils.JREAutoDownloader
                 .isDownloadAvailableForCurrentArchitecture(gameRequiredVersion)) {
             try {
-                String jreName = net.kdt.pojavlaunch.utils.JREAutoDownloader.downloadAndExtractJRE(gameRequiredVersion);
-                minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX + jreName;
-                LauncherProfiles.write();
+                net.kdt.pojavlaunch.utils.JREAutoDownloader.downloadAndExtractJRE(gameRequiredVersion);
                 return true;
             } catch (Exception e) {
                 Log.e("NewJREAuto", "Failed to download exact JRE " + gameRequiredVersion +
@@ -187,25 +118,15 @@ public class NewJREUtil {
 
         // Last resort: fall back to the nearest installed runtime that is >= required.
         // This restores the old ">=" behaviour for cases where an exact version is unavailable.
-        MathUtils.RankedValue<?> nearestInstalledRuntime = getNearestInstalledRuntime(gameRequiredVersion);
-        if (nearestInstalledRuntime != null && nearestInstalledRuntime.value instanceof Runtime) {
-            Runtime selectedRuntime = (Runtime) nearestInstalledRuntime.value;
-            boolean selectedArchOk = selectedRuntime.arch != null &&
-                    Architecture.archAsInt(selectedRuntime.arch) == Tools.DEVICE_ARCHITECTURE;
-            if (selectedRuntime.javaVersion >= gameRequiredVersion && selectedArchOk) {
-                minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX + selectedRuntime.name;
-                LauncherProfiles.write();
-                return true;
-            }
-        }
+        if (MultiRTUtils.getNearestJreName(gameRequiredVersion) != null) return true;
 
-        showRuntimeFail(activity, versionInfo);
+        showRuntimeFail(activity, gameRequiredVersion);
         return false;
     }
 
-    private static void showRuntimeFail(Activity activity, JMinecraftVersionList.Version verInfo) {
+    private static void showRuntimeFail(Activity activity, int javaVersion) {
         Tools.dialogOnUiThread(activity, activity.getString(R.string.global_error),
-                activity.getString(R.string.multirt_nocompatiblert, verInfo.javaVersion.majorVersion));
+                activity.getString(R.string.multirt_nocompatiblert, javaVersion));
     }
 
     private enum InternalRuntime {

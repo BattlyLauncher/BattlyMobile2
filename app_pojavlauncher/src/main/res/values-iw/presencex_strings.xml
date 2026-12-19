@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presencex_publish_error">PresenceX לא הצליח לקבל את הפעילות. יש לבדוק את הקישור ב-PresenceX.</string>
+    <string name="presencex_link">קישור PresenceX</string>
+    <string name="presencex_enabled">שיתוף פעילות Battly</string>
+    <string name="presencex_world">שיתוף שמות עולמות</string>
+    <string name="presencex_server">שיתוף כתובות שרתים</string>
+    <string name="presencex_open">פתיחת PresenceX</string>
+    <string name="presencex_unlink">ביטול הקישור ל-PresenceX</string>
+    <string name="presencex_linked">מקושר</string>
+    <string name="presencex_not_linked">לא מקושר</string>
+    <string name="presencex_unavailable">PresenceX אינו מותקן, אינו זמין או אינו תואם</string>
+    <string name="presencex_intro_title">המשחק שלך מגיע ל-Discord</string>
+    <string name="presencex_intro_body">אפשר להראות לחברים שמשחקים ב-Minecraft, גם מהטלפון. חיבור Battly ל-PresenceX יאפשר לפרופיל שלך ב-Discord להציג את המשחק שלך בזמן המשחק.\n\nשתי האפליקציות הן של TECNO BROS Studios ועכשיו הן פועלות יחד. הבחירה אם לשתף גם את שם העולם או את השרת היא שלך.</string>
+    <string name="presencex_install">התקנת PresenceX</string>
+    <string name="presencex_later">לא עכשיו</string>
+    <string name="presencex_description">יש להתקין את PresenceX, להתחבר דרכו ל-Discord ואז לחזור לכאן כדי לקשר את Battly. פרטי הכניסה שלך ל-Discord נשארים ב-PresenceX.</string>
+    <string name="presencex_enabled_summary">מעדכן את הפעילות שלך ב-Discord בזמן המשחק ומשחזר את מצב הנוכחות הקודם ביציאה מ-Minecraft.</string>
+    <string name="presencex_world_summary">כבוי כברירת מחדל. מתן הרשאה להצגת שמות עולמות ב-Discord.</string>
+    <string name="presencex_server_summary">כבוי כברירת מחדל. מתן הרשאה להצגת כתובות שרתים ב-Discord.</string>
+    <string name="presencex_unlink_confirm">לבטל את הקישור בין Battly ל-PresenceX? Battly יפסיק לעדכן את הפעילות שלך ב-Discord. אפשר לקשר ביניהם שוב בכל עת.</string>
+</resources>
